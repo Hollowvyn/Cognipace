@@ -1,14 +1,15 @@
-import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
-import {
-  archiveGenerationProgressSchema,
-  readReadyArchive,
-} from '@/platform/db/local-root-validation'
 import { z } from 'zod'
+import { digestStableJsonSha256 } from '@/lib/json-sha256'
+import { readReadyArchive } from '@/platform/db/local-root-validation'
+import type {
+  LocalIdbStore,
+  LocalStores,
+} from '@/platform/db/local-store-types'
 import {
-  assertArchiveReferences,
-  emptyNotesArchive,
+  assertArchivePayloadIntegrity,
+  assertParsedArchiveReferences,
+  collectArchivePayloadReferences,
 } from '../domain/archive-validation'
-import type { LocalIdbStore } from '@/platform/db/local-store-types'
 import {
   notesArchiveSchema,
   notesScopeSchema,
@@ -20,18 +21,84 @@ import {
   type NotesArchive,
   type NotesPayload,
 } from '../domain/notes-records'
+import {
+  attemptAliasRowSchema,
+  putArchivedSubmission,
+  putSubmissionAttemptAlias,
+  submissionAliasProgressSchema,
+  submissionAliasesVersion,
+} from './notes-repository-submission-index'
 
-const metadataStores = [
+const archiveMetadataStores = [
   'problemNotes',
   'submissions',
   'analysisReports',
   'savedAiNotes',
-  'problemScopes',
 ] as const
+const metadataStores = [...archiveMetadataStores, 'problemScopes'] as const
 const batchSize = 500
-const progressSchema = archiveGenerationProgressSchema
-type Progress = z.infer<typeof progressSchema>
+const payloadReadBatchSize = 50
+type Progress = z.infer<typeof submissionAliasProgressSchema>
+type ArchiveMetadata = Omit<NotesArchive, 'payloads'>
+type PayloadExpectation = Pick<NotesPayload, 'byteLength' | 'sha256'>
 const rowSchema = z.object({ problemSlug: z.string().optional() }).passthrough()
+
+function readArchiveMetadata(
+  stores: LocalStores<'records' | (typeof archiveMetadataStores)[number]>,
+  generation: string,
+  done: (archive: ArchiveMetadata) => void,
+  fail: (error: unknown) => void,
+) {
+  const rows: unknown[] = []
+  let remaining = archiveMetadataStores.length
+  readReadyArchive(
+    stores.records,
+    generation,
+    () => {
+      archiveMetadataStores.forEach((name, index) => {
+        const request = stores[name].getAll(
+          IDBKeyRange.bound([generation], [generation, []]),
+        )
+        request.onsuccess = () => {
+          try {
+            rows[index] = request.result as unknown
+            if (--remaining) return
+            done({
+              formatVersion: 1,
+              notes: z.array(problemNoteRecordSchema.strip()).parse(rows[0]),
+              submissions: z.array(submissionRecordSchema.strip()).parse(
+                z
+                  .array(z.record(z.string(), z.unknown()))
+                  .parse(rows[1])
+                  .filter(
+                    (row) =>
+                      !(
+                        typeof row.attemptAlias === 'string' &&
+                        row.id === undefined
+                      ),
+                  ),
+              ),
+              assessments: z
+                .array(assessmentRecordSchema.strip())
+                .parse(rows[2]),
+              savedAiNotes: z
+                .array(savedAiNoteRecordSchema.strip())
+                .parse(rows[3]),
+            })
+          } catch (error) {
+            fail(error)
+          }
+        }
+      })
+    },
+    fail,
+  )
+}
+
+function parseRawPayload(raw: unknown): NotesPayload {
+  notesPayloadSchema.parse(raw)
+  return raw as NotesPayload
+}
 
 export function createArchiveGenerationRepository(local: LocalIdbStore) {
   async function start(nextGeneration: string, identity: string) {
@@ -43,10 +110,15 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
         const request = s.records.get(['archive-generation', nextGeneration])
         request.onsuccess = () => {
           try {
-            const progress =
+            const progress: Progress =
               request.result === undefined
-                ? { identity, status: 'staging' as const, storeIndex: 0 }
-                : progressSchema.parse(request.result)
+                ? {
+                    identity,
+                    status: 'staging' as const,
+                    storeIndex: 0,
+                    submissionAliasesVersion,
+                  }
+                : submissionAliasProgressSchema.parse(request.result)
             if (progress.identity !== identity)
               throw new Error(
                 'Archive generation is already owned by another candidate.',
@@ -60,41 +132,46 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
       },
     )
   }
+  function readPayloadBatch(ids: ReadonlyArray<string>) {
+    return local.transact<Map<string, unknown>, 'payloads'>(
+      ['payloads'],
+      'readonly',
+      (s, done) => {
+        const rows = new Map<string, unknown>()
+        let remaining = ids.length
+        for (const id of ids) {
+          const request = s.payloads.get(id)
+          request.onsuccess = () => {
+            rows.set(id, request.result)
+            if (--remaining === 0) done(rows)
+          }
+        }
+      },
+    )
+  }
   async function validateImportedPayloads(archive: NotesArchive) {
-    const existingPayloads = new Map<string, string>()
+    const existingPayloads = new Map<string, PayloadExpectation>()
     for (
       let offset = 0;
       offset < archive.payloads.length;
-      offset += batchSize
+      offset += payloadReadBatchSize
     ) {
-      const incoming = archive.payloads.slice(offset, offset + batchSize)
-      const existing = await local.transact<
-        Array<{ id: string; value: unknown }>,
-        'payloads'
-      >(['payloads'], 'readonly', (s, done) => {
-        const rows: Array<{ id: string; value: unknown }> = []
-        for (const payload of incoming) {
-          const request = s.payloads.get(payload.id)
-          request.onsuccess = () => {
-            rows.push({ id: payload.id, value: request.result as unknown })
-            if (rows.length === incoming.length) done(rows)
-          }
-        }
-      })
-      const retained = existing.filter((row) => row.value !== undefined)
-      await assertArchiveReferences(
-        {
-          ...emptyNotesArchive(),
-          payloads: retained.map((row) => row.value) as NotesPayload[],
-        },
-        [],
+      const incoming = archive.payloads.slice(
+        offset,
+        offset + payloadReadBatchSize,
       )
-      const byId = new Map(incoming.map((payload) => [payload.id, payload]))
-      for (const row of retained) {
-        const payload = row.value as NotesPayload
-        if (canonicalPayload(payload) !== canonicalPayload(byId.get(row.id)!))
+      const existing = await readPayloadBatch(incoming.map((row) => row.id))
+      for (const expected of incoming) {
+        const raw = existing.get(expected.id)
+        if (raw === undefined) continue
+        const payload = parseRawPayload(raw)
+        await assertArchivePayloadIntegrity(payload)
+        if (!samePayloadBody(payload, expected))
           throw new Error('Immutable archive payload identity collision.')
-        existingPayloads.set(row.id, stableJson(payload))
+        existingPayloads.set(expected.id, {
+          byteLength: payload.byteLength,
+          sha256: payload.sha256,
+        })
       }
     }
     return existingPayloads
@@ -182,106 +259,103 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
           },
         )
     },
+    hasArchiveData(generation: string) {
+      return local.transact<
+        boolean,
+        'records' | (typeof archiveMetadataStores)[number]
+      >(['records', ...archiveMetadataStores], 'readonly', (s, done, fail) => {
+        readReadyArchive(
+          s.records,
+          generation,
+          () => {
+            const range = IDBKeyRange.bound([generation], [generation, []])
+            let remaining = archiveMetadataStores.length
+            let hasData = false
+            for (const name of archiveMetadataStores) {
+              const request = s[name].getKey(range)
+              request.onsuccess = () => {
+                hasData ||= request.result !== undefined
+                if (--remaining === 0) done(hasData)
+              }
+            }
+          },
+          fail,
+        )
+      })
+    },
+    async verifyImportedArchive(
+      generation: string,
+      problemSlugs: Iterable<string>,
+    ) {
+      const metadata = await local.transact<
+        ArchiveMetadata,
+        'records' | (typeof archiveMetadataStores)[number]
+      >(['records', ...archiveMetadataStores], 'readonly', (s, done, fail) =>
+        readArchiveMetadata(s, generation, done, fail),
+      )
+      const references = [
+        ...collectArchivePayloadReferences(metadata, problemSlugs),
+      ]
+      for (
+        let offset = 0;
+        offset < references.length;
+        offset += payloadReadBatchSize
+      ) {
+        const batch = references.slice(offset, offset + payloadReadBatchSize)
+        const bodies = await readPayloadBatch(batch.map(([id]) => id))
+        for (const [id, kind] of batch) {
+          const payload = parseRawPayload(bodies.get(id))
+          if (payload.id !== id || payload.kind !== kind)
+            throw new Error(
+              'Archive payload identity or kind does not match its reference.',
+            )
+          await assertArchivePayloadIntegrity(payload)
+        }
+      }
+    },
     readArchiveGeneration(generation: string): Promise<NotesArchive> {
       if (!generation)
         return Promise.reject(new Error('Archive generation is required.'))
       return local.transact(
-        [
-          'records',
-          'problemNotes',
-          'submissions',
-          'analysisReports',
-          'savedAiNotes',
-          'payloads',
-        ],
+        ['records', ...archiveMetadataStores, 'payloads'],
         'readonly',
         (s, done, fail) => {
-          const metadata: unknown[] = []
-          const names = [
-            'problemNotes',
-            'submissions',
-            'analysisReports',
-            'savedAiNotes',
-          ] as const
-          let remaining = names.length
-          readReadyArchive(
-            s.records,
+          readArchiveMetadata(
+            s,
             generation,
-            () => {
-              names.forEach((name, index) => {
-                const request = s[name].getAll(
-                  IDBKeyRange.bound([generation], [generation, []]),
-                )
-                request.onsuccess = () => {
+            (metadata) => {
+              // Payloads are global immutable objects. Enumerating this store would
+              // leak recovery-only/orphan bodies into an active-generation export.
+              const archive: NotesArchive = { ...metadata, payloads: [] }
+              const ids = new Set<string>()
+              for (const row of archive.submissions)
+                if (row.codePayloadId) ids.add(row.codePayloadId)
+              for (const row of archive.assessments) {
+                ids.add(row.feedbackPayloadId)
+                if (row.implementationPayloadId)
+                  ids.add(row.implementationPayloadId)
+              }
+              if (!ids.size) {
+                done(archive)
+                return
+              }
+              let pending = ids.size
+              for (const id of ids) {
+                const body = s.payloads.get(id)
+                body.onsuccess = () => {
                   try {
-                    metadata[index] = request.result as unknown
-                    if (--remaining) return
-                    const archive: NotesArchive = {
-                      formatVersion: 1,
-                      notes: z
-                        .array(problemNoteRecordSchema.strip())
-                        .parse(metadata[0]),
-                      submissions: z
-                        .array(submissionRecordSchema.strip())
-                        .parse(
-                          z
-                            .array(z.record(z.string(), z.unknown()))
-                            .parse(metadata[1])
-                            .filter(
-                              (row) =>
-                                !(
-                                  typeof row.attemptAlias === 'string' &&
-                                  row.id === undefined
-                                ),
-                            ),
-                        ),
-                      assessments: z
-                        .array(assessmentRecordSchema.strip())
-                        .parse(metadata[2]),
-                      savedAiNotes: z
-                        .array(savedAiNoteRecordSchema.strip())
-                        .parse(metadata[3]),
-                      payloads: [],
-                    }
-                    // Payloads are global immutable objects. Enumerating this store would
-                    // leak recovery-only/orphan bodies into an active-generation export.
-                    const ids = new Set<string>()
-                    for (const row of archive.submissions)
-                      if (row.codePayloadId) ids.add(row.codePayloadId)
-                    for (const row of archive.assessments) {
-                      ids.add(row.feedbackPayloadId)
-                      if (row.implementationPayloadId)
-                        ids.add(row.implementationPayloadId)
-                    }
-                    if (!ids.size) {
-                      done(archive)
-                      return
-                    }
-                    let pending = ids.size
-                    for (const id of ids) {
-                      const body = s.payloads.get(id)
-                      body.onsuccess = () => {
-                        try {
-                          // Validate shape without rewriting immutable digest-bearing bodies.
-                          const raw: unknown = body.result
-                          notesPayloadSchema.parse(raw)
-                          const payload = raw as NotesPayload
-                          if (payload.id !== id)
-                            throw new Error(
-                              'Archive payload identity does not match its reference.',
-                            )
-                          archive.payloads.push(payload)
-                          if (--pending === 0) done(archive)
-                        } catch (error) {
-                          fail(error)
-                        }
-                      }
-                    }
+                    const payload = parseRawPayload(body.result)
+                    if (payload.id !== id)
+                      throw new Error(
+                        'Archive payload identity does not match its reference.',
+                      )
+                    archive.payloads.push(payload)
+                    if (--pending === 0) done(archive)
                   } catch (error) {
                     fail(error)
                   }
                 }
-              })
+              }
             },
             fail,
           )
@@ -325,13 +399,14 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                 if (!cursor) {
                   const storeIndex = progress.storeIndex + 1
                   const next = {
-                    identity,
+                    ...progress,
                     status:
                       storeIndex === metadataStores.length
                         ? ('ready' as const)
                         : ('staging' as const),
                     storeIndex,
                   }
+                  delete next.lastKey
                   s.records.put(next, ['archive-generation', nextGeneration])
                   done(next)
                   return
@@ -344,24 +419,35 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                 const slug =
                   storeName === 'problemScopes' ? key[1] : row.problemSlug
                 if (typeof slug !== 'string' || !excluded.has(slug)) {
-                  const value =
-                    storeName === 'problemScopes' ||
-                    storeName === 'problemNotes'
-                      ? row
-                      : { ...row, archiveGeneration: nextGeneration }
-                  if (
-                    storeName === 'submissions' &&
-                    !(
-                      row.id === undefined &&
-                      typeof row.attemptAlias === 'string'
-                    )
-                  ) {
-                    const submission = submissionRecordSchema.strip().parse(row)
-                    Object.assign(value, {
-                      submittedAtSortKey: utcIsoSortKey(submission.submittedAt),
-                    })
+                  if (storeName === 'submissions') {
+                    // Rebuild from the record, which also supplies slug ownership
+                    // for legacy aliases and excludes aliases of removed problems.
+                    if (row.id === undefined) attemptAliasRowSchema.parse(row)
+                    else {
+                      const submission = submissionRecordSchema
+                        .strip()
+                        .parse(row)
+                      putArchivedSubmission(
+                        s.submissions,
+                        nextGeneration,
+                        submission,
+                      )
+                      for (const alias of submission.observedAttemptIds)
+                        putSubmissionAttemptAlias(
+                          s.submissions,
+                          nextGeneration,
+                          submission,
+                          alias,
+                        )
+                    }
+                  } else {
+                    const value =
+                      storeName === 'problemScopes' ||
+                      storeName === 'problemNotes'
+                        ? row
+                        : { ...row, archiveGeneration: nextGeneration }
+                    s[storeName].put(value, [nextGeneration, ...key.slice(1)])
                   }
-                  s[storeName].put(value, [nextGeneration, ...key.slice(1)])
                 }
                 count++
                 if (count === batchSize) {
@@ -383,27 +469,24 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
       nextGeneration: string
       archive: NotesArchive
     }) {
-      // Snapshot caller input before async validation so later caller mutation
-      // cannot alter a validated body or staging identity.
-      const original = structuredClone(input.archive)
-      const archive = notesArchiveSchema.parse(original)
-      // This boundary owns archive-local consistency; the backup owner separately
-      // checks these slugs against the detached candidate core (Task8).
+      // Schema parsing snapshots the metadata and preserves the original
+      // digest-bearing bodies. Strings are immutable.
+      const archive = notesArchiveSchema.parse(input.archive)
+      // The backup owner separately checks these slugs against the candidate core.
       const problemSlugs = [
         archive.notes,
         archive.submissions,
         archive.assessments,
         archive.savedAiNotes,
       ].flatMap((rows) => rows.map((row) => row.problemSlug))
-      await assertArchiveReferences(original, problemSlugs)
-      archive.payloads = original.payloads
+      await assertParsedArchiveReferences(archive, problemSlugs)
       // Validate every existing immutable object before any staging write. Crypto
       // stays outside live IDB callbacks; final batch callbacks recheck the values
       // have not changed since this preflight.
       const existingPayloads = await validateImportedPayloads(archive)
       const { nextGeneration } = input
       // Archive validation and hashing finish before opening staging writes.
-      const identity = `import:${Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(stableJson(archive)))), (n) => n.toString(16).padStart(2, '0')).join('')}`
+      const identity = `import:${digestStableJsonSha256(archive)}`
       let progress = await start(nextGeneration, identity)
       const groups = [
         archive.notes,
@@ -427,11 +510,12 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
           throw new Error('Invalid imported archive progress.')
         const offset =
           typeof progress.lastKey === 'number' ? progress.lastKey : 0
+        const limit = name === 'payloads' ? payloadReadBatchSize : batchSize
         progress = await local.transact<Progress, 'records' | typeof name>(
           ['records', name],
           'readwrite',
           (s, done, fail) => {
-            for (const row of rows.slice(offset, offset + batchSize)) {
+            for (const row of rows.slice(offset, offset + limit)) {
               if (name === 'payloads') {
                 const payload = row as NotesArchive['payloads'][number]
                 const request = s.payloads.get(payload.id)
@@ -441,9 +525,13 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                     if (current === undefined)
                       s.payloads.add(payload, payload.id)
                     else {
-                      notesPayloadSchema.parse(current)
+                      const retained = parseRawPayload(current)
+                      const expected = existingPayloads.get(payload.id)
                       if (
-                        stableJson(current) !== existingPayloads.get(payload.id)
+                        !expected ||
+                        retained.sha256 !== expected.sha256 ||
+                        retained.byteLength !== expected.byteLength ||
+                        !samePayloadBody(retained, payload)
                       )
                         throw new Error(
                           'Immutable archive payload changed during staging. Retry importing.',
@@ -455,6 +543,22 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                 }
               } else {
                 const value = row as unknown as Record<string, unknown>
+                if (name === 'submissions') {
+                  const submission = submissionRecordSchema.parse(value)
+                  putArchivedSubmission(
+                    s.submissions,
+                    nextGeneration,
+                    submission,
+                  )
+                  for (const alias of submission.observedAttemptIds)
+                    putSubmissionAttemptAlias(
+                      s.submissions,
+                      nextGeneration,
+                      submission,
+                      alias,
+                    )
+                  continue
+                }
                 const key =
                   name === 'problemNotes'
                     ? [nextGeneration, String(value.problemSlug)]
@@ -469,26 +573,21 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                   name === 'problemNotes'
                     ? value
                     : { ...value, archiveGeneration: nextGeneration }
-                if (name === 'submissions') {
-                  const submission = submissionRecordSchema.parse(value)
-                  Object.assign(stored, {
-                    submittedAtSortKey: utcIsoSortKey(submission.submittedAt),
-                  })
-                }
                 s[name].put(stored, key)
               }
             }
-            const complete = offset + batchSize >= rows.length
+            const complete = offset + limit >= rows.length
             const storeIndex = index + (complete ? 1 : 0)
             const next = {
-              identity,
+              ...progress,
               status:
                 storeIndex === groups.length
                   ? ('ready' as const)
                   : ('staging' as const),
               storeIndex,
-              ...(complete ? {} : { lastKey: offset + batchSize }),
+              ...(complete ? {} : { lastKey: offset + limit }),
             }
+            if (complete) delete next.lastKey
             s.records.put(next, ['archive-generation', nextGeneration])
             done(next)
           },
@@ -500,8 +599,11 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
 
 // Property order is a serialization detail. Integrity is verified separately on
 // each original body; semantically equal valid reports can reuse an immutable ID.
-function canonicalPayload(payload: NotesPayload): string {
-  return stableJson({ id: payload.id, kind: payload.kind, body: payload.body })
+function samePayloadBody(left: NotesPayload, right: NotesPayload): boolean {
+  if (left.id !== right.id || left.kind !== right.kind) return false
+  return left.kind === 'submitted-code'
+    ? left.body === right.body
+    : stableJson(left.body) === stableJson(right.body)
 }
 function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`

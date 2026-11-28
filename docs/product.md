@@ -88,12 +88,13 @@ Current behavior:
 - expanded submit, fail, update, restart, and rating controls
 - native FSRS next-study estimates for Again, Hard, Good, and Easy in the
   expanded rating controls, with a local study date and calendar-day count
-- focused Solve, AI, and reserved Notes tabs in expanded mode
+- focused Solve, AI, and Notes tabs in expanded mode
 - timer, assessment, submission dates, Help, review actions, feedback, and
   next-step guidance in Solve; the full review footer appears only in Solve
 - existing completed-submission analysis in AI, with loading, error, unavailable,
   and disabled explanations plus Settings and Retry where useful
-- a reserved Notes placeholder without editor or new submission/archive capture
+- a problem note with Markdown editing and preview, automatic saving, explicit
+  conflict actions, saved AI disclosures, and recent submissions
 - settings access from the overlay
 - compact expanded-mode Help access that opens a YouTube search for the current problem in a new tab
 - an explicit AI hints action beside YouTube in Solve's Help row, using the
@@ -119,9 +120,30 @@ Current behavior:
 - page metadata and problem context sync through content-script/runtime messages
 
 Hints exist only in the current overlay session. They never write review/log
-fields, rating, solve time, FSRS, Analytics, backup, or sync data. Notes remains
-a reserved, deferred editor tab. Phase 1 archive infrastructure is implemented;
-imported/restored archives persist locally, while new capture and editing remain off.
+fields, rating, solve time, FSRS, Analytics, backup, or sync data.
+
+Notes keeps one editable Markdown document per problem. Edits autosave after
+600 ms without typing or at 3 seconds of continuous typing, with a flush on
+blur and supported same-page navigation. The editor shows when a save succeeds
+and keeps a draft for retry when it cannot confirm the save. If another editor
+saved first, review the saved version and choose which text to keep.
+
+Completed submissions detected after activation enter the archive independently
+of automatic review and AI settings. This includes failed submissions. Runs
+and historical submissions are excluded. The archive records when complete
+submitted code is unavailable. It keeps reflections separate from the problem
+note. Archive writes leave review, FSRS, and track progress unchanged.
+
+Problem details in the Library opens the same note in the dashboard. Its
+Submission history shows recent attempts first and loads older results as
+requested. Select an attempt to see its available code, diagnostics, reflection
+and saved assessments. Overlay Notes links to details, history and individual
+attempts. When two archived records may describe one submission, review both
+reflections and confirm which text to keep before combining them.
+
+Active study records remain available regardless of age. Explicit problem reset,
+problem deletion, Clear local data and full backup restore can replace or remove
+affected active records. Export a v7 backup before replacing data you want to keep.
 
 Missing, ambiguous or oversized editor capture shows a retryable unavailable
 state rather than using visible lines or generating generic problem-only advice.
@@ -131,7 +153,7 @@ Earlier hints remain visible during a later request or error; failures do not
 consume a hint slot. Real provider quality and human installed-extension smoke
 remain pending until their proof is recorded.
 
-Submission notes stay in LeetCode. Existing saved CogniPace log fields remain
+LeetCode's own submission notes stay in LeetCode. Existing CogniPace log fields remain
 preserved in local practice history, backups, and sync; overlay review saves and
 rating updates do not edit those fields.
 
@@ -174,10 +196,15 @@ Suggested code is labeled AI-generated and Untested, with Copy feedback and
 complexity assumptions. CogniPace never executes or submits that code. A
 report may explain why no responsible implementation is available.
 
-New live analysis remains in overlay session state: it does not write the archive,
-query cache, export, sync payload, or Analytics. Imported/restored saved analysis
-is durable archive data and is included in full v7 exports and manual Gist uploads. Saving a review stays immediate
-while analysis is pending. AI never selects or changes recall rating,
+Feedback tied to a verified archived submission is saved to its history.
+Suggested code joins the same assessment when explicitly generated and saved.
+If archive saving fails, the generated result stays readable in the session.
+When an exact retry is available, retrying the save uses the existing report.
+Save to notes adds a reference to the retained assessment. Removing that
+reference keeps the assessment in history. Saved reports remain readable after
+AI is turned off or its key is removed.
+
+Saving a review stays immediate while analysis is pending. AI never selects or changes recall rating,
 correctness, solve time, FSRS scheduling, or track progress, and report arrival
 causes no review write. The former AI recall-rating override has been retired.
 

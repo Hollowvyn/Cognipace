@@ -7,6 +7,7 @@ import {
   DashboardPageHeader,
 } from '@/app/dashboard/layout/dashboard-page'
 import { useDashboardChrome } from '@/app/dashboard/dashboard-shell'
+import { ProblemDetailsLink } from '@/app/dashboard/components/problem-details-link'
 import {
   dashboardPaths,
   dashboardRouteMeta,
@@ -58,6 +59,12 @@ export function TracksPage() {
                 Edit
               </Link>
             </Button>
+          )}
+          renderViewProblemAction={(problem) => (
+            <ProblemDetailsLink
+              problemSlug={problem.slug}
+              title={problem.title}
+            />
           )}
           renderEditTrackAction={(track) => (
             <IconButton

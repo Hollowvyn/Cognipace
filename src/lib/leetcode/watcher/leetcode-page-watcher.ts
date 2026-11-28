@@ -20,7 +20,10 @@ import {
 } from '@/lib/performance/overlay-startup-timing'
 import { createLeetCodeHydrationScheduler } from './hydration-scheduler'
 import { createLeetCodeNavigationObserver } from './navigation-observer'
-import { createLeetCodeSubmissionResultWatch } from './submission-result-watch'
+import {
+  createLeetCodeSubmissionResultWatch,
+  type LeetCodeArchiveTerminalHandler,
+} from './submission-result-watch'
 import { readLeetCodeSubmissionClickFromMouseEvent } from './submit-click-observer'
 
 /** Controls the active LeetCode page watcher lifecycle. */
@@ -33,6 +36,9 @@ export interface LeetCodePageWatcher {
 /** Options for wiring the LeetCode page watcher to a browser page. */
 export interface LeetCodePageWatcherOptions {
   onEvent: (event: LeetCodePageEvent) => void
+  onArchiveTerminal?: LeetCodeArchiveTerminalHandler | undefined
+  onProblemDeparture?: ((location: LeetCodeProblemLocation) => void) | undefined
+  shouldIgnoreSubmitShortcut?: ((event: KeyboardEvent) => boolean) | undefined
   windowRef?: Window | undefined
   documentRef?: Document | undefined
   fetch?: typeof fetch | undefined
@@ -112,6 +118,7 @@ export function createLeetCodePageWatcher(
     windowRef,
     documentRef,
     onEvent: options.onEvent,
+    onArchiveTerminal: options.onArchiveTerminal,
     isStaleRead: isStaleSnapshotRefresh,
     remoteClient,
     now,
@@ -121,6 +128,7 @@ export function createLeetCodePageWatcher(
   })
 
   let activeLocation: LeetCodeProblemLocation | null = null
+  let started = false
   let activeToken = 0
   let readySlug: string | null = null
   let mutationObserver: MutationObserver | null = null
@@ -136,6 +144,8 @@ export function createLeetCodePageWatcher(
   let lastSnapshotRefreshAt = Number.NEGATIVE_INFINITY
 
   function start() {
+    if (started) return
+    started = true
     navigationObserver.start()
     documentRef.addEventListener('click', handleClick, true)
     documentRef.addEventListener('keydown', handleKeyDown, true)
@@ -144,23 +154,13 @@ export function createLeetCodePageWatcher(
   }
 
   function stop() {
-    hydrationScheduler.clearScheduledRefreshes()
-    submissionResultWatch.clear()
+    started = false
+    resetPageCapture(null)
     mutationObserver?.disconnect()
     mutationObserver = null
     documentRef.removeEventListener('click', handleClick, true)
     documentRef.removeEventListener('keydown', handleKeyDown, true)
     navigationObserver.stop()
-
-    if (mutationRefreshTimer !== null) {
-      windowRef.clearTimeout(mutationRefreshTimer)
-      mutationRefreshTimer = null
-    }
-
-    if (samePageSnapshotRefreshTimer !== null) {
-      windowRef.clearTimeout(samePageSnapshotRefreshTimer)
-      samePageSnapshotRefreshTimer = null
-    }
   }
 
   function refresh() {
@@ -170,9 +170,15 @@ export function createLeetCodePageWatcher(
   function activateFromCurrentUrl(
     settings: { forceSamePageSnapshotRefresh?: boolean } = {},
   ) {
+    if (!started) return
     const location = parseLeetCodeProblemLocation(getCurrentUrl())
 
     if (!location) {
+      if (activeLocation) {
+        const previousLocation = activeLocation
+        resetPageCapture(null)
+        options.onProblemDeparture?.(previousLocation)
+      }
       return
     }
 
@@ -185,8 +191,20 @@ export function createLeetCodePageWatcher(
     }
 
     const previousLocation = activeLocation
-    activeLocation = location
+    resetPageCapture(location)
     markOverlayStartup('url-ready')
+
+    options.onEvent({
+      type: 'page-changed',
+      location,
+      previousLocation,
+      changedAt: now(),
+    })
+    hydrationScheduler.scheduleHydrationRefreshes(activeToken, location)
+  }
+
+  function resetPageCapture(location: LeetCodeProblemLocation | null) {
+    activeLocation = location
     activeToken += 1
     readySlug = null
     latestProblemMetadataFingerprint = null
@@ -197,13 +215,14 @@ export function createLeetCodePageWatcher(
     hydrationScheduler.clearScheduledRefreshes()
     submissionResultWatch.clear()
 
-    options.onEvent({
-      type: 'page-changed',
-      location,
-      previousLocation,
-      changedAt: now(),
-    })
-    hydrationScheduler.scheduleHydrationRefreshes(activeToken, location)
+    if (mutationRefreshTimer !== null) {
+      windowRef.clearTimeout(mutationRefreshTimer)
+      mutationRefreshTimer = null
+    }
+    if (samePageSnapshotRefreshTimer !== null) {
+      windowRef.clearTimeout(samePageSnapshotRefreshTimer)
+      samePageSnapshotRefreshTimer = null
+    }
   }
 
   async function refreshProblemSnapshot(
@@ -306,11 +325,7 @@ export function createLeetCodePageWatcher(
   function handleLeetCodePageMutation() {
     const location = parseLeetCodeProblemLocation(getCurrentUrl())
 
-    if (!location) {
-      return
-    }
-
-    if (activeLocation?.slug !== location.slug) {
+    if (!location || activeLocation?.slug !== location.slug) {
       activateFromCurrentUrl()
       return
     }
@@ -327,7 +342,10 @@ export function createLeetCodePageWatcher(
     const start = performance.now()
     const location = activeLocation
 
-    if (!location) {
+    if (
+      !location ||
+      parseLeetCodeProblemLocation(getCurrentUrl())?.slug !== location.slug
+    ) {
       return
     }
 
@@ -356,6 +374,7 @@ export function createLeetCodePageWatcher(
       event.shiftKey ||
       event.repeat ||
       event.isComposing ||
+      options.shouldIgnoreSubmitShortcut?.(event) ||
       parseLeetCodeProblemLocation(getCurrentUrl())?.slug !==
         activeLocation.slug
     ) {
@@ -497,7 +516,11 @@ export function createLeetCodePageWatcher(
     token: number,
     location: LeetCodeProblemLocation,
   ) {
-    return activeToken !== token || activeLocation?.slug !== location.slug
+    return (
+      activeToken !== token ||
+      activeLocation?.slug !== location.slug ||
+      parseLeetCodeProblemLocation(getCurrentUrl())?.slug !== location.slug
+    )
   }
 
   function emitWatcherError(

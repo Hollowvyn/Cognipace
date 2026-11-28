@@ -13,6 +13,7 @@ import type {
 import {
   clearAiProviderSecretFromTrustedStorage,
   getAiProviderSecretPresenceFromTrustedStorage,
+  getAiProviderSecretStatusFromTrustedStorage,
   loadAiProviderSecretSnapshotFromTrustedStorage,
   saveAiProviderSecretToTrustedStorage,
 } from './genai-secret-storage'
@@ -64,6 +65,24 @@ export async function loadActiveProviderConfigSnapshot(
     config: { provider: ai.provider, model, apiKey: saved.secret.apiKey },
     identity: JSON.stringify([ai.provider, model, saved.identity]),
   }
+}
+
+/** Safe to persist in a publication receipt. Uses registered redacted metadata. */
+export async function loadActiveProviderArchiveStamp(
+  db: Db,
+): Promise<string | null> {
+  const { aiAssessment: ai } = await getSettings(db)
+  const model = ai.model.trim()
+  if (!ai.enabled || !model) return null
+  const status = await getAiProviderSecretStatusFromTrustedStorage(ai.provider)
+  if (!status.configured || !status.updatedAt || !status.fingerprint)
+    return null
+  return JSON.stringify([
+    ai.provider,
+    model,
+    status.updatedAt,
+    status.fingerprint,
+  ])
 }
 
 export async function isAiAssessmentAvailable(db: Db): Promise<boolean> {

@@ -11,6 +11,7 @@ import { Surface } from '@/components/ui/surface'
 
 import { useProblemLibrary } from '../../api/problems-api'
 import type { SerializedProblem } from '../../api/problems-contracts'
+import type { RenderProblemAction } from '../problem-row/problem-row-actions'
 import { ProblemLibraryHeader } from './problem-library-header'
 import {
   getFilteredOriginalRows,
@@ -25,11 +26,13 @@ function ProblemLibraryScreenContent({
   confirmation,
   newProblemAction,
   renderEditProblemAction,
+  renderViewProblemAction,
   renderSelectedRowsAction,
 }: {
   confirmation: ProblemDataConfirmation
   newProblemAction: ReactNode
   renderEditProblemAction: (problem: SerializedProblem) => ReactNode
+  renderViewProblemAction?: RenderProblemAction | undefined
   renderSelectedRowsAction?: RenderSelectedRowsAction | undefined
 }) {
   const libraryQuery = useProblemLibrary({ surface: 'dashboard' })
@@ -103,6 +106,7 @@ function ProblemLibraryScreenContent({
                 options={library.options}
                 confirmation={confirmation}
                 renderEditProblemAction={renderEditProblemAction}
+                renderViewProblemAction={renderViewProblemAction}
                 renderSelectedRowsAction={renderSelectedRowsAction}
                 table={table}
               />

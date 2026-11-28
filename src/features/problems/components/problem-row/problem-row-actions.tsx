@@ -10,7 +10,8 @@ import { useSetPracticeSuspended } from '@/features/practice'
 
 import { type ProblemDataConfirmation } from './use-problem-data-confirmation'
 
-export type RenderProblemEditAction = (problem: SerializedProblem) => ReactNode
+export type RenderProblemAction = (problem: SerializedProblem) => ReactNode
+export type RenderProblemEditAction = RenderProblemAction
 
 export function ProblemRowActionsBar({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap justify-end gap-2">{children}</div>
@@ -22,6 +23,7 @@ export function ProblemRowPracticeActions({
   afterEditAction,
   onPendingChange,
   renderEditProblemAction,
+  renderViewProblemAction,
   row,
 }: {
   confirmation: ProblemDataConfirmation
@@ -29,6 +31,7 @@ export function ProblemRowPracticeActions({
   afterEditAction?: ReactNode
   onPendingChange?: ((isPending: boolean) => void) | undefined
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   row: ProblemLibraryRow
 }) {
   const controller = confirmation
@@ -63,6 +66,7 @@ export function ProblemRowPracticeActions({
           {error}
         </InlineStatus>
       ) : null}
+      {renderViewProblemAction?.(row.problem)}
       {renderEditProblemAction(row.problem)}
       {afterEditAction}
       <Button

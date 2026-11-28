@@ -2,13 +2,22 @@ import type { ExtensionSurface } from '@/extension/messaging'
 import { isLeetCodeHost, parseLeetCodeProblemLocation } from '@/lib/leetcode'
 
 const methodSurfaceAccess = {
+  'notes.getSubmissionCaptureScope': ['content-script'],
+  'notes.beginSubmissionCapture': ['content-script'],
+  'notes.archiveSubmission': ['content-script'],
+  'notes.retryAssessmentPublication': ['content-script'],
   'notes.getArchiveUsage': ['dashboard'],
   'notes.openEditor': ['dashboard', 'content-script'],
+  'notes.readEditor': ['dashboard', 'content-script'],
   'notes.saveDocument': ['dashboard', 'content-script'],
   'notes.getProblemNotes': ['dashboard', 'content-script'],
+  'notes.listSavedAiNoteSummaries': ['dashboard', 'content-script'],
   'notes.listSubmissions': ['dashboard', 'content-script'],
+  'notes.listSubmissionIdentityConflicts': ['dashboard'],
+  'notes.resolveSubmissionIdentity': ['dashboard'],
   'notes.getSubmission': ['dashboard', 'content-script'],
   'notes.getAssessment': ['dashboard', 'content-script'],
+  'notes.listSubmissionAssessments': ['dashboard'],
   'notes.setSavedAiNote': ['dashboard', 'content-script'],
   'analytics.getSummary': ['dashboard'],
   'cache.invalidate': ['background'],

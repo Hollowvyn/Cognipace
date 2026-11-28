@@ -2,6 +2,7 @@ import type { AiProviderId } from '@/lib/ai/types'
 
 type ActiveOperation = {
   requestId: string
+  requestDigest?: string
   provider?: AiProviderId
   controller: AbortController
   promise: Promise<unknown>
@@ -38,7 +39,10 @@ export function analysisOwner(sender: unknown): string {
   const frameId = isRecord(sender) ? sender.frameId : undefined
   if (!isOwnerId(tabId) || !isOwnerId(frameId))
     throw new Error('Analysis requires a valid sender tab and frame.')
-  return `${tabId}:${frameId}`
+  const documentId = isRecord(sender) ? sender.documentId : undefined
+  return typeof documentId === 'string' && documentId.length > 0
+    ? `${tabId}:${frameId}:${documentId}`
+    : `${tabId}:${frameId}`
 }
 
 /** Callers supply the deadline-bounded background service as work. */
@@ -46,8 +50,16 @@ export function runOwnedAnalysis<T>(
   owner: string,
   requestId: string,
   work: (signal: AbortSignal) => Promise<T>,
+  requestDigest?: string,
 ): Promise<T> {
-  return runOwnedOperation(activeAnalyses, owner, requestId, work)
+  return runOwnedOperation(
+    activeAnalyses,
+    owner,
+    requestId,
+    work,
+    undefined,
+    requestDigest,
+  )
 }
 
 export function cancelOwnedAnalysis(owner: string, requestId: string): boolean {
@@ -65,9 +77,17 @@ function runOwnedOperation<T>(
   requestId: string,
   work: (signal: AbortSignal) => Promise<T>,
   provider?: AiProviderId,
+  requestDigest?: string,
 ): Promise<T> {
   const active = operations.get(owner)
-  if (active?.requestId === requestId) return active.promise as Promise<T>
+  if (active?.requestId === requestId) {
+    if (active.requestDigest !== requestDigest) {
+      return Promise.reject(
+        new Error('Analysis ID reused with different content.'),
+      )
+    }
+    return active.promise as Promise<T>
+  }
   active?.controller.abort()
   const controller = new AbortController()
   const promise = Promise.resolve()
@@ -78,6 +98,7 @@ function runOwnedOperation<T>(
   const operation = {
     requestId,
     ...(provider === undefined ? {} : { provider }),
+    ...(requestDigest === undefined ? {} : { requestDigest }),
     controller,
     promise,
   }
@@ -107,8 +128,16 @@ export function runOwnedImplementation<T>(
   owner: string,
   requestId: string,
   work: (signal: AbortSignal) => Promise<T>,
+  requestDigest?: string,
 ): Promise<T> {
-  return runOwnedOperation(activeImplementations, owner, requestId, work)
+  return runOwnedOperation(
+    activeImplementations,
+    owner,
+    requestId,
+    work,
+    undefined,
+    requestDigest,
+  )
 }
 export function cancelOwnedImplementation(
   owner: string,

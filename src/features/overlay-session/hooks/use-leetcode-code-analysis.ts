@@ -12,22 +12,29 @@ import {
   analyzeLeetCodeSubmissionViaRuntime,
   cancelLeetCodeAnalysisViaRuntime,
   type AnalyzeLeetCodeSubmissionRequest,
+  type AssessmentArchiveSource,
   type CodeAnalysisErrorCode,
   type CodeFeedbackReport,
 } from '@/features/leetcode-review-assistant'
 import { AiDeadlineError, withAiDeadline } from '@/lib/ai/operation'
-import type { LeetCodeCaptureState } from '@/lib/leetcode'
+import type { LeetCodeCaptureState, LeetCodeRemoteClient } from '@/lib/leetcode'
+import {
+  retainArchiveRetry,
+  useLeetCodeAssessmentPublicationRetry,
+  type AiArchiveState,
+  type RetainedArchiveRetry,
+} from './use-leetcode-assessment-publication-retry'
 
 export type CodeAnalysisState =
   | { status: 'disabled' | 'idle' }
   | { status: 'pending'; phase: 'capture' | 'analysis'; requestId: string }
-  | {
+  | ({
       status: 'ready'
       requestId: string
       report: CodeFeedbackReport
       assessment: AnalyzeLeetCodeSubmissionRequest
       host: 'leetcode.com' | 'www.leetcode.com'
-    }
+    } & AiArchiveState)
   | {
       status: 'unavailable'
       message: string
@@ -47,10 +54,13 @@ export type UseLeetCodeCodeAnalysisOptions = {
   capture: LeetCodeCaptureState
   enabled: boolean
   available: boolean
+  readSubmissionForArchive?: LeetCodeRemoteClient['readSubmissionResult']
+  readArchivedSubmission?: (attemptId: string) => AssessmentArchiveSource | null
 }
 export type UseLeetCodeCodeAnalysisResult = {
   state: CodeAnalysisState
   retry: () => void
+  retryArchive: () => void
   reset: () => void
 }
 
@@ -71,6 +81,7 @@ export function buildCodeAnalysisRequest(
   prepared: ReadyContext,
   requestId: string,
   configurationRevision: number,
+  archiveSource?: AssessmentArchiveSource,
 ): AnalyzeLeetCodeSubmissionRequest | null {
   const { location, problem, content, submittedCode, submissionResult } =
     prepared.context
@@ -98,6 +109,7 @@ export function buildCodeAnalysisRequest(
     submissionId: prepared.submissionId,
     problemSlug: location.slug,
     configurationRevision,
+    ...(archiveSource ? { archiveSource } : {}),
     problem: {
       slug: location.slug,
       title: problem.title,
@@ -172,6 +184,7 @@ export function useLeetCodeCodeAnalysis(
     state: CodeAnalysisState
     visibilityKey: string
     resetAttemptKey: string | null
+    archiveRetry?: RetainedArchiveRetry | null | undefined
   }>({ scope: null, state: idle, visibilityKey, resetAttemptKey: null })
   if (stored.visibilityKey !== visibilityKey) {
     const preserve = enabled && available && stored.scope === scope
@@ -181,6 +194,7 @@ export function useLeetCodeCodeAnalysis(
       visibilityKey,
       resetAttemptKey:
         stored.resetAttemptKey === attemptKey ? stored.resetAttemptKey : null,
+      archiveRetry: preserve ? stored.archiveRetry : null,
     })
   }
   const [handledAttempts, setHandledAttempts] = useState<ReadonlySet<string>>(
@@ -289,22 +303,33 @@ export function useLeetCodeCodeAnalysis(
         latest.current.scope === operation.scope &&
         latest.current.options.enabled &&
         latest.current.options.available
-      const publish = (state: CodeAnalysisState) => {
+      const publish = (
+        state: CodeAnalysisState,
+        archiveRetry: RetainedArchiveRetry | null = null,
+      ) => {
         if (isCurrent())
           setStored({
             scope: operation.scope,
             state,
             visibilityKey: operationVisibilityKey,
             resetAttemptKey: null,
+            archiveRetry,
           })
       }
 
       void withAiDeadline(
         { timeoutMs: 80_000, signal: operation.controller.signal },
         async (signal) => {
+          const remote = createLeetCodeCaptureRemoteClient()
           const prepared = await prepareLeetCodeAnalysisContext(
             selectedCapture,
-            createLeetCodeCaptureRemoteClient(),
+            snapshot.options.readSubmissionForArchive
+              ? {
+                  ...remote,
+                  readSubmissionResult:
+                    snapshot.options.readSubmissionForArchive,
+                }
+              : remote,
             signal,
             refresh,
           )
@@ -327,6 +352,8 @@ export function useLeetCodeCodeAnalysis(
             prepared,
             operation.requestId,
             operation.revision,
+            snapshot.options.readArchivedSubmission?.(prepared.attemptId) ??
+              undefined,
           )
           if (!request) {
             publish({
@@ -361,15 +388,23 @@ export function useLeetCodeCodeAnalysis(
               showSettings: false,
             })
           } else if (response.status === 'ready') {
-            publish({
-              status: 'ready',
-              requestId: response.requestId,
-              report: response.report,
-              assessment: request,
-              host: hintProblemSchema.shape.host.parse(
-                prepared.context.location.host,
-              ),
-            })
+            publish(
+              {
+                status: 'ready',
+                requestId: response.requestId,
+                report: response.report,
+                assessment: request,
+                host: hintProblemSchema.shape.host.parse(
+                  prepared.context.location.host,
+                ),
+                ...(response.archive ? { archive: response.archive } : {}),
+              },
+              retainArchiveRetry(request.problemSlug, response.archive, {
+                kind: 'assessment',
+                report: response.report,
+                providerMetadata: response.providerMetadata,
+              }),
+            )
           } else if (response.status === 'unavailable') {
             publish({
               status: 'unavailable',
@@ -492,5 +527,19 @@ export function useLeetCodeCodeAnalysis(
                     showSettings: false,
                   }
                 : idle
-  return { state, retry, reset }
+  const { publicationView, retryArchive } =
+    useLeetCodeAssessmentPublicationRetry(
+      state.status === 'ready' ? (stored.archiveRetry ?? null) : null,
+      revision,
+      readRevision,
+    )
+  return {
+    state:
+      state.status === 'ready' && publicationView
+        ? { ...state, ...publicationView }
+        : state,
+    retry,
+    retryArchive,
+    reset,
+  }
 }

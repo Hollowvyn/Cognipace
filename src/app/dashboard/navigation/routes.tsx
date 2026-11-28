@@ -4,7 +4,10 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  defaultParseSearch,
+  defaultStringifySearch,
   type RouterHistory,
+  type SearchSchemaInput,
 } from '@tanstack/react-router'
 
 import { DashboardShell } from '../dashboard-shell'
@@ -12,6 +15,7 @@ import {
   dashboardHiddenRouteMeta,
   dashboardModalRouteMeta,
   dashboardPaths,
+  dashboardProblemDetailsStaticData,
   dashboardRouteMeta,
 } from './route-manifest'
 import { AnalyticsPage } from '../screens/analytics-page'
@@ -19,6 +23,14 @@ import { parseAnalyticsHistorySelection } from '@/features/analytics/domain/anal
 import { DevSmokePage } from '../screens/dev-smoke-page'
 import { LibraryPage } from '../screens/library-page'
 import { OverviewPage } from '../screens/overview-page'
+import {
+  NewSlugProblemDetailsPage,
+  ProblemDetailsPage,
+} from '../screens/problem-details-page'
+import {
+  dashboardProblemViewSchema,
+  dashboardSubmissionIdSchema,
+} from '@/platform/chrome/extension-pages'
 import {
   EditProblemFromTracksModalPage,
   EditProblemModalPage,
@@ -111,6 +123,38 @@ const problemEditRoute = createRoute({
   staticData: dashboardModalRouteMeta.problemEdit.staticData,
 })
 
+function validateProblemDetailsSearch(
+  search: SearchSchemaInput & {
+    view?: 'notes' | 'history'
+    submissionId?: string | undefined
+  },
+) {
+  const view = dashboardProblemViewSchema.safeParse(search.view)
+  const submissionId = dashboardSubmissionIdSchema.safeParse(
+    search.submissionId,
+  )
+  return {
+    view: view.success ? view.data : ('notes' as const),
+    submissionId: submissionId.success ? submissionId.data : undefined,
+  }
+}
+
+const problemDetailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: dashboardPaths.problemDetails,
+  component: ProblemDetailsPage,
+  validateSearch: validateProblemDetailsSearch,
+  staticData: dashboardProblemDetailsStaticData,
+})
+
+const problemDetailsNewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: dashboardPaths.problemDetailsNew,
+  component: NewSlugProblemDetailsPage,
+  validateSearch: validateProblemDetailsSearch,
+  staticData: dashboardProblemDetailsStaticData,
+})
+
 const analyticsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/analytics',
@@ -151,6 +195,8 @@ const routeTree = rootRoute.addChildren([
     libraryTrackNewRoute,
     problemEditRoute,
   ]),
+  problemDetailsRoute,
+  problemDetailsNewRoute,
   analyticsRoute,
   settingsRoute,
   devSmokeRoute,
@@ -160,12 +206,29 @@ interface CreateDashboardRouterOptions {
   history?: RouterHistory
 }
 
+function parseDashboardSearch(raw: string): Record<string, unknown> {
+  const parsed: Record<string, unknown> = defaultParseSearch(raw)
+  // Archive IDs are opaque strings even when they look like JSON values.
+  const submissionId = new URLSearchParams(raw).get('submissionId')
+  return submissionId === null ? parsed : { ...parsed, submissionId }
+}
+
+function stringifyDashboardSearch(search: Record<string, unknown>) {
+  const { submissionId, ...rest } = search
+  const formatted = defaultStringifySearch(rest)
+  if (typeof submissionId !== 'string') return formatted
+  const selection = new URLSearchParams({ submissionId }).toString()
+  return formatted ? `${formatted}&${selection}` : `?${selection}`
+}
+
 export function createDashboardRouter(
   options: CreateDashboardRouterOptions = {},
 ) {
   return createRouter({
     history: options.history ?? createHashHistory(),
     routeTree,
+    parseSearch: parseDashboardSearch,
+    stringifySearch: stringifyDashboardSearch,
   })
 }
 

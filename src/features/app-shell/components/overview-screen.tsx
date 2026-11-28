@@ -15,15 +15,18 @@ import {
   OverviewMetrics,
   OverviewPrimaryPanel,
   OverviewQueuePreview,
+  type RenderOverviewProblemAction,
 } from './overview/overview-panels'
 
 export interface OverviewScreenProps {
   libraryAction: ReactNode
+  renderViewProblemAction?: RenderOverviewProblemAction | undefined
   tracksAction: ReactNode
 }
 
 export function OverviewScreen({
   libraryAction,
+  renderViewProblemAction,
   tracksAction,
 }: OverviewScreenProps) {
   const overviewQuery = useDashboardAppShellData()
@@ -99,13 +102,18 @@ export function OverviewScreen({
           }
         }}
         primary={overview.primary}
+        renderViewProblemAction={renderViewProblemAction}
       />
       <OverviewMetrics metrics={overview.metrics} />
       <OverviewActiveTrackPanel
         activeTrack={overview.activeTrack}
+        renderViewProblemAction={renderViewProblemAction}
         tracksAction={tracksAction}
       />
-      <OverviewQueuePreview items={overview.queuePreview} />
+      <OverviewQueuePreview
+        items={overview.queuePreview}
+        renderViewProblemAction={renderViewProblemAction}
+      />
     </OverviewFrame>
   )
 }

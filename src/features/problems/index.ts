@@ -17,6 +17,7 @@ export {
 export {
   ProblemRowActionsBar,
   ProblemRowPracticeActions,
+  type RenderProblemAction,
   type RenderProblemEditAction,
 } from './components/problem-row/problem-row-actions'
 export { ProblemRowDetails } from './components/problem-row/problem-row-details'

@@ -7,6 +7,7 @@ import {
   DashboardPageHeader,
 } from '@/app/dashboard/layout/dashboard-page'
 import { useDashboardChrome } from '@/app/dashboard/dashboard-shell'
+import { ProblemDetailsLink } from '@/app/dashboard/components/problem-details-link'
 import { Button } from '@/components/ui/button'
 import { ProblemLibraryScreen } from '@/features/problems'
 import { createLibrarySelectionTrackDraft } from '@/features/tracks'
@@ -47,6 +48,12 @@ export function LibraryPage() {
                 Edit
               </Link>
             </Button>
+          )}
+          renderViewProblemAction={(problem) => (
+            <ProblemDetailsLink
+              problemSlug={problem.slug}
+              title={problem.title}
+            />
           )}
           renderSelectedRowsAction={(selectedRows, { disabled }) => (
             <Button

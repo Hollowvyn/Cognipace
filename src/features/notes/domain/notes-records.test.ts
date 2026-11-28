@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { makeNotesArchive } from '../testing/notes-fixtures'
 import {
   noteDocumentSchema,
   notesScopeSchema,
@@ -156,5 +157,20 @@ describe('versioned note contracts', () => {
       expect(
         notesArchiveSchema.safeParse({ ...archive, ...patch }).success,
       ).toBe(false)
+  })
+
+  it('snapshots code metadata without structured-cloning immutable code text', async () => {
+    const archive = await makeNotesArchive()
+    const code = archive.payloads[0]!
+    const raw = code.body
+    const clone = vi.spyOn(globalThis, 'structuredClone')
+    try {
+      const parsed = notesArchiveSchema.parse(archive)
+      expect(clone.mock.calls.map(([value]) => value)).not.toContain(code)
+      code.id = 'mutated'
+      expect(parsed.payloads[0]).toMatchObject({ id: 'code-1', body: raw })
+    } finally {
+      clone.mockRestore()
+    }
   })
 })

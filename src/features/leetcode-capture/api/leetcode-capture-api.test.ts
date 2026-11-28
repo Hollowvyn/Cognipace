@@ -51,4 +51,39 @@ describe('LeetCode capture remote adapter', () => {
       auth: { csrfToken: null },
     })
   })
+
+  it('carries a capture lease and returns archive status independently of the poll data', async () => {
+    const response = {
+      result: null,
+      debugEvents: [],
+      archive: { status: 'unsaved' as const },
+    }
+    vi.mocked(sendMessage).mockResolvedValue(response)
+    const client = createLeetCodeCaptureRemoteClient({
+      getAuth: () => ({ csrfToken: null }),
+    })
+    const request = {
+      location,
+      attemptId: 'attempt-fixed',
+      captureLeaseId: '019aaa00-0000-7000-8000-000000000001',
+      click: { location, clickedAt: 5000, buttonText: 'Submit' },
+      submittedCodeSnapshot: {
+        code: null,
+        language: 'Python3',
+        source: 'monaco' as const,
+        completeness: 'missing' as const,
+        capturedAt: 5000,
+        codeUnavailableReason: 'oversized' as const,
+      },
+    }
+
+    expect(await client.readSubmissionResult(request)).toEqual(response)
+    expect(sendMessage).toHaveBeenCalledWith(
+      'leetcode.readSubmissionResult',
+      expect.objectContaining({
+        captureLeaseId: request.captureLeaseId,
+        submittedCodeSnapshot: request.submittedCodeSnapshot,
+      }),
+    )
+  })
 })

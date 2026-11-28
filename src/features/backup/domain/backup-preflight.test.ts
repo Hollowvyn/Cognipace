@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { backupFileSchema } from '../api/backup-contracts'
 import { assertArchiveReferences } from '@/features/notes/domain/archive-validation'
 import { expect, it } from 'vitest'
@@ -39,7 +40,9 @@ it('preserves original digest-bound report bytes and detaches input before await
   backup.notesArchive.payloads[0]!.body = 'changed'
   const prepared = await pending
   expect(prepared.notesArchive).toEqual(before.notesArchive)
-  expect(prepared.inputDigest).toMatch(/^[a-f0-9]{64}$/)
+  expect(prepared.inputDigest).toBe(
+    createHash('sha256').update(JSON.stringify(before)).digest('hex'),
+  )
 })
 
 it('preserves reordered and trim-sensitive report serialization through current file shape parsing', async () => {

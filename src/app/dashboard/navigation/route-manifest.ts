@@ -1,3 +1,8 @@
+import {
+  dashboardNewProblemDetailsPath,
+  dashboardProblemDetailsPath,
+} from '@/platform/chrome/extension-pages'
+
 export type DashboardSection =
   | 'overview'
   | 'tracks'
@@ -37,7 +42,15 @@ export const dashboardPaths = {
   libraryTrackNew: '/library/tracks/new',
   problemNew: '/library/problems/new',
   problemEdit: '/library/problems/$problemSlug/edit',
+  problemDetails: dashboardProblemDetailsPath,
+  problemDetailsNew: dashboardNewProblemDetailsPath,
 } as const satisfies Record<string, string>
+
+export const dashboardProblemDetailsStaticData = {
+  presentation: 'page',
+  section: 'library',
+  title: 'Problem details',
+} as const satisfies DashboardRouteStaticData
 
 export type DashboardTopLevelPath =
   | typeof dashboardPaths.overview

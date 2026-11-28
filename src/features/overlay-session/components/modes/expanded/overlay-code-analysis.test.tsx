@@ -80,6 +80,34 @@ function clipboard(result: Promise<void>) {
 }
 
 describe('OverlayCodeAnalysis', () => {
+  it('saves a retained assessment without requesting generation or switching until View in Notes', async () => {
+    const user = userEvent.setup()
+    const generate = vi.fn()
+    const onSave = vi.fn()
+    const onView = vi.fn()
+    const input = {
+      state: ready(),
+      implementationState: { status: 'idle' } as const,
+      onRetry: vi.fn(),
+      onSettings: vi.fn(),
+      onGenerateImplementation: generate,
+    }
+    const renderView = (saved: boolean) => (
+      <OverlayCodeAnalysis
+        {...input}
+        notesActions={{ saved, canSave: true, saving: false, onSave, onView }}
+      />
+    )
+    const screenView = render(renderView(false))
+    await user.click(screen.getByRole('button', { name: 'Save to notes' }))
+    expect(onSave).toHaveBeenCalledOnce()
+    expect(onView).not.toHaveBeenCalled()
+    screenView.rerender(renderView(true))
+    expect(screen.getByText('Saved to notes')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'View in Notes' }))
+    expect(onView).toHaveBeenCalledOnce()
+    expect(generate).not.toHaveBeenCalled()
+  })
   it('shows the factual summary, score chips, and four independent closed native disclosures', async () => {
     const user = userEvent.setup()
     const report = makeValidAnalysis()

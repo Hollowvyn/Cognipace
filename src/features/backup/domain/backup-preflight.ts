@@ -9,6 +9,7 @@ import { buildTopicGraph } from '@/features/problems/domain/topic-graph'
 import { reconcileTopicRows } from '@/features/problems/domain/topic-reconciliation'
 import { buildTopicLookup } from '@/features/problems/domain/topic-taxonomy'
 import { parseFsrsCardSnapshot } from '@/lib/fsrs'
+import { digestJsonSha256 } from '@/lib/json-sha256'
 import {
   seedTopics,
   seedTopicAliases,
@@ -40,11 +41,7 @@ export async function prepareFullBackupRestore(
   options: { currentArchiveHasData?: boolean } = {},
 ): Promise<PreparedBackupRestore> {
   const snapshot = structuredClone(input)
-  const bytes = new TextEncoder().encode(JSON.stringify(snapshot))
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  const inputDigest = Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
+  const inputDigest = digestJsonSha256(snapshot)
   const backup = parseBackupFileForCurrentApp(snapshot)
   const data = prepareCurrentBackupData(backup.data, backup.exportedAt)
   await assertArchiveReferences(

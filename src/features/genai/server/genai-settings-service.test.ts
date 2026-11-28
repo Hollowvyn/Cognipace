@@ -11,6 +11,7 @@ import {
   getAiProviderSecretPresence,
   getAiHintConnectionStatus,
   isAiAssessmentAvailable,
+  loadActiveProviderArchiveStamp,
   loadActiveProviderConfig,
   loadActiveProviderConfigSnapshot,
   readAiHintConnectionSnapshot,
@@ -30,6 +31,23 @@ async function configuredDb() {
   await setAiProviderSecret('openai', { apiKey: 'fake-private-key' })
   return db
 }
+
+describe('loadActiveProviderArchiveStamp', () => {
+  it('compares persisted effective configuration without serializing the credential', async () => {
+    const db = await configuredDb()
+    const first = await loadActiveProviderArchiveStamp(db)
+    expect(first).toEqual(expect.any(String))
+    expect(first).not.toContain('fake-private-key')
+    expect(first).not.toBe(
+      (await loadActiveProviderConfigSnapshot(db))?.identity,
+    )
+    expect(await loadActiveProviderArchiveStamp(db)).toBe(first)
+    await setAiProviderSecret('openai', { apiKey: 'rotated-private-key' })
+    expect(await loadActiveProviderArchiveStamp(db)).not.toBe(first)
+    await updateSettings(db, { aiAssessment: { enabled: false } })
+    expect(await loadActiveProviderArchiveStamp(db)).toBeNull()
+  })
+})
 
 function pauseNextSecretLoad() {
   let entered = () => {}

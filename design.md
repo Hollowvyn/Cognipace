@@ -213,9 +213,16 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   Left/Right wrapping and Home/End selection with paired tab panels and one tab
   stop in the tab list; hidden panels must exclude their controls from focus.
   Current-status cues are passive and do not navigate or start work.
-- Retain each panel's scroll position and open native AI disclosures across
-  ordinary tab switches. Keep Notes as a reserved future placeholder without
-  suggesting an editor or saved notes.
+- Retain panel scroll positions and open AI disclosures across ordinary tab
+  switches. Lead Notes with one editable Markdown document and its save state.
+  Offer Write and Preview, compact formatting, and optional removable prompts.
+  Put collapsed saved AI disclosures and recent submissions below the editor.
+  Keep the editor and report content usable at short and narrow viewports.
+  Provide links to Library problem details and submission history. Use the
+  same editor in the full Library page. Keep the chronological history usable
+  before loading any code or AI content. Keep the selected attempt's code
+  and reflection separate from its assessment disclosures. On narrow layouts, let the list and selected attempt
+  stack without creating page-level horizontal scroll.
 - Keep Solve's Help shelf as one compact YouTube and Lightbulb AI action row.
   Show no empty hint card while idle. AI hints start only on explicit activation,
   show a busy state, then show the first code-aware hint when ready.

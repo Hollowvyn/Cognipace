@@ -21,6 +21,7 @@ import {
   ProblemRowActionsBar,
   ProblemRowDetails,
   ProblemRowPracticeActions,
+  type RenderProblemAction,
   ProblemStatusBadge,
   type RenderProblemEditAction,
 } from '@/features/problems'
@@ -33,10 +34,12 @@ import { TrackProblemRemoveAction } from './track-problem-remove-action'
 export function TrackProblemTable({
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   rows,
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   rows: readonly TrackProblemRow[]
 }) {
   const [expanded, setExpanded] = useState<ExpandedState>({})
@@ -124,6 +127,7 @@ export function TrackProblemTable({
                 key={row.id}
                 confirmation={confirmation}
                 renderEditProblemAction={renderEditProblemAction}
+                renderViewProblemAction={renderViewProblemAction}
                 row={row}
               />
             ))}
@@ -138,10 +142,12 @@ export function TrackProblemTable({
 function TrackProblemTableRow({
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   row,
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   row: Row<TrackProblemRow>
 }) {
   const [isRemoving, setIsRemoving] = useState(false)
@@ -213,6 +219,7 @@ function TrackProblemTableRow({
                     onPendingChange={setIsPracticePending}
                     confirmation={confirmation}
                     renderEditProblemAction={renderEditProblemAction}
+                    renderViewProblemAction={renderViewProblemAction}
                     row={row.original}
                   />
                 </ProblemRowActionsBar>

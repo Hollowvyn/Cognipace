@@ -21,12 +21,41 @@ import {
   saveNoteCommandSchema,
   submissionRecordSchema,
   type NoteDocument,
+  type AssessmentRecord,
   type NoteTarget,
   type NotesScope,
   type SaveNoteCommand,
   type SaveNoteResult,
   type SubmissionRecord,
 } from '../domain/notes-records'
+import { verifyArchivePayload } from '../domain/archive-payload-integrity'
+import {
+  mergeSubmissionOutcome,
+  nextSubmissionCodeUnavailableReason,
+  preferCompleteSnapshot,
+  prepareSubmissionCode,
+  submissionUpsertSchema,
+  type SubmissionUpsert,
+  type SubmissionUpsertResult,
+} from '../domain/submission-enrichment'
+import {
+  externalSubmissionKey,
+  observedAttemptKey,
+} from '../domain/submission-identity'
+import {
+  attemptAliasRowSchema,
+  putArchivedSubmission,
+  putSubmissionAttemptAlias,
+  submissionAliasProgressSchema,
+  submissionAliasesVersion,
+} from './notes-repository-submission-index'
+import { createNotesAssessmentRepository } from './notes-assessment-repository'
+import { createNotesSubmissionIdentityResolution } from './notes-submission-identity-resolution'
+import {
+  readActiveSubmissionScope,
+  resolveActiveSubmissionId,
+  resolveStoredSubmissionId,
+} from './notes-submission-redirects'
 
 const receiptSchema = z.strictObject({
   status: z.literal('saved'),
@@ -41,10 +70,27 @@ const pendingInvalidationSchema = z.strictObject({
   problemSlug: problemSlugSchema,
   tags: z.union([
     z.tuple([z.literal('notes'), z.literal('sync')]),
+    z.tuple([z.literal('notes'), z.literal('submissions')]),
     z.tuple([z.literal('notes'), z.literal('submissions'), z.literal('sync')]),
   ]),
 })
 export type NotesInvalidation = z.infer<typeof pendingInvalidationSchema>
+const savedAiNoteRowsSchema = z.array(savedAiNoteRecordSchema.strip())
+
+function orderSavedAiNotes(value: unknown) {
+  return savedAiNoteRowsSchema
+    .parse(value)
+    .map((note) => ({ note, instant: utcIsoSortKey(note.savedAt) }))
+    .sort((left, right) => {
+      if (left.instant !== right.instant)
+        return left.instant > right.instant ? -1 : 1
+      const leftId = left.note.assessmentId
+      const rightId = right.note.assessmentId
+      if (leftId === rightId) return 0
+      return leftId < rightId ? -1 : 1
+    })
+    .map(({ note }) => note)
+}
 
 export type SubmissionMetadata = Omit<
   SubmissionRecord,
@@ -100,6 +146,120 @@ function submission(value: unknown): SubmissionRecord | null {
   // Storage index fields are infrastructure, outside the archive schema.
   return submissionRecordSchema.strip().parse(value)
 }
+function ensureSubmissionAliases(
+  records: IDBObjectStore,
+  store: IDBObjectStore,
+  generation: string,
+  ready: () => void,
+  fail: (error: unknown) => void,
+) {
+  const markerKey = ['archive-generation', generation]
+  onRead(records.get(markerKey), fail, (value) => {
+    const marker = submissionAliasProgressSchema.parse(value)
+    if (marker.submissionAliasesVersion === submissionAliasesVersion) {
+      ready()
+      return
+    }
+    // Existing Phase 1 restores may have records with no native attempt index.
+    // Rebuild once for the generation, including records from other problems
+    // because attempt IDs are globally unique within the archive.
+    const cursorRequest = store.openCursor(
+      IDBKeyRange.bound([generation], [generation, []]),
+    )
+    const index = store.index('byAttemptAlias')
+    onRead(cursorRequest, fail, (value) => {
+      const cursor = value as IDBCursorWithValue | null
+      if (!cursor) {
+        records.put({ ...marker, submissionAliasesVersion }, markerKey)
+        ready()
+        return
+      }
+      if (attemptAliasRowSchema.safeParse(cursor.value).success) {
+        cursor.continue()
+        return
+      }
+      const row = submission(cursor.value)!
+      let remaining = row.observedAttemptIds.length
+      if (remaining === 0) {
+        cursor.continue()
+        return
+      }
+      if (new Set(row.observedAttemptIds).size !== remaining)
+        throw new Error('Duplicate observed submission identity.')
+      for (const attemptId of row.observedAttemptIds) {
+        onRead(index.get([generation, attemptId]), fail, (value) => {
+          if (value === undefined)
+            putSubmissionAttemptAlias(store, generation, row, attemptId)
+          else {
+            const alias = attemptAliasRowSchema.parse(value)
+            if (
+              alias.submissionId !== row.id ||
+              (alias.problemSlug !== undefined &&
+                alias.problemSlug !== row.problemSlug)
+            )
+              throw new Error('Conflicting observed submission identity.')
+          }
+          if (--remaining === 0) cursor.continue()
+        })
+      }
+    })
+  })
+}
+
+function findCapturedSubmission(
+  store: IDBObjectStore,
+  generation: string,
+  input: SubmissionUpsert,
+  found: (row: SubmissionRecord | null, hasAttemptAlias: boolean) => void,
+  conflict: (ids: {
+    provisionalSubmissionId: string
+    canonicalSubmissionId: string
+  }) => void,
+  fail: (error: unknown) => void,
+) {
+  const attemptId = observedAttemptKey(input.attemptId)
+  onRead(
+    store.index('byAttemptAlias').get([generation, attemptId]),
+    fail,
+    (value) => {
+      const alias =
+        value === undefined ? null : attemptAliasRowSchema.parse(value)
+      const check = (external: SubmissionRecord | null) => {
+        if (!alias) {
+          found(external, false)
+          return
+        }
+        if (external && external.id !== alias.submissionId) {
+          conflict({
+            provisionalSubmissionId: alias.submissionId,
+            canonicalSubmissionId: external.id,
+          })
+          return
+        }
+        onRead(store.get([generation, alias.submissionId]), fail, (value) => {
+          const row = submission(value)
+          if (
+            !row?.observedAttemptIds.includes(attemptId) ||
+            (alias.problemSlug !== undefined &&
+              alias.problemSlug !== row.problemSlug)
+          )
+            throw new Error('Invalid observed submission identity.')
+          found(row, true)
+        })
+      }
+      if (input.externalSubmissionId === null) check(null)
+      else {
+        const key = [
+          generation,
+          ...externalSubmissionKey(input.host, input.externalSubmissionId),
+        ]
+        onRead(store.index('byExternalSubmission').get(key), fail, (value) =>
+          check(submission(value)),
+        )
+      }
+    },
+  )
+}
 async function digest(command: SaveNoteCommand | SavedAiCommand) {
   const bytes = new TextEncoder().encode(JSON.stringify(command))
   return Array.from(
@@ -112,9 +272,10 @@ export function createNotesRepository(
   local: LocalIdbStore,
   now: () => Date = () => new Date(),
 ) {
+  const identity = createNotesSubmissionIdentityResolution(local, now)
   const outboxKey = (
     scope: NotesScope,
-    kind: 'document' | 'saved-ai',
+    kind: 'document' | 'saved-ai' | 'submission',
     commandId: string,
   ): IDBValidKey => [
     'notes-outbox',
@@ -124,6 +285,12 @@ export function createNotesRepository(
     commandId,
   ]
   const repository = {
+    ...createNotesAssessmentRepository(local, now),
+    listSubmissionIdentityConflicts: (problemSlug: string) =>
+      identity.listSubmissionIdentityConflicts(problemSlug),
+    resolveSubmissionIdentity: (
+      command: Parameters<typeof identity.resolveSubmissionIdentity>[0],
+    ) => identity.resolveSubmissionIdentity(command),
     async listPendingInvalidations(): Promise<
       Array<NotesInvalidation & { key: IDBValidKey }>
     > {
@@ -198,9 +365,7 @@ export function createNotesRepository(
                       document: note?.document ?? emptyDocument(),
                       scope,
                       collectionRevision: note?.savedAiCollectionRevision ?? 0,
-                      savedAiNotes: z
-                        .array(savedAiNoteRecordSchema.strip())
-                        .parse(value),
+                      savedAiNotes: orderSavedAiNotes(value),
                     })
                   },
                 )
@@ -210,11 +375,15 @@ export function createNotesRepository(
         },
       )
     },
-    readAssessment(problemSlug: string, assessmentId: string) {
+    async readAssessment(problemSlug: string, assessmentId: string) {
       problemSlugSchema.parse(problemSlug)
       assessmentRecordSchema.shape.id.parse(assessmentId)
-      return local.transact<
-        import('../api/notes-contracts').NotesResult<'notes.getAssessment'>,
+      const selected = await local.transact<
+        {
+          assessment: AssessmentRecord
+          feedback: unknown
+          implementation: unknown
+        } | null,
         'records' | 'analysisReports' | 'payloads'
       >(
         ['records', 'analysisReports', 'payloads'],
@@ -231,38 +400,26 @@ export function createNotesRepository(
                   return
                 }
                 const assessment = assessmentRecordSchema.strip().parse(value)
-                if (assessment.problemSlug !== problemSlug) {
+                if (
+                  assessment.id !== assessmentId ||
+                  assessment.problemSlug !== problemSlug
+                ) {
                   done(null)
                   return
                 }
                 onRead(
                   s.payloads.get(assessment.feedbackPayloadId),
                   fail,
-                  (value) => {
-                    const feedback = notesPayloadSchema.parse(value)
-                    if (feedback.kind !== 'feedback-v1')
-                      throw new Error('Invalid feedback payload.')
+                  (feedback) => {
                     if (!assessment.implementationPayloadId) {
-                      done({
-                        assessment,
-                        feedback: feedback.body,
-                        implementation: null,
-                      })
+                      done({ assessment, feedback, implementation: null })
                       return
                     }
                     onRead(
                       s.payloads.get(assessment.implementationPayloadId),
                       fail,
-                      (value) => {
-                        const implementation = notesPayloadSchema.parse(value)
-                        if (implementation.kind !== 'implementation-v1')
-                          throw new Error('Invalid implementation payload.')
-                        done({
-                          assessment,
-                          feedback: feedback.body,
-                          implementation: implementation.body,
-                        })
-                      },
+                      (implementation) =>
+                        done({ assessment, feedback, implementation }),
                     )
                   },
                 )
@@ -271,39 +428,88 @@ export function createNotesRepository(
           })
         },
       )
+      if (!selected) return null
+      const { assessment } = selected
+      const [feedback, implementation] = await Promise.all([
+        verifyArchivePayload(
+          selected.feedback,
+          assessment.feedbackPayloadId,
+          'feedback-v1',
+        ),
+        assessment.implementationPayloadId
+          ? verifyArchivePayload(
+              selected.implementation,
+              assessment.implementationPayloadId,
+              'implementation-v1',
+            )
+          : null,
+      ])
+      return {
+        assessment,
+        feedback: feedback.body,
+        implementation: implementation?.body ?? null,
+      }
     },
-    readSubmissionEntry(problemSlug: string, submissionId: string) {
+    async readSubmissionEntry(problemSlug: string, submissionId: string) {
       problemSlugSchema.parse(problemSlug)
       submissionRecordSchema.shape.id.parse(submissionId)
-      return local.transact<
-        import('../api/notes-contracts').NotesResult<'notes.getSubmission'>,
-        'records' | 'submissions' | 'payloads'
-      >(['records', 'submissions', 'payloads'], 'readonly', (s, done, fail) => {
-        onHead(s.records, fail, (value) => {
-          const h = requireHead(value)
-          onRead(
-            s.submissions.get([h.archiveGeneration, submissionId]),
-            fail,
-            (value) => {
-              const row = submission(value)
-              if (!row || row.problemSlug !== problemSlug) {
-                done(null)
-                return
-              }
-              if (!row.codePayloadId) {
-                done({ submission: row, code: null })
-                return
-              }
-              onRead(s.payloads.get(row.codePayloadId), fail, (value) => {
-                const payload = notesPayloadSchema.parse(value)
-                if (payload.kind !== 'submitted-code')
-                  throw new Error('Invalid submitted code payload.')
-                done({ submission: row, code: payload.body })
-              })
-            },
+      const selected = await local.transact<
+        { submission: SubmissionRecord; rawCode: unknown } | null,
+        'records' | 'problemScopes' | 'submissions' | 'payloads'
+      >(
+        ['records', 'problemScopes', 'submissions', 'payloads'],
+        'readonly',
+        (s, done, fail) => {
+          onHead(s.records, fail, (value) => {
+            const h = requireHead(value)
+            resolveActiveSubmissionId(
+              s,
+              h,
+              problemSlug,
+              submissionId,
+              (id) => {
+                onRead(
+                  s.submissions.get([h.archiveGeneration, id]),
+                  fail,
+                  (value) => {
+                    const row = submission(value)
+                    if (
+                      !row ||
+                      row.id !== id ||
+                      row.problemSlug !== problemSlug
+                    ) {
+                      done(null)
+                      return
+                    }
+                    if (!row.codePayloadId) {
+                      done({ submission: row, rawCode: null })
+                      return
+                    }
+                    onRead(
+                      s.payloads.get(row.codePayloadId),
+                      fail,
+                      (rawCode) => {
+                        done({ submission: row, rawCode })
+                      },
+                    )
+                  },
+                )
+              },
+              fail,
+            )
+          })
+        },
+      )
+      if (!selected) return null
+      const { submission: row, rawCode } = selected
+      const payload = row.codePayloadId
+        ? await verifyArchivePayload(
+            rawCode,
+            row.codePayloadId,
+            'submitted-code',
           )
-        })
-      })
+        : null
+      return { submission: row, code: payload?.body ?? null }
     },
     async setSavedAiNote(input: SavedAiCommand): Promise<SavedAiResult> {
       const command = savedAiCommandSchema.parse(input)
@@ -511,32 +717,50 @@ export function createNotesRepository(
       problemSlugSchema.parse(problemSlug)
       target = noteTargetSchema.parse(target)
       return local.transact(
-        ['records', 'problemNotes', 'submissions'],
+        ['records', 'problemScopes', 'problemNotes', 'submissions'],
         'readonly',
         (s, done, fail) => {
           onHead(s.records, fail, (value) => {
             const head = requireHead(value)
-            const request =
-              target.kind === 'problem'
-                ? s.problemNotes.get([head.archiveGeneration, problemSlug])
-                : s.submissions.get([
-                    head.archiveGeneration,
-                    target.submissionId,
-                  ])
-            onRead(request, fail, (value) => {
-              if (target.kind === 'problem')
-                done(
-                  value === undefined
-                    ? emptyDocument()
-                    : problemNoteRecordSchema.parse(value).document,
-                )
-              else {
-                const row = submission(value)
-                if (!row || row.problemSlug !== problemSlug)
-                  throw new Error('Submission does not belong to this problem.')
-                done(row.reflection)
-              }
-            })
+            if (target.kind === 'problem') {
+              onRead(
+                s.problemNotes.get([head.archiveGeneration, problemSlug]),
+                fail,
+                (value) => {
+                  done(
+                    value === undefined
+                      ? emptyDocument()
+                      : problemNoteRecordSchema.parse(value).document,
+                  )
+                },
+              )
+            } else {
+              resolveActiveSubmissionId(
+                s,
+                head,
+                problemSlug,
+                target.submissionId,
+                (id) => {
+                  onRead(
+                    s.submissions.get([head.archiveGeneration, id]),
+                    fail,
+                    (value) => {
+                      const row = submission(value)
+                      if (
+                        !row ||
+                        row.id !== id ||
+                        row.problemSlug !== problemSlug
+                      )
+                        throw new Error(
+                          'Submission does not belong to this problem.',
+                        )
+                      done(row.reflection)
+                    },
+                  )
+                },
+                fail,
+              )
+            }
           })
         },
       )
@@ -545,11 +769,51 @@ export function createNotesRepository(
       input: SaveNoteCommand,
     ): Promise<NoteCommandReceipt | null> {
       const command = saveNoteCommandSchema.parse(input)
-      return local.transact(['records'], 'readonly', (s, done, fail) => {
-        onRead(s.records.get(receiptKey(command)), fail, (value) =>
-          done(value === undefined ? null : receiptSchema.parse(value)),
-        )
-      })
+      return local.transact(
+        ['records', 'problemScopes'],
+        'readonly',
+        (s, done, fail) => {
+          onRead(s.records.get(receiptKey(command)), fail, (value) => {
+            if (value === undefined) {
+              done(null)
+              return
+            }
+            const receipt = receiptSchema.parse(value)
+            const target = receipt.target
+            if (target.kind === 'problem') {
+              done(receipt)
+              return
+            }
+            onHead(s.records, fail, (value) => {
+              readActiveSubmissionScope(
+                s.problemScopes,
+                requireHead(value),
+                command.problemSlug,
+                (scope) => {
+                  if (!scope || !sameScope(scope, command.scope)) {
+                    done(null)
+                    return
+                  }
+                  resolveStoredSubmissionId(
+                    s.records,
+                    scope,
+                    command.problemSlug,
+                    target.submissionId,
+                    (id) => {
+                      done({
+                        ...receipt,
+                        target: { kind: 'reflection', submissionId: id },
+                      })
+                    },
+                    fail,
+                  )
+                },
+                fail,
+              )
+            })
+          })
+        },
+      )
     },
     async saveDocument(input: SaveNoteCommand): Promise<SaveNoteResult> {
       const command = saveNoteCommandSchema.parse(input)
@@ -599,96 +863,117 @@ export function createNotesRepository(
                     return
                   }
                   const target = command.target
-                  const key = [
-                    head.archiveGeneration,
-                    target.kind === 'problem'
-                      ? command.problemSlug
-                      : target.submissionId,
-                  ]
-                  const store =
-                    target.kind === 'problem' ? s.problemNotes : s.submissions
-                  onRead(store.get(key), fail, (value) => {
-                    const note =
-                      target.kind === 'problem' && value !== undefined
-                        ? problemNoteRecordSchema.parse(value)
-                        : null
-                    const row =
-                      target.kind === 'reflection' ? submission(value) : null
-                    if (
-                      target.kind === 'reflection' &&
-                      (!row || row.problemSlug !== command.problemSlug)
+                  if (target.kind === 'problem') applyToId(command.problemSlug)
+                  else
+                    resolveStoredSubmissionId(
+                      s.records,
+                      command.scope,
+                      command.problemSlug,
+                      target.submissionId,
+                      applyToId,
+                      fail,
                     )
-                      throw new Error(
-                        'Submission does not belong to this problem.',
+
+                  function applyToId(id: string) {
+                    const key = [head.archiveGeneration, id]
+                    const store =
+                      target.kind === 'problem' ? s.problemNotes : s.submissions
+                    onRead(store.get(key), fail, (value) => {
+                      const note =
+                        target.kind === 'problem' && value !== undefined
+                          ? problemNoteRecordSchema.parse(value)
+                          : null
+                      const row =
+                        target.kind === 'reflection' ? submission(value) : null
+                      if (
+                        target.kind === 'reflection' &&
+                        (!row ||
+                          row.id !== id ||
+                          row.problemSlug !== command.problemSlug)
                       )
-                    const current =
-                      note?.document ?? row?.reflection ?? emptyDocument()
-                    if (current.revision !== command.expectedRevision) {
-                      done({ status: 'conflict', document: current })
-                      return
-                    }
-                    const changed = current.markdown !== command.markdown
-                    if (changed && current.revision >= Number.MAX_SAFE_INTEGER)
-                      throw new Error('Document revision limit reached.')
-                    const timestamp = now()
-                    const document: NoteDocument = changed
-                      ? {
-                          formatVersion: 1,
-                          revision: current.revision + 1,
-                          markdown: command.markdown,
-                          updatedAt: timestamp.toISOString(),
-                        }
-                      : current
-                    const next = changed ? nextDataHead(head, timestamp) : head
-                    if (changed) {
-                      if (target.kind === 'problem')
-                        s.problemNotes.put(
+                        throw new Error(
+                          'Submission does not belong to this problem.',
+                        )
+                      const current =
+                        note?.document ?? row?.reflection ?? emptyDocument()
+                      if (current.revision !== command.expectedRevision) {
+                        done({ status: 'conflict', document: current })
+                        return
+                      }
+                      const changed = current.markdown !== command.markdown
+                      if (
+                        changed &&
+                        current.revision >= Number.MAX_SAFE_INTEGER
+                      )
+                        throw new Error('Document revision limit reached.')
+                      const timestamp = now()
+                      const document: NoteDocument = changed
+                        ? {
+                            formatVersion: 1,
+                            revision: current.revision + 1,
+                            markdown: command.markdown,
+                            updatedAt: timestamp.toISOString(),
+                          }
+                        : current
+                      const next = changed
+                        ? nextDataHead(head, timestamp)
+                        : head
+                      if (changed) {
+                        if (target.kind === 'problem')
+                          s.problemNotes.put(
+                            {
+                              problemSlug: command.problemSlug,
+                              document,
+                              savedAiCollectionRevision:
+                                note?.savedAiCollectionRevision ?? 0,
+                            },
+                            key,
+                          )
+                        else
+                          s.submissions.put(
+                            {
+                              ...row!,
+                              submittedAtSortKey: utcIsoSortKey(
+                                row!.submittedAt,
+                              ),
+                              reflection: document,
+                              archiveGeneration: head.archiveGeneration,
+                            },
+                            key,
+                          )
+                        s.records.put(next, 'active')
+                        s.records.put(
                           {
                             problemSlug: command.problemSlug,
-                            document,
-                            savedAiCollectionRevision:
-                              note?.savedAiCollectionRevision ?? 0,
+                            tags:
+                              target.kind === 'reflection'
+                                ? ['notes', 'submissions', 'sync']
+                                : ['notes', 'sync'],
                           },
-                          key,
+                          outboxKey(
+                            command.scope,
+                            'document',
+                            command.commandId,
+                          ),
                         )
-                      else
-                        s.submissions.put(
-                          {
-                            ...row!,
-                            submittedAtSortKey: utcIsoSortKey(row!.submittedAt),
-                            reflection: document,
-                            archiveGeneration: head.archiveGeneration,
-                          },
-                          key,
-                        )
-                      s.records.put(next, 'active')
-                      s.records.put(
-                        {
-                          problemSlug: command.problemSlug,
-                          tags:
-                            target.kind === 'reflection'
-                              ? ['notes', 'submissions', 'sync']
-                              : ['notes', 'sync'],
-                        },
-                        outboxKey(command.scope, 'document', command.commandId),
-                      )
-                    }
-                    const receipt: NoteCommandReceipt = {
-                      status: 'saved',
-                      commandDigest,
-                      target,
-                      documentRevision: document.revision,
-                      documentUpdatedAt: document.updatedAt,
-                      globalRevision: next.revision,
-                    }
-                    s.records.add(receipt, receiptKey(command))
-                    // finish schedules the result; the adapter resolves only oncomplete.
-                    done({
-                      status: 'saved',
-                      commandId: command.commandId,
-                      document,
+                      }
+                      const receipt: NoteCommandReceipt = {
+                        status: 'saved',
+                        commandDigest,
+                        target,
+                        documentRevision: document.revision,
+                        documentUpdatedAt: document.updatedAt,
+                        globalRevision: next.revision,
+                      }
+                      s.records.add(receipt, receiptKey(command))
+                      // finish schedules the result; the adapter resolves only oncomplete.
+                      done({
+                        status: 'saved',
+                        commandId: command.commandId,
+                        document,
+                      })
                     })
-                  })
+                  }
                 })
               },
             )
@@ -711,22 +996,233 @@ export function createNotesRepository(
       problemSlugSchema.parse(problemSlug)
       noteTargetSchema.parse({ kind: 'reflection', submissionId })
       return local.transact(
-        ['records', 'submissions'],
+        ['records', 'problemScopes', 'submissions'],
         'readonly',
         (s, done, fail) => {
           onHead(s.records, fail, (value) => {
             const head = requireHead(value)
+            resolveActiveSubmissionId(
+              s,
+              head,
+              problemSlug,
+              submissionId,
+              (id) => {
+                onRead(
+                  s.submissions.get([head.archiveGeneration, id]),
+                  fail,
+                  (value) => {
+                    const row = submission(value)
+                    done(
+                      row?.id === id && row.problemSlug === problemSlug
+                        ? row
+                        : null,
+                    )
+                  },
+                )
+              },
+              fail,
+            )
+          })
+        },
+      )
+    },
+    async upsertSubmission(
+      input: SubmissionUpsert,
+    ): Promise<SubmissionUpsertResult> {
+      input = submissionUpsertSchema.parse(input)
+      const prepared = await prepareSubmissionCode(input.code)
+      const result = await local.transact<
+        | SubmissionUpsertResult
+        | {
+            status: 'reconcile'
+            provisionalSubmissionId: string
+            canonicalSubmissionId: string
+          },
+        'records' | 'problemScopes' | 'submissions' | 'payloads'
+      >(
+        ['records', 'problemScopes', 'submissions', 'payloads'],
+        'readwrite',
+        (s, done, fail) => {
+          const conflict = () => done({ status: 'identity-conflict' })
+          onHead(s.records, fail, (value) => {
+            const head = requireHead(value)
+            const generation = head.archiveGeneration
             onRead(
-              s.submissions.get([head.archiveGeneration, submissionId]),
+              s.problemScopes.get([generation, input.problemSlug]),
               fail,
               (value) => {
-                const row = submission(value)
-                done(row?.problemSlug === problemSlug ? row : null)
+                if (
+                  value === undefined ||
+                  head.datasetToken !== input.scope.datasetToken ||
+                  !sameScope(notesScopeSchema.parse(value), input.scope)
+                ) {
+                  done({ status: 'stale-scope' })
+                  return
+                }
+                ensureSubmissionAliases(
+                  s.records,
+                  s.submissions,
+                  generation,
+                  () => {
+                    findCapturedSubmission(
+                      s.submissions,
+                      generation,
+                      input,
+                      persist,
+                      (ids) => done({ status: 'reconcile', ...ids }),
+                      fail,
+                    )
+                  },
+                  fail,
+                )
+                function persist(
+                  current: SubmissionRecord | null,
+                  hasAttemptAlias: boolean,
+                ) {
+                  if (
+                    current &&
+                    (current.problemSlug !== input.problemSlug ||
+                      (current.externalSubmissionId !== null &&
+                        input.externalSubmissionId !== null &&
+                        current.externalSubmissionId !==
+                          input.externalSubmissionId))
+                  ) {
+                    conflict()
+                    return
+                  }
+                  const outcome = mergeSubmissionOutcome(current, input)
+                  if (!outcome) {
+                    conflict()
+                    return
+                  }
+                  const {
+                    status,
+                    statusText,
+                    language,
+                    diagnostics,
+                    omittedDiagnostics,
+                  } = outcome
+                  const payload = prepared.payload
+                  const storedCode = current?.codePayloadId ?? null
+                  const currentSnapshot = {
+                    completeness: current?.completeness ?? 'missing',
+                    codePayloadId: storedCode,
+                  }
+                  // A complete record from a prior archive may name no payload.
+                  // An actual original body can fill that gap.
+                  const nextSnapshot =
+                    currentSnapshot.completeness === 'complete' &&
+                    !storedCode &&
+                    payload
+                      ? {
+                          completeness: prepared.completeness,
+                          codePayloadId: payload.id,
+                        }
+                      : preferCompleteSnapshot(currentSnapshot, {
+                          completeness: prepared.completeness,
+                          codePayloadId: payload?.id ?? null,
+                        })
+                  const codeUnavailableReason =
+                    nextSubmissionCodeUnavailableReason(
+                      current,
+                      prepared,
+                      nextSnapshot.completeness,
+                    )
+                  const existingAttempts = current?.observedAttemptIds ?? []
+                  const next: SubmissionRecord = {
+                    id: current?.id ?? crypto.randomUUID(),
+                    problemSlug: input.problemSlug,
+                    observedAttemptIds: existingAttempts.includes(
+                      input.attemptId,
+                    )
+                      ? existingAttempts
+                      : [...existingAttempts, input.attemptId],
+                    externalSubmissionId:
+                      current?.externalSubmissionId ??
+                      input.externalSubmissionId,
+                    host: 'leetcode.com',
+                    submittedAt: current?.submittedAt ?? input.submittedAt,
+                    status,
+                    statusText,
+                    language,
+                    ...nextSnapshot,
+                    ...(codeUnavailableReason !== undefined && {
+                      codeUnavailableReason,
+                    }),
+                    diagnostics,
+                    omittedDiagnostics,
+                    reflection: current?.reflection ?? emptyDocument(),
+                  }
+                  function writeRow() {
+                    const changed =
+                      JSON.stringify(next) !== JSON.stringify(current)
+                    if (changed) {
+                      putArchivedSubmission(s.submissions, generation, next)
+                      const newHead = nextDataHead(head, now())
+                      s.records.put(newHead, 'active')
+                      s.records.add(
+                        {
+                          problemSlug: input.problemSlug,
+                          tags: ['notes', 'submissions', 'sync'],
+                        },
+                        outboxKey(
+                          input.scope,
+                          'submission',
+                          String(newHead.revision),
+                        ),
+                      )
+                    }
+                    if (!hasAttemptAlias)
+                      putSubmissionAttemptAlias(
+                        s.submissions,
+                        generation,
+                        next,
+                        input.attemptId,
+                      )
+                    done({ status: 'saved', submissionId: next.id, changed })
+                  }
+                  if (!payload) {
+                    writeRow()
+                    return
+                  }
+                  const retainedCode =
+                    current?.completeness === 'complete' ? storedCode : null
+                  onRead(
+                    s.payloads.get(retainedCode ?? payload.id),
+                    fail,
+                    (value) => {
+                      if (value === undefined) {
+                        if (retainedCode)
+                          throw new Error('Archived submitted code is absent.')
+                        s.payloads.add(payload, payload.id)
+                      } else {
+                        const stored = notesPayloadSchema.parse(value)
+                        if (
+                          stored.kind !== 'submitted-code' ||
+                          stored.id !== (retainedCode ?? payload.id) ||
+                          stored.body !== payload.body ||
+                          stored.byteLength !== payload.byteLength ||
+                          stored.sha256 !== payload.sha256
+                        ) {
+                          conflict()
+                          return
+                        }
+                      }
+                      writeRow()
+                    },
+                  )
+                }
               },
             )
           })
         },
       )
+      return result.status === 'reconcile'
+        ? identity.reconcileVerifiedSubmission(input, prepared, {
+            provisionalSubmissionId: result.provisionalSubmissionId,
+            canonicalSubmissionId: result.canonicalSubmissionId,
+          })
+        : result
     },
     listSubmissionMetadata(
       problemSlug: string,
@@ -780,7 +1276,16 @@ export function createNotesRepository(
                   codePayloadId: true,
                 })
                 .strip()
-                .parse(row)
+                .parse(
+                  row.completeness === 'complete' && row.codePayloadId === null
+                    ? {
+                        ...row,
+                        completeness: 'missing',
+                        codeUnavailableReason:
+                          row.codeUnavailableReason ?? 'missing',
+                      }
+                    : row,
+                )
               items.push(metadata)
               current.continue()
             })

@@ -1,4 +1,8 @@
-export { createLeetCodeCaptureRemoteClient } from './api/leetcode-capture-api'
+export {
+  createLeetCodeCaptureRemoteClient,
+  type SubmissionCapturePollRequest,
+  type SubmissionCapturePollResponse,
+} from './api/leetcode-capture-api'
 export {
   prepareLeetCodeAnalysisContext,
   type PreparedCodeAnalysisContext,

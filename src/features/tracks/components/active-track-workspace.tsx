@@ -29,7 +29,10 @@ import type {
 import { getTrackTargetStatus } from '../domain'
 import { TrackActions } from './track-actions'
 import { TrackProblemTable } from './track-problem-table'
-import type { RenderProblemEditAction } from '@/features/problems'
+import type {
+  RenderProblemAction,
+  RenderProblemEditAction,
+} from '@/features/problems'
 
 export type RenderTrackEditAction = (track: SerializedTrack) => ReactNode
 
@@ -38,6 +41,7 @@ export function ActiveTrackWorkspace({
   groups,
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   renderEditTrackAction,
   rows,
   dueCount,
@@ -49,6 +53,7 @@ export function ActiveTrackWorkspace({
   groups: readonly SerializedTrackGroup[]
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   renderEditTrackAction: RenderTrackEditAction
   rows: readonly TrackProblemRow[]
 }) {
@@ -92,6 +97,7 @@ export function ActiveTrackWorkspace({
           key={`${activeTrack.track.id}:${activeGroupId}`}
           confirmation={confirmation}
           renderEditProblemAction={renderEditProblemAction}
+          renderViewProblemAction={renderViewProblemAction}
           rows={activeRows}
         />
       )}

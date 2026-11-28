@@ -4,10 +4,13 @@ import { createLocalIdbStore } from '@/platform/db/local-idb'
 import {
   createBackupTransferService,
   collectBackupTransferTechnicalBatch,
+  reconcileCompletedBackupTransfers,
   splitUtf8Text,
   transferDigest,
   transferSessionKey,
   transferBeginKey,
+  transferBudgetKey,
+  transferChunkKey,
 } from './backup-transfer-service'
 
 function setup(limit = 4 * 1024 * 1024) {
@@ -157,6 +160,69 @@ it('uses standard whole-file SHA256 independently of transfer boundaries', async
     'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
   )
 })
+
+it('counts UTF-8 export bytes linearly across many fragments and preserves split surrogate boundaries', async () => {
+  const { dependencies, local } = setup()
+  const backup = {
+    // The paired emoji straddles the serializer's 16,384-code-unit slice.
+    // The unpaired surrogates must appear as JSON escapes.
+    boundary: 'x'.repeat(16_383) + '😀\ud800' + '\\\n' + '\udc00',
+    submissions: Array.from({ length: 300 }, (_, index) => ({
+      id: 'fixture-' + index,
+      submittedAt: '2026-10-31T12:00:00.010001Z',
+      code: 'public fixture π 😀\\n'.repeat(45),
+      omittedDiagnostics: ['errorMessage'],
+    })),
+  }
+  const expected = JSON.stringify(backup)
+  const encoder = new TextEncoder()
+  const bytes = encoder.encode(expected).byteLength
+  const service = createBackupTransferService({
+    ...dependencies,
+    exportSnapshot: (consume) => consume(backup, 1),
+  })
+  const original = Object.getOwnPropertyDescriptor(
+    TextEncoder.prototype,
+    'encode',
+  )!
+  const encode = Reflect.get(TextEncoder.prototype, 'encode')
+  let encodedBytes = 0
+  let largestEncodedBytes = 0
+  // Count work without storing every growing input as a mock argument.
+  Object.defineProperty(TextEncoder.prototype, 'encode', {
+    ...original,
+    value(this: TextEncoder, input?: string) {
+      const output = encode.call(this, input)
+      encodedBytes += output.byteLength
+      largestEncodedBytes = Math.max(largestEncodedBytes, output.byteLength)
+      return output
+    },
+  })
+  const session = await (async () => {
+    try {
+      return await service.begin('document-a', { direction: 'export' })
+    } finally {
+      Object.defineProperty(TextEncoder.prototype, 'encode', original)
+    }
+  })()
+  const chunks: string[] = []
+  for (let sequence = 0; sequence < session.nextSequence; sequence += 1) {
+    const { text } = await service.read('document-a', session, sequence)
+    expect(encoder.encode(text).byteLength).toBeLessThanOrEqual(262_144)
+    chunks.push(text)
+  }
+  expect(chunks.length).toBeGreaterThan(1)
+  expect(chunks.join('')).toBe(expected)
+  expect(session.digest).toBe(await transferDigest(expected))
+  await service.cancel('document-a', session)
+  expect(await local.readRecord(transferBudgetKey)).toEqual({
+    bytes: 0,
+    sessions: 0,
+  })
+  expect(encodedBytes).toBeLessThan(bytes * 8)
+  expect(largestEncodedBytes).toBeLessThanOrEqual(262_144)
+})
+
 it('resumes an interrupted export with its pinned timestamp and exact accepted prefix after restart', async () => {
   const { local, dependencies } = setup()
   let stopped = false,
@@ -316,7 +382,7 @@ it('rejects oversized Unicode chunks and another preview capability without appl
 })
 
 it('retains a bounded completed receipt for lost responses after completed spool cleanup', async () => {
-  const { service, local, restore } = setup()
+  const { service, local, restore, dependencies } = setup()
   const session = await service.begin('document-a', { direction: 'import' })
   await service.append('document-a', session, 0, '{}')
   const input = { chunks: 1, digest: await transferDigest('{}') }
@@ -326,17 +392,56 @@ it('retains a bounded completed receipt for lost responses after completed spool
   expect(
     await local.readRecord(transferSessionKey(session.sessionId)),
   ).toMatchObject({ status: 'complete', completionResult: result })
-  await local.transact(['records'], 'readwrite', (stores, done) => {
-    stores.records.delete(['backup-transfer-chunk', session.sessionId, 0])
-    done(undefined)
-  })
   expect(
-    await createBackupTransferService({
-      ...setup().dependencies,
-      local,
-    }).finish('document-a', session, confirmed),
+    await local.readRecord(transferChunkKey(session.sessionId, 0)),
+  ).toBeUndefined()
+  expect(
+    await createBackupTransferService(dependencies).finish(
+      'document-a',
+      session,
+      confirmed,
+    ),
   ).toEqual(result)
   expect(restore).toHaveBeenCalledTimes(1)
+})
+
+it('admits an immediate export after a durable import, preserving another owner’s spool', async () => {
+  const { dependencies, local } = setup(9)
+  const service = createBackupTransferService({
+    ...dependencies,
+    exportSnapshot: (consume) => consume({ ok: 0 }, 1),
+  })
+  const selected = await service.begin('document-a', { direction: 'import' })
+  const other = await service.begin('document-b', { direction: 'import' })
+  await service.append('document-a', selected, 0, '{"x":')
+  await service.append('document-a', selected, 1, '10}')
+  await service.append('document-b', other, 0, 'x')
+  const close = { chunks: 2, digest: await transferDigest('{"x":10}') }
+  await service.finish('document-a', selected, close)
+  expect(await local.readRecord(transferBudgetKey)).toEqual({
+    bytes: 9,
+    sessions: 2,
+  })
+  await service.finish('document-a', selected, {
+    ...close,
+    confirmationToken: 'confirmed',
+  })
+
+  const exported = await service.begin('document-a', { direction: 'export' })
+  expect(await service.read('document-a', exported, 0)).toEqual({
+    sequence: 0,
+    text: '{"ok":0}',
+  })
+  expect(await local.readRecord(transferChunkKey(other.sessionId, 0))).toBe('x')
+  for (const sequence of [0, 1])
+    expect(
+      await local.readRecord(transferChunkKey(selected.sessionId, sequence)),
+    ).toBeUndefined()
+  await service.cancel('document-a', selected)
+  expect(await local.readRecord(transferBudgetKey)).toEqual({
+    bytes: 9,
+    sessions: 2,
+  })
 })
 
 it('acknowledges a repeated owner cancellation after restart without charging or deleting another spool', async () => {
@@ -355,7 +460,7 @@ it('acknowledges a repeated owner cancellation after restart without charging or
   })
 })
 
-it('reclaims completed body spools once while retaining owner-bound logical replay and active admission', async () => {
+it('keeps completed releases idempotent through maintenance and explicit cancellation', async () => {
   const { service, local } = setup()
   const session = await service.begin('document-a', { direction: 'import' })
   const text = '{}'
@@ -366,7 +471,10 @@ it('reclaims completed body spools once while retaining owner-bound logical repl
     ...close,
     confirmationToken: 'confirmed',
   })
-  await collectBackupTransferTechnicalBatch(local)
+  expect(await collectBackupTransferTechnicalBatch(local)).toEqual({
+    hasMore: false,
+    removedChunks: 0,
+  })
   expect(await local.readRecord(['backup-transfer-budget'])).toEqual({
     bytes: 0,
     sessions: 0,
@@ -386,6 +494,53 @@ it('reclaims completed body spools once while retaining owner-bound logical repl
   for (let n = 0; n < 16; n++)
     await service.begin('document-a', { direction: 'import' })
 })
+
+it.each(['startup reconciliation', 'an exact finish retry'])(
+  'reclaims a previous worker’s charged completed receipt via %s',
+  async (recovery) => {
+    const { service, local, dependencies, restore } = setup(4)
+    const session = await service.begin('document-a', { direction: 'import' })
+    await service.append('document-a', session, 0, '{}')
+    const close = { chunks: 1, digest: await transferDigest('{}') }
+    await service.finish('document-a', session, close)
+    const ready = await service.assertOwned('document-a', session)
+    const completionResult = { status: 'durable' }
+    await local.writeTechnicalRecord(transferSessionKey(session.sessionId), {
+      ...ready,
+      status: 'complete',
+      completionResult,
+    })
+
+    const restarted = createBackupTransferService(dependencies)
+    const confirmed = { ...close, confirmationToken: 'confirmed' }
+    if (recovery === 'startup reconciliation')
+      expect(await reconcileCompletedBackupTransfers(local)).toBe(1)
+    else {
+      await expect(
+        restarted.finish('document-a', session, {
+          ...close,
+          confirmationToken: 'wrong',
+        }),
+      ).rejects.toThrow(/confirmation/i)
+      expect(await local.readRecord(transferBudgetKey)).toEqual({
+        bytes: 2,
+        sessions: 1,
+      })
+    }
+
+    await expect(
+      restarted.finish('document-a', session, confirmed),
+    ).resolves.toEqual(completionResult)
+    expect(await local.readRecord(transferBudgetKey)).toEqual({
+      bytes: 0,
+      sessions: 0,
+    })
+    expect(
+      await local.readRecord(transferChunkKey(session.sessionId, 0)),
+    ).toBeUndefined()
+    expect(restore).not.toHaveBeenCalled()
+  },
+)
 it('abandons only observed-absent unconfirmed spools and rechecks accepted publication in the deletion batch', async () => {
   const { service, local } = setup()
   const unconfirmed = await service.begin('document-gone', {
@@ -448,9 +603,11 @@ it('cycles an exhausted cleanup cursor so a newly completed lower UUID releases 
       const session = await service.begin('document-a', { direction: 'import' })
       await service.append('document-a', session, 0, '{}')
       await service.finish('document-a', session, close)
-      await service.finish('document-a', session, {
-        ...close,
-        confirmationToken: 'confirmed',
+      const ready = await service.assertOwned('document-a', session)
+      await local.writeTechnicalRecord(transferSessionKey(session.sessionId), {
+        ...ready,
+        status: 'complete',
+        completionResult: { status: 'durable' },
       })
       return session
     }

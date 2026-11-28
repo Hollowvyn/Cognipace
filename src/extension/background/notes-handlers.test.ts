@@ -8,8 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerNotesHandlers } from './notes-handlers'
 import { createNotesTestContext } from '@/features/notes/testing/notes-test-context'
 import { createNotesRepository } from '@/features/notes/data/notes-repository'
+import { createArchiveGenerationRepository } from '@/features/notes/data/archive-generation-repository'
 import { createNotesService } from '@/features/notes/server/notes-service'
 import { createNotesEditScopes } from './notes-edit-scopes'
+import { createSubmissionCaptureLeases } from './submission-capture-leases'
 import { makeNotesArchive } from '@/features/notes/testing/notes-fixtures'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 
@@ -66,6 +68,11 @@ describe('notes handler authorization before database access', () => {
         content,
       ],
       [
+        'notes.listSubmissionIdentityConflicts',
+        { surface: 'dashboard', problemSlug: 'two-sum' },
+        content,
+      ],
+      [
         'notes.saveDocument',
         {
           surface: 'content-script',
@@ -113,9 +120,20 @@ describe('Notes runtime with owning service and durable IDB', () => {
         getService,
         now: clock,
         getLeases: () => createNotesEditScopes(c.localStore),
+        getCaptureLeases: () =>
+          Promise.resolve(
+            createSubmissionCaptureLeases(
+              c.localStore,
+              (slug) => service.readScope(slug),
+              clock,
+            ),
+          ),
         runRead: (work) => work(),
         runMutation: (work) => work(),
         canMutate: () => true,
+        readSavedAiSummaries: () =>
+          Promise.resolve({ collectionRevision: 0, items: [] }),
+        readSubmissionAssessments: () => Promise.resolve([]),
         emit,
       })
     register()
@@ -150,6 +168,189 @@ describe('Notes runtime with owning service and durable IDB', () => {
       },
     }
   }
+
+  it('refreshes a scoped editor document without issuing a new edit lease', async () => {
+    const c = await setup()
+    const input = {
+      surface: 'content-script',
+      problemSlug: 'two-sum',
+      target: { kind: 'problem' },
+    }
+    try {
+      expect(await c.call('notes.readEditor', input)).toEqual({
+        scope: null,
+        document: null,
+      })
+      const opened = await c.open()
+      const command = {
+        commandId: 'normalize-input',
+        problemSlug: 'two-sum',
+        scope: opened.scope,
+        target: input.target,
+        expectedRevision: 0,
+        markdown: 'Normalize the input first.',
+      }
+      const saved = await c.call('notes.saveDocument', {
+        surface: input.surface,
+        editLeaseId: opened.editLeaseId,
+        command,
+      })
+      expect(await c.call('notes.readEditor', input)).toMatchObject({
+        scope: opened.scope,
+        document: { revision: 1, markdown: command.markdown },
+      })
+      expect(saved).toMatchObject({ status: 'saved' })
+      const leaseCount = await c.localStore.transact(
+        ['records'],
+        'readonly',
+        (stores, done) => {
+          const count = stores.records.count(
+            IDBKeyRange.bound(['notes-edit-lease'], ['notes-edit-lease', []]),
+          )
+          count.onsuccess = () => done(count.result)
+        },
+      )
+      expect(leaseCount).toBe(1)
+    } finally {
+      await c.close()
+    }
+  })
+
+  it('requires a verified identity proof before resolving two reflections', async () => {
+    const c = await setup()
+    try {
+      const { scope } = await c.open('dashboard', dashboard)
+      const problemSlug = 'two-sum'
+      const surface = 'dashboard'
+      expect(
+        await c.call(
+          'notes.listSubmissionIdentityConflicts',
+          {
+            surface,
+            problemSlug,
+          },
+          dashboard,
+        ),
+      ).toEqual({ scope, conflicts: [] })
+      const before = await c.localStore.readHead()
+      expect(
+        await c.call(
+          'notes.resolveSubmissionIdentity',
+          {
+            surface,
+            command: {
+              commandId: 'resolve-request',
+              problemSlug,
+              scope,
+              provisionalSubmissionId: 'unverified-attempt',
+              canonicalSubmissionId: 'archive-row',
+              expectedProvisionalReflectionRevision: 0,
+              expectedCanonicalReflectionRevision: 0,
+              markdown: 'Keep both ideas.',
+            },
+          },
+          dashboard,
+        ),
+      ).toEqual({ status: 'identity-conflict' })
+      expect(await c.localStore.readHead()).toEqual(before)
+    } finally {
+      await c.close()
+    }
+  })
+  it('archives an owned observed DOM terminal once and keeps the SQLite snapshot untouched', async () => {
+    const c = await setup()
+    try {
+      const surface = 'content-script'
+      const { scope } = (await c.call('notes.getSubmissionCaptureScope', {
+        surface,
+        problemSlug: 'two-sum',
+      })) as { scope: Awaited<ReturnType<typeof c.service.acquireScope>> }
+      const location = {
+        host: 'leetcode.com',
+        slug: 'two-sum',
+        url: content.url,
+      }
+      const code = {
+        language: 'Python3',
+        code: 'return a + b',
+        source: 'textarea',
+        completeness: 'partial',
+        capturedAt: c.clock(),
+      }
+      const attempt = {
+        attemptId: 'observed-attempt',
+        location,
+        submittedCodeSnapshot: code,
+        submitButtonText: 'Submit',
+        clickedAt: c.clock(),
+      }
+      const begin = { surface, attempt, expectedScope: scope }
+      const first = (await c.call('notes.beginSubmissionCapture', begin)) as {
+        captureLeaseId: string
+      }
+      expect(await c.call('notes.beginSubmissionCapture', begin)).toEqual(first)
+      const final = {
+        surface,
+        attempt,
+        captureLeaseId: first.captureLeaseId,
+        result: {
+          location,
+          source: 'dom',
+          submissionId: null,
+          status: 'wrong-answer',
+          statusText: 'Wrong Answer',
+          checkedAt: c.clock(),
+          runtime: null,
+          memory: null,
+          passedTestCount: null,
+          totalTestCount: null,
+          failingTestcase: null,
+          errorMessage: null,
+          compileError: null,
+          runtimeError: null,
+          lastTestcase: null,
+          codeOutput: null,
+          expectedOutput: null,
+          stdOutput: null,
+          resultCodeSnapshot: code,
+        },
+      }
+      const before = await c.localStore.readHead()
+      expect(
+        await c.call('notes.archiveSubmission', final, {
+          ...content,
+          documentId: 'other-document',
+        }),
+      ).toEqual({ status: 'unsaved' })
+      expect(await c.localStore.readHead()).toEqual(before)
+      const saved = await c.call('notes.archiveSubmission', final)
+      expect(saved).toMatchObject({ status: 'saved' })
+      expect(await c.call('notes.archiveSubmission', final)).toEqual(saved)
+      expect(await c.localStore.readHead()).toMatchObject({
+        coreSnapshotId: before?.coreSnapshotId,
+        revision: (before?.revision ?? 0) + 1,
+      })
+      expect(c.emit).toHaveBeenCalledExactlyOnceWith('two-sum', surface, [
+        'notes',
+        'submissions',
+        'sync',
+      ])
+      expect(
+        await c.call(
+          'notes.listSubmissions',
+          {
+            surface: 'dashboard',
+            problemSlug: 'two-sum',
+          },
+          dashboard,
+        ),
+      ).toMatchObject({
+        items: [{ status: 'wrong-answer', completeness: 'partial' }],
+      })
+    } finally {
+      await c.close()
+    }
+  })
   it('allows a dashboard document without tab identity and rejects URL-only leases', async () => {
     const c = await setup()
     try {
@@ -738,6 +939,10 @@ describe('Notes runtime with owning service and durable IDB', () => {
             s.submissions.put(
               {
                 ...archive.submissions[0],
+                ...(i === 4 && {
+                  completeness: 'complete',
+                  codePayloadId: null,
+                }),
                 id: 'submission-' + i,
                 externalSubmissionId: 'external-' + i,
                 archiveGeneration: head.archiveGeneration,
@@ -764,6 +969,14 @@ describe('Notes runtime with owning service and durable IDB', () => {
       expect(page.items).toHaveLength(3)
       expect(page.items[0]).not.toHaveProperty('reflection')
       expect(page.items[0]).not.toHaveProperty('code')
+      expect(page.items[0]).toMatchObject({
+        id: 'submission-4',
+        completeness: 'missing',
+        codeUnavailableReason: 'missing',
+      })
+      expect(
+        await c.repository.readSubmission('two-sum', 'submission-4'),
+      ).toMatchObject({ completeness: 'complete', codePayloadId: null })
       expect(page.nextCursor).toMatchObject({ problemSlug: 'two-sum' })
       expect(
         await c.call('notes.listSubmissions', {
@@ -814,6 +1027,58 @@ describe('Notes runtime with owning service and durable IDB', () => {
           cursor: page.nextCursor,
         }),
       ).rejects.toThrow('cursor is stale')
+    } finally {
+      await c.close()
+    }
+  })
+
+  it('rejects stale scoped archive reads before payload or metadata access without acquiring scope', async () => {
+    const c = await setup()
+    try {
+      const { scope } = await c.open('dashboard', dashboard)
+      const request = {
+        surface: 'dashboard',
+        problemSlug: 'two-sum',
+        expectedScope: scope,
+      }
+      const reads = [
+        ['notes.listSubmissions', { ...request, limit: 50 }],
+        ['notes.getSubmission', { ...request, submissionId: 'same-id' }],
+        [
+          'notes.listSubmissionAssessments',
+          { ...request, submissionId: 'same-id' },
+        ],
+        ['notes.getAssessment', { ...request, assessmentId: 'same-id' }],
+        ['notes.listSavedAiNoteSummaries', request],
+      ] as const
+      for (const [method, args] of reads)
+        await expect(c.call(method, args, dashboard)).resolves.toBeDefined()
+
+      const head = (await c.localStore.readHead())!
+      await createArchiveGenerationRepository(
+        c.localStore,
+      ).stageImportedArchive({
+        nextGeneration: 'replacement',
+        archive: await makeNotesArchive(),
+      })
+      await c.localStore.writeTechnicalRecord('active', {
+        ...head,
+        datasetToken: 'replaced',
+        archiveGeneration: 'replacement',
+      })
+      const acquire = vi.spyOn(c.service, 'acquireScope')
+      const readBodies = vi.spyOn(c.service, 'readSubmissionEntry')
+      const readReport = vi.spyOn(c.service, 'readAssessment')
+      const readMetadata = vi.spyOn(c.service, 'listSubmissionMetadata')
+      for (const [method, args] of reads)
+        await expect(c.call(method, args, dashboard)).rejects.toThrow(
+          'The problem archive changed.',
+        )
+      expect(acquire).not.toHaveBeenCalled()
+      expect(readBodies).not.toHaveBeenCalled()
+      expect(readReport).not.toHaveBeenCalled()
+      expect(readMetadata).not.toHaveBeenCalled()
+      expect(await c.repository.readScope('two-sum')).toBeNull()
     } finally {
       await c.close()
     }

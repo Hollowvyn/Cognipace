@@ -1,11 +1,10 @@
 import type {
   LeetCodePageEvent,
   LeetCodeProblemLocation,
-  LeetCodeSubmissionClick,
+  LeetCodeSubmissionAttempt,
   LeetCodeSubmissionPollingDebug,
   LeetCodeSubmissionPollingPhase,
   LeetCodeSubmissionResult,
-  LeetCodeSubmissionAttempt,
 } from '../domain/types'
 import { readLeetCodeRemoteAuthFromDocument } from '../remote/leetcode-remote-auth'
 import type { LeetCodeRemoteClient } from '../remote/leetcode-remote-client'
@@ -13,6 +12,13 @@ import {
   createLeetCodeSubmissionResultFingerprint,
   readLeetCodeSubmissionResult,
 } from '../submission/submission-result-reader'
+
+export type LeetCodeArchiveTerminalHandler = (
+  attempt: LeetCodeSubmissionAttempt,
+  result: LeetCodeSubmissionResult,
+) => void
+
+const finalPollGraceMs = 5_000
 
 export type LeetCodeSubmissionResultWatch = {
   start: (attempt: LeetCodeSubmissionAttempt, token: number) => void
@@ -22,20 +28,27 @@ export type LeetCodeSubmissionResultWatch = {
 }
 
 type ActiveSubmissionResultWatch = {
-  click: LeetCodeSubmissionClick
   attempt: LeetCodeSubmissionAttempt
-  location: LeetCodeProblemLocation
   token: number
   expiresAt: number
   submissionId: string | null
   checkState: string | null
   statusText: string | null
+  timers: Set<number>
+  reading: boolean
+  reviewFinished: boolean
+  canArchiveUnpinnedDom: boolean
+  previousDomResult: {
+    submissionId: string | null
+    fingerprint: string
+  } | null
 }
 
 export function createLeetCodeSubmissionResultWatch(options: {
   windowRef: Window
   documentRef: Document
   onEvent: (event: LeetCodePageEvent) => void
+  onArchiveTerminal?: LeetCodeArchiveTerminalHandler | undefined
   isStaleRead: (token: number, location: LeetCodeProblemLocation) => boolean
   remoteClient: LeetCodeRemoteClient
   now: () => number
@@ -43,225 +56,216 @@ export function createLeetCodeSubmissionResultWatch(options: {
   submissionResultWatchDurationMs: number
   domSubmissionResultFallbackDelayMs: number
 }): LeetCodeSubmissionResultWatch {
-  let activeSubmissionResultWatch: ActiveSubmissionResultWatch | null = null
-  let submissionResultReadTimers: number[] = []
-  let latestSubmissionResultFingerprint: string | null = null
-  let activeSubmissionResultRead: {
-    token: number
-    slug: string
-    promise: Promise<void>
-  } | null = null
+  const watches = new Map<string, ActiveSubmissionResultWatch>()
+  let latestWatch: ActiveSubmissionResultWatch | null = null
 
   function start(attempt: LeetCodeSubmissionAttempt, token: number) {
-    clear()
-    latestSubmissionResultFingerprint = null
-    activeSubmissionResultRead = null
-    activeSubmissionResultWatch = {
+    const observedAt = options.now()
+    if (options.onArchiveTerminal) {
+      for (const pending of watches.values()) {
+        if (observedAt >= pending.expiresAt) completeWatch(pending)
+      }
+    } else {
+      clear()
+    }
+    const previousDomResult = options.onArchiveTerminal
+      ? readDomResult(attempt.location)
+      : null
+    const watch: ActiveSubmissionResultWatch = {
       attempt,
-      click: {
-        location: attempt.location,
-        clickedAt: attempt.clickedAt,
-        buttonText: attempt.submitButtonText,
-      },
-      location: attempt.location,
       token,
-      expiresAt: options.now() + options.submissionResultWatchDurationMs,
+      expiresAt: observedAt + options.submissionResultWatchDurationMs,
       submissionId: null,
       checkState: null,
       statusText: null,
-    }
-
-    submissionResultReadTimers = options.submissionResultReadDelays.map(
-      (delayMs) => {
-        const timer = options.windowRef.setTimeout(() => {
-          submissionResultReadTimers = submissionResultReadTimers.filter(
-            (scheduledTimer) => scheduledTimer !== timer,
-          )
-          void readAndEmitSubmissionResult(token, attempt.location)
-        }, delayMs)
-
-        return timer
+      timers: new Set(),
+      reading: false,
+      reviewFinished: false,
+      canArchiveUnpinnedDom: watches.size === 0,
+      previousDomResult: previousDomResult && {
+        submissionId: previousDomResult.submissionId,
+        fingerprint:
+          createLeetCodeSubmissionResultFingerprint(previousDomResult),
       },
-    )
+    }
+    watches.set(attempt.attemptId, watch)
+    latestWatch = watch
+
+    const watchDuration = options.submissionResultWatchDurationMs
+    const delays = options.submissionResultReadDelays
+    const pollDelays =
+      options.onArchiveTerminal && !delays.includes(watchDuration)
+        ? [...delays, watchDuration]
+        : delays
+    for (const delay of pollDelays) {
+      const timer = options.windowRef.setTimeout(() => {
+        watch.timers.delete(timer)
+        if (watch !== latestWatch && options.now() >= watch.expiresAt) {
+          completeWatch(watch)
+          return
+        }
+        if (
+          options.onArchiveTerminal &&
+          delay === watchDuration &&
+          tryDomFallback(watch, true)
+        )
+          return
+        void readAndEmitSubmissionResult(watch)
+      }, delay)
+      watch.timers.add(timer)
+    }
+    if (options.onArchiveTerminal) {
+      // A network request that never settles cannot own the watch lifetime.
+      const expiry = options.windowRef.setTimeout(() => {
+        if (isCurrent(watch) && !tryDomFallback(watch, true)) timeOut(watch)
+      }, watchDuration + finalPollGraceMs)
+      watch.timers.add(expiry)
+    }
+  }
+
+  function completeWatch(watch: ActiveSubmissionResultWatch) {
+    for (const timer of watch.timers) {
+      options.windowRef.clearTimeout(timer)
+    }
+    watch.timers.clear()
+    watches.delete(watch.attempt.attemptId)
+    if (watch === latestWatch) latestWatch = null
   }
 
   function clear() {
-    for (const timer of submissionResultReadTimers) {
-      options.windowRef.clearTimeout(timer)
-    }
-
-    submissionResultReadTimers = []
-    activeSubmissionResultWatch = null
-    activeSubmissionResultRead = null
+    for (const watch of watches.values()) completeWatch(watch)
   }
 
   function readAfterMutation(location: LeetCodeProblemLocation) {
-    if (
-      !activeSubmissionResultWatch ||
-      activeSubmissionResultWatch.location.slug !== location.slug
-    ) {
+    const watch = latestWatch
+    if (!watch || watch.attempt.location.slug !== location.slug) return
+    if (options.now() > watch.expiresAt) {
+      if (options.onArchiveTerminal && tryDomFallback(watch, true)) return
+      timeOut(watch)
       return
     }
-
-    if (options.now() > activeSubmissionResultWatch.expiresAt) {
-      emitSubmissionPollingDebugForWatch(
-        activeSubmissionResultWatch,
-        'timed-out',
-      )
-      completeSubmissionResultWatch(activeSubmissionResultWatch)
-      return
-    }
-
-    void readAndEmitSubmissionResult(
-      activeSubmissionResultWatch.token,
-      activeSubmissionResultWatch.location,
-    )
+    void readAndEmitSubmissionResult(watch)
   }
 
   function isWatchingLocation(location: LeetCodeProblemLocation) {
-    return activeSubmissionResultWatch?.location.slug === location.slug
+    return latestWatch?.attempt.location.slug === location.slug
+  }
+
+  function isCurrent(watch: ActiveSubmissionResultWatch) {
+    return (
+      watches.get(watch.attempt.attemptId) === watch &&
+      !options.isStaleRead(watch.token, watch.attempt.location)
+    )
   }
 
   async function readAndEmitSubmissionResult(
-    token: number,
-    location: LeetCodeProblemLocation,
+    watch: ActiveSubmissionResultWatch,
   ) {
-    if (
-      activeSubmissionResultRead?.token === token &&
-      activeSubmissionResultRead.slug === location.slug
-    ) {
-      await activeSubmissionResultRead.promise
-      return
-    }
+    if (watch.reading || !isCurrent(watch)) return
 
-    const submissionResultRead = {
-      token,
-      slug: location.slug,
-      promise: readAndEmitSubmissionResultOnce(token, location),
-    }
-    activeSubmissionResultRead = submissionResultRead
+    watch.reading = true
+    const apiResponse = await readSubmissionResultFromRemoteClient(watch)
+    watch.reading = false
+    if (!isCurrent(watch)) return
 
-    try {
-      await submissionResultRead.promise
-    } finally {
-      if (activeSubmissionResultRead === submissionResultRead) {
-        activeSubmissionResultRead = null
-      }
-    }
-  }
-
-  async function readAndEmitSubmissionResultOnce(
-    token: number,
-    location: LeetCodeProblemLocation,
-  ) {
-    if (options.isStaleRead(token, location)) {
-      return
-    }
-
-    const submissionResultWatch = activeSubmissionResultWatch
-    const apiResponse = submissionResultWatch
-      ? await readSubmissionResultFromRemoteClient(submissionResultWatch)
-      : null
-
-    if (options.isStaleRead(token, location)) {
-      return
-    }
-
-    if (
-      submissionResultWatch &&
-      activeSubmissionResultWatch !== submissionResultWatch
-    ) {
-      return
-    }
-
-    if (submissionResultWatch && apiResponse) {
+    if (apiResponse) {
       for (const debug of apiResponse.debugEvents) {
         if (
-          submissionResultWatch.submissionId &&
+          watch.submissionId &&
           debug.submissionId &&
-          debug.submissionId !== submissionResultWatch.submissionId
+          debug.submissionId !== watch.submissionId
         ) {
           continue
         }
-
-        updateActiveSubmissionResultWatchDebug(submissionResultWatch, debug)
-        emitSubmissionPollingDebug(location, {
-          ...debug,
-          submissionId: submissionResultWatch.submissionId,
-        })
+        watch.submissionId ??= debug.submissionId
+        watch.checkState = debug.checkState ?? watch.checkState
+        watch.statusText = debug.statusText ?? watch.statusText
+        emitPollingDebug(watch, { ...debug, submissionId: watch.submissionId })
       }
     }
 
+    const apiResult = apiResponse?.result
     if (
-      apiResponse?.result &&
-      (!submissionResultWatch?.submissionId ||
-        apiResponse.result.submissionId === submissionResultWatch.submissionId)
+      apiResult &&
+      apiResult.location.slug === watch.attempt.location.slug &&
+      (!watch.submissionId || apiResult.submissionId === watch.submissionId)
     ) {
-      if (submissionResultWatch) {
-        submissionResultWatch.submissionId ??= apiResponse.result.submissionId
-      }
-      emitSubmissionResult(apiResponse.result)
-      completeSubmissionResultWatch(submissionResultWatch)
+      publishResult(watch, apiResult, true)
       return
     }
 
-    if (!canReadDomSubmissionResultFallback(submissionResultWatch)) {
-      return
-    }
+    // The result panel describes the latest page activity, so it cannot
+    // safely supply a missing terminal for an older attempt.
+    tryDomFallback(watch, false)
+    if (isCurrent(watch) && options.now() >= watch.expiresAt) timeOut(watch)
+  }
 
-    if (submissionResultWatch) {
-      emitSubmissionPollingDebugForWatch(
-        submissionResultWatch,
-        'dom-fallback-used',
-      )
-    } else {
-      emitSubmissionPollingDebug(location, {
-        phase: 'dom-fallback-used',
-        submissionId: null,
-        checkState: null,
-        statusText: null,
-        checkedAt: options.now(),
-      })
-    }
+  function tryDomFallback(
+    watch: ActiveSubmissionResultWatch,
+    archiveOnly: boolean,
+  ) {
+    if (
+      !isCurrent(watch) ||
+      watch !== latestWatch ||
+      options.now() - watch.attempt.clickedAt <
+        options.domSubmissionResultFallbackDelayMs
+    )
+      return false
 
-    const result = readLeetCodeSubmissionResult(options.documentRef, {
+    if (!archiveOnly) emitPollingPhase(watch, 'dom-fallback-used')
+    const result = readDomResult(watch.attempt.location)
+    if (
+      !result ||
+      (watch.submissionId && result.submissionId !== watch.submissionId)
+    )
+      return false
+
+    const canArchive = canArchiveDomResult(watch, result)
+    if (archiveOnly && !canArchive) return false
+    if (archiveOnly) emitPollingPhase(watch, 'dom-fallback-used')
+    publishResult(watch, result, canArchive)
+    return true
+  }
+
+  function readDomResult(location: LeetCodeProblemLocation) {
+    return readLeetCodeSubmissionResult(options.documentRef, {
       location,
       now: options.now,
     })
+  }
 
-    if (
-      !result ||
-      (submissionResultWatch?.submissionId &&
-        result.submissionId !== submissionResultWatch.submissionId)
-    ) {
-      if (
-        submissionResultWatch &&
-        options.now() >= submissionResultWatch.expiresAt
-      ) {
-        emitSubmissionPollingDebugForWatch(submissionResultWatch, 'timed-out')
-        completeSubmissionResultWatch(submissionResultWatch)
-      }
-      return
-    }
+  function canArchiveDomResult(
+    watch: ActiveSubmissionResultWatch,
+    result: LeetCodeSubmissionResult,
+  ) {
+    if (!options.onArchiveTerminal) return false
+    if (!watch.submissionId && !watch.canArchiveUnpinnedDom) return false
 
-    emitSubmissionResult(result)
-
-    if (submissionResultWatch) {
-      completeSubmissionResultWatch(submissionResultWatch)
-    }
+    const previous = watch.previousDomResult
+    return (
+      previous === null ||
+      ((previous.submissionId === null ||
+        previous.submissionId !== result.submissionId) &&
+        previous.fingerprint !==
+          createLeetCodeSubmissionResultFingerprint(result))
+    )
   }
 
   async function readSubmissionResultFromRemoteClient(
-    submissionResultWatch: ActiveSubmissionResultWatch,
+    watch: ActiveSubmissionResultWatch,
   ) {
+    const { attempt } = watch
     try {
       return await options.remoteClient.readSubmissionResult({
-        location: submissionResultWatch.location,
-        click: submissionResultWatch.click,
-        attemptId: submissionResultWatch.attempt.attemptId,
-        submissionId: submissionResultWatch.submissionId ?? undefined,
-        submittedCodeSnapshot:
-          submissionResultWatch.attempt.submittedCodeSnapshot,
+        location: attempt.location,
+        click: {
+          location: attempt.location,
+          clickedAt: attempt.clickedAt,
+          buttonText: attempt.submitButtonText,
+        },
+        attemptId: attempt.attemptId,
+        submissionId: watch.submissionId ?? undefined,
+        submittedCodeSnapshot: attempt.submittedCodeSnapshot,
         auth: readLeetCodeRemoteAuthFromDocument(options.documentRef),
       })
     } catch {
@@ -269,79 +273,48 @@ export function createLeetCodeSubmissionResultWatch(options: {
     }
   }
 
-  function canReadDomSubmissionResultFallback(
-    submissionResultWatch: ActiveSubmissionResultWatch | null,
-  ) {
-    if (!submissionResultWatch) {
-      return true
-    }
-
-    return (
-      options.now() - submissionResultWatch.click.clickedAt >=
-      options.domSubmissionResultFallbackDelayMs
-    )
-  }
-
-  function updateActiveSubmissionResultWatchDebug(
-    submissionResultWatch: ActiveSubmissionResultWatch,
+  function emitPollingDebug(
+    watch: ActiveSubmissionResultWatch,
     debug: LeetCodeSubmissionPollingDebug,
   ) {
-    submissionResultWatch.submissionId ??= debug.submissionId
-    submissionResultWatch.checkState =
-      debug.checkState ?? submissionResultWatch.checkState
-    submissionResultWatch.statusText =
-      debug.statusText ?? submissionResultWatch.statusText
+    if (watch === latestWatch && !watch.reviewFinished) {
+      options.onEvent({
+        type: 'submission-polling-updated',
+        location: watch.attempt.location,
+        debug,
+      })
+    }
   }
 
-  function emitSubmissionPollingDebugForWatch(
-    submissionResultWatch: ActiveSubmissionResultWatch,
+  function emitPollingPhase(
+    watch: ActiveSubmissionResultWatch,
     phase: LeetCodeSubmissionPollingPhase,
   ) {
-    emitSubmissionPollingDebug(submissionResultWatch.location, {
+    emitPollingDebug(watch, {
       phase,
-      submissionId: submissionResultWatch.submissionId,
-      checkState: submissionResultWatch.checkState,
-      statusText: submissionResultWatch.statusText,
+      submissionId: watch.submissionId,
+      checkState: watch.checkState,
+      statusText: watch.statusText,
       checkedAt: options.now(),
     })
   }
 
-  function emitSubmissionPollingDebug(
-    location: LeetCodeProblemLocation,
-    debug: LeetCodeSubmissionPollingDebug,
-  ) {
-    options.onEvent({
-      type: 'submission-polling-updated',
-      location,
-      debug,
-    })
+  function timeOut(watch: ActiveSubmissionResultWatch) {
+    emitPollingPhase(watch, 'timed-out')
+    completeWatch(watch)
   }
 
-  function emitSubmissionResult(result: LeetCodeSubmissionResult) {
-    const resultFingerprint = createLeetCodeSubmissionResultFingerprint(result)
-
-    if (latestSubmissionResultFingerprint === resultFingerprint) {
-      return
-    }
-
-    latestSubmissionResultFingerprint = resultFingerprint
-    options.onEvent({
-      type: 'submission-result-updated',
-      result,
-    })
-  }
-
-  function completeSubmissionResultWatch(
-    submissionResultWatch: ActiveSubmissionResultWatch | null,
+  function publishResult(
+    watch: ActiveSubmissionResultWatch,
+    result: LeetCodeSubmissionResult,
+    canArchive: boolean,
   ) {
-    if (
-      submissionResultWatch &&
-      activeSubmissionResultWatch !== submissionResultWatch
-    ) {
-      return
+    if (watch === latestWatch && !watch.reviewFinished) {
+      watch.reviewFinished = true
+      options.onEvent({ type: 'submission-result-updated', result })
     }
-
-    clear()
+    if (canArchive || !options.onArchiveTerminal) completeWatch(watch)
+    if (canArchive) options.onArchiveTerminal?.(watch.attempt, result)
   }
 
   return {

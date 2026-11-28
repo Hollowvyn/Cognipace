@@ -1,0 +1,152 @@
+# Notes and Submission History Handoff
+
+The Notes completion branch builds on the Phase 1 archive foundation in
+`d93f7fcc`. It adds autosaving problem notes, forward submission capture,
+retained feedback and implementations, saved AI references, and the Library
+problem details and history pages. The Notes overlay and dashboard share the
+same documents and conflict rules. Submission archiving is independent of
+review automation and leaves Practice, scheduling, and track progress unchanged.
+
+Independent reviewers accepted the capture/reconciliation corrections, editor
+flows, and cross-surface navigation. [Design](../specs/2026-10-31-notes-and-submission-history-design.md)
+[Roadmap](../plans/2026-10-31-notes-and-submission-history.md)
+[Capture execution addendum](../plans/2026-11-28-notes-phase-2-execution-addendum.md)
+
+## Local compatibility and recovery
+
+- The extension exports full v7 archives and reads backup versions 1–7. Older
+  import files trigger an explicit archive-replacement warning where applicable.
+  Pending writes use the original leased command and fail after a reset or
+  restore rotates the scope. Restore keeps exact study text and schedules while
+  rekeying effective write scopes.
+- Submission rows identify why code is unavailable. Current readers accept
+  earlier v7 exports that omit this field. Earlier v7 builds with strict record
+  validation may reject a newer file containing it. Keep the original profile
+  and use a Notes-compatible build for recovery.
+- Before release or rollback, export v7 and preserve the complete original
+  browser profile. For a defective activation, use a compatible build that
+  can keep the archive intact while disabling the affected interaction. Do
+  not downgrade the physical database or seed over surviving data.
+- Content-script requests are scoped to the actual HTTPS LeetCode sender and
+  Chrome document. Runtime requests use Zod. Notes outbox invalidation is tied
+  to the problem, and technical identity records alone do not schedule sync.
+  Credentials and raw provider responses stay out of archived work and backups.
+
+## Automated and installed verification
+
+Commands run from the repository root:
+
+```sh
+rtk proxy npm run db:check
+rtk proxy npm run lint
+rtk proxy npm run check
+rtk proxy npm run build
+rtk proxy npm run format
+rtk proxy npm run zip
+rtk proxy npm run store:check
+rtk proxy git diff --check
+unzip -t dist/cognipace-2.3.1-chrome.zip
+rtk proxy npx --offline prettier --check --ignore-path /dev/null docs/superpowers/README.md docs/superpowers/plans/2026-10-31-notes-phase-3-overlay-notes.md docs/superpowers/plans/2026-10-31-notes-phase-4-problem-details-and-release.md docs/superpowers/plans/2026-11-28-notes-phase-2-execution-addendum.md docs/superpowers/handoffs/2026-10-31-notes-release.md
+rtk proxy npm test -- src/features/notes src/features/backup src/features/sync src/platform/db/composite-publication.test.ts src/extension/background/backup-replacement.test.ts src/extension/background/notes-handlers.test.ts src/extension/background/assessment-archive-service.test.ts src/extension/background/submission-archive-service.test.ts src/extension/background/submission-capture-leases.test.ts src/extension/background/register-handlers.test.ts src/extension/messaging.test.ts src/testing/architecture-boundaries.test.ts --maxWorkers=2
+rtk proxy npm test -- src/app/dashboard/routes.test.tsx src/app/popup/popup-shell.test.tsx src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx src/features/app-shell/components/overview-screen.test.tsx src/features/problems/components/library/problem-library-screen.test.tsx src/features/tracks/components/track-problem-table.test.tsx src/features/tracks/components/tracks-screen.test.tsx src/platform/chrome/extension-pages.test.ts src/features/overlay-session/hooks/use-leetcode-submission-archive.test.ts src/testing/architecture-boundaries.test.ts
+rtk proxy npm test -- src/features/backup/server/backup-transfer-service.test.ts src/extension/background/full-backup-service.test.ts src/features/backup/api/backup-api.test.tsx src/features/backup/components/data-management-screen.test.tsx src/extension/background/register-handlers.test.ts
+rtk proxy npm test -- src/features/backup/api/backup-api.test.tsx src/features/backup/server/backup-transfer-service.test.ts
+rtk proxy npm test -- src/extension/background/full-backup-service.test.ts src/extension/background/replacement-restart.test.ts src/features/notes/notes-lifecycle.integration.test.ts src/features/notes/data/archive-generation-repository.test.ts src/lib/json-sha256.test.ts --maxWorkers=2
+rtk proxy npm test -- src/testing/notes-scaling-fixtures.test.ts src/testing/notes-scaling.test.ts
+rtk proxy env COGNIPACE_NOTES_SCALING=standard npm test -- src/testing/notes-scaling.test.ts
+rtk proxy env COGNIPACE_NOTES_SCALING=stress npm test -- src/testing/notes-scaling.test.ts
+rtk proxy env NODE_OPTIONS=--max-old-space-size=6144 COGNIPACE_NOTES_SCALING=stress npm test -- src/testing/notes-scaling.test.ts
+```
+
+The final repository check passed 4,700 tests across 316 suites, with 20
+tests in five suites skipped by default. The separate Notes scale commands
+exercise the opt-in cases for this feature. The focused lifecycle, recovery
+and runtime run passed 757 tests. The
+navigation and capture slice passed 225. Transfer cleanup, API, and runtime
+regressions passed 233. The v7 lifecycle suite verifies
+failed and accepted submissions, exact code and Markdown, both assessment
+artifacts, inclusion, reflection, stale writes after replacement, and a
+worker reopen with intact Practice. The simulated remote readback covers
+exact, truncated and same-size altered responses using the real v7
+serializer and restore preflight.
+
+Chrome DevTools exercised the unpacked production build in disposable Chrome
+158.0.8127.88 profiles on macOS. An intercepted synthetic LeetCode problem
+provided controlled Run, Wrong Answer and Accepted states after the public
+page returned a challenge. The fixture archived only the two submissions.
+Both were correctly marked partial, with zero review and Practice rows.
+The overlay and dashboard loaded the same note, and the second concurrent
+editor kept its draft on conflict. Library details, popup recommendation,
+the overlay history link, attempt deep links, and an imported feedback report and implementation worked
+in the real extension. Removing the Saved AI reference left the original
+report available in history. The selected attempt fit 392- and 320-pixel
+viewports without horizontal page overflow. Clear local data succeeded in
+the disposable profile. Restoring and re-exporting the checked-in v7 fixture
+through Settings preserved the complete archive and meaningful Practice.
+
+Thirty warm 2 KiB note edits in installed Chrome reached visible Saved at
+616.8 ms p50, 627.1 ms p95, and 627.4 ms maximum. In the 10,000-submission
+profile, another 30 edits reached 633.5 ms p50, 642.9 ms p95, and 643.0 ms
+maximum. Chrome loaded the first 150 attempts in three 50-row pages.
+A separate Node target
+uses fake IndexedDB. The 1,000-row archive completed 10 exact export and
+restore cycles at 1,283,214 bytes. Export was 259 ms p50 and 283 ms p95.
+Complete import was 711 ms p50 and 723 ms p95. Maximum transfer chunk size
+was 262,144 bytes. History read at most 51 metadata rows without payloads,
+and ordinary note saves did not rewrite SQLite. The results are saved under
+the local `test-results/notes-scaling/` directory.
+
+The final Node stress process used a 6,144 MiB V8 old-space cap and
+completed one exact 10,000-submission round trip. It exported a 219,581,163-byte
+file in 10.05 s and imported it in 21.95 s, with 838 chunks each way and a
+262,144-byte maximum. Archive and Practice comparisons passed. Fake
+IndexedDB sampled approximately 6.02 GB resident memory and 4.68 GB JS
+heap. Earlier default-heap and multi-cycle attempts exhausted the Node
+heap. The runner now isolates each stress round trip in its own process.
+The optional 10,000-row legacy alias timing was omitted from the final
+stress command because an earlier fake IndexedDB run spent over six
+minutes before transfer. It can be isolated with
+`COGNIPACE_NOTES_LEGACY_ALIAS=1`. The 1,000-row legacy sample took 4.01 s
+on its first alias repair.
+
+The installed 10,000-submission stress fixture used 20 KiB of distinct code
+per submission and a 219,579,154-byte v7 file. Settings preview took 21.83 s,
+confirmation and restore 29.17 s, and immediate export 20.35 s. The downloaded
+archive matched the original canonical SHA-256, including all 11,906 payloads
+and 1,429 assessments, and meaningful Practice also matched. The sampled
+peak was 5.96 GB of resident memory in one Chrome renderer process, observed
+across the restore and export stages. Whole-file JSON parsing still consumes
+substantial memory. The process estimate includes shared mappings.
+The repeat in the populated profile also matched the archive and Practice
+hashes. Its preview took 20.88 s, confirmation and restore 28.28 s, and
+immediate export 21.02 s.
+
+Earlier Chrome runs exposed retained spool charges and a V8 confirmation
+memory failure. The fixes release completed chunks before responding, stream
+transfer and identity hashes while preserving prior digest bytes, and verify
+staged payloads in bounded reads. The interrupted native test evidence is
+separate from the successful round trip.
+
+Skipped `rtk proxy npm run db:generate` because no Drizzle schema or migration
+changed. The build reports its existing large-chunk warning. The LeetCode
+content script is 809 kB before compression. The package is
+`dist/cognipace-2.3.1-chrome.zip`, SHA-256
+`7ec19f549bcf2cd03fc6f8240d31a6b10f388edd0b3ed4fed9b5a6091eada76f`.
+
+## Release gates
+
+- Human-installed proof is pending. A human engineer must follow both Notes
+  sections of the [smoke checklist](../../testing.md) and attach redacted
+  happy-path and edge-case visual evidence before PR review or merge. Agent
+  Chrome evidence is supplemental. Real LeetCode submission attribution and
+  live provider quality were not verified in these fixture runs.
+- Verified production remote backup is pending. The production Gist adapter
+  cannot guarantee complete readback and remains unverified. Successful
+  manual upload continues to report pending changes. The separate
+  [Drive backup implementation](../plans/2026-10-16-reliable-backup-phase-2-drive-data.md)
+  still needs an implemented adapter and registered Chrome OAuth client,
+  followed by end-to-end verification of the exact v7 revision and payload.
+  The simulated adapter tests do not activate this production capability.
+- Chrome permissions and release automation are unchanged. The conventional
+  PR title is `feat(notes): add permanent problem notes and submission history`.
+  Publishing is subject to the open gates above.

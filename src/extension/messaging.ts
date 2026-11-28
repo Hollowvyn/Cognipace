@@ -4,6 +4,10 @@ import type {
   NotesRequest,
   NotesResult,
 } from '@/features/notes/api/notes-contracts'
+import {
+  captureLeaseIdSchema,
+  type ArchiveCaptureResult,
+} from '@/features/notes/api/submission-capture-contracts'
 export { notesRuntimeSchemas } from '@/features/notes/api/notes-contracts'
 import type {
   GenerateLeetCodeImplementationRequest,
@@ -340,34 +344,67 @@ export type LeetCodeProblemRemoteRuntimeRequest = z.infer<
 export const leetcodeSubmissionResultRemoteRuntimeRequestSchema =
   leetcodeSubmissionResultRemoteRequestSchema.extend({
     surface: z.literal('content-script'),
+    captureLeaseId: captureLeaseIdSchema.optional(),
   })
 
 export type LeetCodeSubmissionResultRemoteRuntimeRequest = z.infer<
   typeof leetcodeSubmissionResultRemoteRuntimeRequestSchema
 >
 
+export type LeetCodeSubmissionResultRemoteRuntimeResponse =
+  SerializedLeetCodeSubmissionResultRemoteResponse & {
+    archive?: ArchiveCaptureResult | undefined
+  }
+
 export interface ProtocolMap {
+  'notes.getSubmissionCaptureScope'(
+    request: NotesRequest<'notes.getSubmissionCaptureScope'>,
+  ): NotesResult<'notes.getSubmissionCaptureScope'>
+  'notes.beginSubmissionCapture'(
+    request: NotesRequest<'notes.beginSubmissionCapture'>,
+  ): NotesResult<'notes.beginSubmissionCapture'>
+  'notes.archiveSubmission'(
+    request: NotesRequest<'notes.archiveSubmission'>,
+  ): NotesResult<'notes.archiveSubmission'>
+  'notes.retryAssessmentPublication'(
+    request: NotesRequest<'notes.retryAssessmentPublication'>,
+  ): NotesResult<'notes.retryAssessmentPublication'>
   'notes.getArchiveUsage'(
     request: NotesRequest<'notes.getArchiveUsage'>,
   ): NotesResult<'notes.getArchiveUsage'>
   'notes.openEditor'(
     request: NotesRequest<'notes.openEditor'>,
   ): NotesResult<'notes.openEditor'>
+  'notes.readEditor'(
+    request: NotesRequest<'notes.readEditor'>,
+  ): NotesResult<'notes.readEditor'>
   'notes.saveDocument'(
     request: NotesRequest<'notes.saveDocument'>,
   ): NotesResult<'notes.saveDocument'>
   'notes.getProblemNotes'(
     request: NotesRequest<'notes.getProblemNotes'>,
   ): NotesResult<'notes.getProblemNotes'>
+  'notes.listSavedAiNoteSummaries'(
+    request: NotesRequest<'notes.listSavedAiNoteSummaries'>,
+  ): NotesResult<'notes.listSavedAiNoteSummaries'>
   'notes.listSubmissions'(
     request: NotesRequest<'notes.listSubmissions'>,
   ): NotesResult<'notes.listSubmissions'>
+  'notes.listSubmissionIdentityConflicts'(
+    request: NotesRequest<'notes.listSubmissionIdentityConflicts'>,
+  ): NotesResult<'notes.listSubmissionIdentityConflicts'>
+  'notes.resolveSubmissionIdentity'(
+    request: NotesRequest<'notes.resolveSubmissionIdentity'>,
+  ): NotesResult<'notes.resolveSubmissionIdentity'>
   'notes.getSubmission'(
     request: NotesRequest<'notes.getSubmission'>,
   ): NotesResult<'notes.getSubmission'>
   'notes.getAssessment'(
     request: NotesRequest<'notes.getAssessment'>,
   ): NotesResult<'notes.getAssessment'>
+  'notes.listSubmissionAssessments'(
+    request: NotesRequest<'notes.listSubmissionAssessments'>,
+  ): NotesResult<'notes.listSubmissionAssessments'>
   'notes.setSavedAiNote'(
     request: NotesRequest<'notes.setSavedAiNote'>,
   ): NotesResult<'notes.setSavedAiNote'>
@@ -530,17 +567,26 @@ export interface ProtocolMap {
   ): SerializedLeetCodeProblemContentResult
   'leetcode.readSubmissionResult'(
     request: LeetCodeSubmissionResultRemoteRuntimeRequest,
-  ): SerializedLeetCodeSubmissionResultRemoteResponse
+  ): LeetCodeSubmissionResultRemoteRuntimeResponse
 }
 
 export const protocolMethodNames = [
+  'notes.getSubmissionCaptureScope',
+  'notes.beginSubmissionCapture',
+  'notes.archiveSubmission',
+  'notes.retryAssessmentPublication',
   'notes.getArchiveUsage',
   'notes.openEditor',
+  'notes.readEditor',
   'notes.saveDocument',
   'notes.getProblemNotes',
+  'notes.listSavedAiNoteSummaries',
   'notes.listSubmissions',
+  'notes.listSubmissionIdentityConflicts',
+  'notes.resolveSubmissionIdentity',
   'notes.getSubmission',
   'notes.getAssessment',
+  'notes.listSubmissionAssessments',
   'notes.setSavedAiNote',
   'analytics.getSummary',
   'cache.invalidate',

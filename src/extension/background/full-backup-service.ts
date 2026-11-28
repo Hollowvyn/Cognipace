@@ -23,7 +23,6 @@ import { migrationSql } from '@/platform/db/migration-sql'
 import { validatePracticeStorage } from '@/features/practice/server/practice-storage-service'
 import { listProblemSlugs } from '@/features/problems/server/problems-service'
 import { createArchiveGenerationRepository } from '@/features/notes/data/archive-generation-repository'
-import { assertArchiveReferences } from '@/features/notes/domain/archive-validation'
 import {
   exportFullBackup,
   restorePreparedFullBackup,
@@ -78,15 +77,9 @@ export async function createFullBackupPreview(
   await flushDbSnapshot()
   const head = await local.readHead()
   if (!head) throw new Error('Active local data is unavailable.')
-  const archive = await createArchiveGenerationRepository(
+  const currentArchiveHasData = await createArchiveGenerationRepository(
     local,
-  ).readArchiveGeneration(head.archiveGeneration)
-  const currentArchiveHasData =
-    archive.notes.length +
-      archive.submissions.length +
-      archive.assessments.length +
-      archive.savedAiNotes.length >
-    0
+  ).hasArchiveData(head.archiveGeneration)
   const prepared = await prepareFullBackupRestore(input, {
     currentArchiveHasData,
   })
@@ -293,8 +286,8 @@ export async function prepareFullBackupReplacement(
             source: input.prepared.sourceInput,
           },
         )
-        await assertArchiveReferences(
-          await archive.readArchiveGeneration(descriptor.archiveGeneration),
+        await archive.verifyImportedArchive(
+          descriptor.archiveGeneration,
           problemSlugs,
         )
         published = await publication.publishCompositeCandidate(candidate, {

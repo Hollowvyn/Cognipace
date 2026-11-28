@@ -18,7 +18,7 @@ CogniPace is a local-first Chrome extension for planning and recording deliberat
 
 CogniPace stores its problem catalog, practice records, review schedules, recall ratings, study tracks, settings, derived analytics, backup metadata, and sync status in the extension's local browser storage.
 
-Imported or restored archives also persist problem notes, submitted code, reflections, assessment feedback, suggested implementations and saved AI inclusions locally. New Notes editing and new submission/assessment archive capture are not activated in Phase 1. Full v7 backups include the active reachable archive, and an explicitly requested manual Gist upload includes that archive. Treat these files and Gists as private study data.
+The local learning archive includes problem notes, detected completed submissions, available submitted code, reflections, assessment feedback, generated implementations, and references saved to Notes. Capture starts when the feature is used on a supported problem page. It excludes older submissions and code runs. Full v7 backups and explicitly requested manual Gist uploads include the active archive. Treat these files and Gists as private study data.
 
 ### LeetCode page and submission data
 
@@ -57,13 +57,12 @@ and the serving provider's terms, data policies, and account privacy settings
 govern that processing. The app does not override OpenRouter account privacy
 routing settings. See [OpenRouter provider data policies](https://openrouter.ai/docs/guides/privacy/provider-logging).
 
-Provider retention varies by provider policy and settings. New live analysis
-reports remain in the active analysis session until later archive capture is
-activated. Imported/restored saved reports are durable local archive data and
-are included in full v7 backups and configured manual Gist uploads. Prompts and
-raw provider responses are excluded from these archives and transfers. Analysis does not save
-a review automatically; the local workflow stores only review information the
-user separately chooses to save. API keys are excluded from backups, sync,
+Provider retention varies by provider policy and settings. Validated feedback
+and explicitly generated implementations for verified archived submissions
+are stored locally and included in full v7 backups and configured manual Gist
+uploads. Prompts and raw provider responses are excluded from these archives and
+transfers. Storing an assessment leaves the existing practice review workflow
+unchanged. API keys are excluded from backups, sync,
 logs, query caches, and returned runtime data.
 
 ## How Information Is Used

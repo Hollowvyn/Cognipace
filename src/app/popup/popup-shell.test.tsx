@@ -252,6 +252,11 @@ describe('PopupShell', () => {
     await user.click(screen.getByRole('button', { name: 'Open Overview' }))
     await user.click(screen.getByRole('button', { name: 'Open Settings' }))
     await user.click(screen.getByRole('button', { name: 'Open Tracks' }))
+    await user.click(
+      within(recommendation).getByRole('button', {
+        name: 'View problem details',
+      }),
+    )
     await user.click(screen.getByRole('button', { name: 'Open Problem' }))
     await user.click(screen.getByRole('button', { name: 'Continue Track' }))
     await user.click(
@@ -264,6 +269,9 @@ describe('PopupShell', () => {
     expect(controller.actions.openOverview).toHaveBeenCalledTimes(1)
     expect(controller.actions.openSettings).toHaveBeenCalledTimes(1)
     expect(controller.actions.openTracks).toHaveBeenCalledTimes(1)
+    expect(controller.actions.openProblemDetails).toHaveBeenCalledWith(
+      validParentheses.problemSlug,
+    )
     expect(controller.actions.openProblem).toHaveBeenNthCalledWith(
       1,
       validParentheses,
@@ -543,6 +551,7 @@ function createController(
       openOverview: vi.fn(),
       openSettings: vi.fn(),
       openTracks: vi.fn(),
+      openProblemDetails: vi.fn(),
       openProblem: vi.fn(),
       shuffleRecommendation: vi.fn(),
       requestExtraPractice: vi.fn(),

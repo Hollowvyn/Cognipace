@@ -1,4 +1,4 @@
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import {
   splitUtf8Text,
   transferDigest,
@@ -521,6 +521,7 @@ describe('background handler registration', () => {
   beforeEach(() => {
     transferLocalOverride = undefined
     vi.useFakeTimers()
+    vi.stubGlobal('IDBKeyRange', IDBKeyRange)
     vi.stubGlobal('indexedDB', {
       open: () => {
         throw new Error('Unexpected storage access in runtime harness')
@@ -1863,6 +1864,30 @@ describe('background handler registration', () => {
     expect(backgroundMocks.getAppDb).not.toHaveBeenCalled()
     expect(backgroundMocks.flushDbSnapshot).not.toHaveBeenCalled()
     expect(backgroundMocks.broadcastCacheInvalidation).not.toHaveBeenCalled()
+  })
+
+  it('rejects a problem details destination that differs from the actual LeetCode sender', async () => {
+    const sender = {
+      tab: { id: 7 },
+      url: 'https://leetcode.com/problems/two-sum/',
+    }
+    await expect(
+      async () =>
+        await sendRuntimeMessage(
+          'app.openDashboard',
+          {
+            surface: 'content-script',
+            route: {
+              kind: 'problem',
+              problemSlug: 'add-two-numbers',
+              view: 'history',
+            },
+          },
+          sender,
+        ),
+    ).rejects.toThrow(/match the actual/i)
+    expect(backgroundMocks.tabsCreate).not.toHaveBeenCalled()
+    expect(backgroundMocks.getAppDb).not.toHaveBeenCalled()
   })
 
   it('registers sync status handling with content-script policy and response parsing', async () => {

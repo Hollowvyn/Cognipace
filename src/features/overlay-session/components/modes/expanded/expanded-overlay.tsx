@@ -5,6 +5,10 @@ import { useId, useLayoutEffect, useRef, type UIEvent } from 'react'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { SurfaceRoot } from '@/components/ui/surface'
 import type { OverlayAppShellData } from '@/features/app-shell'
+import {
+  ProblemNotesPanel,
+  type ProblemNotesPanelProps,
+} from '@/features/notes'
 import type { ThemeMode } from '@/features/settings'
 import type { ReviewRating } from '@/lib/fsrs'
 
@@ -39,6 +43,7 @@ type ExpandedOverlayViewModel = {
   helpSearchQuery: string | null
   hints: OverlayHintState
   isOverTarget: boolean
+  notes?: ProblemNotesPanelProps | null | undefined
   overlay: OverlaySessionState
   preview: OverlayReviewPreviewState
   problemTitle: string
@@ -56,6 +61,8 @@ type ExpandedOverlayCommands = {
   onResetTimer: () => void
   onRestart: () => void
   onRetryAiAnalysis: () => void
+  onRetryAiAnalysisArchive?: (() => void) | undefined
+  onRetryAiImplementationArchive?: (() => void) | undefined
   onGenerateImplementation: () => void
   onToggleHints: () => void
   onRevealNextHint: () => void
@@ -88,6 +95,7 @@ export function ExpandedOverlay({
     helpSearchQuery,
     hints,
     isOverTarget,
+    notes,
     overlay,
     preview,
     problemTitle,
@@ -104,6 +112,8 @@ export function ExpandedOverlay({
     onResetTimer,
     onRestart,
     onRetryAiAnalysis,
+    onRetryAiAnalysisArchive,
+    onRetryAiImplementationArchive,
     onGenerateImplementation,
     onToggleHints,
     onRevealNextHint,
@@ -116,6 +126,32 @@ export function ExpandedOverlay({
     onUpdate,
     onRetryReview,
   } = commands
+
+  const assessmentId =
+    aiAnalysis.status === 'ready' && aiAnalysis.archive?.status === 'saved'
+      ? aiAnalysis.archive.assessmentId
+      : null
+  const notesActions =
+    assessmentId && notes
+      ? {
+          saved: notes.savedAi.items.some(
+            (item) => item.assessmentId === assessmentId,
+          ),
+          canSave:
+            notes.savedAi.canModify &&
+            notes.savedAi.mutation.status !== 'saving' &&
+            notes.savedAi.mutation.status !== 'unsaved',
+          saving:
+            notes.savedAi.mutation.status === 'saving' &&
+            notes.savedAi.mutation.assessmentId === assessmentId,
+          onSave: () => notes.savedAi.setSaved(assessmentId, true),
+          onView: () => onSelectExpandedTab('notes'),
+          ...(notes.savedAi.mutation.status === 'unsaved' &&
+          notes.savedAi.mutation.assessmentId === assessmentId
+            ? { onRetry: () => notes.savedAi.retry() }
+            : {}),
+        }
+      : undefined
   const tabId = useId()
   const scrollContainers = useRef<
     Record<OverlayExpandedTab, HTMLDivElement | null>
@@ -291,10 +327,13 @@ export function ExpandedOverlay({
           >
             <OverlayCodeAnalysis
               onRetry={onRetryAiAnalysis}
+              onRetryArchive={onRetryAiAnalysisArchive}
+              onRetryImplementationArchive={onRetryAiImplementationArchive}
               onSettings={onSettings}
               state={aiAnalysis}
               implementationState={aiImplementation}
               onGenerateImplementation={onGenerateImplementation}
+              notesActions={notesActions}
             />
           </div>
         </section>
@@ -316,13 +355,13 @@ export function ExpandedOverlay({
             onScroll={(event) => rememberScroll('notes', event)}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
-            <div className="grid min-h-full content-center gap-2 p-6 text-center">
-              <h2 className="text-base font-semibold">Notes</h2>
-              <p className="m-0 text-sm text-muted-foreground">
-                A dedicated space for your problem notes, coming in a later
-                phase.
+            {notes ? (
+              <ProblemNotesPanel {...notes} />
+            ) : (
+              <p role="status" className="text-sm text-muted-foreground">
+                Notes are available after the problem loads.
               </p>
-            </div>
+            )}
           </div>
         </section>
       </aside>

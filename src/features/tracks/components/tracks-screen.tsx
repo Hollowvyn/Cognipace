@@ -8,7 +8,10 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
-import type { RenderProblemEditAction } from '@/features/problems'
+import type {
+  RenderProblemAction,
+  RenderProblemEditAction,
+} from '@/features/problems'
 
 import { useTrackWorkspace } from '../api/tracks-api'
 import type {
@@ -25,6 +28,7 @@ export interface TracksScreenProps {
   importTrackAction?: ReactNode
   newTrackAction: ReactNode
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   renderEditTrackAction: RenderTrackEditAction
 }
 
@@ -33,6 +37,7 @@ function TracksScreenContent({
   importTrackAction,
   newTrackAction,
   renderEditProblemAction,
+  renderViewProblemAction,
   renderEditTrackAction,
 }: TracksScreenProps & { confirmation: ProblemDataConfirmation }) {
   const workspaceQuery = useTrackWorkspace({ surface: 'dashboard' })
@@ -58,6 +63,7 @@ function TracksScreenContent({
       newTrackAction={newTrackAction}
       confirmation={confirmation}
       renderEditProblemAction={renderEditProblemAction}
+      renderViewProblemAction={renderViewProblemAction}
       renderEditTrackAction={renderEditTrackAction}
       workspace={workspace}
     />
@@ -69,12 +75,14 @@ function TracksWorkspaceView({
   importTrackAction,
   newTrackAction,
   renderEditProblemAction,
+  renderViewProblemAction,
   renderEditTrackAction,
   workspace,
 }: {
   importTrackAction?: ReactNode
   newTrackAction: ReactNode
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   renderEditTrackAction: RenderTrackEditAction
   confirmation: ProblemDataConfirmation
   workspace: TrackWorkspaceResponse
@@ -99,6 +107,7 @@ function TracksWorkspaceView({
           groups={workspace.activeTrackGroups}
           confirmation={confirmation}
           renderEditProblemAction={renderEditProblemAction}
+          renderViewProblemAction={renderViewProblemAction}
           renderEditTrackAction={renderEditTrackAction}
           rows={workspace.activeTrackRows}
         />

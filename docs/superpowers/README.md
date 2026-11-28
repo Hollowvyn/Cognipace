@@ -14,7 +14,7 @@ This folder contains planning artifacts created through Superpowers workflows. T
 
 - [`specs/2026-10-31-agent-workflow-modes-design.md`](./specs/2026-10-31-agent-workflow-modes-design.md): approved collaborative default and explicit autonomous selector sharing governance, independent agent review, and unchanged scope and human smoke gates.
 
-- [`specs/2026-10-31-notes-and-submission-history-design.md`](./specs/2026-10-31-notes-and-submission-history-design.md): approved Notes and submission-history design grounded in the existing overlay and merged IndexedDB foundation; permanent learning records, saved AI sections, coordinated reset/recovery, and full local/remote backups. Phase 1 infrastructure is implemented locally; editor/capture activation remains off and later phases remain unexecuted. See the Phase 1 handoff.
+- [`specs/2026-10-31-notes-and-submission-history-design.md`](./specs/2026-10-31-notes-and-submission-history-design.md): approved overlay, submission history, saved AI, and full backup design. Phase 1 shipped its archive foundation. The Notes completion branch adds the local experience. See the Notes release handoff for current verification and release dependencies.
 - [`specs/2026-10-16-reliable-drive-backup-and-key-recovery-design.md`](./specs/2026-10-16-reliable-drive-backup-and-key-recovery-design.md): user-approved written design for durable local saves, versioned Google Drive data backups, explicit force and restore recovery, Gist migration, and separate Google-account-protected key recovery; covered by the three plans below.
 - [`specs/2026-10-31-ai-data-flow-efficiency.md`](./specs/2026-10-31-ai-data-flow-efficiency.md): approved and implemented measured data-flow improvements: safe metrics, compact provider input and feedback-first/on-demand code in PR #214, plus exact snapshot interning in #203; human extension and live-provider proof remain pending.
 
@@ -89,11 +89,12 @@ This folder contains planning artifacts created through Superpowers workflows. T
 
 ## Plans
 
-- [`plans/2026-10-31-notes-and-submission-history.md`](./plans/2026-10-31-notes-and-submission-history.md): full roadmap, shared contracts, phase dependencies, coverage map and complete local/remote release gates for Notes and submission history; Phase 1 infrastructure is implemented locally; Phases 2–4 remain unexecuted.
+- [`plans/2026-10-31-notes-and-submission-history.md`](./plans/2026-10-31-notes-and-submission-history.md): roadmap, shared contracts, phase dependencies, coverage map and release requirements for local and remote backup.
 - [`plans/2026-10-31-notes-phase-1-archive-and-recovery.md`](./plans/2026-10-31-notes-phase-1-archive-and-recovery.md): preserving record-level IndexedDB archive, shared revisions, trusted editing, matching core/archive reset/recovery, v7 backup, bounded runtime transfers and safe technical cleanup.
 - [`plans/2026-10-31-notes-phase-2-submission-and-ai-retention.md`](./plans/2026-10-31-notes-phase-2-submission-and-ai-retention.md): independent forward submission capture, identity/enrichment, pinned code, retained feedback and optional implementation, saved-AI collection CAS and no Practice side effects.
 - [`plans/2026-10-31-notes-phase-3-overlay-notes.md`](./plans/2026-10-31-notes-phase-3-overlay-notes.md): existing Notes tab, flexible safe Markdown, 600/3000 ms autosave, revision conflicts, owned navigation flush and complete saved AI disclosures.
 - [`plans/2026-10-31-notes-phase-4-problem-details-and-release.md`](./plans/2026-10-31-notes-phase-4-problem-details-and-release.md): notes-first details page, full cursor history/reflections, cross-surface entry points, archive-scale/remote compatibility tests and required human release proof.
+- [`plans/2026-11-28-notes-phase-2-execution-addendum.md`](./plans/2026-11-28-notes-phase-2-execution-addendum.md): Phase 2 implementation contract for watcher attribution, scoped archive writes, retained assessment proof, and reconciliation.
 
 - [`plans/2026-10-31-agent-workflow-modes.md`](./plans/2026-10-31-agent-workflow-modes.md): phase-sized docs/governance and skill implementation with baseline, scenario evaluation, validator, and independent-review evidence.
 
@@ -198,6 +199,7 @@ Use these files to understand why work was shaped a certain way. Before changing
 ## Handoffs
 
 - [`handoffs/2026-10-31-notes-phase-1.md`](./handoffs/2026-10-31-notes-phase-1.md): Phase 1 archive persistence/recovery, exact automated validation, deterministic synthetic v7 fixture and pending required human installed-extension proof.
+- [`handoffs/2026-10-31-notes-release.md`](./handoffs/2026-10-31-notes-release.md): local Notes and history implementation, verification, recovery and open production release gates.
 
 - [`handoffs/2026-10-31-notes-planning.md`](./handoffs/2026-10-31-notes-planning.md): completed full Notes planning, 31 tasks across four unexecuted phases, inline design/plan review, exact document validation/skips, preserved package edits and outstanding implementation/release gates.
 

@@ -112,6 +112,8 @@ export const submissionRecordSchema = z.strictObject({
   language: z.string().max(120).nullable(),
   completeness: z.enum(['complete', 'partial', 'missing']),
   codePayloadId: id.nullable(),
+  // Existing v7 backups predate the reason and remain valid without one.
+  codeUnavailableReason: z.enum(['missing', 'partial', 'oversized']).optional(),
   diagnostics: submissionDiagnosticsSchema,
   omittedDiagnostics: z.array(submissionDiagnosticsSchema.keyof()).max(8),
   reflection: noteDocumentSchema,
@@ -167,7 +169,9 @@ export const notesArchiveSchema = z.strictObject({
       .custom<
         z.infer<typeof notesPayloadSchema>
       >((value) => notesPayloadSchema.safeParse(value).success, 'Invalid archive payload.')
-      .transform((value) => structuredClone(value)),
+      .transform((value) =>
+        value.kind === 'submitted-code' ? { ...value } : structuredClone(value),
+      ),
   ),
 })
 export type ProblemNoteRecord = z.infer<typeof problemNoteRecordSchema>

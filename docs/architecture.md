@@ -1027,11 +1027,7 @@ share their contents in an issue; use the scoped local export procedure in
 `docs/testing.md` if recovery is needed. Startup diagnostics must describe the
 failure without printing snapshot bytes, topic values, tokens, or settings.
 
-### Notes Phase 1 Archive Foundation
-
-Phase 1 infrastructure is implemented; the Notes editor and new submission or
-assessment capture remain off. Existing live analysis/hints stay session-only.
-Imported/restored archive data is durable and exportable.
+### Notes Archive
 
 The database name remains `cognipace-local-v1`, now at IndexedDB version 3.
 `records` stores the versioned local head and technical state; `coreSnapshots`
@@ -1076,11 +1072,40 @@ sort keys are excluded from exports. Corrupt indexed fields abort the upgrade.
 
 `features/notes` owns repository and service writes, revision CAS, document leases,
 scopes, durable acknowledgements/outbox recovery and runtime contracts.
-`notes.openEditor`, `saveDocument`, `getProblemNotes`, `listSubmissions`,
-`getSubmission`, `getAssessment`, `setSavedAiNote` and dashboard-only
-`getArchiveUsage` provide the Phase 2 integration surface. Sender authorization,
+`notes.openEditor` issues a document-owned lease. `notes.readEditor` refreshes
+the document and scope without issuing another lease. The shared controller
+captures the exact accepted command and lease for blur, navigation, and retry.
+It defers conflict arbitration while an outbox update may be the accepted
+command's own echo. Sender authorization,
 Zod parsing, problem/document/session ownership and stale-scope checks precede
 storage access. Metadata pages omit large bodies; detail reads fetch them lazily.
+
+Submission capture starts from raw watcher events before polling. A background
+lease binds the source, actual Chrome document and pre-observed scope. Each
+attempt has its own polling state, while review events keep the latest-attempt
+behavior. API results verify identity before archiving. A fresh attributable
+DOM result can save provisional metadata. Conflicting source identities keep
+their records until verified reconciliation can preserve the source and both
+reflections. Selected reads verify immutable payload bytes.
+
+Background assessment publication reuses the pinned source and persists an
+owner- and scope-bound proof of the exact generated artifact. Publication retry
+uses the proof and the existing report. It has no provider call. Durable saved
+AI membership is a separate scoped command, and the collapsed summaries read
+metadata without loading the report or code bodies. Notes writes update the
+archive and outbox without serializing SQLite or writing Practice records.
+
+Dashboard composes a full Library problem page from the catalog and Practice
+features and the shared Notes screen. The overlay asks its background worker
+to open a validated dashboard route for the actual sender problem. The
+history query reads up to 50 metadata rows plus a cursor lookahead, keyed by
+problem and dataset scope. The background rechecks the expected scope on
+dashboard archive reads after reset and restore. Selection loads a single
+attempt, its reflection and assessment metadata. Opening an assessment
+loads its body separately.
+The identity review uses both reflected revisions and the exact chosen
+Markdown in the atomic reconciliation command. Pre-reconciliation links to
+the retired attempt resolve inside the same problem.
 
 Full v7 export reads only the active reachable archive under the mutation gate,
 checks stable head identity, and validates payload digests/references asynchronously.
@@ -1097,8 +1122,10 @@ compact owner resume recipe and a separately referenced accepted-source body.
 Status/startup discover metadata and key existence only; authenticated generic
 Retry saving lazily validates the original source and prepared core, then resumes
 archive and scope staging with the original identities. Publication atomically
-replaces the pending pointer with the committed continuation. Startup can settle
-committed bookkeeping; it does not run prepublication staging. These technical
+replaces the pending pointer with the committed continuation. After durable
+completion, the transfer can discard its chunks while retaining the authenticated
+completion receipt for retries. Startup can settle committed bookkeeping; it
+does not run prepublication staging. These technical
 source records never enter backups and are retired with completed candidates
 after continuation settlement. Maintenance runs bounded,
 yielding mark/sweep batches with root/provenance/readiness and technical-write-epoch

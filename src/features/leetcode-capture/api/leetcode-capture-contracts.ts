@@ -98,6 +98,7 @@ export type SerializedLeetCodeProblemContentResult = z.infer<
 export const leetcodeCodeSnapshotSchema = z.object({
   code: z.string().nullable(),
   language: z.string().nullable(),
+  codeUnavailableReason: z.literal('oversized').optional(),
   source: z.enum(['api', 'monaco', 'textarea', 'code-block', 'none']),
   completeness: leetcodeCaptureCompletenessSchema,
   capturedAt: z.number(),

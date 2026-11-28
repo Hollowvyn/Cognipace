@@ -66,7 +66,7 @@ describe('queue runtime API', () => {
   })
 
   it('requests explicit extra practice and rejects a malformed response', async () => {
-    vi.mocked(sendMessage).mockResolvedValueOnce({ items: [] } as never)
+    vi.mocked(sendMessage).mockResolvedValueOnce({ items: [] })
     const request = {
       surface: 'popup' as const,
       intent: 'extra-practice' as const,

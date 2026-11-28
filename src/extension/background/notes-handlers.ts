@@ -1,22 +1,36 @@
 import type { NotesInvalidation } from '@/features/notes/data/notes-repository'
 import { onMessage } from '@/extension/messaging'
 import {
+  matchesNotesReadScope,
   notesRuntimeSchemas,
+  staleNotesReadMessage,
   type NotesResult,
   type NotesMethod,
 } from '@/features/notes/api/notes-contracts'
+import type { NotesScope } from '@/features/notes/domain/notes-records'
 import type { createNotesService } from '@/features/notes/server/notes-service'
 import {
   assertCanSenderCallExtensionMethod,
   assertNotesProblemSender,
 } from './runtime-policy'
 import { notesEditOwner, type createNotesEditScopes } from './notes-edit-scopes'
+import { createSubmissionArchiveService } from './submission-archive-service'
+import type { createSubmissionCaptureLeases } from './submission-capture-leases'
+import { assertHintProblemSender } from './runtime-policy'
 
 type Service = ReturnType<typeof createNotesService>
 export interface NotesHandlerDependencies {
   getService(): Promise<Service>
   getArchiveUsage?(): Promise<NotesResult<'notes.getArchiveUsage'>>
+  readSavedAiSummaries?(
+    problemSlug: string,
+  ): Promise<NotesResult<'notes.listSavedAiNoteSummaries'>>
+  readSubmissionAssessments?(
+    problemSlug: string,
+    submissionId: string,
+  ): Promise<NotesResult<'notes.listSubmissionAssessments'>['items']>
   getLeases(): ReturnType<typeof createNotesEditScopes>
+  getCaptureLeases?(): Promise<ReturnType<typeof createSubmissionCaptureLeases>>
   runRead<T>(work: () => Promise<T>): Promise<T>
   runMutation<T>(work: () => Promise<T>): Promise<T>
   // Trusted runtime admission check, evaluated inside this queue callback.
@@ -45,6 +59,17 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     assertCanSenderCallExtensionMethod(method, surface, sender)
     if (surface === 'content-script' && slug !== undefined)
       assertNotesProblemSender(sender, slug)
+  }
+  async function assertExpectedScope(
+    service: Service,
+    problemSlug: string,
+    expected?: NotesScope,
+  ) {
+    if (
+      expected &&
+      !matchesNotesReadScope(await service.readScope(problemSlug), expected)
+    )
+      throw new Error(staleNotesReadMessage)
   }
   async function drain(
     service: Service,
@@ -88,6 +113,62 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
       // Failed outbox reads retain all durable work for a later operation.
     }
   }
+  async function getCaptureLeases() {
+    if (!deps.getCaptureLeases)
+      throw new Error('Submission capture storage is unavailable.')
+    return deps.getCaptureLeases()
+  }
+  const archive = createSubmissionArchiveService({
+    getLeases: getCaptureLeases,
+    runMutation: (work) => deps.runMutation(work),
+    upsert: async (input) => (await deps.getService()).upsertSubmission(input),
+    flush: async () => drain(await deps.getService(), 'content-script'),
+  })
+  onMessage('notes.getSubmissionCaptureScope', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.getSubmissionCaptureScope']
+    const request = schema.request.parse(data)
+    authorize(
+      'notes.getSubmissionCaptureScope',
+      request.surface,
+      sender,
+      request.problemSlug,
+    )
+    return deps.runMutation(async () => {
+      const service = await deps.getService()
+      return schema.result.parse({
+        scope: await service.acquireScope(request.problemSlug),
+      })
+    })
+  })
+  onMessage('notes.beginSubmissionCapture', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.beginSubmissionCapture']
+    const { surface, ...input } = schema.request.parse(data)
+    authorize(
+      'notes.beginSubmissionCapture',
+      surface,
+      sender,
+      input.attempt.location.slug,
+    )
+    assertHintProblemSender(sender, input.attempt.location)
+    const owner = notesEditOwner(surface, sender)
+    return deps.runMutation(async () => {
+      const leases = await getCaptureLeases()
+      return schema.result.parse(await leases.begin(owner, input))
+    })
+  })
+  onMessage('notes.archiveSubmission', async ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.archiveSubmission']
+    const request = schema.request.parse(data)
+    authorize(
+      'notes.archiveSubmission',
+      request.surface,
+      sender,
+      request.attempt.location.slug,
+    )
+    assertHintProblemSender(sender, request.attempt.location)
+    const owner = notesEditOwner(request.surface, sender)
+    return schema.result.parse(await archive.dom(owner, request))
+  })
   onMessage('notes.getArchiveUsage', ({ data, sender }) => {
     const schema = notesRuntimeSchemas['notes.getArchiveUsage']
     const request = schema.request.parse(data)
@@ -115,6 +196,22 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
         .getLeases()
         .issue(owner, request.problemSlug, scope, request.target)
       return schema.result.parse({ scope, editLeaseId, document })
+    })
+  })
+  onMessage('notes.readEditor', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.readEditor']
+    const { surface, problemSlug, target } = schema.request.parse(data)
+    authorize('notes.readEditor', surface, sender, problemSlug)
+    return deps.runRead(async () => {
+      const service = await deps.getService()
+      const scope = await service.readScope(problemSlug)
+      if (!scope) return schema.result.parse({ scope: null, document: null })
+      const document =
+        target.kind === 'problem'
+          ? await service.readDocument(problemSlug, target)
+          : ((await service.readSubmission(problemSlug, target.submissionId))
+              ?.reflection ?? null)
+      return schema.result.parse({ scope, document })
     })
   })
   onMessage('notes.saveDocument', ({ data, sender }) => {
@@ -169,6 +266,22 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
       )
     })
   })
+  onMessage('notes.listSavedAiNoteSummaries', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.listSavedAiNoteSummaries']
+    const { surface, problemSlug, expectedScope } = schema.request.parse(data)
+    authorize('notes.listSavedAiNoteSummaries', surface, sender, problemSlug)
+    return deps.runRead(async () => {
+      if (!deps.readSavedAiSummaries)
+        throw new Error('Saved AI summaries are unavailable.')
+      if (expectedScope)
+        await assertExpectedScope(
+          await deps.getService(),
+          problemSlug,
+          expectedScope,
+        )
+      return schema.result.parse(await deps.readSavedAiSummaries(problemSlug))
+    })
+  })
   onMessage('notes.listSubmissions', ({ data, sender }) => {
     const schema = notesRuntimeSchemas['notes.listSubmissions']
     const request = schema.request.parse(data)
@@ -185,18 +298,18 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
       throw new Error('Submission cursor does not match the problem.')
     return deps.runRead(async () => {
       const service = await deps.getService()
-      await drain(service, request.surface)
-      const scope = deps.canMutate()
-        ? await service.acquireScope(request.problemSlug)
-        : await service.readScope(request.problemSlug)
+      const { expectedScope, cursor } = request
+      await assertExpectedScope(service, request.problemSlug, expectedScope)
+      const scope =
+        expectedScope ??
+        (cursor || !deps.canMutate()
+          ? await service.readScope(request.problemSlug)
+          : await service.acquireScope(request.problemSlug))
+      if (cursor && !matchesNotesReadScope(scope, cursor.scope))
+        throw new Error('Submission cursor is stale.')
       if (!scope)
         throw new Error('Notes scope is unavailable until saving finishes.')
-      if (
-        request.cursor &&
-        (request.cursor.scope.datasetToken !== scope.datasetToken ||
-          request.cursor.scope.problemToken !== scope.problemToken)
-      )
-        throw new Error('Submission cursor is stale.')
+      await drain(service, request.surface)
       const page = await service.listSubmissionMetadata(
         request.problemSlug,
         request.limit,
@@ -223,6 +336,11 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     )
     return deps.runRead(async () => {
       const service = await deps.getService()
+      await assertExpectedScope(
+        service,
+        request.problemSlug,
+        request.expectedScope,
+      )
       await drain(service, request.surface)
       return schema.result.parse(
         await service.readSubmissionEntry(
@@ -230,6 +348,30 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
           request.submissionId,
         ),
       )
+    })
+  })
+  onMessage('notes.listSubmissionIdentityConflicts', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.listSubmissionIdentityConflicts']
+    const { surface, problemSlug } = schema.request.parse(data)
+    authorize('notes.listSubmissionIdentityConflicts', surface, sender)
+    return deps.runRead(async () => {
+      const service = await deps.getService()
+      return schema.result.parse(
+        await service.listSubmissionIdentityConflicts(problemSlug),
+      )
+    })
+  })
+  onMessage('notes.resolveSubmissionIdentity', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.resolveSubmissionIdentity']
+    const { surface, command } = schema.request.parse(data)
+    authorize('notes.resolveSubmissionIdentity', surface, sender)
+    return deps.runMutation(async () => {
+      const service = await deps.getService()
+      const result = schema.result.parse(
+        await service.resolveSubmissionIdentity(command),
+      )
+      await drain(service, surface)
+      return result
     })
   })
   onMessage('notes.getAssessment', ({ data, sender }) => {
@@ -243,10 +385,38 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     )
     return deps.runRead(async () => {
       const service = await deps.getService()
+      await assertExpectedScope(
+        service,
+        request.problemSlug,
+        request.expectedScope,
+      )
       await drain(service, request.surface)
       return schema.result.parse(
         await service.readAssessment(request.problemSlug, request.assessmentId),
       )
     })
   })
+  onMessage('notes.listSubmissionAssessments', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.listSubmissionAssessments']
+    const { surface, problemSlug, submissionId, expectedScope } =
+      schema.request.parse(data)
+    authorize('notes.listSubmissionAssessments', surface, sender)
+    return deps.runRead(async () => {
+      if (!deps.readSubmissionAssessments)
+        throw new Error('Submission assessments are unavailable.')
+      const service = await deps.getService()
+      await assertExpectedScope(service, problemSlug, expectedScope)
+      const source = await service.readSubmission(problemSlug, submissionId)
+      return schema.result.parse({
+        items: source
+          ? await deps.readSubmissionAssessments(problemSlug, source.id)
+          : [],
+      })
+    })
+  })
+  return {
+    archivePoll: archive.poll.bind(archive),
+    drainPendingForContentScript: async () =>
+      drain(await deps.getService(), 'content-script'),
+  }
 }

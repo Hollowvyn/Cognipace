@@ -40,8 +40,18 @@ import {
 } from './problem-data-service'
 import { problemsResetProblemDataRequestSchema } from '@/features/problems/api/problems-contracts'
 import { registerNotesHandlers } from './notes-handlers'
-import { createNotesEditScopes } from './notes-edit-scopes'
+import { createNotesEditScopes, notesEditOwner } from './notes-edit-scopes'
+import { createSubmissionCaptureLeases } from './submission-capture-leases'
+import {
+  assessmentArchiveRequestDigest,
+  createAssessmentArchiveService,
+} from './assessment-archive-service'
+import { notesRuntimeSchemas } from '@/features/notes/api/notes-contracts'
 import { createNotesRepository } from '@/features/notes/data/notes-repository'
+import {
+  readSavedAiNoteSummaries,
+  readSubmissionAssessmentSummaries,
+} from '@/features/notes/data/saved-ai-note-summaries'
 import { createNotesService } from '@/features/notes/server/notes-service'
 import { getProblemContext } from '@/features/problems/server/problems-service'
 import { createLocalIdbStore } from '@/platform/db/local-idb'
@@ -63,6 +73,7 @@ import {
 import {
   generateLeetCodeImplementationRequestSchema,
   generateLeetCodeImplementationResponseSchema,
+  implementationIdentity,
   cancelLeetCodeImplementationRequestSchema,
   cancelLeetCodeImplementationResponseSchema,
 } from '@/features/leetcode-review-assistant/api/code-implementation-contracts'
@@ -143,6 +154,7 @@ import {
   clearAiProviderSecret,
   getAiProviderSecretPresence,
   getAiHintConnectionStatus,
+  loadActiveProviderArchiveStamp,
   loadActiveProviderConfig,
   setAiProviderSecret,
 } from '@/features/genai/server/genai-settings-service'
@@ -159,6 +171,7 @@ import {
   readLeetCodeSubmissionResultInBackground,
 } from '@/features/leetcode-capture/server/leetcode-capture-service'
 import {
+  analysisIdentity,
   analyzeLeetCodeSubmissionRequestSchema,
   analyzeLeetCodeSubmissionResponseSchema,
   cancelLeetCodeAnalysisRequestSchema,
@@ -264,6 +277,7 @@ import { createBackupReplacementCoordinator } from './backup-replacement'
 import {
   assertCanSenderCallExtensionMethod,
   assertHintProblemSender,
+  assertNotesProblemSender,
 } from './runtime-policy'
 import {
   getBackgroundDb as getAppDb,
@@ -386,7 +400,6 @@ const dueNotification = createDueNotification({
 })
 
 export function registerBackgroundHandlers() {
-  // Register narrow infrastructure only. No Notes UI/capture is activated.
   const notesLocal =
     typeof indexedDB === 'undefined'
       ? undefined
@@ -523,17 +536,32 @@ export function registerBackgroundHandlers() {
     })
   }
   const notesLeases = () => createNotesEditScopes(requireNotesLocal())
-  registerNotesHandlers({
-    getService: async () => {
-      await getAppDb()
-      return createNotesService(
-        createNotesRepository(requireNotesLocal()),
-        (slug) =>
-          withBackgroundDb(
-            async ({ db: current }) =>
-              (await getProblemContext(current, slug)) !== null,
-          ),
-      )
+  async function getNotesService() {
+    await getAppDb()
+    return createNotesService(
+      createNotesRepository(requireNotesLocal()),
+      (slug) =>
+        withBackgroundDb(
+          async ({ db: current }) =>
+            (await getProblemContext(current, slug)) !== null,
+        ),
+    )
+  }
+  async function getCaptureLeases() {
+    const service = await getNotesService()
+    return createSubmissionCaptureLeases(requireNotesLocal(), (slug) =>
+      service.readScope(slug),
+    )
+  }
+  const notes = registerNotesHandlers({
+    getService: getNotesService,
+    getCaptureLeases,
+    readSubmissionAssessments: (slug, id) =>
+      readSubmissionAssessmentSummaries(requireNotesLocal(), slug, id),
+    readSavedAiSummaries: async (problemSlug) => {
+      const service = await getNotesService()
+      await service.readScope(problemSlug)
+      return readSavedAiNoteSummaries(requireNotesLocal(), problemSlug)
     },
     getArchiveUsage: async () => {
       await getAppDb()
@@ -572,15 +600,51 @@ export function registerBackgroundHandlers() {
       }
     },
     emit: async (problemSlug, source, tags) => {
-      await markSyncLocalDataChanged()
+      const changesBackup = tags.some((tag) => tag === 'sync')
+      if (changesBackup) await markSyncLocalDataChanged()
       await broadcastCacheInvalidation({
         reason: 'notes-updated',
         source,
         problemSlug,
         tags,
       })
-      await scheduleAutoPushAfterMutationBestEffort()
+      if (changesBackup) await scheduleAutoPushAfterMutationBestEffort()
     },
+  })
+  const assessmentArchive = createAssessmentArchiveService({
+    getLocal: requireNotesLocal,
+    runMutation: runGatedMutationQueue,
+    readLease: async (owner, id) => (await getCaptureLeases()).read(owner, id),
+    readScope: async (slug) => (await getNotesService()).readScope(slug),
+    readSubmission: async (slug, id) =>
+      (await getNotesService()).readSubmissionEntry(slug, id),
+    readAssessment: async (slug, id) =>
+      (await getNotesService()).readAssessment(slug, id),
+    readConfigStamp: () =>
+      withBackgroundDb(({ db }) => loadActiveProviderArchiveStamp(db)),
+    attachAssessment: async (input) =>
+      (await getNotesService()).attachAssessment(input),
+    attachImplementation: async (input) =>
+      (await getNotesService()).attachImplementation(input),
+    readAssessmentPublication: async (input) =>
+      (await getNotesService()).readAssessmentPublication(input),
+    afterSaved: notes.drainPendingForContentScript,
+  })
+  onMessage('notes.retryAssessmentPublication', async ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.retryAssessmentPublication']
+    const request = schema.request.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'notes.retryAssessmentPublication',
+      request.surface,
+      sender,
+    )
+    assertNotesProblemSender(sender, request.problemSlug)
+    return schema.result.parse(
+      await assessmentArchive.retry(
+        notesEditOwner(request.surface, sender),
+        request,
+      ),
+    )
   })
   if (replacementStore) {
     void backupReplacement
@@ -666,9 +730,19 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    return browser.tabs
-      .create({ url: getDashboardUrl(request.route) })
-      .then(() => null)
+    const route = request.route
+    const open = () =>
+      browser.tabs.create({ url: getDashboardUrl(route) }).then(() => null)
+    if (typeof route !== 'object') return open()
+
+    assertNotesProblemSender(sender, route.problemSlug)
+    return runConsistentRead(() =>
+      withBackgroundDb(async ({ db }) => {
+        if (!(await getProblemContext(db, route.problemSlug))) {
+          throw new Error('Problem does not exist.')
+        }
+      }),
+    ).then(open)
   })
 
   // Legacy object IPC is explicitly disabled by runtime policy. Internal
@@ -1915,15 +1989,77 @@ export function registerBackgroundHandlers() {
       host: request.host,
       slug: request.assessment.problemSlug,
     })
-    return runOwnedImplementation(
-      analysisOwner(sender),
-      request.requestId,
-      async (signal) =>
-        generateLeetCodeImplementationResponseSchema.parse(
-          await withBackgroundDbLoader((loadDb) =>
-            generateLeetCodeImplementationInBackground(request, loadDb, signal),
-          ),
+    const owner = analysisOwner(sender)
+    const generate = async (signal: AbortSignal) =>
+      generateLeetCodeImplementationResponseSchema.parse(
+        await withBackgroundDbLoader((loadDb) =>
+          generateLeetCodeImplementationInBackground(request, loadDb, signal),
         ),
+      )
+    const source = request.assessment.archiveSource
+    const assessmentId = request.archiveAssessmentId
+    if (!source || !assessmentId)
+      return runOwnedImplementation(owner, request.requestId, generate)
+
+    const document = notesEditOwner(request.surface, sender)
+    return assessmentArchiveRequestDigest(request).then((requestDigest) =>
+      runOwnedImplementation(
+        owner,
+        request.requestId,
+        async (signal) => {
+          const issue = await assessmentArchive.issue(
+            {
+              kind: 'implementation',
+              owner: document,
+              source,
+              assessmentId,
+              request,
+            },
+            signal,
+          )
+          if (
+            issue.status === 'replayed' &&
+            issue.artifact.kind === 'implementation'
+          ) {
+            return generateLeetCodeImplementationResponseSchema.parse({
+              status: 'ready',
+              ...implementationIdentity(request),
+              report: issue.artifact.report,
+              providerMetadata: issue.artifact.providerMetadata,
+              archive: issue.archive,
+            })
+          }
+          if (issue.status === 'blocked' || issue.status === 'replayed') {
+            return generateLeetCodeImplementationResponseSchema.parse({
+              status: 'error',
+              ...implementationIdentity(request),
+              code: 'invalid-output',
+              message:
+                'The previous suggested code request could not be recovered. Retry to start a new request.',
+            })
+          }
+          const response = await generate(signal)
+          if (response.status !== 'ready' || response.report.status !== 'ready')
+            return response
+          const archive =
+            issue.status === 'issued'
+              ? await assessmentArchive.publish(
+                  issue.operation,
+                  {
+                    kind: 'implementation',
+                    report: response.report,
+                    providerMetadata: response.providerMetadata,
+                  },
+                  signal,
+                )
+              : issue.archive
+          return generateLeetCodeImplementationResponseSchema.parse({
+            ...response,
+            archive,
+          })
+        },
+        requestDigest,
+      ),
     )
   })
   onMessage('genai.cancelLeetCodeImplementation', ({ data, sender }) => {
@@ -1950,11 +2086,72 @@ export function registerBackgroundHandlers() {
       sender,
     )
     const owner = analysisOwner(sender)
-    return runOwnedAnalysis(owner, request.requestId, async (signal) =>
+    const generate = async (signal: AbortSignal) =>
       analyzeLeetCodeSubmissionResponseSchema.parse(
         await withBackgroundDbLoader((loadDb) =>
           analyzeLeetCodeSubmissionInBackground(request, loadDb, signal),
         ),
+      )
+    const source = request.archiveSource
+    if (!source) return runOwnedAnalysis(owner, request.requestId, generate)
+
+    assertNotesProblemSender(sender, request.problemSlug)
+    const document = notesEditOwner(request.surface, sender)
+    return assessmentArchiveRequestDigest(request).then((requestDigest) =>
+      runOwnedAnalysis(
+        owner,
+        request.requestId,
+        async (signal) => {
+          const issue = await assessmentArchive.issue(
+            {
+              kind: 'assessment',
+              owner: document,
+              source,
+              request,
+            },
+            signal,
+          )
+          if (
+            issue.status === 'replayed' &&
+            issue.artifact.kind === 'assessment'
+          ) {
+            return analyzeLeetCodeSubmissionResponseSchema.parse({
+              status: 'ready',
+              ...analysisIdentity(request),
+              report: issue.artifact.report,
+              providerMetadata: issue.artifact.providerMetadata,
+              archive: issue.archive,
+            })
+          }
+          if (issue.status === 'blocked' || issue.status === 'replayed') {
+            return analyzeLeetCodeSubmissionResponseSchema.parse({
+              status: 'error',
+              ...analysisIdentity(request),
+              code: 'invalid-output',
+              message:
+                'The previous assessment request could not be recovered. Retry to start a new request.',
+            })
+          }
+          const response = await generate(signal)
+          if (response.status !== 'ready') return response
+          const archive =
+            issue.status === 'issued'
+              ? await assessmentArchive.publish(
+                  issue.operation,
+                  {
+                    kind: 'assessment',
+                    report: response.report,
+                    providerMetadata: response.providerMetadata,
+                  },
+                  signal,
+                )
+              : issue.archive
+          return analyzeLeetCodeSubmissionResponseSchema.parse({
+            ...response,
+            archive,
+          })
+        },
+        requestDigest,
       ),
     )
   })
@@ -2006,7 +2203,15 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    return readLeetCodeSubmissionResultInBackground(request)
+    if (!request.captureLeaseId)
+      return readLeetCodeSubmissionResultInBackground(request)
+    assertNotesProblemSender(sender, request.location.slug)
+    assertHintProblemSender(sender, request.location)
+    return notes.archivePoll(
+      notesEditOwner(request.surface, sender),
+      request,
+      readLeetCodeSubmissionResultInBackground,
+    )
   })
 }
 

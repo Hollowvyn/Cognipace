@@ -21,6 +21,7 @@ import {
   createSerializedProblem,
 } from '@/testing/problem-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
+import { createSerializedPracticeDetails } from '@/testing/practice-fixtures'
 import {
   createSerializedTrack,
   createTrackForEditResponse,
@@ -152,18 +153,145 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'problems.getProblemForEdit') {
+        const problemSlug =
+          typeof request === 'object' &&
+          request !== null &&
+          'problemSlug' in request
+            ? request.problemSlug
+            : 'two-sum'
+        if (problemSlug === 'missing-problem')
+          return Promise.reject(
+            new Error('Problem "missing-problem" was not found.'),
+          )
+        if (problemSlug === 'binary-search')
+          return Promise.resolve(createProblemForEditResponse())
         return Promise.resolve(
           createProblemForEditResponse({
             problem: createSerializedProblem({
-              slug: 'two-sum',
-              title: 'Two Sum',
+              slug: problemSlug === 'new' ? 'new' : 'two-sum',
+              title: problemSlug === 'new' ? 'New challenge' : 'Two Sum',
             }),
           }),
         )
       }
 
+      if (method === 'practice.getDetails')
+        return Promise.resolve(createSerializedPracticeDetails())
+
+      const note = {
+        scope: { datasetToken: 'dataset', problemToken: 'scope' },
+        document: {
+          formatVersion: 1 as const,
+          markdown: '',
+          revision: 0,
+          updatedAt: null,
+        },
+      }
+      if (method === 'notes.openEditor')
+        return Promise.resolve({ ...note, editLeaseId: 'editor-lease' })
+      if (method === 'notes.readEditor') return Promise.resolve(note)
+      if (method === 'notes.getProblemNotes')
+        return Promise.resolve({
+          ...note,
+          collectionRevision: 0,
+          savedAiNotes: [],
+        })
+      if (method === 'notes.listSavedAiNoteSummaries')
+        return Promise.resolve({ items: [] })
+      if (method === 'notes.listSubmissions')
+        return Promise.resolve({ items: [], nextCursor: null })
+      if (method === 'notes.getSubmission') return Promise.resolve(null)
+
       return Promise.resolve(defaultUserSettings)
     })
+  })
+
+  it('loads the problem details route as a full Library page and returns on browser Back', async () => {
+    const { router, user } = renderDashboard('/library')
+    expect(
+      await screen.findByRole('heading', { name: 'Library' }),
+    ).toBeVisible()
+    await user.click(
+      await screen.findByRole('button', { name: 'Expand Binary Search' }),
+    )
+    await user.click(
+      screen.getByRole('link', { name: 'View details for Binary Search' }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Binary Search', level: 1 }),
+    ).toBeVisible()
+    expect(
+      await screen.findByRole('textbox', { name: 'Problem notes' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Library' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    act(() => router.history.back())
+    expect(
+      await screen.findByRole('heading', { name: 'Library' }),
+    ).toBeVisible()
+  })
+
+  it.each([
+    ['entry%3Afixture', 'entry:fixture'],
+    ['1234', '1234'],
+  ])(
+    'loads a direct History link and keeps the internal ID %s as an exact string',
+    async (encodedId, submissionId) => {
+      const { router } = renderDashboard(
+        `/library/problems/two-sum?view=history&submissionId=${encodedId}`,
+      )
+      expect(
+        await screen.findByRole('heading', { name: 'Two Sum', level: 1 }),
+      ).toBeVisible()
+      expect(router.state.matches.at(-1)?.search).toMatchObject({
+        view: 'history',
+        submissionId,
+      })
+      await waitFor(() =>
+        expect(sendMessage).toHaveBeenCalledWith('notes.getSubmission', {
+          surface: 'dashboard',
+          problemSlug: 'two-sum',
+          submissionId,
+          expectedScope: { datasetToken: 'dataset', problemToken: 'scope' },
+        }),
+      )
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    },
+  )
+
+  it('uses a details-only alias for slug new without breaking the Add Problem modal', async () => {
+    const { router } = renderDashboard(
+      '/library/problems/new/details?view=unsupported',
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'New challenge', level: 1 }),
+    ).toBeVisible()
+    expect(router.state.matches.at(-1)?.search).toMatchObject({ view: 'notes' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await act(async () => {
+      await router.navigate({ to: dashboardPaths.problemNew })
+    })
+    expect(
+      await screen.findByRole('dialog', { name: 'Add problem' }),
+    ).toBeVisible()
+  })
+
+  it('shows a recoverable not found page for an unknown slug without creating catalog or Notes data', async () => {
+    renderDashboard('/library/problems/missing-problem')
+    expect(
+      await screen.findByRole('heading', { name: 'Problem not found' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Back to Library' })).toBeVisible()
+    const called = vi.mocked(sendMessage).mock.calls.map(([method]) => method)
+    expect(called).not.toContain('problems.createProblem')
+    expect(called).not.toContain('notes.openEditor')
   })
 
   it('renders all top-level navigation links', async () => {
@@ -174,6 +302,31 @@ describe('dashboard routes', () => {
     expect(screen.getByRole('link', { name: 'Library' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Analytics' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible()
+  })
+
+  it('links Overview recommendation, active track and Today Queue to their problem details', async () => {
+    renderDashboard()
+
+    const detailLinks = await screen.findAllByRole('link', {
+      name: 'View details for Add Binary',
+    })
+    expect(detailLinks).toHaveLength(2)
+    for (const link of detailLinks) {
+      expect(link).toHaveAttribute('href', '/library/problems/add-binary')
+    }
+    expect(
+      screen.getByRole('link', { name: 'View details for Pair Sum - Sorted' }),
+    ).toHaveAttribute(
+      'href',
+      '/library/problems/two-sum-ii-input-array-is-sorted',
+    )
+    expect(screen.getByRole('link', { name: 'Continue Path' })).toHaveAttribute(
+      'href',
+      'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/',
+    )
+    expect(
+      screen.getByRole('link', { name: 'Open Add Binary' }),
+    ).toHaveAttribute('href', 'https://leetcode.com/problems/add-binary/')
   })
 
   it.each([
@@ -1042,6 +1195,9 @@ describe('dashboard routes', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Expand Two Sum' }),
     )
+    expect(
+      screen.getByRole('link', { name: 'View details for Two Sum' }),
+    ).toHaveAttribute('href', '/library/problems/two-sum')
     await user.click(screen.getByRole('link', { name: 'Edit' }))
 
     await waitFor(() => {

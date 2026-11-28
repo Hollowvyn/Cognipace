@@ -1,4 +1,4 @@
-import { ExternalLink, Shuffle } from 'lucide-react'
+import { ExternalLink, NotebookText, Shuffle } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,7 @@ type RecommendationCardProps = {
     problem: AppShellProblemSummary,
     scope: 'recommendation' | 'track',
   ) => void
+  onOpenProblemDetails: (problemSlug: string) => void
   onShuffle: () => void
   onRequestExtraPractice: () => void
   status: Exclude<PopupControllerStatus, null> | null
@@ -31,6 +32,7 @@ export function RecommendationCard({
   canShuffle,
   extraPractice,
   onOpenProblem,
+  onOpenProblemDetails,
   onRequestExtraPractice,
   onShuffle,
   status,
@@ -53,6 +55,17 @@ export function RecommendationCard({
           </h2>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
+          {problem ? (
+            <IconButton
+              label="View problem details"
+              onClick={() => onOpenProblemDetails(problem.problemSlug)}
+              size="sm"
+              tooltip="View problem details"
+              variant="ghost"
+            >
+              <NotebookText aria-hidden="true" />
+            </IconButton>
+          ) : null}
           {canShuffle ? (
             <IconButton
               label="Shuffle recommendation"

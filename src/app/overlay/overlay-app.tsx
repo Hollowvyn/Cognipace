@@ -6,5 +6,5 @@ import {
 export function OverlayApp() {
   const session = useLeetCodeOverlaySession()
 
-  return <OverlayShell {...session} />
+  return session.location ? <OverlayShell {...session} /> : null
 }
