@@ -51,6 +51,7 @@ rtk proxy npm test -- src/features/notes src/features/backup src/features/sync s
 rtk proxy npm test -- src/app/dashboard/routes.test.tsx src/app/popup/popup-shell.test.tsx src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx src/features/app-shell/components/overview-screen.test.tsx src/features/problems/components/library/problem-library-screen.test.tsx src/features/tracks/components/track-problem-table.test.tsx src/features/tracks/components/tracks-screen.test.tsx src/platform/chrome/extension-pages.test.ts src/features/overlay-session/hooks/use-leetcode-submission-archive.test.ts src/testing/architecture-boundaries.test.ts
 rtk proxy npm test -- src/features/backup/server/backup-transfer-service.test.ts src/extension/background/full-backup-service.test.ts src/features/backup/api/backup-api.test.tsx src/features/backup/components/data-management-screen.test.tsx src/extension/background/register-handlers.test.ts
 rtk proxy npm test -- src/features/backup/api/backup-api.test.tsx src/features/backup/server/backup-transfer-service.test.ts
+rtk proxy npm test -- src/features/backup/components/data-management-screen.test.tsx
 rtk proxy npm test -- src/extension/background/full-backup-service.test.ts src/extension/background/replacement-restart.test.ts src/features/notes/notes-lifecycle.integration.test.ts src/features/notes/data/archive-generation-repository.test.ts src/lib/json-sha256.test.ts --maxWorkers=2
 rtk proxy npm test -- src/testing/notes-scaling-fixtures.test.ts src/testing/notes-scaling.test.ts
 rtk proxy env COGNIPACE_NOTES_SCALING=standard npm test -- src/testing/notes-scaling.test.ts
@@ -131,7 +132,9 @@ Skipped `rtk proxy npm run db:generate` because no Drizzle schema or migration
 changed. The build reports its existing large-chunk warning. The LeetCode
 content script is 809 kB before compression. The package is
 `dist/cognipace-2.3.1-chrome.zip`, SHA-256
-`7ec19f549bcf2cd03fc6f8240d31a6b10f388edd0b3ed4fed9b5a6091eada76f`.
+`d38f23486e5f3e09d06b3f304e8c4e229887f6d9365ba8506b47c606e724cba5`.
+The scale measurements above used the package before the restore status
+copy correction.
 
 ## Local durability evidence for Drive
 
@@ -161,6 +164,18 @@ snapshot survived, and retry and replay produced one durable review using
 the same receipt. A worker restart reopened that review. A separate
 50,000-review run stopped the worker before retrying a failed publication.
 It reopened the prior revision and added the review once on explicit retry.
+
+In another disposable profile, DevTools aborted the native transaction
+that publishes a full Notes restore. Both the active and prior recovery
+pairs stayed intact. After the service worker restarted and Settings
+reloaded, **Retry saving** resumed the prepared restore without asking for
+the file again. It published the core and archive together, advanced the
+revision once, and kept the outgoing pair as recovery. The downloaded v7
+archive matched the fixture's Notes and meaningful Practice records.
+The first run exposed a status message that described the pending restore
+as already restored. The rebuilt extension showed the pending message
+before and after the worker restart, and displayed **Backup restored.**
+after durable retry. The focused Data Management suite passed all 23 tests.
 
 The human phase gate still needs proof for normal Save, publication failure,
 legacy migration, replacement recovery, and the installed scaling flows.
