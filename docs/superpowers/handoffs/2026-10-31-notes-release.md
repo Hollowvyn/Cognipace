@@ -133,6 +133,39 @@ content script is 809 kB before compression. The package is
 `dist/cognipace-2.3.1-chrome.zip`, SHA-256
 `7ec19f549bcf2cd03fc6f8240d31a6b10f388edd0b3ed4fed9b5a6091eada76f`.
 
+## Local durability evidence for Drive
+
+The approved Drive Phase 2 plan requires installed-extension proof for its
+local durability prerequisite. The merged local durability PR still records
+that human proof as pending. [Local durability PR #212](https://github.com/Hollowvyn/Cognipace/pull/212)
+[Drive Phase 2 plan](../plans/2026-10-16-reliable-backup-phase-2-drive-data.md)
+
+Chrome DevTools ran additional agent checks against the same packaged build
+on Chrome 158.0.8127.88. Each workload used a separate disposable profile
+with Sync and AI disabled. The test used the repository's deterministic FSRS
+fixtures, the real Settings restore and export controls, and the trusted
+dashboard Practice runtime. Each round trip matched all meaningful Practice
+records, including cards and review history. Restore regenerates technical
+write scopes and command receipts.
+
+| Synthetic reviews | SQLite bytes | Save acknowledgement | Native IDB publication | Cold Practice read after worker restart |
+| ----------------- | ------------ | -------------------- | ---------------------- | --------------------------------------- |
+| 5,000             | 7,331,840    | 161 ms               | 11.7 ms                | 317 ms                                  |
+| 50,000            | 66,134,016   | 956 ms               | 47.1 ms                | 2,116 ms                                |
+
+These are single samples. Save timing spans the runtime request and its
+durable reply. Publication timing spans the active-record write and native
+IndexedDB transaction completion. DevTools aborted a real publication in
+each profile. The command reported persistence pending, the previous active
+snapshot survived, and retry and replay produced one durable review using
+the same receipt. A worker restart reopened that review. A separate
+50,000-review run stopped the worker before retrying a failed publication.
+It reopened the prior revision and added the review once on explicit retry.
+
+The human phase gate still needs proof for normal Save, publication failure,
+legacy migration, replacement recovery, and the installed scaling flows.
+The agent measurements above support the prerequisite. [Local durability checklist](../../testing.md#indexeddb-snapshot-scaling-and-installed-extension-proof)
+
 ## Release gates
 
 - Human-installed proof is pending. A human engineer must follow both Notes
