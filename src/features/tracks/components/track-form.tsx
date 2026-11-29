@@ -483,6 +483,7 @@ function TrackProblemSearch({
       aria-label="Track problem search"
       className="relative z-20"
       onBlur={handleBlur}
+      role="search"
     >
       <TrackTextField
         inputRef={inputRef}
@@ -600,7 +601,9 @@ function TrackGroupList({
               >
                 <button
                   aria-label={`Select ${displayTitle}`}
-                  aria-controls={`track-group-panel-${group.key}`}
+                  aria-controls={
+                    isSelected ? `track-group-panel-${group.key}` : undefined
+                  }
                   aria-expanded={isSelected}
                   className="flex min-w-0 items-start gap-2 rounded-[var(--cp-control-radius)] px-1 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => {

@@ -8,10 +8,12 @@ export function TablePagination<TData>({
   bulkActions,
   table,
   pageSizeOptions,
+  label = 'Table pagination',
 }: {
   bulkActions?: ReactNode
   table: Table<TData>
   pageSizeOptions?: readonly number[]
+  label?: string
 }) {
   const filteredCount = table.getFilteredRowModel().rows.length
   const { pageIndex, pageSize } = table.getState().pagination
@@ -25,7 +27,10 @@ export function TablePagination<TData>({
   return (
     <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-2 text-[length:var(--cp-copy-font-size)] text-muted-foreground md:px-5">
       <div className="min-w-0 flex-1">{bulkActions}</div>
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <nav
+        aria-label={label}
+        className="flex flex-wrap items-center justify-end gap-3"
+      >
         {pageSizeOptions ? (
           <label className="inline-flex items-center gap-2">
             <span>Rows per page:</span>
@@ -47,7 +52,12 @@ export function TablePagination<TData>({
         ) : (
           <span>Rows per page: {pageSize}</span>
         )}
-        <span className="min-w-28 text-right tabular-nums">
+        <span
+          aria-atomic="true"
+          aria-live="polite"
+          className="min-w-28 text-right tabular-nums"
+          role="status"
+        >
           {firstRow}-{lastRow} of {filteredCount}
         </span>
         {table.getPageCount() > 1 ? (
@@ -72,7 +82,7 @@ export function TablePagination<TData>({
             </Button>
           </div>
         ) : null}
-      </div>
+      </nav>
     </div>
   )
 }

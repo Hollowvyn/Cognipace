@@ -80,7 +80,7 @@ export function ProblemLibraryTopicFilter({
         type="button"
         ref={trigger}
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}
         className="min-h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-left text-[length:var(--cp-control-font-size)] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >

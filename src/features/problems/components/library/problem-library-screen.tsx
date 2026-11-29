@@ -3,7 +3,7 @@ import {
   type ProblemDataConfirmation,
 } from '../problem-row/use-problem-data-confirmation'
 import { RefreshCw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -48,6 +48,21 @@ function ProblemLibraryScreenContent({
         dueCount: 0,
         suspendedCount: 0,
       }
+  const resultMessage = !library
+    ? ''
+    : library.rows.length === 0
+      ? '0 problems are tracked.'
+      : summary.filteredCount === 0
+        ? '0 problems match these filters.'
+        : `${summary.filteredCount} ${summary.filteredCount === 1 ? 'problem matches' : 'problems match'} these filters.`
+  const [resultAnnouncement, setResultAnnouncement] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setResultAnnouncement(resultMessage),
+      200,
+    )
+    return () => window.clearTimeout(timer)
+  }, [resultMessage])
 
   if (libraryQuery.isPending) {
     return (
@@ -86,6 +101,15 @@ function ProblemLibraryScreenContent({
   return (
     <ProblemLibraryFrame>
       <Surface className="grid w-full overflow-visible p-0">
+        <p
+          aria-atomic="true"
+          aria-label="Library results"
+          aria-live="polite"
+          className="sr-only"
+          role="status"
+        >
+          {resultAnnouncement}
+        </p>
         <ProblemLibraryHeader
           newProblemAction={newProblemAction}
           summary={summary}
@@ -135,7 +159,7 @@ function ProblemLibraryEmptyState() {
 function ProblemLibraryNoResults() {
   return (
     <div className="border-t border-border px-4 py-5 md:px-5">
-      <InlineStatus>No problems match these filters.</InlineStatus>
+      <p className="m-0">No problems match these filters.</p>
     </div>
   )
 }

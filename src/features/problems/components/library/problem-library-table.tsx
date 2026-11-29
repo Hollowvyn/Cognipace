@@ -49,6 +49,7 @@ export function ProblemLibraryTable({
     <>
       <div className="overflow-x-auto border-t border-border bg-card">
         <table className="w-full min-w-[58rem] border-collapse text-left text-[length:var(--cp-copy-font-size)]">
+          <caption className="sr-only">Library problems</caption>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
@@ -75,6 +76,7 @@ export function ProblemLibraryTable({
         </table>
       </div>
       <TablePagination
+        label="Library problems pagination"
         pageSizeOptions={[20, 30, 50]}
         bulkActions={
           <ProblemBulkActionBar

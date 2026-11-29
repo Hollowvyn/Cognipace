@@ -33,6 +33,42 @@ describe('ProblemLibraryScreen', () => {
     vi.clearAllMocks()
   })
 
+  it('names search, results table and pagination and announces results in a persistent region', async () => {
+    const user = userEvent.setup()
+    vi.mocked(sendMessage).mockResolvedValueOnce(libraryResponse)
+    renderProblemLibrary()
+    await findProblemRow('Two Sum')
+    const search = screen.getByRole('search', { name: 'Library problems' })
+    const input = within(search).getByRole('searchbox', {
+      name: 'Search problems',
+    })
+    expect(
+      screen.getByRole('table', { name: 'Library problems' }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('navigation', { name: 'Library problems pagination' }),
+    ).toBeVisible()
+    const announcement = screen.getByRole('status', { name: 'Library results' })
+    await waitFor(() =>
+      expect(announcement).toHaveTextContent('3 problems match these filters.'),
+    )
+    await user.type(input, 'matrix')
+    expect(input).toHaveValue('matrix')
+    await waitFor(() =>
+      expect(announcement).toHaveTextContent(
+        '1 problem matches these filters.',
+      ),
+    )
+    await user.clear(input)
+    await user.type(input, 'no-such-problem')
+    await waitFor(() =>
+      expect(announcement).toHaveTextContent('0 problems match these filters.'),
+    )
+    expect(screen.getByRole('status', { name: 'Library results' })).toBe(
+      announcement,
+    )
+  })
+
   it('renders the loading state', () => {
     vi.mocked(sendMessage).mockReturnValueOnce(new Promise(() => undefined))
     renderProblemLibrary()
@@ -118,10 +154,12 @@ describe('ProblemLibraryScreen', () => {
 
     await user.type(screen.getByLabelText('Search problems'), 'matrix')
     expect(getProblemRow('01 Matrix')).toBeVisible()
-    expect(queryProblemRow('Two Sum')).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(queryProblemRow('Two Sum')).not.toBeInTheDocument(),
+    )
 
     await user.clear(screen.getByLabelText('Search problems'))
-    expect(getProblemRow('Two Sum')).toBeVisible()
+    await waitFor(() => expect(getProblemRow('Two Sum')).toBeVisible())
 
     expect(screen.getByRole('button', { name: 'Expand filters' })).toBeVisible()
     expect(
@@ -340,7 +378,9 @@ describe('ProblemLibraryScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Clear Filters' }))
 
     await user.type(screen.getByLabelText('Search problems'), 'DFS')
-    expect(screen.getByText('No problems match these filters.')).toBeVisible()
+    expect(
+      await screen.findByText('No problems match these filters.'),
+    ).toBeVisible()
   })
 
   it('combines topic matching with difficulty, status, premium, and suspended filters', async () => {

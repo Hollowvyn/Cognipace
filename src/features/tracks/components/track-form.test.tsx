@@ -52,6 +52,11 @@ describe('TrackForm', () => {
     })
     expect(option).not.toBeChecked()
     await user.type(screen.getByLabelText('Title'), 'External track')
+    expect(
+      within(
+        screen.getByRole('search', { name: 'Track problem search' }),
+      ).getByRole('searchbox', { name: 'Search Library problems' }),
+    ).toBeVisible()
     await user.type(screen.getByLabelText('Search Library problems'), 'two')
     await user.click(screen.getByRole('button', { name: 'Add Two Sum' }))
     expect(screen.queryByText('Previously solved')).toBeNull()
@@ -580,8 +585,12 @@ describe('TrackForm', () => {
         name: mode === 'create' ? 'Select Main' : 'Select Arrays and Hashing',
       })
       expect(header).toHaveAttribute('aria-expanded', 'true')
+      expect(
+        document.getElementById(header.getAttribute('aria-controls')!),
+      ).not.toBeNull()
       await user.click(header)
       expect(header).toHaveAttribute('aria-expanded', 'false')
+      expect(header).not.toHaveAttribute('aria-controls')
       expect(header).toHaveFocus()
       expect(
         screen.queryByLabelText('Search Library problems'),

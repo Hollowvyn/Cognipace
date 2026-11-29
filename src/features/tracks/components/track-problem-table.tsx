@@ -36,11 +36,13 @@ export function TrackProblemTable({
   renderEditProblemAction,
   renderViewProblemAction,
   rows,
+  label = 'Track group problems',
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
   renderViewProblemAction?: RenderProblemAction | undefined
   rows: readonly TrackProblemRow[]
+  label?: string
 }) {
   const [expanded, setExpanded] = useState<ExpandedState>({})
   const [pagination, setPagination] = useState<PaginationState>({
@@ -98,6 +100,7 @@ export function TrackProblemTable({
     <>
       <div className="overflow-x-auto border-t border-border bg-card">
         <table className="w-full min-w-[54rem] border-collapse text-left text-[length:var(--cp-copy-font-size)]">
+          <caption className="sr-only">{label}</caption>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
@@ -134,7 +137,7 @@ export function TrackProblemTable({
           </tbody>
         </table>
       </div>
-      <TablePagination table={table} />
+      <TablePagination label={`${label} pagination`} table={table} />
     </>
   )
 }

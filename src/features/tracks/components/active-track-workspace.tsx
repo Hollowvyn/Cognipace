@@ -94,6 +94,7 @@ export function ActiveTrackWorkspace({
         </div>
       ) : (
         <TrackProblemTable
+          label={`${activeTrack.track.title}: ${groups.find((group) => group.id === activeGroupId)?.title ?? 'Selected group'} problems`}
           key={`${activeTrack.track.id}:${activeGroupId}`}
           confirmation={confirmation}
           renderEditProblemAction={renderEditProblemAction}

@@ -37,18 +37,24 @@ export function ProblemLibraryToolbar({
       data-slot="problem-library-toolbar"
     >
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <label className="min-w-0 flex-1 sm:max-w-[38rem]">
-          <span className="sr-only">Search problems</span>
-          <input
-            autoComplete="off"
-            className="h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-[length:var(--cp-control-font-size)] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            name="problem-library-search"
-            onChange={(event) => patchFilters({ search: event.target.value })}
-            placeholder="Search problems…"
-            type="search"
-            value={filters.search}
-          />
-        </label>
+        <div
+          aria-label="Library problems"
+          className="min-w-0 flex-1 sm:max-w-[38rem]"
+          role="search"
+        >
+          <label>
+            <span className="sr-only">Search problems</span>
+            <input
+              autoComplete="off"
+              className="h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-[length:var(--cp-control-font-size)] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              name="problem-library-search"
+              onChange={(event) => patchFilters({ search: event.target.value })}
+              placeholder="Search problems…"
+              type="search"
+              value={filters.search}
+            />
+          </label>
+        </div>
         <IconButton
           aria-pressed={isFilterPanelOpen}
           className="rounded-full"
@@ -234,7 +240,7 @@ function ProblemLibraryFacetFilter<TValue extends string>({
         {label}
       </span>
       <button
-        aria-controls={listboxId}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-labelledby={`${buttonId}-label ${buttonId}`}
