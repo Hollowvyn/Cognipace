@@ -114,3 +114,12 @@
     }
   }
 }
+
+/* System colors survive suppression of ring box-shadows in forced colors. */
+@media (forced-colors: active) {
+  [data-cp-surface]:focus-visible,
+  [data-cp-surface] :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
