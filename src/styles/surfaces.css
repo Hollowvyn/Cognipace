@@ -97,14 +97,23 @@
 
   [data-cp-surface='dashboard'] {
     min-height: 100vh;
-    --cp-surface-padding: 1.75rem;
+    --cp-surface-padding: var(--cp-space-7);
     --cp-surface-gap: var(--cp-space-4);
     --cp-panel-padding: var(--cp-space-5);
     --cp-control-height: 2.5rem;
-    --cp-icon-button-size: 2.5rem;
+    --cp-control-height-sm: 2.75rem;
+    --cp-icon-button-size: 2.75rem;
     --cp-title-font-size: 1.25rem;
     --cp-copy-font-size: 0.875rem;
   }
+}
+
+[data-cp-surface='dashboard'] :is(button, [data-cp-control], summary) {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 [data-cp-overlay-mode='collapsed'] button,

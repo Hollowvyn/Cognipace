@@ -181,7 +181,7 @@ export function OverviewMetrics({
       {metrics.map((metric) => (
         <Surface
           aria-label={`${metric.label} metric`}
-          className="grid min-h-[6rem] gap-2 !p-4"
+          className="grid min-h-[6rem] gap-2 [--cp-panel-padding:var(--cp-space-4)]"
           key={metric.label}
         >
           <div className="text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
@@ -328,7 +328,7 @@ export function OverviewQueuePreview({
               key={`${item.category}:${item.problem.problemSlug}:${item.state.cardId}`}
             >
               <div className="min-w-0">
-                <div className="truncate text-[length:var(--cp-copy-font-size)] font-semibold text-foreground">
+                <div className="min-w-0 break-words text-[length:var(--cp-copy-font-size)] font-semibold text-foreground">
                   {item.problem.title}
                 </div>
                 <div className="mt-1 text-[length:var(--cp-badge-font-size)] font-semibold uppercase text-muted-foreground">

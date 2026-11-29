@@ -45,6 +45,7 @@ export function DashboardNav({
 
         return (
           <Link
+            data-cp-control=""
             activeProps={{
               className:
                 'bg-muted text-foreground shadow-[inset_0_-2px_0_var(--cp-color-primary)] lg:shadow-[inset_3px_0_0_var(--cp-color-primary)]',
