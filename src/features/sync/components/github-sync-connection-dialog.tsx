@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { PasswordManagerHelper } from '@/features/password-manager'
 import { readErrorMessage } from '@/utils/errors'
+import { privacyPolicyUrl } from '@/lib/privacy-policy'
 
 import type {
   SerializedSyncStatus,
@@ -225,6 +226,14 @@ export function GitHubSyncConnectionDialog({
             Connect or create a private Gist without uploading study data. Use
             Push local to review and confirm the first full-archive upload.
           </p>
+          <a
+            className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
+            href={privacyPolicyUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Privacy policy
+          </a>
         </div>
 
         {feedback ? (

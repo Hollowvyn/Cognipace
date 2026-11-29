@@ -30,6 +30,14 @@ vi.mock('@/features/sync', () => ({
 }))
 
 describe('DataManagementScreen', () => {
+  it('routes keyboard file selection through one visible chooser with format and file-status help', () => {
+    const { wrapper } = createQueryTestHarness()
+    render(<DataManagementScreen />, { wrapper })
+    const input = screen.getByLabelText('Backup file')
+    expect(input).toHaveAttribute('tabindex', '-1')
+    const chooser = screen.getByRole('button', { name: 'Choose backup file' })
+    expect(chooser).toHaveAccessibleDescription(/JSON.*No backup file selected/)
+  })
   beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal('File', NodeFile)

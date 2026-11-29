@@ -39,6 +39,7 @@ export function BackupRestorePanel({
 }: BackupRestorePanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const fileStatusId = 'backup-import-file-status'
+  const fileHelpId = 'backup-import-file-help'
 
   return (
     <Surface aria-labelledby="backup-restore-title" className="grid gap-4">
@@ -81,14 +82,16 @@ export function BackupRestorePanel({
             accept="application/json,.json"
             aria-describedby={fileStatusId}
             aria-label="Backup file"
-            className="sr-only"
+            className="hidden"
             disabled={isValidating || isRestoring || isReplacementPending}
             id="backup-import-file"
             onChange={handleFileChange(onFileSelect)}
             ref={fileInputRef}
+            tabIndex={-1}
             type="file"
           />
           <Button
+            aria-describedby={`${fileHelpId} ${fileStatusId}`}
             disabled={isValidating || isRestoring || isReplacementPending}
             onClick={() => {
               fileInputRef.current?.click()
@@ -113,6 +116,12 @@ export function BackupRestorePanel({
             {selectedFileName ?? 'No backup file selected'}
           </p>
         </div>
+        <p
+          className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
+          id={fileHelpId}
+        >
+          JSON backup (.json)
+        </p>
       </div>
 
       {error ? (

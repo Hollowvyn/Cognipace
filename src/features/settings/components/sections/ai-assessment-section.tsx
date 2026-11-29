@@ -1,8 +1,11 @@
+import { useState } from 'react'
+
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import type { GenAiProviderId } from '@/features/genai'
 import { PasswordManagerHelper } from '@/features/password-manager'
+import { privacyPolicyUrl } from '@/lib/privacy-policy'
 
 import {
   aiProviderLabels,
@@ -42,6 +45,16 @@ export function AiAssessmentSection({
   controller: AiConnectionController
 }) {
   const { provider, model, actions } = controller
+  const [revealedProvider, setRevealedProvider] =
+    useState<GenAiProviderId | null>(null)
+  if (
+    revealedProvider !== null &&
+    (revealedProvider !== provider || !controller.keyInput)
+  ) {
+    setRevealedProvider(null)
+  }
+  const keyVisible =
+    revealedProvider === provider && Boolean(controller.keyInput)
   return (
     <SettingsSection id="ai-assessment-settings" title="AI connection">
       <SettingsRow
@@ -134,20 +147,35 @@ export function AiAssessmentSection({
         labelFor="ai-key"
       >
         <div className="grid min-w-0 gap-2">
-          <input
-            autoComplete="new-password"
-            className={inputClassName}
-            id="ai-key"
-            onChange={(event) => actions.setKeyInput(event.currentTarget.value)}
-            placeholder={
-              controller.hasKey
-                ? 'Saved key; enter a new key to replace'
-                : 'Enter key'
-            }
-            spellCheck={false}
-            type="password"
-            value={controller.keyInput}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <input
+              autoComplete="new-password"
+              className={`${inputClassName} flex-1 basis-48`}
+              id="ai-key"
+              onChange={(event) =>
+                actions.setKeyInput(event.currentTarget.value)
+              }
+              placeholder={
+                controller.hasKey
+                  ? 'Saved key; enter a new key to replace'
+                  : 'Enter key'
+              }
+              spellCheck={false}
+              type={keyVisible ? 'text' : 'password'}
+              value={controller.keyInput}
+            />
+            <Button
+              aria-controls="ai-key"
+              aria-pressed={keyVisible}
+              disabled={controller.isBusy || !controller.keyInput}
+              onClick={() => setRevealedProvider(keyVisible ? null : provider)}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {keyVisible ? 'Hide entered API key' : 'Show entered API key'}
+            </Button>
+          </div>
           <PasswordManagerHelper
             key={provider}
             disabled={controller.isBusy}
@@ -230,6 +258,14 @@ export function AiAssessmentSection({
             model. It does not save changes and works while AI assessment is
             off.
           </p>
+          <a
+            className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
+            href={privacyPolicyUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Privacy policy
+          </a>
           <div className="flex min-w-0 flex-wrap gap-2">
             <Button
               disabled={!controller.canTestConnection}

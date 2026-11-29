@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
 import { sendMessage } from '@/extension/messaging'
+import { privacyPolicyUrl } from '@/lib/privacy-policy'
 import type { BackupConfirmationDialog } from '@/features/backup'
 import {
   isDriveBackupConfigured,
@@ -199,6 +200,14 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
       <h2 id={titleId} className="text-base font-semibold">
         Google Drive backup
       </h2>
+      <a
+        className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
+        href={privacyPolicyUrl}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Privacy policy
+      </a>
       {statusQuery.isPending ? (
         <InlineStatus>Loading Drive backup status…</InlineStatus>
       ) : null}

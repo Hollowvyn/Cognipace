@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
 import { DataManagementScreen } from '@/features/backup'
+import { privacyPolicyUrl } from '@/lib/privacy-policy'
 
 import { useSettingsDraft } from '../hooks/use-settings-draft'
 import { useAiConnectionController } from '../hooks/use-ai-connection-controller'
@@ -76,6 +77,27 @@ export function SettingsScreen({
 
   return (
     <div className="grid min-w-0 w-full max-w-[64rem] gap-[var(--cp-surface-gap)]">
+      <Surface aria-labelledby="privacy-policy-title" className="grid gap-2">
+        <h2
+          className="m-0 text-[length:var(--cp-title-font-size)] font-bold"
+          id="privacy-policy-title"
+        >
+          Privacy and data
+        </h2>
+        <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+          Review the local data, optional backups and AI services described in
+          the{' '}
+          <a
+            className="text-primary underline underline-offset-4"
+            href={privacyPolicyUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Privacy policy
+          </a>
+          .
+        </p>
+      </Surface>
       <form
         aria-label="Settings preferences"
         className="grid min-w-0 gap-[var(--cp-surface-gap)]"
