@@ -1,0 +1,20 @@
+@media print {
+  [data-cp-surface='overlay'],
+  [data-cp-dashboard-navigation],
+  [data-cp-surface='dashboard'] :is(button, [data-cp-print-hide]) {
+    display: none !important;
+  }
+
+  [data-cp-surface='dashboard'],
+  [data-cp-surface='dashboard'] main {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: white;
+    color: black;
+  }
+
+  [data-cp-surface='dashboard'] main > * {
+    max-width: none;
+  }
+}
