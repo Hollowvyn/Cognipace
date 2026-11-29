@@ -20,12 +20,18 @@ export type SyncDialogTone = 'danger' | 'neutral' | 'success' | 'warning'
 export type SyncDialogState =
   | {
       message: string
+      type: 'initial-upload'
+      gistId: string
+    }
+  | {
+      message: string
       type: 'force-pull'
       preview?: BackupRestorePreview
     }
   | {
       message: string
       type: 'force-push'
+      gistId: string | null
     }
   | {
       message: string
@@ -146,7 +152,7 @@ export function SyncActionDialog({
         aria-describedby={descriptionId}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="grid w-full max-w-md gap-4 rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="grid max-h-[calc(100dvh-2rem)] w-full max-w-md gap-4 overflow-y-auto break-words rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}
@@ -206,13 +212,29 @@ export function SyncActionDialogForState({
   onClose,
   onForcePull,
   onForcePush,
+  onInitialUpload,
 }: {
   dialog: SyncDialogState
   isPending: boolean
   onClose: () => void
   onForcePull: (preview?: BackupRestorePreview) => void
   onForcePush: () => void
+  onInitialUpload: (gistId: string) => void
 }) {
+  if (dialog.type === 'initial-upload') {
+    return (
+      <SyncActionDialog
+        confirmIcon={<CloudUpload aria-hidden="true" />}
+        confirmLabel="Upload full archive"
+        description={dialog.message}
+        onCancel={onClose}
+        onConfirm={() => onInitialUpload(dialog.gistId)}
+        pending={isPending}
+        title="Confirm first Gist upload"
+        tone="warning"
+      />
+    )
+  }
   if (dialog.type === 'raw-gist-permission') {
     return (
       <RawGistPermissionDialog
@@ -245,7 +267,7 @@ export function SyncActionDialogForState({
         confirmIcon={<CloudUpload aria-hidden="true" />}
         confirmLabel="Force push"
         confirmVariant="destructive"
-        description={`${dialog.message} Force push will replace the Gist with this browser's local data.`}
+        description={`${dialog.message} Force push will replace verified private Gist ${dialog.gistId ?? '(not configured)'} with the full study archive: problems, reviews, settings, problem notes, submission code and saved AI assessments. Tokens and provider keys are excluded. Visibility is checked again before upload.`}
         onCancel={onClose}
         onConfirm={onForcePush}
         pending={isPending}
@@ -329,6 +351,18 @@ export function createSyncActionDialogState(
   fallbackMessage: string,
   retryRawAccess?: () => Promise<void>,
 ): SyncDialogState {
+  if (
+    result?.action === 'push-local' &&
+    result.outcome === 'confirmation-required' &&
+    result.reason === 'initial-upload-required' &&
+    result.status.gistId
+  ) {
+    return {
+      type: 'initial-upload',
+      gistId: result.status.gistId,
+      message: result.message,
+    }
+  }
   if (retryRawAccess && needsRawGistAccess(result))
     return {
       type: 'raw-gist-permission',
@@ -366,6 +400,7 @@ export function createSyncActionDialogState(
   ) {
     return {
       type: 'force-push',
+      gistId: result.status.gistId,
       message: result.message,
     }
   }

@@ -37,6 +37,7 @@ export const syncPullLatestRequestSchema = z.strictObject({
 export const syncPushLocalRequestSchema = z.strictObject({
   surface: z.literal('dashboard'),
   confirmRemoteOverwrite: z.boolean().default(false),
+  confirmInitialUploadTo: z.string().trim().min(1).optional(),
 })
 
 export const syncActionSchema = z.enum([
@@ -62,6 +63,7 @@ export const syncActionOutcomeSchema = z.enum([
 ])
 
 export const syncActionReasonSchema = z.enum([
+  'initial-upload-required',
   'not-configured',
   'local-dirty',
   'archive-review-required',

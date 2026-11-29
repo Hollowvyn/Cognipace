@@ -30,6 +30,7 @@ interface DashboardSyncActionsViewProps {
   }) => DashboardSyncActionResult
   onPushLocal: (options: {
     confirmRemoteOverwrite: boolean
+    confirmInitialUploadTo?: string
   }) => DashboardSyncActionResult
   status: SerializedSyncStatus | null | undefined
 }
@@ -96,13 +97,17 @@ export function DashboardSyncActionsView({
   async function handlePushLocal(
     confirmRemoteOverwrite = false,
     options: { clearDialog?: boolean } = {},
+    confirmInitialUploadTo?: string,
   ) {
     if (options.clearDialog !== false) {
       setDialog(null)
     }
 
     try {
-      const result = await onPushLocal({ confirmRemoteOverwrite })
+      const result = await onPushLocal({
+        confirmRemoteOverwrite,
+        ...(confirmInitialUploadTo ? { confirmInitialUploadTo } : {}),
+      })
       setDialog(
         createSyncActionDialogState(result, 'Pushed local data to Gist.'),
       )
@@ -152,7 +157,16 @@ export function DashboardSyncActionsView({
             )
           }}
           onForcePush={() => {
-            void handlePushLocal(true, { clearDialog: false })
+            void handlePushLocal(
+              true,
+              { clearDialog: false },
+              dialog.type === 'force-push'
+                ? (dialog.gistId ?? undefined)
+                : undefined,
+            )
+          }}
+          onInitialUpload={(gistId) => {
+            void handlePushLocal(false, { clearDialog: false }, gistId)
           }}
         />
       ) : null}

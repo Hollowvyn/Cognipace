@@ -24,9 +24,7 @@ export interface GitHubGistClient {
   validateToken(): Promise<Awaited<ReturnType<typeof validateGitHubToken>>>
   getGist(gistId: string): Promise<Awaited<ReturnType<typeof getGitHubGist>>>
   readRawSyncContent?: (gist: GitHubGistSummary) => Promise<string>
-  createSyncGist(
-    content: string,
-  ): Promise<Awaited<ReturnType<typeof createGitHubGist>>>
+  createSyncGist(): Promise<Awaited<ReturnType<typeof createGitHubGist>>>
   updateSyncGist(
     gistId: string,
     content: string,
@@ -51,8 +49,7 @@ export function createGitHubGistClient(input: {
         gist,
         input.fetch ?? globalThis.fetch.bind(globalThis),
       ),
-    createSyncGist: (content) =>
-      createGitHubGist({ httpClient, token: input.token, content }),
+    createSyncGist: () => createGitHubGist({ httpClient, token: input.token }),
     updateSyncGist: (gistId, content) =>
       updateGitHubGistFile({ httpClient, token: input.token, gistId, content }),
   }

@@ -93,6 +93,24 @@ describe('sync contracts', () => {
     expect(
       syncPushLocalRequestSchema.parse({
         surface: 'dashboard',
+        confirmInitialUploadTo: 'chosen-gist',
+      }),
+    ).toMatchObject({ confirmInitialUploadTo: 'chosen-gist' })
+    expect(() =>
+      syncPushLocalRequestSchema.parse({
+        surface: 'dashboard',
+        confirmInitialUploadTo: '',
+      }),
+    ).toThrow()
+    expect(() =>
+      syncPushLocalRequestSchema.parse({
+        surface: 'popup',
+        confirmInitialUploadTo: 'chosen-gist',
+      }),
+    ).toThrow()
+    expect(
+      syncPushLocalRequestSchema.parse({
+        surface: 'dashboard',
       }),
     ).toEqual({
       surface: 'dashboard',

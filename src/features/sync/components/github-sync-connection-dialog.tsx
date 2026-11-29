@@ -74,6 +74,7 @@ export function GitHubSyncConnectionDialog({
   const [gistDraft, setGistDraft] = useState(status.gistId ?? '')
   const [replacingToken, setReplacingToken] = useState(!status.tokenConfigured)
   const [token, setToken] = useState('')
+  const [showEnteredToken, setShowEnteredToken] = useState(false)
   const [tokenSavedInSession, setTokenSavedInSession] = useState(false)
 
   const hasSavedToken = status.tokenConfigured && !replacingToken
@@ -221,7 +222,8 @@ export function GitHubSyncConnectionDialog({
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            Use a GitHub token and a private Gist to keep this browser in sync.
+            Connect or create a private Gist without uploading study data. Use
+            Push local to review and confirm the first full-archive upload.
           </p>
         </div>
 
@@ -286,9 +288,21 @@ export function GitHubSyncConnectionDialog({
               placeholder="ghp_..."
               readOnly={hasSavedToken}
               spellCheck={false}
-              type="password"
+              type={!hasSavedToken && showEnteredToken ? 'text' : 'password'}
               value={tokenInputValue}
             />
+            {!hasSavedToken ? (
+              <Button
+                aria-controls="github-sync-dialog-token"
+                aria-pressed={showEnteredToken}
+                disabled={isPending}
+                onClick={() => setShowEnteredToken((visible) => !visible)}
+                size="sm"
+                variant="outline"
+              >
+                {showEnteredToken ? 'Hide entered token' : 'Show entered token'}
+              </Button>
+            ) : null}
             <Button
               disabled={isPending || (hasSavedToken ? false : !token.trim())}
               onClick={() => {
@@ -311,6 +325,7 @@ export function GitHubSyncConnectionDialog({
                 onClick={() => {
                   setReplacingToken(true)
                   setToken('')
+                  setShowEnteredToken(false)
                   setFeedback(null)
                 }}
                 size="sm"
@@ -329,6 +344,7 @@ export function GitHubSyncConnectionDialog({
                     {
                       afterSuccess: () => {
                         setToken('')
+                        setShowEnteredToken(false)
                         setTokenSavedInSession(true)
                       },
                     },
@@ -473,6 +489,7 @@ export function GitHubSyncConnectionDialog({
                     afterSuccess: () => {
                       setReplacingToken(true)
                       setToken('')
+                      setShowEnteredToken(false)
                       setTokenSavedInSession(false)
                     },
                   },

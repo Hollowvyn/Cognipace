@@ -2127,6 +2127,18 @@ describe('background handler registration', () => {
     expect(response).toEqual(syncActionResultSchema.parse(syncActionResult))
   })
 
+  it('passes parsed first-upload destination confirmation through the authorized dashboard handler', async () => {
+    await sendRuntimeMessage('sync.pushLocal', {
+      surface: 'dashboard',
+      confirmInitialUploadTo: 'chosen-gist',
+    })
+    expectRuntimePolicy('sync.pushLocal', 'dashboard')
+    expect(backgroundMocks.syncService.pushLocal).toHaveBeenCalledWith({
+      confirmRemoteOverwrite: false,
+      confirmInitialUploadTo: 'chosen-gist',
+    })
+  })
+
   it('defaults sync.pullLatest local overwrite confirmation to false', async () => {
     const response = await sendRuntimeMessage('sync.pullLatest', {
       surface: 'dashboard',

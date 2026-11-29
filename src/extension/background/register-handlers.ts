@@ -1229,6 +1229,9 @@ export function registerBackgroundHandlers() {
         await runQueuedSyncAction(db, (service) =>
           service.pushLocal({
             confirmRemoteOverwrite: request.confirmRemoteOverwrite,
+            ...(request.confirmInitialUploadTo
+              ? { confirmInitialUploadTo: request.confirmInitialUploadTo }
+              : {}),
           }),
         ),
       )

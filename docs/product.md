@@ -1003,6 +1003,16 @@ connected when auto-sync is paused; the Manage connection dialog supports stored
 token validation, token replacement, token deletion, and Gist connection
 changes.
 
+Creating a Gist sends only a fixed initialization marker, without study data.
+Connecting an existing Gist verifies its identity and private visibility without
+uploading. Public or unknown destinations are blocked. Before this installation's
+first upload to a destination, Settings or the dashboard shortcut shows the
+verified Gist ID and explains that the full archive includes problems, reviews,
+settings, notes, submission code and saved AI assessments. The user explicitly
+confirms the transfer. Every upload checks the current identity and visibility
+again; force-push confirmation cannot bypass these checks. A Gist whose visibility
+changes is not described as permanently verified in the connection summary.
+
 When entering or replacing a token, the dialog links to GitHub's fine-grained
 token form with a local-date CogniPace name, no expiration, and only Gists
 write access prefilled. Gists write includes the read access needed for pull

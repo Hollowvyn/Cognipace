@@ -922,6 +922,7 @@ it('registered Gist Retry uses the accepted durable source and frozen metadata p
   const remote = {
     id: 'original-gist',
     htmlUrl: 'https://gist.github.com/original-gist',
+    public: false,
     updatedAt: '2026-10-31T01:00:00Z',
     remoteVersion: 'accepted-version',
     content: JSON.stringify(

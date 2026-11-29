@@ -35,6 +35,26 @@ afterEach(() => {
 })
 
 describe('GitHubSyncConnectionDialog', () => {
+  it('reveals only a newly entered draft and masks it again after saving', async () => {
+    const user = userEvent.setup()
+    renderDialog({ status: notConfiguredStatus })
+    const input = screen.getByLabelText(/Access token/i)
+    await user.type(input, 'synthetic-draft-token')
+    const show = screen.getByRole('button', { name: 'Show entered token' })
+    await user.click(show)
+    expect(input).toHaveAttribute('type', 'text')
+    expect(show).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Save token' }))
+    expect(input).toHaveValue('')
+    expect(input).toHaveAttribute('type', 'password')
+  })
+
+  it('never exposes a show control for a stored credential', () => {
+    renderDialog({ status: configuredStatus })
+    expect(
+      screen.queryByRole('button', { name: /Show entered token/ }),
+    ).not.toBeInTheDocument()
+  })
   it('asks for raw Gist access only on a separate gesture and retries the pinned Gist after grant', async () => {
     const user = userEvent.setup()
     vi.mocked(requestRawGistAccess)

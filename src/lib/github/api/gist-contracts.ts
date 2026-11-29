@@ -26,6 +26,7 @@ const gistHistoryEntrySchema = z
 export const githubGistSchema = z
   .object({
     id: z.string().min(1),
+    public: z.boolean().optional(),
     html_url: z.string().url().optional(),
     updated_at: z.iso.datetime(),
     truncated: z.boolean().optional(),
@@ -38,9 +39,15 @@ export type GitHubUser = z.infer<typeof githubUserSchema>
 export type GitHubGist = z.infer<typeof githubGistSchema>
 
 export const cognipaceGistFileName = 'cognipace-sync.json'
+// Creating a destination must never send the local archive before privacy is verified.
+export const pendingGistContent = JSON.stringify({
+  app: 'cognipace',
+  status: 'awaiting-first-backup',
+})
 
 export type GitHubGistSummary = {
   id: string
+  public: boolean | null
   htmlUrl: string | null
   updatedAt: string
   remoteVersion: string | null

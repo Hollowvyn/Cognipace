@@ -19,7 +19,10 @@ import {
   type BackupCapabilities,
   type GitHubGistClient,
 } from '@/lib/github'
-import type { GitHubGistSummary } from '@/lib/github/api/gist-contracts'
+import {
+  pendingGistContent,
+  type GitHubGistSummary,
+} from '@/lib/github/api/gist-contracts'
 import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import type { Db } from '@/platform/db'
 import { flushDbSnapshot } from '@/platform/db'
@@ -62,6 +65,7 @@ type MaybePromise<T> = T | Promise<T>
 type PushLocalOptions = {
   automatic?: boolean
   confirmRemoteOverwrite?: boolean
+  confirmInitialUploadTo?: string
 }
 
 type PullLatestOptions = {
@@ -272,24 +276,22 @@ export function createSyncService(deps: SyncServiceDependencies) {
   }
 
   async function createGithubGist(): Promise<SyncActionResult> {
-    const message = await runExclusive(async () => {
+    const result = await runExclusive(async () => {
       const client = await readConfiguredClient()
-      const local = await createLocalEnvelopeContent()
-      const gist = await client.createSyncGist(local.content)
-      await recordPush(gist, local, client)
-
-      return backupCapabilities.verifiedFullBackup
-        ? 'GitHub Gist created.'
-        : 'GitHub Gist created. Upload is unverified; local changes remain pending.'
+      const created = await client.createSyncGist()
+      if (created.public !== false) return blockedDestination()
+      const gist = await client.getGist(created.id)
+      if (!isPrivateDestination(gist, created.id)) return blockedDestination()
+      await connectEmptyDestination(gist)
+      return {
+        message: `Private GitHub Gist ${gist.id} created and verified. No study data was uploaded. Use Push local to review and confirm the first full-archive upload.`,
+      }
     })
 
     return createActionResult({
       action: 'create-gist',
       direction: null,
-      reason: backupCapabilities.verifiedFullBackup
-        ? null
-        : 'backup-verification-unavailable',
-      message,
+      ...result,
     })
   }
 
@@ -297,28 +299,19 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const result = await runExclusive(async () => {
       const client = await readConfiguredClient()
       const metadata = await deps.readMetadata()
-      const gist = await readManualGist(
-        client,
-        await client.getGist(gistId),
-        gistId,
-      )
+      const selected = await client.getGist(gistId)
+      if (!isPrivateDestination(selected, gistId))
+        return { direction: null, ...blockedDestination() }
+      const gist = await readManualGist(client, selected, gistId)
       if (!gist) return { direction: null, ...rawGistPermission }
 
       assertReadableRemoteSyncContent(gist)
 
-      if (!gist.content) {
-        const local = await createLocalEnvelopeContent()
-        const updated = await client.updateSyncGist(gistId, local.content)
-        await recordPush(updated, local, client)
-
+      if (!gist.content || gist.content === pendingGistContent) {
+        await connectEmptyDestination(gist)
         return {
           direction: null,
-          reason: backupCapabilities.verifiedFullBackup
-            ? null
-            : 'backup-verification-unavailable',
-          message: backupCapabilities.verifiedFullBackup
-            ? 'GitHub Gist connected and initialized.'
-            : 'GitHub Gist connected and initialized. Upload is unverified; local changes remain pending.',
+          message: `Private GitHub Gist ${gist.id} verified and connected. No study data was uploaded. Use Push local to review and confirm the first full-archive upload.`,
         } as const
       }
 
@@ -328,6 +321,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         await deps.writeMetadata({
           enabled: true,
           gistId,
+          lastPushAt: null,
           lastBlockingReason: null,
           conflict: null,
           lastError: null,
@@ -343,6 +337,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
       await deps.writeMetadata({
         enabled: true,
         gistId,
+        lastPushAt: null,
         lastBlockingReason: 'remote-changed',
         conflict: createSyncConflict({
           detectedAt: deps.now(),
@@ -384,8 +379,26 @@ export function createSyncService(deps: SyncServiceDependencies) {
     return createActionResult({
       action: 'connect-gist',
       direction: result.direction,
+      ...('outcome' in result ? { outcome: result.outcome } : {}),
       reason: 'reason' in result ? result.reason : null,
       message: result.message,
+    })
+  }
+
+  async function connectEmptyDestination(gist: GitHubGistSummary) {
+    await deps.writeMetadata({
+      enabled: false,
+      gistId: gist.id,
+      lastRemoteVersion: gist.remoteVersion,
+      lastRemoteUpdatedAt: gist.updatedAt,
+      lastSyncAt: null,
+      lastSyncDirection: null,
+      lastPushAt: null,
+      lastPullAt: null,
+      dirtySinceLastSync: true,
+      lastBlockingReason: 'initial-upload-required',
+      conflict: null,
+      lastError: null,
     })
   }
 
@@ -650,6 +663,13 @@ export function createSyncService(deps: SyncServiceDependencies) {
       const client = await readConfiguredClient()
       const remote = await client.getGist(metadata.gistId)
 
+      if (!isPrivateDestination(remote, metadata.gistId)) {
+        return createActionResult({
+          action: 'push-local',
+          direction: 'push',
+          ...blockedDestination(),
+        })
+      }
       if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
         return automaticGistCutover('push-local')
       if (
@@ -676,6 +696,18 @@ export function createSyncService(deps: SyncServiceDependencies) {
         })
       }
 
+      if (
+        metadata.lastPushAt === null &&
+        (options.automatic || options.confirmInitialUploadTo !== remote.id)
+      ) {
+        return createActionResult({
+          action: 'push-local',
+          direction: 'push',
+          outcome: 'confirmation-required',
+          reason: 'initial-upload-required',
+          message: `Verified private Gist ${remote.id}. The first upload sends the full study archive: problems, reviews, settings, problem notes, submission code and saved AI assessments. GitHub tokens and provider keys are excluded. Confirm this destination before uploading.`,
+        })
+      }
       const local = await createLocalEnvelopeContent()
       if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
         return automaticGistCutover('push-local')
@@ -1196,6 +1228,19 @@ function hasRemoteChanged(remote: GitHubGistSummary, metadata: SyncMetadata) {
 
 function getRemoteIdentity(remote: GitHubGistSummary) {
   return remote.remoteVersion ?? remote.updatedAt
+}
+
+function isPrivateDestination(gist: GitHubGistSummary, gistId: string) {
+  return gist.id === gistId && gist.public === false
+}
+
+function blockedDestination() {
+  return {
+    outcome: 'blocked',
+    reason: 'permission',
+    message:
+      'Uploading requires a verified private GitHub Gist with the selected identity. Public or unknown destinations are blocked. No study data was uploaded.',
+  } as const
 }
 
 function parseRemoteSyncEnvelope(gist: GitHubGistSummary) {

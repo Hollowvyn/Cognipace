@@ -1260,11 +1260,18 @@ ID and its published Google OAuth client.
 4. Generate and copy the token in a test account, return to the still-open
    CogniPace dialog, enter the token, confirm it is masked, use Test token, then
    Save token.
-5. Create a new private Gist or connect an existing Gist ID from the same
-   dialog. Existing connected Gists may be public or private under GitHub
-   visibility settings.
-6. Close the dialog and confirm Settings shows Connected and Auto-sync on.
-7. Use Push local from Settings.
+5. Create a new private Gist or connect an existing private Gist ID from the same
+   dialog. Confirm connection names the verified destination and transfers no
+   study data. New Gists contain only the fixed initialization marker. Public,
+   missing-visibility and mismatched destinations must be blocked without an
+   export or upload. Use synthetic API fixtures for these defensive cases.
+6. Close the dialog and confirm Settings shows Connected. A new or empty Gist
+   remains paused with a pending first upload; it must not claim a completed push.
+7. Use Push local from Settings. Confirm the dialog names the verified Gist ID
+   and full study archive, including notes, submission code and saved assessments.
+   Cancel once and verify no upload; reopen and choose Upload full archive.
+   For an existing remote backup, confirm the overwrite dialog names the same
+   destination and archive before deliberately choosing Force push. Capture proof.
 8. Export a backup and confirm the token value is absent from the JSON.
 9. Load CogniPace in a second Chrome profile or browser install.
 10. Save the same token, connect the Gist ID, and use Pull latest.
@@ -1296,6 +1303,14 @@ ID and its published Google OAuth client.
     cancel once before intentionally confirming.
 25. Confirm force push replaces the Gist with local data only after
     confirmation.
+26. Edge path: change the disposable destination to public after connecting.
+    Confirm normal and forced push both block, without exporting or transmitting
+    local study data. Confirm a first-upload acknowledgement for a different Gist
+    cannot authorize this destination. Use synthetic API fixtures for a missing
+    visibility flag and for the visibility change between preparation and PATCH.
+27. Show and hide a newly entered token with the keyboard. Confirm the action
+    announces its state, saving masks and clears the draft, and the stored-token
+    placeholder never offers a reveal action.
 
 Expected: Gist offers explicit recovery actions and reports the limits of Gist
 upload verification. A truncated legacy file requests raw-host permission only

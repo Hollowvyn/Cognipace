@@ -74,11 +74,17 @@ export function pullLatestViaRuntime(options: PullLatestOptions = {}) {
 }
 
 export function pushLocalViaRuntime(
-  options: { confirmRemoteOverwrite?: boolean } = {},
+  options: {
+    confirmRemoteOverwrite?: boolean
+    confirmInitialUploadTo?: string
+  } = {},
 ) {
   return sendMessage('sync.pushLocal', {
     surface: 'dashboard',
     confirmRemoteOverwrite: options.confirmRemoteOverwrite ?? false,
+    ...(options.confirmInitialUploadTo
+      ? { confirmInitialUploadTo: options.confirmInitialUploadTo }
+      : {}),
   })
 }
 

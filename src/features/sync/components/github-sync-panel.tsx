@@ -42,6 +42,7 @@ export interface GitHubSyncPanelActions {
   }) => GitHubSyncActionResult
   onPushLocal: (input?: {
     confirmRemoteOverwrite?: boolean
+    confirmInitialUploadTo?: string
   }) => GitHubSyncActionResult
   onSaveToken: (token: string) => GitHubSyncActionResult
   onSetAutoSyncEnabled: (enabled: boolean) => GitHubSyncActionResult
@@ -120,13 +121,17 @@ export function GitHubSyncPanel({
   async function runPushLocalAction(
     confirmRemoteOverwrite: boolean,
     options: { clearDialog?: boolean } = {},
+    confirmInitialUploadTo?: string,
   ) {
     if (options.clearDialog !== false) {
       setDialog(null)
     }
 
     try {
-      const result = await actions.onPushLocal({ confirmRemoteOverwrite })
+      const result = await actions.onPushLocal({
+        confirmRemoteOverwrite,
+        ...(confirmInitialUploadTo ? { confirmInitialUploadTo } : {}),
+      })
 
       setDialog(
         createSyncActionDialogState(result, 'Local data pushed to Gist.'),
@@ -188,7 +193,7 @@ export function GitHubSyncPanel({
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1">
               <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
-                Connected to private Gist
+                Connected Gist
               </h3>
               <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
                 Token saved and verified in trusted extension storage. Gist{' '}
@@ -196,6 +201,10 @@ export function GitHubSyncPanel({
                   {status.gistId}
                 </span>
                 .
+              </p>
+              <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
+                Visibility is checked before each upload. The first full-archive
+                transfer requires confirmation.
               </p>
               {!status.enabled ? (
                 <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
@@ -307,7 +316,16 @@ export function GitHubSyncPanel({
             )
           }}
           onForcePush={() => {
-            void runPushLocalAction(true, { clearDialog: false })
+            void runPushLocalAction(
+              true,
+              { clearDialog: false },
+              dialog.type === 'force-push'
+                ? (dialog.gistId ?? undefined)
+                : undefined,
+            )
+          }}
+          onInitialUpload={(gistId) => {
+            void runPushLocalAction(false, { clearDialog: false }, gistId)
           }}
         />
       ) : null}

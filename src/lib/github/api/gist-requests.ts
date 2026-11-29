@@ -2,6 +2,7 @@ import { createRestRequest, type HttpClient } from '@/platform/http'
 
 import {
   cognipaceGistFileName,
+  pendingGistContent,
   githubGistSchema,
   githubUserSchema,
   type GitHubGist,
@@ -54,7 +55,6 @@ export async function getGitHubGist(input: {
 export async function createGitHubGist(input: {
   httpClient: HttpClient
   token: string
-  content: string
 }) {
   const response = await createRestRequest<unknown>({
     baseUrl: githubBaseUrl,
@@ -66,7 +66,7 @@ export async function createGitHubGist(input: {
       public: false,
       files: {
         [cognipaceGistFileName]: {
-          content: input.content,
+          content: pendingGistContent,
         },
       },
     },
@@ -82,6 +82,12 @@ export async function updateGitHubGistFile(input: {
   gistId: string
   content: string
 }) {
+  const destination = await getGitHubGist(input)
+  if (destination.id !== input.gistId || destination.public !== false) {
+    throw new Error(
+      'Uploading requires a verified private GitHub Gist. No study data was uploaded.',
+    )
+  }
   const response = await createRestRequest<unknown>({
     baseUrl: githubBaseUrl,
     path: `/gists/${encodeURIComponent(input.gistId)}`,
@@ -109,6 +115,7 @@ function summarizeGist(gist: GitHubGist): GitHubGistSummary {
 
   return {
     id: gist.id,
+    public: gist.public ?? null,
     htmlUrl: gist.html_url ?? null,
     updatedAt: gist.updated_at,
     remoteVersion: latestHistory?.version ?? null,
