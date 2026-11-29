@@ -99,9 +99,9 @@ The GitHub Release zip is the official artifact for the version.
 ## Drive-enabled artifact
 
 CogniPace's existing Chrome Web Store item ID is
-`nmgecfcafchohlpjkjjbgjijhedbbooi`. Register that ID as a Chrome Extension OAuth
-client in the project's Google Cloud account and enable the Google Drive API.
-Publish the consent configuration for a Drive-enabled release.
+`nmgecfcafchohlpjkjjbgjijhedbbooi`. In the `cognipace` Google Cloud project,
+**Chrome client 2** is the Chrome Extension OAuth client registered to this
+item and the Google Drive API is enabled.
 [Chrome OAuth setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth#create_an_oauth_client_id)
 
 Set the GitHub Actions repository variables `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID`
@@ -114,7 +114,13 @@ separate Chrome profile and check `chrome.runtime.id` before starting consent.
 
 The release artifact check requires the exact optional Chrome grants and the
 app-file OAuth scope. Verify consent, upload, exact v7 readback, and restore
-with the registered extension build before shipping Drive capability.
+with the registered extension build before shipping Drive capability. Use a
+separate Chrome profile with the checked-in synthetic v7 fixture and a test
+account that has no existing CogniPace versions. Stop if the Drive connection
+asks for a backup direction. Testing consent is limited to approved accounts
+and expires after seven days. Publish the production consent configuration
+before shipping Drive support.
+[Google Auth audience and publishing status](https://support.google.com/cloud/answer/15549945)
 
 ## Private Chrome Web Store Handoff
 

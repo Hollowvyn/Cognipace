@@ -262,9 +262,14 @@ its dashboard reported the expected app-file scope and optional grants.
 GitHub listed zero repository variables and environments. The installed Store
 manifest and the published GitHub release artifact contained no OAuth client.
 
-Production backup and restore still need a published public Chrome OAuth
-client registered to that extension ID and a live exact-v7 round trip on a test
-account. The Chrome fixture tests used synthetic Identity and Drive responses.
+Production backup and restore still need production OAuth consent and a live
+exact-v7 round trip. Google Cloud's
+`cognipace` project has the Drive API enabled and **Chrome client 2** is
+registered to the Store ID. Its audience is still **Testing** with one approved
+test account. The production-mode build passed the Store artifact check with
+that registered client and loaded the synthetic v7 archive in a disposable
+Chrome profile. The live run awaits native Chrome sign-in and Drive consent.
+The earlier Chrome fixture tests used synthetic Identity and Drive responses.
 LeetCode capture and AI quality evidence above also use controlled responses.
 
 A normal build without the public client keeps local Notes, exports and Gist
