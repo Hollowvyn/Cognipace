@@ -104,6 +104,13 @@
     overflow-y: auto;
   }
 
+  [data-cp-overlay-mode='expanded'] > [role='tablist'] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--cp-color-card);
+  }
+
   [data-cp-overlay-mode='expanded'] > [role='tabpanel'],
   [data-cp-overlay-mode='expanded'] > [role='tabpanel'] > div {
     flex: none;

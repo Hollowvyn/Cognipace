@@ -153,6 +153,12 @@ export function ExpandedOverlay({
         }
       : undefined
   const tabId = useId()
+  const frameRef = useRef<HTMLElement>(null)
+  const outerScrollPositions = useRef<Record<OverlayExpandedTab, number>>({
+    solve: 0,
+    ai: 0,
+    notes: 0,
+  })
   const scrollContainers = useRef<
     Record<OverlayExpandedTab, HTMLDivElement | null>
   >({ solve: null, ai: null, notes: null })
@@ -163,6 +169,9 @@ export function ExpandedOverlay({
   })
 
   useLayoutEffect(() => {
+    if (frameRef.current)
+      frameRef.current.scrollTop =
+        outerScrollPositions.current[overlay.expandedTab]
     const container = scrollContainers.current[overlay.expandedTab]
     if (container) {
       container.scrollTop = scrollPositions.current[overlay.expandedTab]
@@ -211,7 +220,15 @@ export function ExpandedOverlay({
       surface="overlay"
       theme={themeMode}
     >
-      <aside aria-label="CogniPace review overlay">
+      <aside
+        aria-label="CogniPace review overlay"
+        ref={frameRef}
+        onScroll={(event) => {
+          if (event.target === event.currentTarget)
+            outerScrollPositions.current[overlay.expandedTab] =
+              event.currentTarget.scrollTop
+        }}
+      >
         <OverlayHeader
           onCollapse={onCollapse}
           onDock={onDock}

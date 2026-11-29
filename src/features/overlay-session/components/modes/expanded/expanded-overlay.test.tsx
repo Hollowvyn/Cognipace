@@ -10,6 +10,40 @@ import { initialOverlaySessionState } from '../../../domain'
 import { ExpandedOverlay } from './expanded-overlay'
 
 describe('ExpandedOverlay', () => {
+  it('retains the short-viewport outer scroller independently for every tab', () => {
+    const props = createProps()
+    const { rerender } = render(<ExpandedOverlay {...props} />)
+    const frame = screen.getByRole('complementary', {
+      name: 'CogniPace review overlay',
+    })
+    frame.scrollTop = 150
+    fireEvent.scroll(frame)
+    rerender(
+      <ExpandedOverlay
+        {...props}
+        view={{
+          ...props.view,
+          overlay: { ...props.view.overlay, expandedTab: 'ai' },
+        }}
+      />,
+    )
+    expect(frame.scrollTop).toBe(0)
+    frame.scrollTop = 40
+    fireEvent.scroll(frame)
+    rerender(<ExpandedOverlay {...props} />)
+    expect(frame.scrollTop).toBe(150)
+    rerender(
+      <ExpandedOverlay
+        {...props}
+        view={{
+          ...props.view,
+          overlay: { ...props.view.overlay, expandedTab: 'ai' },
+        }}
+      />,
+    )
+    expect(frame.scrollTop).toBe(40)
+  })
+
   it('shows an honest past Update study date without disabling review actions', () => {
     const rating = {
       dueAt: '2020-01-03T10:00:00.000Z',
