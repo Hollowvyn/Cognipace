@@ -66,7 +66,7 @@ export default defineConfig({
       ],
       content_security_policy: {
         extension_pages:
-          "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+          "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'; form-action 'none';",
       },
     }
   },
