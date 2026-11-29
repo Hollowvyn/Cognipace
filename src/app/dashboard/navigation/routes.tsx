@@ -1,5 +1,6 @@
 import {
   RouterProvider,
+  lazyRouteComponent,
   createHashHistory,
   createRootRoute,
   createRoute,
@@ -18,33 +19,74 @@ import {
   dashboardProblemDetailsStaticData,
   dashboardRouteMeta,
 } from './route-manifest'
-import { AnalyticsPage } from '../screens/analytics-page'
+
 import { parseAnalyticsHistorySelection } from '@/features/analytics/domain/analytics-history-window'
-import { DevSmokePage } from '../screens/dev-smoke-page'
-import { LibraryPage } from '../screens/library-page'
+
 import { OverviewPage } from '../screens/overview-page'
-import {
-  NewSlugProblemDetailsPage,
-  ProblemDetailsPage,
-} from '../screens/problem-details-page'
+
 import {
   dashboardProblemViewSchema,
   dashboardSubmissionIdSchema,
 } from '@/platform/chrome/extension-pages'
-import {
-  EditProblemFromTracksModalPage,
-  EditProblemModalPage,
-  NewProblemModalPage,
-} from '../screens/problem-modal-pages'
-import { SettingsPage } from '../screens/settings-page'
-import {
-  EditTrackModalPage,
-  ImportTracksModalPage,
-  NewLibrarySelectionTrackModalPage,
-  NewTrackModalPage,
-} from '../screens/track-modal-pages'
-import { TracksPage } from '../screens/tracks-page'
+
 export { dashboardPaths } from './route-manifest'
+
+const AnalyticsPage = lazyRouteComponent(
+  () => import('../screens/analytics-page'),
+  'AnalyticsPage',
+)
+const DevSmokePage = lazyRouteComponent(
+  () => import('../screens/dev-smoke-page'),
+  'DevSmokePage',
+)
+const LibraryPage = lazyRouteComponent(
+  () => import('../screens/library-page'),
+  'LibraryPage',
+)
+const SettingsPage = lazyRouteComponent(
+  () => import('../screens/settings-page'),
+  'SettingsPage',
+)
+const TracksPage = lazyRouteComponent(
+  () => import('../screens/tracks-page'),
+  'TracksPage',
+)
+const ProblemDetailsPage = lazyRouteComponent(
+  () => import('../screens/problem-details-page'),
+  'ProblemDetailsPage',
+)
+const NewSlugProblemDetailsPage = lazyRouteComponent(
+  () => import('../screens/problem-details-page'),
+  'NewSlugProblemDetailsPage',
+)
+const EditProblemFromTracksModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  'EditProblemFromTracksModalPage',
+)
+const EditProblemModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  'EditProblemModalPage',
+)
+const NewProblemModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  'NewProblemModalPage',
+)
+const EditTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  'EditTrackModalPage',
+)
+const ImportTracksModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  'ImportTracksModalPage',
+)
+const NewLibrarySelectionTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  'NewLibrarySelectionTrackModalPage',
+)
+const NewTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  'NewTrackModalPage',
+)
 
 const rootRoute = createRootRoute({
   component: DashboardShell,
@@ -227,6 +269,17 @@ export function createDashboardRouter(
   return createRouter({
     history: options.history ?? createHashHistory(),
     routeTree,
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 0,
+    defaultPendingComponent: () => <p role="status">Loading page…</p>,
+    defaultErrorComponent: () => (
+      <section role="alert">
+        <p>Could not open this page. Reload the dashboard to try again.</p>
+        <button type="button" onClick={() => window.location.reload()}>
+          Reload dashboard
+        </button>
+      </section>
+    ),
     parseSearch: parseDashboardSearch,
     stringifySearch: stringifyDashboardSearch,
   })
