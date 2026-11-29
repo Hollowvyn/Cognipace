@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
 import { z } from 'zod'
@@ -62,7 +63,7 @@ const receiptSchema = z.strictObject({
   commandDigest: z.string().regex(/^[a-f0-9]{64}$/),
   target: noteTargetSchema,
   documentRevision: z.number().int().nonnegative(),
-  documentUpdatedAt: z.iso.datetime().nullable(),
+  documentUpdatedAt: utcIsoDatetimeSchema.nullable(),
   globalRevision: z.number().int().positive(),
 })
 export type NoteCommandReceipt = z.infer<typeof receiptSchema>
@@ -1236,7 +1237,7 @@ export function createNotesRepository(
       z.number().int().min(1).max(50).parse(limit)
       if (cursor)
         z.strictObject({
-          submittedAt: z.iso.datetime(),
+          submittedAt: utcIsoDatetimeSchema,
           id: z.string().min(1),
         }).parse(cursor)
       return local.transact(

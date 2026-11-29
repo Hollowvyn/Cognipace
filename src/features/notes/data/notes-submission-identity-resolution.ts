@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
 import {
@@ -69,7 +70,7 @@ type Proof = z.infer<typeof proofSchema>
 const receiptSchema = z.strictObject({
   commandDigest: z.string().regex(/^[a-f0-9]{64}$/),
   documentRevision: noteDocumentSchema.shape.revision,
-  updatedAt: z.iso.datetime(),
+  updatedAt: utcIsoDatetimeSchema,
 })
 type Pair = { provisional: SubmissionRecord; canonical: SubmissionRecord }
 type Code = Extract<NotesPayload, { kind: 'submitted-code' }>

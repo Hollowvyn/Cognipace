@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { backupRestorePreviewSchema } from '@/features/backup/api/backup-contracts'
 import { z } from 'zod'
 
@@ -94,14 +95,14 @@ export const syncErrorSummarySchema = z.strictObject({
     'unknown',
   ]),
   message: z.string(),
-  occurredAt: z.iso.datetime(),
+  occurredAt: utcIsoDatetimeSchema,
   retryable: z.boolean(),
 })
 
 export const syncConflictSummarySchema = z.strictObject({
-  detectedAt: z.iso.datetime(),
-  localDataUpdatedAt: z.iso.datetime().nullable(),
-  remoteUpdatedAt: z.iso.datetime().nullable(),
+  detectedAt: utcIsoDatetimeSchema,
+  localDataUpdatedAt: utcIsoDatetimeSchema.nullable(),
+  remoteUpdatedAt: utcIsoDatetimeSchema.nullable(),
   remoteVersion: z.string().nullable(),
 })
 
@@ -112,10 +113,10 @@ export const syncStatusSchema = z.strictObject({
   tokenStatus: secretStatusSchema,
   gistId: z.string().nullable(),
   isSyncing: z.boolean(),
-  lastSyncAt: z.iso.datetime().nullable(),
+  lastSyncAt: utcIsoDatetimeSchema.nullable(),
   lastSyncDirection: z.enum(['push', 'pull', 'no-change']).nullable(),
-  lastPullAt: z.iso.datetime().nullable(),
-  lastPushAt: z.iso.datetime().nullable(),
+  lastPullAt: utcIsoDatetimeSchema.nullable(),
+  lastPushAt: utcIsoDatetimeSchema.nullable(),
   needsPush: z.boolean(),
   lastBlockingReason: syncActionReasonSchema.nullable(),
   lastError: syncErrorSummarySchema.nullable(),
@@ -131,7 +132,7 @@ export const syncActionResultSchema = z.strictObject({
   retryable: z.boolean(),
   message: z.string(),
   status: syncStatusSchema,
-  occurredAt: z.iso.datetime(),
+  occurredAt: utcIsoDatetimeSchema,
 })
 
 export type SyncRequest = z.infer<typeof syncRequestSchema>

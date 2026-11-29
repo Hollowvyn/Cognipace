@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { backupReplacementResultSchema } from '@/features/backup/api/backup-contracts'
@@ -21,8 +22,8 @@ export const serializedProblemSchema = z.object({
   title: z.string(),
   difficulty: problemDifficultySchema,
   isPremium: z.boolean(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: utcIsoDatetimeSchema,
+  updatedAt: utcIsoDatetimeSchema,
 })
 
 export type SerializedProblem = z.infer<typeof serializedProblemSchema>
@@ -77,9 +78,9 @@ export const problemLibraryRowSchema = z.object({
   problem: serializedProblemSchema,
   status: problemLibraryStatusSchema,
   state: normalizedPracticeStateSchema,
-  nextReviewAt: z.iso.datetime().nullable(),
-  lastReviewedAt: z.iso.datetime().nullable(),
-  lastSolvedAt: z.iso.datetime().nullable(),
+  nextReviewAt: utcIsoDatetimeSchema.nullable(),
+  lastReviewedAt: utcIsoDatetimeSchema.nullable(),
+  lastSolvedAt: utcIsoDatetimeSchema.nullable(),
   topics: z.array(problemTopicSchema),
   effectiveTopicIds: z.array(z.string()),
   companies: z.array(problemCompanySchema),
@@ -131,7 +132,7 @@ export const problemLibraryOptionsSchema = z.object({
 export type ProblemLibraryOptions = z.infer<typeof problemLibraryOptionsSchema>
 
 export const problemLibraryResponseSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   summary: problemLibrarySummarySchema,
   options: problemLibraryOptionsSchema,
   rows: z.array(problemLibraryRowSchema),
@@ -155,7 +156,7 @@ export type ProblemForEditResponse = z.infer<
 
 export const problemsGetLibraryRequestSchema = z.object({
   surface: problemRuntimeSurfaceSchema,
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
 })
 
 export type ProblemsGetLibraryRequest = z.infer<

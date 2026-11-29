@@ -1,6 +1,6 @@
-import { z } from 'zod'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 
-const utcTimestampSchema = z.iso.datetime()
+const utcTimestampSchema = utcIsoDatetimeSchema
 
 /** Lossless chronological key for UTC ISO dates, including submillisecond precision. */
 export function utcIsoSortKey(timestamp: string): string {

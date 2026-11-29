@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import type { LocalHead } from '@/platform/db/local-store-types'
 import {
@@ -9,7 +10,7 @@ import {
 
 export const submissionRedirectSchema = z.strictObject({
   canonicalSubmissionId: submissionRecordSchema.shape.id,
-  mergedAt: z.iso.datetime(),
+  mergedAt: utcIsoDatetimeSchema,
   reflectionRevision: noteDocumentSchema.shape.revision,
 })
 

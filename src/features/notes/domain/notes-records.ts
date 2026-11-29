@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { analysisProviderMetadataSchema } from '@/features/leetcode-review-assistant/api/code-analysis-contracts'
@@ -20,7 +21,7 @@ export const noteDocumentSchema = z.strictObject({
   formatVersion: z.literal(1),
   revision,
   markdown: z.string(),
-  updatedAt: z.iso.datetime().nullable(),
+  updatedAt: utcIsoDatetimeSchema.nullable(),
 })
 export const saveNoteCommandSchema = z.strictObject({
   commandId: id,
@@ -97,7 +98,7 @@ export const submissionRecordSchema = z.strictObject({
   observedAttemptIds: z.array(id),
   externalSubmissionId: id.nullable(),
   host: z.literal('leetcode.com'),
-  submittedAt: z.iso.datetime(),
+  submittedAt: utcIsoDatetimeSchema,
   status: z.enum([
     'accepted',
     'wrong-answer',
@@ -123,7 +124,7 @@ export const assessmentRecordSchema = z.strictObject({
   problemSlug: z.lazy(() => problemSlugSchema),
   submissionId: id,
   requestId: id,
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   feedbackSchemaVersion: z.literal(1),
   feedbackPayloadId: id,
   providerMetadata: analysisProviderMetadataSchema,
@@ -132,7 +133,7 @@ export const assessmentRecordSchema = z.strictObject({
 export const savedAiNoteRecordSchema = z.strictObject({
   problemSlug: z.lazy(() => problemSlugSchema),
   assessmentId: id,
-  savedAt: z.iso.datetime(),
+  savedAt: utcIsoDatetimeSchema,
 })
 const payloadFields = {
   id,

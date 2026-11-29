@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { buildTopicGraph } from '@/features/problems/domain/topic-graph'
@@ -32,7 +33,7 @@ export {
 
 export const backupSchemaVersion = 7
 export const minimumSupportedBackupSchemaVersion = 1
-const isoDatetimeSchema = z.iso.datetime()
+const isoDatetimeSchema = utcIsoDatetimeSchema
 export const backupPracticeDataSchema = backupPracticeDataV6Schema
 export const backupTracksDataSchema = backupTracksDataV5Schema
 export const backupDataSchema = backupDataV6Schema

@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { fsrsCardStates, reviewRatings } from '@/lib/fsrs'
@@ -30,9 +31,9 @@ export const practiceLogPatchSchema = practiceLogSnapshotSchema.partial()
 
 const practiceSummarySchema = z.object({
   phase: z.enum(practicePhases),
-  nextReviewAt: z.iso.datetime().nullable(),
+  nextReviewAt: utcIsoDatetimeSchema.nullable(),
   eligibleOn: z.iso.date().nullable(),
-  lastReviewedAt: z.iso.datetime().nullable(),
+  lastReviewedAt: utcIsoDatetimeSchema.nullable(),
   reviewCount: z.number().int().min(0),
   lapses: z.number().int().min(0),
   difficulty: z.number().nullable(),
@@ -47,7 +48,7 @@ const practiceSummarySchema = z.object({
 })
 
 export const fsrsCardSnapshotSchema = z.object({
-  dueAt: z.iso.datetime(),
+  dueAt: utcIsoDatetimeSchema,
   stability: z.number(),
   difficulty: z.number(),
   elapsedDays: z.number().int(),
@@ -56,12 +57,12 @@ export const fsrsCardSnapshotSchema = z.object({
   reps: z.number().int().min(0),
   lapses: z.number().int().min(0),
   state: z.enum(fsrsCardStates),
-  lastReviewAt: z.iso.datetime().nullable(),
+  lastReviewAt: utcIsoDatetimeSchema.nullable(),
 })
 
 export const practiceStateSnapshotSchema = z.object({
   status: z.enum(practiceStatuses),
-  lastReviewedAt: z.iso.datetime().nullable(),
+  lastReviewedAt: utcIsoDatetimeSchema.nullable(),
   attemptCount: z.number().int().min(0),
   solvedCount: z.number().int().min(0),
   isSuspended: z.boolean(),
@@ -77,12 +78,12 @@ export const practiceReviewAttemptSchema = z.object({
   cardId: z.string(),
   rating: z.enum(reviewRatings),
   reviewMode: z.enum(reviewModes),
-  reviewedAt: z.iso.datetime(),
+  reviewedAt: utcIsoDatetimeSchema,
   elapsedSeconds: z.number().int().positive().nullable(),
   isCorrect: z.boolean().nullable(),
   log: practiceLogSnapshotSchema,
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: utcIsoDatetimeSchema,
+  updatedAt: utcIsoDatetimeSchema,
 })
 
 export const normalizedPracticeStateSchema = z.object({
@@ -95,9 +96,9 @@ export const normalizedPracticeStateSchema = z.object({
   isDue: z.boolean(),
   isOverdue: z.boolean(),
   overdueDays: z.number().int().min(0),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
   eligibleOn: z.iso.date().nullable(),
-  lastReviewedAt: z.iso.datetime().nullable(),
+  lastReviewedAt: utcIsoDatetimeSchema.nullable(),
   retrievability: z.number().nullable(),
   stability: z.number().nullable(),
   difficulty: z.number().nullable(),
@@ -134,7 +135,7 @@ export const practiceDetailsSchema = normalizedPracticeStateSchema.extend({
         .positive()
         .refine(Number.isSafeInteger),
       revision: z.number().int().nonnegative().refine(Number.isSafeInteger),
-      reviewedAt: z.iso.datetime(),
+      reviewedAt: utcIsoDatetimeSchema,
     })
     .nullable(),
 })
@@ -147,8 +148,8 @@ export const practiceReviewResultSchema = z.object({
   reviewAttemptId: z.string(),
   rating: z.enum(reviewRatings),
   status: z.enum(practiceStatuses),
-  dueAt: z.iso.datetime(),
-  reviewedAt: z.iso.datetime(),
+  dueAt: utcIsoDatetimeSchema,
+  reviewedAt: utcIsoDatetimeSchema,
   summary: practiceSummarySchema,
 })
 
@@ -157,7 +158,7 @@ export type SerializedReviewResult = z.infer<typeof practiceReviewResultSchema>
 export const practiceDetailsRequestSchema = z.object({
   surface: practiceRuntimeSurfaceSchema,
   problemSlug: z.string(),
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
 })
 
 export type PracticeDetailsRequest = z.infer<
@@ -168,7 +169,7 @@ const practiceSubmitPreviewIdentitySchema = z.strictObject({
   mode: z.literal('submit'),
   problemSlug: z.string().min(1),
   generation: practiceGenerationContextSchema,
-  previewedAt: z.iso.datetime(),
+  previewedAt: utcIsoDatetimeSchema,
 })
 const practiceUpdatePreviewIdentitySchema = z.strictObject({
   mode: z.literal('update'),
@@ -176,7 +177,7 @@ const practiceUpdatePreviewIdentitySchema = z.strictObject({
   generation: practiceGenerationContextSchema,
   targetAttemptId: z.string().min(1),
   expectedRevision: z.number().int().nonnegative().refine(Number.isSafeInteger),
-  reviewedAt: z.iso.datetime(),
+  reviewedAt: utcIsoDatetimeSchema,
 })
 export const practicePreviewIdentitySchema = z.discriminatedUnion('mode', [
   practiceSubmitPreviewIdentitySchema,
@@ -195,7 +196,7 @@ export type PracticePreviewRequest = z.infer<
 >
 
 const practicePreviewRatingSchema = z.strictObject({
-  dueAt: z.iso.datetime(),
+  dueAt: utcIsoDatetimeSchema,
   eligibleOn: z.iso.date(),
   studyDays: z.number().int().nonnegative(),
   scheduledDays: z.number().int().nonnegative(),

@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import {
@@ -10,8 +11,8 @@ export const syncEnvelopeVersion = 1
 const syncEnvelopePayloadSchema = z.strictObject({
   syncEnvelopeVersion: z.literal(syncEnvelopeVersion),
   app: z.literal('cognipace'),
-  exportedAt: z.iso.datetime(),
-  dataUpdatedAt: z.iso.datetime(),
+  exportedAt: utcIsoDatetimeSchema,
+  dataUpdatedAt: utcIsoDatetimeSchema,
   backup: z.unknown(),
 })
 

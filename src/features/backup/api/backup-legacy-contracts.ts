@@ -1,10 +1,11 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { userSettingsSchema } from '@/features/settings/domain'
 
 // These are the shipped v1–v5 contracts. They never depend on the current
 // Backup or Practice shape; Settings JSON intentionally remains version tolerant.
-const isoDatetimeSchema = z.iso.datetime()
+const isoDatetimeSchema = utcIsoDatetimeSchema
 
 // Durable identities are opaque. Validate blankness without rewriting bytes.
 const durableIdSchema = z.string().refine((value) => value.trim().length > 0)

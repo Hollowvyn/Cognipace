@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 export const githubUserSchema = z
@@ -19,7 +20,7 @@ const gistFileSchema = z
 const gistHistoryEntrySchema = z
   .object({
     version: z.string().min(1),
-    committed_at: z.iso.datetime().optional(),
+    committed_at: utcIsoDatetimeSchema.optional(),
   })
   .passthrough()
 
@@ -28,7 +29,7 @@ export const githubGistSchema = z
     id: z.string().min(1),
     public: z.boolean().optional(),
     html_url: z.string().url().optional(),
-    updated_at: z.iso.datetime(),
+    updated_at: utcIsoDatetimeSchema,
     truncated: z.boolean().optional(),
     files: z.record(z.string(), gistFileSchema),
     history: z.array(gistHistoryEntrySchema).optional(),

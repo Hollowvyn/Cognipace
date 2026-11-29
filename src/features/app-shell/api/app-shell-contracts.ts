@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import {
@@ -45,7 +46,7 @@ const appShellRecommendationSchema = z.object({
   detail: z.string(),
   category: z.enum(['due', 'new', 'reinforcement']).nullable(),
   problem: appShellProblemSummarySchema.nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
 })
 
 const appShellTrackProgressSchema = z
@@ -90,7 +91,7 @@ const appShellActiveTrackSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   groupTitle: z.string().nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
   progress: appShellTrackProgressSchema,
   detail: z.string(),
   nextProblem: appShellProblemSummarySchema.nullable(),
@@ -102,7 +103,7 @@ const overlayNextStepSchema = z.object({
   detail: z.string(),
   problem: appShellProblemSummarySchema.nullable(),
   category: z.enum(['due', 'new', 'reinforcement']).nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
 })
 
 const appShellAssessmentSettingsSchema = userSettingsSchema.shape.assessment
@@ -130,7 +131,7 @@ const appShellPracticeProgressSchema = z.object({
 })
 
 const appShellBaseDataSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   status: z.object({
     label: z.string(),
     detail: z.string(),
@@ -169,7 +170,7 @@ export const dashboardAppShellDataSchema = appShellBaseDataSchema.extend({
 })
 
 export const overlayAppShellDataSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   surface: z.literal('overlay'),
   overlay: z.object({
     appearance: userSettingsSchema.shape.appearance,

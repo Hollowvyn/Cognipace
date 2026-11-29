@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import type { PreparedBackupRestore } from '@/features/backup/domain/backup-preflight'
 import {
@@ -146,18 +147,18 @@ const legacyGistOnlyMessage =
 export const remoteReplacementMetadataSchema = z.strictObject({
   enabled: z.boolean(),
   gistId: z.string().min(1),
-  lastSyncAt: z.iso.datetime(),
+  lastSyncAt: utcIsoDatetimeSchema,
   lastSyncDirection: z.literal('pull'),
-  lastPullAt: z.iso.datetime(),
+  lastPullAt: utcIsoDatetimeSchema,
   lastRemoteVersion: z.string().nullable(),
-  lastRemoteUpdatedAt: z.iso.datetime(),
-  localDataUpdatedAt: z.iso.datetime(),
+  lastRemoteUpdatedAt: utcIsoDatetimeSchema,
+  localDataUpdatedAt: utcIsoDatetimeSchema,
   dirtySinceLastSync: z.literal(false),
   lastBlockingReason: z.null(),
   conflict: z.null(),
   lastError: z.null(),
   autoSyncRetryAttempt: z.literal(0).optional(),
-  lastAutoSyncAt: z.iso.datetime().optional(),
+  lastAutoSyncAt: utcIsoDatetimeSchema.optional(),
 })
 
 export function createSyncOperationCoordinator(

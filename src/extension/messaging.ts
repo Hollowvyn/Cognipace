@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import type * as Transfer from '@/features/backup/api/backup-transfer-contracts'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import type {
@@ -272,7 +273,7 @@ export const cacheInvalidationReasonSchema = z.enum([
 ])
 
 export const cacheInvalidationEventSchema = z.object({
-  emittedAt: z.iso.datetime(),
+  emittedAt: utcIsoDatetimeSchema,
   problemSlug: problemSlugSchema.optional(),
   reason: cacheInvalidationReasonSchema,
   source: uiSurfaceSchema,
@@ -294,7 +295,7 @@ export const queueItemSchema = z.object({
 })
 
 export const todayQueueSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   dueCount: z.number().int().min(0),
   dueToday: z.number().int().min(0),
   newCount: z.number().int().min(0),
@@ -325,7 +326,7 @@ export type PingResponse = {
 
 export const queueRequestSchema = z.object({
   surface: z.enum(['popup', 'dashboard']),
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
   intent: z.enum(['automatic', 'extra-practice']).default('automatic'),
 })
 

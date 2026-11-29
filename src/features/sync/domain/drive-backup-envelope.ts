@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import {
   backupSchemaVersion,
@@ -46,7 +47,7 @@ const driveBackupIdentitySchema = z.strictObject({
   writerGeneration: z.number().int().nonnegative(),
   deviceId: propertyId,
   localRevision: z.number().int().nonnegative(),
-  createdAt: z.iso.datetime().max(64),
+  createdAt: utcIsoDatetimeSchema.max(64),
 })
 const driveBackupIdentityInputSchema = driveBackupIdentitySchema.extend({
   operationId: propertyId.optional(),

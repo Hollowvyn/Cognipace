@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { notesArchiveUsageSchema } from '../domain/notes-usage'
 import {
   savedAiNoteSummarySchema,
@@ -62,7 +63,7 @@ export function matchesNotesReadScope(
 export const notesCursorSchema = z.strictObject({
   problemSlug: problemSlugSchema,
   scope: notesScopeSchema,
-  submittedAt: z.iso.datetime(),
+  submittedAt: utcIsoDatetimeSchema,
   id,
 })
 export const submissionMetadataSchema = submissionRecordSchema.omit({
