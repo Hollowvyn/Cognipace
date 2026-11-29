@@ -121,6 +121,11 @@ asks for a backup direction. Testing consent is limited to approved accounts
 and expires after seven days.
 [Google Auth audience and publishing status](https://support.google.com/cloud/answer/15549945)
 
+Complete native Google sign-in with DevTools disconnected. Google may reject
+sign-in when browser automation is attached. Restart the same disposable
+profile with DevTools after sign-in, then run the backup checks there.
+[Google sign-in browser requirements](https://support.google.com/accounts/answer/7675428?hl=en)
+
 For production, complete Branding with the public homepage, privacy policy,
 terms links, and authorized domain. Link the same privacy policy from the
 homepage and consent screen. Declare `https://www.googleapis.com/auth/drive.file`
