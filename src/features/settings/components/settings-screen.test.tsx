@@ -387,7 +387,7 @@ describe('SettingsScreen', () => {
     await screen.findByRole('heading', { name: 'Practice Defaults' })
     await user.clear(screen.getByLabelText('Daily goal'))
 
-    expect(screen.getByText('Required')).toBeVisible()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Required')
     expect(screen.getByRole('button', { name: 'Save Settings' })).toBeDisabled()
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Fix highlighted settings',

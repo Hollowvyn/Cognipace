@@ -40,9 +40,12 @@ export function NumberControl({
 }: NumberControlProps) {
   const [isFocused, setIsFocused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
+  const [dismissedError, setDismissedError] = useState<string | null>(null)
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const resolvedErrorId = errorMessageId ?? `${id}-error`
-  const isErrorHintOpen = Boolean(error && (isFocused || isHovered))
+  const isErrorHintOpen = Boolean(
+    error && error !== dismissedError && (isFocused || isHovered),
+  )
   const tooltip = useTooltipPresence(isErrorHintOpen)
 
   function updateErrorPlacement(target: HTMLElement) {
@@ -55,6 +58,7 @@ export function NumberControl({
     <span
       className="relative inline-grid w-fit max-w-full"
       onPointerEnter={(event) => {
+        setDismissedError(null)
         updateErrorPlacement(event.currentTarget)
         setIsHovered(true)
       }}
@@ -95,16 +99,28 @@ export function NumberControl({
           onChange(event.target.value)
         }}
         onFocus={(event) => {
+          setDismissedError(null)
           updateErrorPlacement(event.currentTarget)
           setIsFocused(true)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && isErrorHintOpen) {
+            event.stopPropagation()
+            setDismissedError(error ?? null)
+          }
         }}
         placeholder={placeholder}
         type="number"
         value={value}
       />
+      {error ? (
+        <span className="sr-only" id={resolvedErrorId}>
+          {error}
+        </span>
+      ) : null}
       {error && tooltip.isPresent ? (
         <span
-          aria-live="polite"
+          aria-hidden={!isErrorHintOpen}
           className={cn(
             tooltipContentClassName,
             'absolute left-1/2 w-max max-w-[min(14rem,calc(100vw-2rem))] -translate-x-1/2 border-[color:var(--cp-tone-danger-border)] bg-[color:var(--cp-tone-danger-bg)] px-2 py-1 text-left text-[length:var(--cp-copy-font-size)] font-semibold leading-snug text-[color:var(--cp-tone-danger-fg)]',
@@ -112,13 +128,9 @@ export function NumberControl({
           )}
           data-cp-tooltip-motion=""
           data-state={tooltip.state}
-          id={resolvedErrorId}
+          id={`${resolvedErrorId}-tooltip`}
           role="tooltip"
         >
-          {error}
-        </span>
-      ) : error ? (
-        <span className="sr-only" id={resolvedErrorId}>
           {error}
         </span>
       ) : null}
