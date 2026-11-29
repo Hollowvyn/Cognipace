@@ -276,6 +276,7 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
         <div
           className="cp-time-target-hero"
           data-testid="time-coverage"
+          role="group"
           aria-label="Timing coverage across all classifications"
         >
           <strong>{presentation.coverage.timedAssessments} timed</strong>

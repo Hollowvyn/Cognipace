@@ -1,7 +1,9 @@
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 import * as RechartsPrimitive from 'recharts'
 
 import { cn } from '@/utils/cn'
+import { observeRechartsMarkup } from './chart-vendor-markup'
 
 const CHART_THEMES = {
   light: ":root, [data-cp-theme='light'], [data-cp-theme='system']",
@@ -79,6 +81,20 @@ export const ChartContainer = React.forwardRef<
     },
     ref,
   ) => {
+    const containerRef = React.useRef<HTMLDivElement>(null)
+    const assignRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        containerRef.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref],
+    )
+    React.useLayoutEffect(() => {
+      const container = containerRef.current
+      if (container) return observeRechartsMarkup(container)
+      return undefined
+    }, [])
     const uniqueId = React.useId()
     const chartId = `chart-${id ?? uniqueId.replace(/:/g, '')}`
     const prefersReducedMotion = usePrefersReducedMotion()
@@ -105,7 +121,7 @@ export const ChartContainer = React.forwardRef<
       <ChartContext.Provider value={{ config }}>
         <div
           {...props}
-          ref={ref}
+          ref={assignRef}
           data-chart-animation={prefersReducedMotion ? 'disabled' : 'enabled'}
           data-chart={chartId}
           className={cn(
@@ -209,13 +225,10 @@ function ChartStyle({ config, id }: { config: ChartConfig; id: string }) {
     return null
   }
 
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(CHART_THEMES)
-          .map(
-            ([theme, selector]) => `
-${selector} [data-chart="${id}"] {
+  const css = Object.entries(CHART_THEMES)
+    .map(
+      ([theme, selector]) => `
+:is(${selector}) [data-chart="${id}"] {
 ${colorConfig
   .map(([key, itemConfig]) => {
     const color =
@@ -227,10 +240,14 @@ ${colorConfig
   .join('\n')}
 }
 `,
-          )
-          .join('\n'),
-      }}
-    />
+    )
+    .join('\n')
+  if (typeof document === 'undefined') return null
+  // A portal keeps dynamic, chart-scoped rules out of body and removes them
+  // on unmount. Unlike hoisted immutable styles, config updates remain live.
+  return createPortal(
+    <style data-cp-chart-style={id}>{css}</style>,
+    document.head,
   )
 }
 
