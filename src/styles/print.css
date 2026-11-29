@@ -18,3 +18,17 @@
     max-width: none;
   }
 }
+
+@media print {
+  [data-cp-surface='dashboard'] pre {
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-cp-surface='dashboard'] pre code {
+    white-space: inherit;
+  }
+}
