@@ -15,9 +15,9 @@ export function PlaceholderPanel({
     <Surface>
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h3 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
+          <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
             {title}
-          </h3>
+          </h2>
           <div className="mt-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground">
             {children}
           </div>

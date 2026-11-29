@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 
 import { dashboardPaths } from '@/app/dashboard/navigation/route-manifest'
 import { SurfaceRoot } from '@/components/ui/surface'
+import { DashboardRouteEffects } from '@/app/dashboard/navigation/dashboard-route-effects'
 import { DashboardNav } from '@/app/dashboard/navigation/dashboard-nav'
 import { DashboardHeaderActions } from '@/app/dashboard/components/dashboard-header-actions'
 import { DashboardNotesDraftProvider } from '@/features/notes'
@@ -61,6 +62,7 @@ export function DashboardShell() {
 
   return (
     <DashboardChromeContext.Provider value={{ headerActions, themeMode }}>
+      <DashboardRouteEffects />
       <SurfaceRoot asChild surface="dashboard" theme={themeMode}>
         <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row">
           <button
@@ -78,12 +80,9 @@ export function DashboardShell() {
           <aside className="sticky top-0 z-20 min-w-0 border-b border-border bg-card/95 px-4 py-3 text-card-foreground backdrop-blur lg:h-screen lg:w-[220px] lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-card lg:p-5">
             <div className="flex min-w-0 items-center gap-3 lg:block">
               <div className="flex min-w-0 shrink-0 items-center gap-2">
-                <h1
-                  aria-label="CogniPace"
-                  className="m-0 text-[1rem] font-extrabold leading-tight text-foreground lg:text-[length:var(--cp-title-font-size)]"
-                >
+                <div className="m-0 text-[1rem] font-extrabold leading-tight text-foreground lg:text-[length:var(--cp-title-font-size)]">
                   <Link
-                    aria-label="Open Overview"
+                    aria-label="CogniPace, open Overview"
                     className="inline-flex min-w-0 items-center gap-2 rounded-[var(--cp-radius-md)] transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     to={dashboardPaths.overview}
                   >
@@ -97,7 +96,7 @@ export function DashboardShell() {
                       CogniPace
                     </span>
                   </Link>
-                </h1>
+                </div>
               </div>
               <div className="min-w-0 flex-1 lg:mt-6">
                 <DashboardNav />
