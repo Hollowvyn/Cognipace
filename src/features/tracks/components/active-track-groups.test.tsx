@@ -23,7 +23,7 @@ describe('Track group tab navigation', () => {
     const { wrapper } = createQueryTestHarness()
     render(
       <ActiveTrackWorkspace
-        activeTrack={createSerializedActiveTrack({ activeGroup: groups[0]! })}
+        activeTrack={createSerializedActiveTrack({ activeGroup: groups[0]! })!}
         confirmation={{ begin: vi.fn(), dialog: null, pending: false }}
         dueCount={0}
         generatedAt="2026-11-29T12:00:00.000Z"
