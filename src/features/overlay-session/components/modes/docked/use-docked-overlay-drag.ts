@@ -1,68 +1,98 @@
-import { type PointerEvent, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  type PointerEvent,
+  useRef,
+  useState,
+} from 'react'
 
 const dockBottomOffsetPx = 24
 const dockTopMarginPx = 16
 const dragThresholdPx = 5
+const positionStepPx = 48
 
 export function useDockedOverlayDrag() {
+  const dockRef = useRef<HTMLElement>(null)
+  const boundsRef = useRef(readDockBounds(null))
   const activePointerIdRef = useRef<number | null>(null)
   const dockOffsetRef = useRef(0)
   const dragStartYRef = useRef(0)
-  const lastPointerYRef = useRef(0)
+  const dragStartOffsetRef = useRef(0)
   const suppressClickRef = useRef(false)
   const wasDraggedRef = useRef(false)
-  const [dockOffsetY, setDockOffsetY] = useState(0)
+  const frameRef = useRef(0)
+  const measureOnFrameRef = useRef(false)
+  const [position, setPosition] = useState(() => ({
+    offsetY: 0,
+    ...readDockBounds(null),
+  }))
+
+  const commitFrame = useCallback(() => {
+    frameRef.current = 0
+    if (measureOnFrameRef.current) {
+      boundsRef.current = readDockBounds(dockRef.current)
+      measureOnFrameRef.current = false
+    }
+    dockOffsetRef.current = clampDockOffset(
+      dockOffsetRef.current,
+      boundsRef.current.minOffsetY,
+    )
+    setPosition({ offsetY: dockOffsetRef.current, ...boundsRef.current })
+  }, [])
+  const scheduleFrame = useCallback(
+    (measure = false) => {
+      measureOnFrameRef.current ||= measure
+      if (!frameRef.current)
+        frameRef.current = window.requestAnimationFrame(commitFrame)
+    },
+    [commitFrame],
+  )
+
+  useEffect(() => {
+    scheduleFrame(true)
+    const resize = () => scheduleFrame(true)
+    window.addEventListener('resize', resize)
+    window.visualViewport?.addEventListener('resize', resize)
+    return () => {
+      window.cancelAnimationFrame(frameRef.current)
+      window.removeEventListener('resize', resize)
+      window.visualViewport?.removeEventListener('resize', resize)
+    }
+  }, [scheduleFrame])
 
   function shouldSuppressRestoreClick() {
-    if (!suppressClickRef.current) {
-      return false
-    }
-
+    if (!suppressClickRef.current) return false
     suppressClickRef.current = false
     return true
   }
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0) return
+    boundsRef.current = readDockBounds(dockRef.current ?? event.currentTarget)
+    measureOnFrameRef.current = false
     activePointerIdRef.current = event.pointerId
     dragStartYRef.current = event.clientY
-    lastPointerYRef.current = event.clientY
+    dragStartOffsetRef.current = dockOffsetRef.current
     wasDraggedRef.current = false
     event.currentTarget.setPointerCapture?.(event.pointerId)
   }
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (!isActivePointer(activePointerIdRef.current, event)) {
-      return
-    }
-
+    if (!isActivePointer(activePointerIdRef.current, event)) return
     const totalDeltaY = event.clientY - dragStartYRef.current
-    if (!wasDraggedRef.current && Math.abs(totalDeltaY) < dragThresholdPx) {
+    if (!wasDraggedRef.current && Math.abs(totalDeltaY) < dragThresholdPx)
       return
-    }
-
     wasDraggedRef.current = true
     suppressClickRef.current = true
-
-    const stepDeltaY = event.clientY - lastPointerYRef.current
-    lastPointerYRef.current = event.clientY
-
-    if (stepDeltaY === 0) {
-      return
-    }
-
-    const nextOffset = clampDockOffset(
-      dockOffsetRef.current + stepDeltaY,
-      event.currentTarget.getBoundingClientRect().height,
+    dockOffsetRef.current = clampDockOffset(
+      dragStartOffsetRef.current + totalDeltaY,
+      boundsRef.current.minOffsetY,
     )
-    dockOffsetRef.current = nextOffset
-    setDockOffsetY(nextOffset)
+    scheduleFrame()
   }
 
   function handlePointerUp(event: PointerEvent<HTMLElement>) {
-    if (!isActivePointer(activePointerIdRef.current, event)) {
-      return
-    }
-
+    if (!isActivePointer(activePointerIdRef.current, event)) return
     event.currentTarget.releasePointerCapture?.(event.pointerId)
     activePointerIdRef.current = null
     suppressClickRef.current = wasDraggedRef.current
@@ -75,8 +105,36 @@ export function useDockedOverlayDrag() {
     wasDraggedRef.current = false
   }
 
+  function moveBy(delta: number) {
+    boundsRef.current = readDockBounds(dockRef.current)
+    measureOnFrameRef.current = false
+    dockOffsetRef.current = clampDockOffset(
+      dockOffsetRef.current + delta,
+      boundsRef.current.minOffsetY,
+    )
+    scheduleFrame()
+  }
+
+  const percent =
+    position.minOffsetY === 0
+      ? 100
+      : Math.round(
+          ((position.offsetY - position.minOffsetY) / -position.minOffsetY) *
+            100,
+        )
   return {
-    dockOffsetY,
+    dockRef,
+    dockOffsetY: position.offsetY,
+    canMoveUp: position.offsetY > position.minOffsetY,
+    canMoveDown: position.offsetY < 0,
+    positionDescription:
+      position.offsetY === 0
+        ? 'Dock position: bottom.'
+        : position.offsetY === position.minOffsetY
+          ? 'Dock position: top.'
+          : `Dock position: ${percent}% from top.`,
+    moveUp: () => moveBy(-positionStepPx),
+    moveDown: () => moveBy(positionStepPx),
     handlePointerCancel,
     handlePointerDown,
     handlePointerMove,
@@ -85,14 +143,22 @@ export function useDockedOverlayDrag() {
   }
 }
 
-function clampDockOffset(offsetY: number, dockHeight: number) {
-  const viewportHeight = globalThis.window?.innerHeight ?? 800
-  const maxUpwardOffset = Math.min(
-    0,
-    dockTopMarginPx + dockHeight + dockBottomOffsetPx - viewportHeight,
-  )
+function readDockBounds(element: HTMLElement | null) {
+  const height = element?.getBoundingClientRect().height || 132
+  const viewportHeight =
+    globalThis.window?.visualViewport?.height ??
+    globalThis.window?.innerHeight ??
+    800
+  return {
+    minOffsetY: Math.min(
+      0,
+      dockTopMarginPx + height + dockBottomOffsetPx - viewportHeight,
+    ),
+  }
+}
 
-  return Math.min(0, Math.max(maxUpwardOffset, offsetY))
+function clampDockOffset(offsetY: number, minOffsetY: number) {
+  return Math.min(0, Math.max(minOffsetY, offsetY))
 }
 
 function isActivePointer(

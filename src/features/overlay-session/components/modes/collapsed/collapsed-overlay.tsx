@@ -85,7 +85,7 @@ export function CollapsedOverlay({
         className="cursor-pointer"
         onClick={onExpand}
       >
-        <div className="flex h-full items-center gap-2 px-2">
+        <div className="flex min-h-14 flex-wrap items-center justify-center gap-2 px-2 py-2">
           <OverlayControlButton label="Open Review" onClick={onExpand}>
             <ChevronsUp className="size-4" />
           </OverlayControlButton>
@@ -102,8 +102,10 @@ export function CollapsedOverlay({
 
           <time
             aria-label="Elapsed solve time"
+            aria-live="off"
+            role="timer"
             className={cn(
-              'w-[5.25rem] shrink-0 text-center font-mono text-[1.05rem] font-semibold leading-none tabular-nums',
+              'min-w-[5.25em] shrink-0 text-center font-mono text-[1.05rem] font-semibold leading-none tabular-nums',
               timerTone,
             )}
             dateTime={`PT${Math.max(0, Math.floor(elapsedSeconds))}S`}

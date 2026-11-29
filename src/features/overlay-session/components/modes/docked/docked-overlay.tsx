@@ -1,7 +1,8 @@
-import { PanelRightOpen } from 'lucide-react'
+import { ArrowDown, ArrowUp, PanelRightOpen } from 'lucide-react'
 
 import { SurfaceRoot } from '@/components/ui/surface'
 import type { ThemeMode } from '@/features/settings'
+import { IconButton } from '@/components/ui/icon-button'
 import {
   Tooltip,
   TooltipContent,
@@ -17,34 +18,47 @@ type DockedOverlayProps = {
 }
 
 export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
-  const drag = useDockedOverlayDrag()
+  const {
+    dockRef,
+    dockOffsetY,
+    canMoveUp,
+    canMoveDown,
+    positionDescription,
+    moveUp,
+    moveDown,
+    handlePointerCancel,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    shouldSuppressRestoreClick,
+  } = useDockedOverlayDrag()
 
   return (
     <SurfaceRoot
       asChild
       data-cp-overlay-mode="docked"
-      style={{ transform: `translateY(${drag.dockOffsetY}px)` }}
+      style={{ transform: `translateY(${dockOffsetY}px)` }}
       surface="overlay"
       theme={themeMode}
     >
-      <aside aria-label="CogniPace docked overlay">
+      <aside aria-label="CogniPace docked overlay" ref={dockRef}>
         <TooltipProvider delayDuration={250}>
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 aria-label="Show Overlay"
-                className="flex h-full w-full touch-none select-none items-center justify-center bg-card text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="flex min-h-11 w-full touch-none select-none items-center justify-center bg-card text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 onClick={() => {
-                  if (drag.shouldSuppressRestoreClick()) {
+                  if (shouldSuppressRestoreClick()) {
                     return
                   }
 
                   onRestore()
                 }}
-                onPointerCancel={drag.handlePointerCancel}
-                onPointerDown={drag.handlePointerDown}
-                onPointerMove={drag.handlePointerMove}
-                onPointerUp={drag.handlePointerUp}
+                onPointerCancel={handlePointerCancel}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
                 type="button"
               >
                 <PanelRightOpen aria-hidden="true" className="size-5" />
@@ -52,6 +66,34 @@ export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
             </TooltipTrigger>
             <TooltipContent side="left">Show Overlay</TooltipContent>
           </Tooltip>
+          <IconButton
+            className="min-h-11 w-full rounded-none"
+            disabled={!canMoveUp}
+            label="Move dock up"
+            onClick={moveUp}
+            tooltip="Move dock up"
+            variant="ghost"
+          >
+            <ArrowUp aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            className="min-h-11 w-full rounded-none"
+            disabled={!canMoveDown}
+            label="Move dock down"
+            onClick={moveDown}
+            tooltip="Move dock down"
+            variant="ghost"
+          >
+            <ArrowDown aria-hidden="true" />
+          </IconButton>
+          <span
+            aria-atomic="true"
+            aria-live="polite"
+            className="sr-only"
+            role="status"
+          >
+            {positionDescription}
+          </span>
         </TooltipProvider>
       </aside>
     </SurfaceRoot>

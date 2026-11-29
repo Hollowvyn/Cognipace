@@ -38,9 +38,10 @@
   }
 
   [data-cp-surface='overlay'] {
+    --cp-overlay-inset: var(--cp-space-4);
     position: fixed;
-    right: 16px;
-    bottom: 16px;
+    right: var(--cp-overlay-inset);
+    bottom: var(--cp-overlay-inset);
     z-index: var(--cp-z-overlay);
     overflow: hidden;
     overscroll-behavior: contain;
@@ -61,28 +62,36 @@
   }
 
   [data-cp-surface='overlay'][data-cp-overlay-mode='collapsed'] {
-    width: min(392px, calc(100vw - 32px));
-    height: 56px;
-    overflow: visible;
+    width: min(24.5rem, calc(100vw - 2 * var(--cp-overlay-inset)));
+    height: auto;
+    max-height: calc(100dvh - 2 * var(--cp-overlay-inset));
+    min-height: min(3.5rem, calc(100dvh - 2 * var(--cp-overlay-inset)));
+    overflow-y: auto;
   }
 
   [data-cp-surface='overlay'][data-cp-overlay-mode='expanded'] {
     display: flex;
-    width: min(420px, calc(100vw - 32px));
-    height: clamp(560px, 75vh, calc(100vh - 32px));
-    max-height: calc(100vh - 32px);
+    container-type: inline-size;
+    width: min(26.25rem, calc(100vw - 2 * var(--cp-overlay-inset)));
+    height: clamp(35rem, 75dvh, calc(100dvh - 2 * var(--cp-overlay-inset)));
+    max-height: calc(100dvh - 2 * var(--cp-overlay-inset));
     flex-direction: column;
     overflow: hidden;
   }
 
   [data-cp-surface='overlay'][data-cp-overlay-mode='docked'] {
     right: 0;
-    bottom: 24px;
-    width: 42px;
-    height: 92px;
+    bottom: var(--cp-space-6);
+    width: 2.75rem;
+    height: auto;
+    max-height: calc(100dvh - var(--cp-space-6) - var(--cp-overlay-inset));
+    min-height: min(
+      8.25rem,
+      calc(100dvh - var(--cp-space-6) - var(--cp-overlay-inset))
+    );
     border-right: 0;
     border-radius: var(--cp-radius-lg) 0 0 var(--cp-radius-lg);
-    overflow: hidden;
+    overflow-y: auto;
   }
 
   [data-cp-surface='dashboard'] {
@@ -94,6 +103,23 @@
     --cp-icon-button-size: 2.5rem;
     --cp-title-font-size: 1.25rem;
     --cp-copy-font-size: 0.875rem;
+  }
+}
+
+[data-cp-overlay-mode='collapsed'] button,
+[data-cp-overlay-mode='docked'] button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+}
+
+[data-cp-rating-options] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (min-width: 23rem) {
+  [data-cp-rating-options] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
