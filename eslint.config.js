@@ -40,6 +40,15 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/app/dashboard/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', disallowTypeAnnotations: false },
+      ],
+    },
+  },
+  {
     files: [
       'src/components/**/*.{ts,tsx}',
       'src/hooks/**/*.{ts,tsx}',
