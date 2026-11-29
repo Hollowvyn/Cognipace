@@ -240,6 +240,8 @@ Use these files to understand why work was shaped a certain way. Before changing
 
 ## Audits
 
+- [CogniPace UX pattern inventory](./audits/2026-11-29-ux-pattern-inventory.md) maps the current study surfaces and compares three directions for the next design pass.
+
 - [`audits/2026-06-07-closed-issues-1-6-11-17.md`](./audits/2026-06-07-closed-issues-1-6-11-17.md): closed-issue rescue audit for issues 1, 6, 11, and 17.
 
 - [`handoffs/2026-10-06-fsrs-phase-d-reliable-reviews.md`](./handoffs/2026-10-06-fsrs-phase-d-reliable-reviews.md): Phase D captured context, frozen commands, atomic receipts/track effects, guarded corrections and durable snapshot proof; final independent SPEC/QUALITY and 3,290 tests passed. PR #205 merged while its body still recorded human installed-extension proof as pending.

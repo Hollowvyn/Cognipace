@@ -131,6 +131,8 @@ verify the public copy before submission.
 
 1. Install the private item with the authorized reviewer account. Open the
    popup and verify that the starter catalog loads locally without setup.
+   With an active track and an upcoming problem, choose **Continue track**
+   under **Up Next** to open that problem on LeetCode.
 2. Open the dashboard from the popup. Check Overview, Library, Tracks,
    Analytics, and Settings.
 3. Open [Two Sum](https://leetcode.com/problems/two-sum/) with a LeetCode account

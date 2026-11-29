@@ -321,6 +321,25 @@ Use `docs/architecture.md` for the full recipes.
 
 Agents should work from explicit skills and specs, not vibes.
 
+### Frontend UX tools
+
+Use **ux-patterns** to compare interactions during design. Use
+**front-end-checklist** and the **frontend-checklist-global** skill to review an
+implementation. Both servers are hosted, so use public examples or code you
+can share when asking them to review a snippet. The repository provides the
+[Codex configuration](.codex/config.toml) and the
+[Claude Code configuration](.mcp.json). Open a trusted checkout in Codex or
+approve the project servers when Claude Code prompts.
+
+For example, ask UX Patterns when our LeetCode overlay should use tabs or a
+disclosure. For the product-specific choices and screenshots, see the
+[CogniPace UX pattern inventory](docs/superpowers/audits/2026-11-29-ux-pattern-inventory.md).
+The [checklist skill](.agents/skills/frontend-checklist-global/SKILL.md) is
+vendored from [Front-End Checklist](https://github.com/thedaviddias/Front-End-Checklist/tree/e8d14d049010e2ce25afcd5e8609dfcbbe63e47e/skills/frontend-checklist-global)
+under its [MIT license](.agents/licenses/frontend-checklist.LICENSE).
+
+### Project skills
+
 Use these skills as lenses:
 
 - `bulletproof-react-auditor`: structure, ownership, boundaries

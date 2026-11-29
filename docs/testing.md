@@ -967,7 +967,10 @@ screenshots and automated tests do not replace this real-time proof.
    `Reviews Due`.
 9. In Tracks, browse a different group from the next question's group. Reopen
    the popup and confirm the active-track group badge still belongs to its
-   `Up next` question. Capture a screenshot or recording of this comparison.
+   `Up next` question. Click the visible **Continue track** button and confirm
+   it opens that question on LeetCode. Switch to freestyle mode and confirm
+   the popup shows freestyle guidance and the track action disappears.
+   Capture both states.
 
 Expected: the popup stays compact, does not jump around during feedback, and
 keeps recommendation guidance separate from track guidance. Review timing

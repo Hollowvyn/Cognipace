@@ -1,4 +1,4 @@
-import { ChevronRight, Map } from 'lucide-react'
+import { Map } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -275,27 +275,23 @@ function NextTrackProblem({
   ) => void
 }) {
   return (
-    <div className="mt-3 rounded-[var(--cp-radius-md)] border border-border bg-muted p-3">
-      <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
-        Up Next
-      </p>
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[0.875rem] font-semibold leading-tight text-foreground">
+    <div className="mt-3 flex items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
+      <div className="min-w-0">
+        <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
+          Up Next
+        </p>
+        <p className="mt-1 line-clamp-2 text-[0.875rem] font-semibold leading-tight text-foreground">
           {nextProblem.title}
-        </span>
-        <IconButton
-          className="border-border bg-transparent text-foreground hover:bg-card"
-          label="Continue Track"
-          onClick={() => {
-            onOpenProblem(nextProblem, 'track')
-          }}
-          size="sm"
-          tooltip="Continue Track"
-          variant="outline"
-        >
-          <ChevronRight aria-hidden="true" />
-        </IconButton>
+        </p>
       </div>
+      <Button
+        className="shrink-0"
+        onClick={() => onOpenProblem(nextProblem, 'track')}
+        size="sm"
+        variant="outline"
+      >
+        Continue track
+      </Button>
     </div>
   )
 }

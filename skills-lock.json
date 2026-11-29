@@ -24,6 +24,13 @@
       "skillPath": "react/compound-pattern/SKILL.md",
       "computedHash": "2246d61a920ea810956aab34a70818367c210bf1219346730172ae6bb8534a13"
     },
+    "frontend-checklist-global": {
+      "source": "thedaviddias/Front-End-Checklist",
+      "sourceType": "github",
+      "commit": "e8d14d049010e2ce25afcd5e8609dfcbbe63e47e",
+      "skillPath": "skills/frontend-checklist-global/SKILL.md",
+      "computedHash": "85e02df53ffdb817890a2d0538d2aab1358922d1cd5fd4ff62f2a0bdceda74fd"
+    },
     "hoc-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",

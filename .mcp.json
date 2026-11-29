@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "ux-patterns": {
+      "type": "http",
+      "url": "https://mcp.uxpatterns.dev"
+    },
+    "front-end-checklist": {
+      "type": "http",
+      "url": "https://mcp.frontendchecklist.io"
+    }
+  }
+}

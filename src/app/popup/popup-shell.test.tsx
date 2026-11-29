@@ -245,6 +245,7 @@ describe('PopupShell', () => {
       screen.getByLabelText('Track progress 0 percent complete'),
     ).toBeInTheDocument()
     expect(within(activeTrack).getByText('Two Sum')).toBeInTheDocument()
+    expect(within(activeTrack).getByText('Continue track')).toBeVisible()
     expect(
       screen.queryByText(/Open the current best review target/i),
     ).not.toBeInTheDocument()
@@ -258,7 +259,9 @@ describe('PopupShell', () => {
       }),
     )
     await user.click(screen.getByRole('button', { name: 'Open Problem' }))
-    await user.click(screen.getByRole('button', { name: 'Continue Track' }))
+    await user.click(
+      within(activeTrack).getByRole('button', { name: 'Continue track' }),
+    )
     await user.click(
       screen.getByRole('button', { name: 'Shuffle recommendation' }),
     )
@@ -381,6 +384,7 @@ describe('PopupShell', () => {
       screen.getByRole('button', { name: 'Start study mode' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Open Tracks' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Continue track' })).toBeNull()
     expect(screen.queryByText('Active Track')).toBeNull()
     expect(screen.queryByText('Up Next')).toBeNull()
     expect(screen.queryByText('Two Sum')).toBeNull()
