@@ -522,8 +522,10 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   map preserves viewport/selection; Close clears selection and restores focus.
 - Primary drag draws a box and release magnifies the entire selected area.
   Double-click/Reset restores the full landscape without replacing a pin.
-  Preserve anchored wheel/pinch zoom, Shift-drag/touch pan and accessible
-  plus/minus controls. Keep true axes and screen-sized marks. Escape cancels a
+  Keep ordinary wheel and pinch gestures available for page scrolling and
+  browser zoom. Use explicit plus/minus controls for chart zoom, Shift-drag or
+  named pan buttons to move the chart viewport, and announce the resulting
+  view. Keep true axes and screen-sized marks. Escape cancels a
   box before dismissing details; canceled/tiny drags must not pin a question.
 - Reflow controls and details at 320px; reduce ticks rather than shrinking text.
   Use product tokens in both themes, subtle status bands and clear native focus.

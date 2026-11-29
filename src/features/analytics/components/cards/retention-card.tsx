@@ -1,3 +1,4 @@
+import { RetentionMapControls } from '../retention-map-controls'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -27,7 +28,6 @@ import {
   formatDuration,
   statusColor,
   statusLabel,
-  zoomViewport,
   type RetentionRow,
 } from '../retention-map-model'
 
@@ -342,8 +342,9 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
         coordinates, including overlaps. No jitter, sampling or cap.
       </p>
       <p>
-        Drag box to magnify; Shift-drag or touch pans. Wheel, pinch and +/−
-        zoom. Double-click restores full view and previous pin.
+        Drag a box to magnify; Shift-drag or the pan buttons move the view. Use
+        +/− to zoom. Double-click restores full view and the previous pin.
+        Ordinary wheel and pinch gestures keep scrolling or zooming the page.
       </p>
       <p>
         Arrows/Home/End reveal; Enter/Space pins. Escape cancels a gesture
@@ -406,46 +407,12 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
           cardMode === 'overview' ? (
             <div className="cp-retention-overview-actions">
               {filter}
-              <div className="cp-retention-zoom-actions">
-                <Button
-                  aria-label="Zoom in"
-                  className="cp-analytics-card-control"
-                  onClick={() =>
-                    controller.updateViewport(
-                      zoomViewport(controller.viewport, controller.full, 1.5),
-                    )
-                  }
-                  size="sm"
-                  variant="ghost"
-                >
-                  +
-                </Button>
-                <Button
-                  aria-label="Zoom out"
-                  className="cp-analytics-card-control"
-                  onClick={() =>
-                    controller.updateViewport(
-                      zoomViewport(
-                        controller.viewport,
-                        controller.full,
-                        1 / 1.5,
-                      ),
-                    )
-                  }
-                  size="sm"
-                  variant="ghost"
-                >
-                  −
-                </Button>
-                <Button
-                  className="cp-analytics-card-control"
-                  onClick={() => controller.updateViewport(controller.full)}
-                  size="sm"
-                  variant="ghost"
-                >
-                  Reset view
-                </Button>
-              </div>
+              <RetentionMapControls
+                compact
+                full={controller.full}
+                viewport={controller.viewport}
+                onViewport={controller.updateViewport}
+              />
             </div>
           ) : cardMode === 'selection' ? (
             candidates.length > 1 ? (
@@ -519,14 +486,39 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                     durability reference
                   </p>
                   <p className="sr-only" id={summaryId}>
-                    Scope: all eligible current active, non-suspended reviewed
-                    questions. Model-estimated recall, not observed. Durability
-                    is the total modeled latest-review-to-target interval. Watch
-                    spans 10 percentage points below target. Arrows, Home and
-                    End reveal; Enter and Space pin. Drag box zoom; Shift-drag
-                    pans; wheel/pinch zoom. Double-click restores full view and
-                    previous pin. Escape cancels a gesture first, then closes.
+                    Model-estimated recall now and total modeled durability from
+                    the latest review to the scheduling target. These are
+                    estimates, not observed recall or remaining time.
                   </p>
+                  <ul
+                    className="sr-only"
+                    aria-label="Retention map scope and controls"
+                  >
+                    <li>
+                      Scope: all eligible current active, non-suspended reviewed
+                      questions.
+                    </li>
+                    <li>
+                      The watch band spans 10 percentage points below target;
+                      the durability reference is 7 days.
+                    </li>
+                    <li>
+                      Arrows, Home and End reveal questions; Enter or Space pins
+                      details.
+                    </li>
+                    <li>
+                      Drag a box to magnify. Shift-drag or the named pan buttons
+                      move the view.
+                    </li>
+                    <li>
+                      Use the zoom buttons for the map. Wheel and pinch keep
+                      their usual page behavior.
+                    </li>
+                    <li>
+                      Double-click resets the full view and keeps the pin.
+                      Escape cancels a gesture first, then closes details.
+                    </li>
+                  </ul>
                   {view.rows.length ? (
                     <RetentionMapCanvas
                       controller={controller}

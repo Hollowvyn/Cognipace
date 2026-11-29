@@ -381,11 +381,7 @@
       grid-row: 2;
     }
 
-    .cp-analytics-deferred-error {
-    grid-template-rows: auto 1fr auto;
-  }
-
-  .cp-analytics-card[data-mode='details'],
+    .cp-analytics-card[data-mode='details'],
     .cp-analytics-card[data-mode='goals'],
     .cp-analytics-card[data-mode='selection'] {
       grid-template-rows: 72px minmax(0, 1fr) 64px;
@@ -974,6 +970,21 @@
     text-align: center;
   }
 
+  .cp-retention-card[data-mode='overview'] {
+    grid-template-rows: 52px 62px minmax(0, 1fr) auto;
+  }
+
+  .cp-retention-map-controls,
+  .cp-retention-pan-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cp-retention-map-controls {
+    flex-wrap: wrap;
+  }
+
   .cp-retention-inspection {
     position: absolute;
     display: block;
@@ -981,7 +992,7 @@
     padding: 0;
     background: transparent;
     cursor: crosshair;
-    touch-action: none;
+    touch-action: auto;
     user-select: none;
   }
 

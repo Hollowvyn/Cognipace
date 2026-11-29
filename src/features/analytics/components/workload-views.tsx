@@ -161,15 +161,25 @@ export function OverdueBacklogChart({
   return (
     <div className="grid gap-2">
       <p className="sr-only" id={summaryId}>
-        Active non-suspended overdue backlog reconstructed from persisted FSRS
-        review logs and current card state. Daily local rows span the last 30
-        days; unknown days are not measured and break the line. The y-axis is
-        overdue problems from zero to {formatCount(view.scale.domain[1])}. Green
-        is below five problems; amber is at or above five. Today is measured
-        through as of time and is in progress. Each inspected day identifies
-        recorded, legacy compatibility, mixed, or insufficient scheduling
-        evidence.
+        Daily overdue problems over the last 30 local dates, reconstructed from
+        persisted FSRS review logs and current card state. Unknown days are not
+        measured and break the line.
       </p>
+      <ul className="sr-only" aria-label="Backlog chart scope">
+        <li>
+          Scope: active, non-suspended overdue problems. Each inspected day
+          identifies recorded, legacy compatibility, mixed, or insufficient
+          scheduling evidence.
+        </li>
+        <li>
+          The y-axis counts overdue problems from zero to{' '}
+          {formatCount(view.scale.domain[1])}.
+        </li>
+        <li>Green is below five problems. Amber is at or above five.</li>
+        <li>
+          Today is measured through the report's as-of time and is in progress.
+        </li>
+      </ul>
       <ChartContainer
         accessibleDescription="Daily summaries over the last 30 days. Historical scheduling provenance is available for each day; unknown days break the line."
         accessibleName="Recent Overdue Backlog chart"
@@ -415,12 +425,20 @@ export function UpcomingLoadChart({
   return (
     <div className="grid gap-2">
       <p className="sr-only" id={summaryId}>
-        Active non-suspended FSRS cards due in the fixed next 14 local dates.
-        The y-axis is scheduled reviews from zero to{' '}
-        {formatCount(view.scale.domain[1])}. Due is solid green and overdue is
-        diagonally hatched pink. Overdue cards appear only in today's segment.
-        This snapshot does not simulate future rescheduling.
+        Scheduled reviews in the fixed next 14 local dates. This snapshot of
+        active, non-suspended FSRS cards does not simulate future rescheduling.
       </p>
+      <ul className="sr-only" aria-label="Upcoming chart scope">
+        <li>
+          The y-axis counts scheduled reviews from zero to{' '}
+          {formatCount(view.scale.domain[1])}.
+        </li>
+        <li>
+          Due reviews are solid green. Overdue reviews are diagonally hatched
+          pink.
+        </li>
+        <li>Overdue cards appear only in today's segment.</li>
+      </ul>
       <ChartContainer
         accessibleDescription="Fixed 14-day active schedule snapshot with due and overdue review counts."
         accessibleName="Upcoming Review Load chart"

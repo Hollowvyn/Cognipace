@@ -22,6 +22,7 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { ChartContainer } from '@/components/ui/chart'
+import { RetentionMapControls } from './retention-map-controls'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
 
 import type { AnalyticsViews } from '../api/analytics-contracts'
@@ -40,7 +41,6 @@ import {
   revealRow,
   statusColor,
   statusLabel,
-  zoomViewport,
   type PlotPoint,
   type RetentionRow,
   type RetentionViewport,
@@ -331,50 +331,47 @@ export function RetentionMapChart({
         </span>
       </div>
       <p className="sr-only" id={summaryId}>
-        Scope: active, non-suspended, reviewed problems with eligible current
-        FSRS data. Memory durability is the total modeled interval from the
-        latest review to crossing the scheduling target, not remaining time or a
-        due-date prediction. Estimated recall now is model-estimated, not
-        observed recall. The watch band spans 10 percentage points below target.
-        The vertical reference is 7 days. Use arrows, Home and End to inspect
-        every filtered question; Enter or Space pins details. Drag a box to
-        magnify; Shift-drag pans. Wheel or touch pinch zooms; double-click
-        resets the full landscape. Escape cancels a gesture or closes
-        inspection.
+        Model-estimated recall now and total modeled durability from the latest
+        review to the scheduling target. These are estimates, not observed
+        recall, remaining time or a due-date prediction.
       </p>
+      <ul className="sr-only" aria-label="Retention map scope and controls">
+        <li>
+          Scope: active, non-suspended, reviewed problems with eligible current
+          FSRS data.
+        </li>
+        <li>
+          The watch band spans 10 percentage points below target. The vertical
+          durability reference is 7 days.
+        </li>
+        <li>
+          Use arrows, Home and End to inspect every filtered question. Enter or
+          Space pins details.
+        </li>
+        <li>
+          Drag a box to magnify. Shift-drag or the named pan buttons move the
+          view.
+        </li>
+        <li>
+          Use zoom buttons for the map. Wheel and pinch keep their usual page
+          behavior.
+        </li>
+        <li>
+          Double-click resets the full landscape. Escape cancels a gesture or
+          closes inspection.
+        </li>
+      </ul>
       <RetentionMapCanvas controller={controller} rows={rows} view={view} />
       <div className="cp-retention-view-controls">
         <p className="m-0 text-xs text-muted-foreground">
           {formatCount(visibleCount)} in view · {formatCount(rows.length)}{' '}
           matching · {formatCount(view.totalEligible)} eligible
         </p>
-        <div className="flex gap-1">
-          <Button
-            aria-label="Zoom in"
-            onClick={() => updateViewport(zoomViewport(viewport, full, 1.5))}
-            size="sm"
-            variant="outline"
-          >
-            +
-          </Button>
-          <Button
-            aria-label="Zoom out"
-            onClick={() =>
-              updateViewport(zoomViewport(viewport, full, 1 / 1.5))
-            }
-            size="sm"
-            variant="outline"
-          >
-            −
-          </Button>
-          <Button
-            onClick={() => updateViewport(full)}
-            size="sm"
-            variant="outline"
-          >
-            Reset view
-          </Button>
-        </div>
+        <RetentionMapControls
+          full={full}
+          viewport={viewport}
+          onViewport={updateViewport}
+        />
       </div>
       <p className="m-0 text-xs text-muted-foreground">
         Drag a box to magnify · Double-click to reset · Shift-drag to pan
@@ -613,13 +610,11 @@ function RetentionPlot({
   const inverseX = useXAxisInverseScale()
   const inverseY = useYAxisInverseScale()
   const clipId = useId()
-  const [controlNode, setControlNode] = useState<HTMLButtonElement | null>(null)
   const lastPointerType = useRef('mouse')
   const captured = useRef(new Set<number>())
   const mountedControl = useCallback(
     (node: HTMLButtonElement | null) => {
       controlRef.current = node
-      setControlNode(node)
       onControlMounted(node)
     },
     [controlRef, onControlMounted],
@@ -628,42 +623,19 @@ function RetentionPlot({
     null,
   )
   const gesture = useRef<{
-    mode: 'box' | 'pan' | 'touch'
+    mode: 'box' | 'pan'
     start: PlotPoint
     viewport: RetentionViewport
     moved: boolean
-    distance: number | undefined
-    anchor: PlotPoint | undefined
   } | null>(null)
-  const touches = useRef(new Map<number, PlotPoint>())
+  const touchStarts = useRef(new Map<number, PlotPoint>())
   const suppressClick = useRef(false)
   const pointerFocusRef = useRef(false)
-  const anchorAt = useCallback(
-    (point: PlotPoint, current: RetentionViewport): PlotPoint => ({
-      x: Math.max(
-        0,
-        Math.min(
-          1,
-          Math.log(Number(inverseX?.(point.x)) / current.duration[0]) /
-            Math.log(current.duration[1] / current.duration[0]),
-        ),
-      ),
-      y: Math.max(
-        0,
-        Math.min(
-          1,
-          (Number(inverseY?.(point.y)) - current.recall[0]) /
-            (current.recall[1] - current.recall[0]),
-        ),
-      ),
-    }),
-    [inverseX, inverseY],
-  )
   const cancel = useCallback(() => {
     onCancelGesture()
     const wasActive = gesture.current !== null
     gesture.current = null
-    touches.current.clear()
+    touchStarts.current.clear()
     for (const pointerId of captured.current) {
       if (controlRef.current?.hasPointerCapture?.(pointerId))
         controlRef.current.releasePointerCapture?.(pointerId)
@@ -698,42 +670,6 @@ function RetentionPlot({
       window.removeEventListener('resize', cancel)
     }
   }, [host, cancel])
-
-  useEffect(() => {
-    const control = controlNode
-    if (!control || !plot) return
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault()
-      cancel()
-      const rect = control.getBoundingClientRect()
-      const x = Math.max(
-        0,
-        Math.min(1, (event.clientX - rect.left) / (rect.width || plot.width)),
-      )
-      const y =
-        1 -
-        Math.max(
-          0,
-          Math.min(
-            1,
-            (event.clientY - rect.top) / (rect.height || plot.height),
-          ),
-        )
-      onViewport(
-        zoomViewport(
-          viewport,
-          full,
-          Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.005),
-          anchorAt(
-            { x: plot.x + x * plot.width, y: plot.y + (1 - y) * plot.height },
-            viewport,
-          ),
-        ),
-      )
-    }
-    control.addEventListener('wheel', wheel, { passive: false })
-    return () => control.removeEventListener('wheel', wheel)
-  }, [controlNode, plot, viewport, full, onViewport, cancel, anchorAt])
 
   if (!plot || !xScale || !yScale || !inverseX || !inverseY) return null
   const dataWidth = Math.abs(
@@ -794,15 +730,6 @@ function RetentionPlot({
         distance: Math.hypot(item.x - point.x, item.y - point.y),
       }))
       .toSorted((a, b) => a.distance - b.distance || a.row.rank - b.row.rank)
-  const touchGeometry = () => {
-    const [a, b] = [...touches.current.values()]
-    return a && b
-      ? {
-          center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-          distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
-        }
-      : null
-  }
   const clampY = (value: number) =>
     Math.max(plot.y, Math.min(plot.y + plot.height, yScale(value) ?? plot.y))
   const bands = [
@@ -950,84 +877,80 @@ function RetentionPlot({
                 event.preventDefault()
                 onSelect(index)
               }}
-              onLostPointerCapture={(event) => {
-                if (
-                  touches.current.has(event.pointerId) ||
-                  gesture.current?.mode !== 'touch'
-                )
-                  cancel()
-              }}
+              onLostPointerCapture={cancel}
               onPointerCancel={cancel}
               onPointerDown={(event) => {
-                if (event.pointerType !== 'touch' && event.button !== 0) return
+                lastPointerType.current = event.pointerType
+                if (event.pointerType === 'touch') {
+                  // Observe only enough to suppress a trailing click after a
+                  // page gesture. Never capture or cancel native touch input.
+                  touchStarts.current.set(event.pointerId, {
+                    x: event.clientX,
+                    y: event.clientY,
+                  })
+                  suppressClick.current = touchStarts.current.size > 1
+                  return
+                }
+                if (event.button !== 0) return
                 onCancelGesture()
                 pointerFocusRef.current = true
-                lastPointerType.current = event.pointerType
                 captured.current.add(event.pointerId)
                 const point = pointAt(event.clientX, event.clientY)
                 suppressClick.current = false
                 event.currentTarget.setPointerCapture?.(event.pointerId)
-                if (event.pointerType === 'touch') {
-                  touches.current.set(event.pointerId, point)
-                  const geometry = touchGeometry()
-                  gesture.current = {
-                    mode: 'touch',
-                    start: geometry?.center ?? point,
-                    viewport,
-                    moved: !!geometry,
-                    distance: geometry?.distance,
-                    anchor: geometry
-                      ? anchorAt(geometry.center, viewport)
-                      : undefined,
-                  }
-                } else
-                  gesture.current = {
-                    mode: event.shiftKey ? 'pan' : 'box',
-                    start: point,
-                    viewport,
-                    moved: false,
-                    distance: undefined,
-                    anchor: undefined,
-                  }
+                gesture.current = {
+                  mode: event.shiftKey ? 'pan' : 'box',
+                  start: point,
+                  viewport,
+                  moved: false,
+                }
                 onHover(null)
               }}
               onPointerLeave={() => {
                 if (!gesture.current) onHover(null)
               }}
               onPointerMove={(event) => {
+                if (event.pointerType === 'touch') {
+                  const start = touchStarts.current.get(event.pointerId)
+                  if (
+                    start &&
+                    Math.hypot(
+                      event.clientX - start.x,
+                      event.clientY - start.y,
+                    ) > 4
+                  )
+                    suppressClick.current = true
+                  return
+                }
                 const point = pointAt(event.clientX, event.clientY),
                   current = gesture.current
                 if (!current) {
                   onHover(nearby(point)[0]?.row.slug ?? null)
                   return
                 }
-                if (event.pointerType === 'touch')
-                  touches.current.set(event.pointerId, point)
-                const geometry = touchGeometry()
-                const endpoint = geometry?.center ?? point
-                const dx = endpoint.x - current.start.x,
-                  dy = endpoint.y - current.start.y
-                current.moved ||= Math.hypot(dx, dy) > 4 || !!geometry
+                const dx = point.x - current.start.x,
+                  dy = point.y - current.start.y
+                current.moved ||= Math.hypot(dx, dy) > 4
                 if (current.mode === 'box') {
                   if (current.moved)
                     setBox({ start: current.start, end: point })
                   return
                 }
                 if (!current.moved) return
-                const zoomed =
-                  geometry && current.distance
-                    ? zoomViewport(
-                        current.viewport,
-                        full,
-                        geometry.distance / current.distance,
-                        current.anchor,
-                      )
-                    : current.viewport
                 onViewport(
-                  panViewport(zoomed, full, -dx / dataWidth, dy / dataHeight),
+                  panViewport(
+                    current.viewport,
+                    full,
+                    -dx / dataWidth,
+                    dy / dataHeight,
+                  ),
                 )
               }}
               onPointerUp={(event) => {
+                if (event.pointerType === 'touch') {
+                  touchStarts.current.delete(event.pointerId)
+                  return
+                }
                 const current = gesture.current
                 if (!current) return
                 const point = pointAt(event.clientX, event.clientY)
@@ -1047,17 +970,6 @@ function RetentionPlot({
                 suppressClick.current = current.moved
                 pointerFocusRef.current = false
                 gesture.current = null
-                touches.current.delete(event.pointerId)
-                const remaining = [...touches.current.values()][0]
-                if (remaining)
-                  gesture.current = {
-                    mode: 'touch',
-                    start: remaining,
-                    viewport,
-                    moved: true,
-                    distance: undefined,
-                    anchor: undefined,
-                  }
                 setBox(null)
                 captured.current.delete(event.pointerId)
                 event.currentTarget.releasePointerCapture?.(event.pointerId)
