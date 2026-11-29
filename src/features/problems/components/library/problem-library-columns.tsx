@@ -167,15 +167,17 @@ function ProblemSelectionCheckbox({
   }, [checked, indeterminate])
 
   return (
-    <input
-      aria-label={label}
-      checked={checked}
-      className="size-4 rounded-[var(--cp-radius-sm)] border border-border bg-background accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
-      disabled={disabled}
-      onChange={(event) => onChange(event.currentTarget.checked)}
-      ref={checkboxRef}
-      type="checkbox"
-    />
+    <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
+      <input
+        aria-label={label}
+        checked={checked}
+        className="size-4 rounded-[var(--cp-radius-sm)] border border-border bg-background accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50"
+        disabled={disabled}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+        ref={checkboxRef}
+        type="checkbox"
+      />
+    </label>
   )
 }
 

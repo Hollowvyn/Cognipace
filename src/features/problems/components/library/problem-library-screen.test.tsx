@@ -252,7 +252,11 @@ describe('ProblemLibraryScreen', () => {
     ).toBeVisible()
     expect(screen.queryByRole('columnheader', { name: 'Tracks' })).toBeNull()
 
-    await user.click(screen.getByRole('checkbox', { name: 'Select Two Sum' }))
+    const twoSumTarget = screen
+      .getByRole('checkbox', { name: 'Select Two Sum' })
+      .closest('label')
+    expect(twoSumTarget).not.toBeNull()
+    await user.click(twoSumTarget!)
     expect(
       screen.getByRole('checkbox', { name: 'Select Two Sum' }),
     ).toBeChecked()
@@ -1036,7 +1040,11 @@ describe('ProblemLibraryScreen', () => {
       expect.anything(),
     )
 
-    await user.click(screen.getByRole('checkbox', { name: 'Select Two Sum' }))
+    const twoSumTarget = screen
+      .getByRole('checkbox', { name: 'Select Two Sum' })
+      .closest('label')
+    expect(twoSumTarget).not.toBeNull()
+    await user.click(twoSumTarget!)
     await user.click(
       screen.getByRole('checkbox', { name: 'Select Binary Search' }),
     )

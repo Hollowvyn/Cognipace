@@ -100,7 +100,7 @@
     --cp-surface-padding: var(--cp-space-7);
     --cp-surface-gap: var(--cp-space-4);
     --cp-panel-padding: var(--cp-space-5);
-    --cp-control-height: 2.5rem;
+    --cp-control-height: 2.75rem;
     --cp-control-height-sm: 2.75rem;
     --cp-icon-button-size: 2.75rem;
     --cp-title-font-size: 1.25rem;
@@ -193,4 +193,13 @@ html[data-cp-surface='popup'] body {
     [aria-invalid='true']
   ) {
   border-color: var(--cp-color-input-border);
+}
+
+[data-cp-surface='dashboard']
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  cursor: pointer;
 }
