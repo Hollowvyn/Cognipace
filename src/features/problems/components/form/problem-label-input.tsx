@@ -130,6 +130,10 @@ export function ProblemLabelInput({
   }
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Tab') {
+      setIsOpen(false)
+      return
+    }
     if (event.key === 'Enter') {
       event.preventDefault()
       commitDraft()
@@ -187,7 +191,18 @@ export function ProblemLabelInput({
       >
         {label}
       </label>
-      <div className="relative" ref={rootRef}>
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setIsOpen(false)
+          }
+        }}
+        ref={rootRef}
+      >
         <div
           className={cn(
             'flex min-h-[var(--cp-control-height-lg)] min-w-0 items-center gap-2 rounded-[var(--cp-control-radius)] border border-border bg-background px-2 py-1 text-[length:var(--cp-control-font-size)] text-foreground transition-[border-color,box-shadow]',
@@ -223,7 +238,7 @@ export function ProblemLabelInput({
             <input
               aria-autocomplete="list"
               aria-activedescendant={activeOptionId}
-              aria-controls={listboxId}
+              aria-controls={isOpen ? listboxId : undefined}
               aria-expanded={isOpen}
               aria-labelledby={labelId}
               autoComplete="off"
@@ -244,6 +259,7 @@ export function ProblemLabelInput({
                 labels.length > 0 ? '' : `Choose ${label.toLowerCase()}...`
               }
               ref={inputRef}
+              role="combobox"
               value={draft}
             />
           </div>
@@ -269,8 +285,8 @@ export function ProblemLabelInput({
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-none bg-transparent hover:bg-transparent"
             onClick={(event) => {
               event.stopPropagation()
-              setIsOpen((current) => !current)
               inputRef.current?.focus()
+              setIsOpen(!isOpen)
             }}
             size="icon"
             type="button"
@@ -302,8 +318,10 @@ export function ProblemLabelInput({
                   id={`${listboxId}-option-${index}`}
                   key={option.id}
                   onClick={() => addLabel(option.label)}
+                  onPointerDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
                   role="option"
+                  tabIndex={-1}
                   type="button"
                 >
                   <OptionCheck />
@@ -319,8 +337,10 @@ export function ProblemLabelInput({
                 )}
                 id={`${listboxId}-option-${visibleOptions.length}`}
                 onClick={() => commitCreatedLabel()}
+                onPointerDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(visibleOptions.length)}
                 role="option"
+                tabIndex={-1}
                 type="button"
               >
                 <OptionCheck />

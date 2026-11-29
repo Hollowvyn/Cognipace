@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -60,7 +60,17 @@ export function ProblemFormFields({
   const [error, setError] = useState<ProblemFormError | null>(null)
   const normalizedLocation = parseLeetCodeProblemInput(values.slugOrUrl)
   const isEdit = mode === 'edit'
-  const errorId = 'problem-form-error'
+  const errorId = useId()
+
+  function updateValidatedField(field: 'slugOrUrl' | 'title', value: string) {
+    setField(field, value)
+    if (error?.field !== field) return
+    const nextError = validateProblemForm(
+      normalizeProblemFormValues({ ...values, [field]: value }),
+      mode,
+    )
+    setError(nextError?.field === field ? nextError : null)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -69,6 +79,13 @@ export function ProblemFormFields({
 
     if (validationError) {
       setError(validationError)
+      const name =
+        validationError.field === 'slugOrUrl'
+          ? 'problem-slug-or-url'
+          : 'problem-title'
+      event.currentTarget
+        .querySelector<HTMLInputElement>(`[name="${name}"]`)
+        ?.focus()
       return
     }
 
@@ -108,7 +125,7 @@ export function ProblemFormFields({
           invalid={error?.field === 'slugOrUrl'}
           label="LeetCode URL or slug"
           name="problem-slug-or-url"
-          onChange={(slugOrUrl) => setField('slugOrUrl', slugOrUrl)}
+          onChange={(slugOrUrl) => updateValidatedField('slugOrUrl', slugOrUrl)}
           required
           value={values.slugOrUrl}
         />
@@ -119,7 +136,7 @@ export function ProblemFormFields({
         invalid={error?.field === 'title'}
         label="Title"
         name="problem-title"
-        onChange={(title) => setField('title', title)}
+        onChange={(title) => updateValidatedField('title', title)}
         required
         value={values.title}
       />

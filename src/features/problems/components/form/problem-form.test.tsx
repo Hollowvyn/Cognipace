@@ -50,10 +50,35 @@ describe('ProblemForm', () => {
       'aria-invalid',
       'true',
     )
+    expect(screen.getByLabelText('LeetCode URL or slug')).toHaveFocus()
     expect(sendMessage).not.toHaveBeenCalledWith(
       'problems.createProblem',
       expect.anything(),
     )
+  })
+
+  it('clears corrected field errors and focuses the next invalid field on submit', async () => {
+    const user = userEvent.setup()
+    renderProblemForm(
+      <ProblemForm mode="create" onCancel={vi.fn()} onSaved={vi.fn()} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'SAVE' }))
+    const slug = screen.getByLabelText('LeetCode URL or slug')
+    await user.type(slug, 'two-sum')
+    expect(slug).not.toHaveAttribute('aria-invalid')
+    expect(slug).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'SAVE' }))
+    const title = screen.getByLabelText('Title')
+    expect(title).toHaveFocus()
+    expect(title).toHaveAttribute('aria-invalid', 'true')
+    const error = document.getElementById(
+      title.getAttribute('aria-describedby')!,
+    )
+    expect(error).toHaveTextContent('Title is required.')
+    await user.type(title, 'Two Sum')
+    expect(title).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('creates a problem with a normalized LeetCode slug', async () => {
