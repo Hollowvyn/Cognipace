@@ -268,7 +268,17 @@ exact-v7 round trip. Google Cloud's
 registered to the Store ID. Its audience is still **Testing** with one approved
 test account. The production-mode build passed the Store artifact check with
 that registered client and loaded the synthetic v7 archive in a disposable
-Chrome profile. The live run awaits native Chrome sign-in and Drive consent.
+Chrome profile. The first live run timed out before Chrome sign-in and Drive
+consent. A separate offline production-mode run exported the seeded v7 archive
+through the installed extension and matched every archived collection and
+meaningful Practice before the live test. The live run repeats the same export
+comparison after restoring from Drive.
+
+The Google Cloud Branding form has empty homepage, privacy policy, terms, and
+authorized-domain fields. The project's Data Access list is empty. See the
+[Drive release checklist](../../release.md#drive-enabled-artifact) for the
+remaining production consent configuration.
+
 The earlier Chrome fixture tests used synthetic Identity and Drive responses.
 LeetCode capture and AI quality evidence above also use controlled responses.
 

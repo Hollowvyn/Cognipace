@@ -118,9 +118,14 @@ with the registered extension build before shipping Drive capability. Use a
 separate Chrome profile with the checked-in synthetic v7 fixture and a test
 account that has no existing CogniPace versions. Stop if the Drive connection
 asks for a backup direction. Testing consent is limited to approved accounts
-and expires after seven days. Publish the production consent configuration
-before shipping Drive support.
+and expires after seven days.
 [Google Auth audience and publishing status](https://support.google.com/cloud/answer/15549945)
+
+For production, complete Branding with the public homepage, privacy policy,
+terms links, and authorized domain. Link the same privacy policy from the
+homepage and consent screen. Declare `https://www.googleapis.com/auth/drive.file`
+in Data Access, then publish production consent before shipping Drive support.
+[Google OAuth branding requirements](https://support.google.com/cloud/answer/15549049)
 
 ## Private Chrome Web Store Handoff
 
