@@ -8,6 +8,7 @@ import { useProblemLibrary, type ProblemLibraryRow } from '@/features/problems'
 import { TrackForm } from './track-form'
 import {
   clearLibrarySelectionTrackDraft,
+  isLibrarySelectionTrackDraftTemporary,
   readLibrarySelectionTrackDraft,
 } from '../utils/library-selection-track-draft'
 
@@ -21,7 +22,10 @@ export function LibrarySelectionTrackForm({
   onSaved: () => void
 }) {
   const libraryQuery = useProblemLibrary({ surface: 'dashboard' })
-  const draft = readLibrarySelectionTrackDraft(draftId)
+  const draft = useMemo(
+    () => readLibrarySelectionTrackDraft(draftId),
+    [draftId],
+  )
   const resolvedProblemRows = useMemo(
     () =>
       resolveDraftProblemRows(
@@ -69,6 +73,12 @@ export function LibrarySelectionTrackForm({
 
   return (
     <div className="grid gap-4">
+      {isLibrarySelectionTrackDraftTemporary(draft.id) ? (
+        <InlineStatus tone="warning">
+          Browser storage is unavailable. Keep this tab open until you save the
+          track. After reloading, select the problems again in Library.
+        </InlineStatus>
+      ) : null}
       {resolvedProblemRows.length < draft.problemSlugs.length ? (
         <InlineStatus tone="warning">
           Some selected problems are no longer available.
@@ -119,6 +129,10 @@ function RecoverableDraftError({
       <InlineStatus role="alert" tone="danger">
         {message}
       </InlineStatus>
+      <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+        Select the problems again in Library. Keep this tab open if browser
+        storage is unavailable.
+      </p>
       <div>
         <Button onClick={onReturn} type="button" variant="outline">
           Return to Library
