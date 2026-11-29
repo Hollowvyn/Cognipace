@@ -47,7 +47,7 @@ const driveBackupIdentitySchema = z.strictObject({
   writerGeneration: z.number().int().nonnegative(),
   deviceId: propertyId,
   localRevision: z.number().int().nonnegative(),
-  createdAt: utcIsoDatetimeSchema.max(64),
+  createdAt: utcIsoDatetimeSchema.pipe(z.string().max(64)),
 })
 const driveBackupIdentityInputSchema = driveBackupIdentitySchema.extend({
   operationId: propertyId.optional(),
