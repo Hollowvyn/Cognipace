@@ -59,6 +59,13 @@ export function ProblemBulkMetadataDialog({
     initialFocusRef: cancelButtonRef,
     onDismiss: onCancel,
     dismissDisabled: pending,
+    fallbackFocus: () => {
+      const heading = document.querySelector<HTMLElement>(
+        'main h1, main h2, main h3',
+      )
+      if (heading) heading.tabIndex = -1
+      return heading
+    },
   })
 
   function setEnabled(field: keyof EnabledFields, enabled: boolean) {

@@ -7,6 +7,37 @@ import { ProblemBulkMetadataDialog } from './problem-bulk-metadata-dialog'
 import { ProblemConfirmationDialog } from './problem-confirmation-dialog'
 
 describe('Library modal focus', () => {
+  it('returns bulk success to Library when clearing the selection removes its launcher', async () => {
+    const user = userEvent.setup()
+    function Example() {
+      const [state, setState] = useState<'closed' | 'open' | 'cleared'>(
+        'closed',
+      )
+      return (
+        <main>
+          <h1>Library</h1>
+          {state !== 'cleared' && (
+            <button onClick={() => setState('open')}>Edit metadata</button>
+          )}
+          {state === 'open' && (
+            <ProblemBulkMetadataDialog
+              options={{ companies: [], topics: [] }}
+              pending={false}
+              selectedCount={2}
+              onCancel={() => setState('closed')}
+              onSubmit={() => setState('cleared')}
+            />
+          )}
+        </main>
+      )
+    }
+    render(<Example />)
+    await user.click(screen.getByRole('button', { name: 'Edit metadata' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Set difficulty' }))
+    await user.click(screen.getByRole('button', { name: 'Update Problems' }))
+    expect(screen.getByRole('heading', { name: 'Library' })).toHaveFocus()
+  })
+
   it.each(['bulk', 'delete'] as const)(
     'contains keyboard focus and restores the %s launcher on Escape',
     async (kind) => {
