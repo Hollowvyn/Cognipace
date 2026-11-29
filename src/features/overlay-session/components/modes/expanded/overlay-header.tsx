@@ -8,6 +8,7 @@ import { OverlayControlButton } from '../../shared/overlay-control-button'
 type OverlayHeaderProps = {
   problem: AppShellProblemSummary | null
   title: string
+  titleId: string
   onCollapse: () => void
   onDock: () => void
   onSettings: () => void
@@ -16,6 +17,7 @@ type OverlayHeaderProps = {
 export function OverlayHeader({
   problem,
   title,
+  titleId,
   onCollapse,
   onDock,
   onSettings,
@@ -46,9 +48,13 @@ export function OverlayHeader({
         </OverlayControlButton>
       </div>
 
-      <h1 className="min-w-0 flex-1 truncate text-[1rem] font-semibold leading-tight text-foreground">
-        {title}
-      </h1>
+      <h2
+        className="min-w-0 flex-1 break-words text-[1rem] font-semibold leading-tight text-foreground"
+        id={titleId}
+      >
+        <span className="sr-only">CogniPace review overlay: </span>{' '}
+        <bdi>{title}</bdi>
+      </h2>
 
       <ProblemDifficultyBadge difficulty={problem?.difficulty} />
     </header>

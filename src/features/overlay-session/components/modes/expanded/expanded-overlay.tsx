@@ -221,7 +221,7 @@ export function ExpandedOverlay({
       theme={themeMode}
     >
       <aside
-        aria-label="CogniPace review overlay"
+        aria-labelledby={`${tabId}-title`}
         ref={frameRef}
         onScroll={(event) => {
           if (event.target === event.currentTarget)
@@ -235,6 +235,7 @@ export function ExpandedOverlay({
           onSettings={onSettings}
           problem={context?.problem ?? null}
           title={problemTitle}
+          titleId={`${tabId}-title`}
         />
         <OverlayContextStrip context={context} isSubmitted={submitted} />
         <OverlayTabs
@@ -263,6 +264,7 @@ export function ExpandedOverlay({
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
             <div className="grid min-w-0 gap-4">
+              <h3 className="sr-only">Solve</h3>
               {syncStatus === 'error' && syncFeedback ? (
                 <InlineStatus tone="danger">
                   <AlertCircle aria-hidden="true" />
@@ -372,6 +374,7 @@ export function ExpandedOverlay({
             onScroll={(event) => rememberScroll('notes', event)}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
+            <h3 className="sr-only">Notes</h3>
             {notes ? (
               <ProblemNotesPanel {...notes} />
             ) : (

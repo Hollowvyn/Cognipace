@@ -38,11 +38,13 @@ export function OverlayTimerCard({
     <section className="border border-border bg-card p-4" aria-label="Timer">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <h4 className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Elapsed Time
-          </div>
+          </h4>
           <time
             aria-label="Elapsed solve time"
+            aria-live="off"
+            role="timer"
             className={cn(
               'mt-3 block font-mono text-[1.65rem] font-semibold leading-none tabular-nums',
               timerTone,

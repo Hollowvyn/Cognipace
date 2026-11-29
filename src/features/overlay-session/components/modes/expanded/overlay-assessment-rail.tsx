@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 import type { AssessmentLockReason } from '@/features/assessment'
 import type { ReviewRating } from '@/lib/fsrs'
@@ -54,21 +54,23 @@ export function OverlayAssessmentRail({
   preview,
   onSelectRating,
 }: OverlayAssessmentRailProps) {
+  const idPrefix = useId()
   const selectedOption = assessmentOptions.find(
     (option) => option.rating === selectedRating,
   )
 
   return (
     <section aria-labelledby="overlay-assessment-heading">
-      <div
+      <h4
         className="mb-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         id="overlay-assessment-heading"
       >
         Assessment
-      </div>
+      </h4>
       <div
         aria-label="Review assessment"
-        className="grid grid-cols-4 overflow-hidden border border-border"
+        className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-border"
+        data-cp-rating-options
         role="group"
       >
         {assessmentOptions.map((option) => {
@@ -76,13 +78,15 @@ export function OverlayAssessmentRail({
           const isOptionDisabled =
             isDisabled || (Boolean(lockReason) && !selected)
           const estimate = formatRatingEstimate(preview, option.rating)
+          const optionId = `${idPrefix}-${option.rating}`
 
           return (
             <button
-              aria-label={`${option.label}, ${option.meaning}. ${estimate.accessible}`}
+              aria-labelledby={`${optionId}-label ${optionId}-meaning ${optionId}-date`}
+              aria-describedby={`${optionId}-description`}
               aria-pressed={selected}
               className={cn(
-                'min-w-0 border-r border-border bg-card px-2 py-3 text-center transition-colors last:border-r-0',
+                'min-w-0 break-words bg-card px-2 py-3 text-center transition-colors',
                 'focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 'disabled:cursor-not-allowed disabled:opacity-35',
                 selected
@@ -95,14 +99,23 @@ export function OverlayAssessmentRail({
               style={ratingStyle(option.token)}
               type="button"
             >
-              <span className="block truncate font-semibold">
+              <span className="block font-semibold" id={`${optionId}-label`}>
                 {option.label}
               </span>
-              <span className="mt-1 block truncate font-mono text-[0.72rem] uppercase tracking-[0.12em] opacity-80">
+              <span
+                className="mt-1 block break-words font-mono text-[0.75rem] uppercase tracking-[0.08em]"
+                id={`${optionId}-meaning`}
+              >
                 {option.meaning}
               </span>
-              <span className="mt-1 block text-[0.68rem] leading-tight opacity-85">
+              <span
+                className="mt-1 block break-words text-[0.75rem] leading-snug"
+                id={`${optionId}-date`}
+              >
                 {estimate.short}
+              </span>
+              <span hidden id={`${optionId}-description`}>
+                {estimate.accessible}
               </span>
             </button>
           )

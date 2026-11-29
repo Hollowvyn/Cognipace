@@ -46,12 +46,12 @@ export function OverlayHelpSection({
 
   return (
     <section aria-labelledby="overlay-help-heading">
-      <h2
+      <h4
         className="mb-3 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         id="overlay-help-heading"
       >
         Help
-      </h2>
+      </h4>
 
       <div className="flex items-center gap-1">
         {searchUrl ? (

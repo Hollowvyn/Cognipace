@@ -63,16 +63,19 @@ export function OverlayNextCard({ nextStep }: OverlayNextCardProps) {
       </div>
       <div className="mt-2 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="m-0 truncate font-mono text-[0.86rem] font-semibold text-foreground">
-            {value.title}
-          </h2>
+          <h4 className="m-0 truncate font-mono text-[0.86rem] font-semibold text-foreground">
+            <bdi>{value.title}</bdi>
+          </h4>
           <p className="m-0 mt-1 truncate text-[0.75rem] text-muted-foreground">
             {value.detail}
           </p>
         </div>
         {value.problem ? (
           <Button asChild size="sm" variant="outline">
-            <a href={createLeetCodeProblemUrl(value.problem.problemSlug)}>
+            <a
+              aria-label={`Open ${value.title}`}
+              href={createLeetCodeProblemUrl(value.problem.problemSlug)}
+            >
               <ArrowRight aria-hidden="true" />
               Open
             </a>

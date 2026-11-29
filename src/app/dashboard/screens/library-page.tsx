@@ -42,6 +42,7 @@ export function LibraryPage() {
           renderEditProblemAction={(problem) => (
             <Button asChild size="sm" variant="ghost">
               <Link
+                aria-label={`Edit ${problem.title}`}
                 params={{ problemSlug: problem.slug }}
                 to={dashboardPaths.problemEdit}
               >

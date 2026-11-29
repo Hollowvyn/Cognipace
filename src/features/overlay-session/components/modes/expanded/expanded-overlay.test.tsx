@@ -10,11 +10,46 @@ import { initialOverlaySessionState } from '../../../domain'
 import { ExpandedOverlay } from './expanded-overlay'
 
 describe('ExpandedOverlay', () => {
+  it.each(['solve', 'ai', 'notes'] as const)(
+    'nests the %s content under a named overlay heading',
+    (tab) => {
+      const props = createProps({
+        view: {
+          overlay: {
+            ...initialOverlaySessionState,
+            visualMode: 'expanded',
+            expandedTab: tab,
+          },
+        },
+      })
+      render(<ExpandedOverlay {...props} />)
+      expect(
+        screen.queryByRole('heading', { level: 1 }),
+      ).not.toBeInTheDocument()
+      const title = screen.getByRole('heading', { level: 2 })
+      expect(screen.getByRole('complementary')).toHaveAttribute(
+        'aria-labelledby',
+        title.id,
+      )
+      expect(
+        screen.getByRole('heading', {
+          level: 3,
+          name:
+            tab === 'solve'
+              ? 'Solve'
+              : tab === 'ai'
+                ? 'AI assessment'
+                : 'Notes',
+        }),
+      ).toBeInTheDocument()
+    },
+  )
+
   it('retains the short-viewport outer scroller independently for every tab', () => {
     const props = createProps()
     const { rerender } = render(<ExpandedOverlay {...props} />)
     const frame = screen.getByRole('complementary', {
-      name: 'CogniPace review overlay',
+      name: /CogniPace review overlay/,
     })
     frame.scrollTop = 150
     fireEvent.scroll(frame)
@@ -81,8 +116,14 @@ describe('ExpandedOverlay', () => {
     })
     render(<ExpandedOverlay {...props} />)
     expect(
-      screen.getByRole('button', { name: /Easy, Fast.*Past study date/ }),
+      screen.getByRole('button', { name: /Easy Fast.*Past Jan 3/ }),
     ).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: /Easy Fast/ }),
+    ).toHaveAccessibleName(/Past Jan 3 · 2d/)
+    expect(
+      screen.getByRole('button', { name: /Easy Fast/ }),
+    ).toHaveAccessibleDescription(/Estimated next study date.*Past study date/)
     expect(screen.getAllByText(/Past Jan 3 · 2d/)).toHaveLength(4)
     expect(
       screen.getByText(/Compatibility estimate from verified legacy evidence/),
@@ -161,10 +202,10 @@ describe('ExpandedOverlay', () => {
       const user = userEvent.setup()
       expect(screen.getByRole('button', { name: 'Restart' })).toBeDisabled()
       for (const name of [
-        /^Easy, Fast/,
-        /^Good, Stable/,
-        /^Hard, Lagging/,
-        /^Again, Failed/,
+        /^Easy Fast/,
+        /^Good Stable/,
+        /^Hard Lagging/,
+        /^Again Failed/,
       ])
         expect(screen.getByRole('button', { name })).toBeDisabled()
       await user.click(screen.getByRole('button', { name: 'Retry review' }))
@@ -289,9 +330,11 @@ describe('ExpandedOverlay', () => {
     renderExpanded()
 
     expect(
-      screen.getByRole('complementary', { name: 'CogniPace review overlay' }),
+      screen.getByRole('complementary', { name: /CogniPace review overlay/ }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Two Sum' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Two Sum$/ }),
+    ).toBeInTheDocument()
     expect(screen.getByText('No submissions yet')).toBeInTheDocument()
     expect(screen.getByText('After first submission')).toBeInTheDocument()
     expect(screen.getByText('Assessment')).toBeInTheDocument()
@@ -397,7 +440,7 @@ describe('ExpandedOverlay', () => {
       },
     })
 
-    const link = screen.getByRole('link', { name: 'Open' })
+    const link = screen.getByRole('link', { name: `Open ${nextStep.title}` })
 
     expect(link).toHaveAttribute(
       'href',

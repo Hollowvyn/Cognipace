@@ -52,6 +52,7 @@ export function TracksPage() {
           renderEditProblemAction={(problem) => (
             <Button asChild size="sm" variant="ghost">
               <Link
+                aria-label={`Edit ${problem.title}`}
                 params={{ problemSlug: problem.slug }}
                 to={dashboardPaths.trackProblemEdit}
               >
@@ -69,7 +70,7 @@ export function TracksPage() {
           renderEditTrackAction={(track) => (
             <IconButton
               asChild
-              label="Edit Track"
+              label={`Edit ${track.title}`}
               tooltip="Edit Track"
               variant="ghost"
             >

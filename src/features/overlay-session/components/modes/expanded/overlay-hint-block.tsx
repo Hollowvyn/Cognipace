@@ -23,9 +23,9 @@ export function OverlayHintBlock({
       aria-busy={state.status === 'pending'}
       className="mt-3 grid gap-3 rounded-lg border border-border p-3"
     >
-      <h3 id="overlay-ai-hints-heading" className="text-sm font-semibold">
+      <h5 id="overlay-ai-hints-heading" className="text-sm font-semibold">
         {`Hints · ${state.history.length} of 3`}
-      </h3>
+      </h5>
       <p className="text-xs text-muted-foreground">
         Based on code when requested
       </p>
