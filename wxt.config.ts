@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { finalizeProductionArtifacts } from './scripts/build-artifact-hygiene'
+import { workerSafeAliases } from './scripts/worker-safe-resolution'
 import { defineConfig } from 'wxt'
 import { driveManifestConfiguration } from './src/platform/google/drive-configuration'
 
@@ -107,6 +108,7 @@ export default defineConfig({
     },
     resolve: {
       alias: {
+        ...workerSafeAliases,
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
