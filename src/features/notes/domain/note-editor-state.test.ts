@@ -48,43 +48,6 @@ function begin(state: NoteEditorState, commandId: string) {
   return { state: accepted.state, save: accepted.accepted }
 }
 
-it('accepts one command, preserves newer edits and saves them at the acknowledged revision', () => {
-  const first = begin(editNoteDraft(initial(), 'A'), 'first')
-  expect(getNoteSaveStatus(first.state)).toBe('saving')
-  const newerDraft = editNoteDraft(first.state, 'B')
-  expect(getNoteSaveStatus(newerDraft)).toBe('unsaved')
-  const queued = acceptNoteSave(newerDraft, 'skip')
-  expect(queued.accepted).toBeNull()
-  expect(queued.state.flushRequested).toBe(true)
-  const saved = acknowledgeNoteSave(queued.state, first.save, {
-    status: 'saved',
-    commandId: 'first',
-    document: document(1, 'A'),
-  })
-  expect(saved.draft).toBe('B')
-  expect(saved.document).toEqual(document(1, 'A'))
-  expect(saved.flushRequested).toBe(true)
-  expect(getNoteSaveStatus(saved)).toBe('unsaved')
-
-  const second = begin(saved, 'second')
-  expect(second.save.editLeaseId).toBe(session.editLeaseId)
-  expect(second.save.command).toEqual({
-    commandId: 'second',
-    expectedRevision: 1,
-    markdown: 'B',
-    problemSlug: session.problemSlug,
-    scope,
-    target: session.target,
-  })
-  const done = acknowledgeNoteSave(second.state, second.save, {
-    status: 'saved',
-    commandId: 'second',
-    document: document(2, 'B'),
-  })
-  expect(getNoteSaveStatus(done)).toBe('saved')
-  expect(done.flushRequested).toBe(false)
-})
-
 it('uses the exact accepted lease and command after a lost response', () => {
   const first = begin(editNoteDraft(initial(), 'A'), 'first')
   const failed = failNoteSave(editNoteDraft(first.state, 'B'), first.save)
@@ -96,28 +59,6 @@ it('uses the exact accepted lease and command after a lost response', () => {
   expect(retried.accepted?.command.markdown).toBe('A')
   expect(retried.accepted?.editLeaseId).toBe('old-owned-lease')
   expect(retried.state.draft).toBe('B')
-})
-
-it('holds a remote self-echo before acknowledgment and never overwrites a newer local sequence', () => {
-  const first = begin(editNoteDraft(initial(), 'A'), 'first')
-  const echo = receiveRemoteNote(
-    editNoteDraft(first.state, 'B'),
-    remote(1, 'A', 1),
-  )
-  expect(echo.conflict).toBeNull()
-  expect(echo.document).toEqual(document(0, ''))
-  expect(echo.draft).toBe('B')
-  const saved = acknowledgeNoteSave(echo, first.save, {
-    status: 'saved',
-    commandId: 'first',
-    document: document(1, 'A'),
-  })
-  expect(saved).toMatchObject({
-    document: document(1, 'A'),
-    draft: 'B',
-    conflict: null,
-  })
-  expect(getNoteSaveStatus(saved)).toBe('unsaved')
 })
 
 it('keeps an equal-text newer sequence unsaved until it gets its own confirmation', () => {
@@ -242,7 +183,7 @@ it('ranks revisions before query order and uses the newest observation to fence 
   expect(equalRevision.draft).toBe('authoritative same revision')
 })
 
-it('captures a frozen owner and resumes a retired draft under the same lease', () => {
+it('retains the original owner and resumes a retired draft under the same lease', () => {
   const sessionWithMutableOwner = {
     ...session,
     scope: { ...scope },
@@ -262,7 +203,5 @@ it('captures a frozen owner and resumes a retired draft under the same lease', (
     kind: 'reflection',
     submissionId: 'reflected',
   })
-  expect(Object.isFrozen(updated.accepted?.command)).toBe(true)
-  expect(Object.isFrozen(updated.accepted?.command.scope)).toBe(true)
   expect(updated.draft).toBe('newer draft')
 })

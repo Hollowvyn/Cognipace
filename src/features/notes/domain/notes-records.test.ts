@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { makeNotesArchive } from '../testing/notes-fixtures'
 import {
   noteDocumentSchema,
@@ -159,18 +159,16 @@ describe('versioned note contracts', () => {
       ).toBe(false)
   })
 
-  it('snapshots code metadata without structured-cloning immutable code text', async () => {
+  it('retains the parsed code and metadata after the input is edited', async () => {
     const archive = await makeNotesArchive()
     const code = archive.payloads[0]!
-    const raw = code.body
-    const clone = vi.spyOn(globalThis, 'structuredClone')
-    try {
-      const parsed = notesArchiveSchema.parse(archive)
-      expect(clone.mock.calls.map(([value]) => value)).not.toContain(code)
-      code.id = 'mutated'
-      expect(parsed.payloads[0]).toMatchObject({ id: 'code-1', body: raw })
-    } finally {
-      clone.mockRestore()
-    }
+    if (code.kind !== 'submitted-code') throw new Error('Missing code fixture')
+    const original = code.body
+
+    const parsed = notesArchiveSchema.parse(archive)
+    code.id = 'mutated'
+    code.body = 'replacement source'
+
+    expect(parsed.payloads[0]).toMatchObject({ id: 'code-1', body: original })
   })
 })

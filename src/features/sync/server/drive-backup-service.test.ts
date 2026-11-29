@@ -363,4 +363,177 @@ describe('Drive backup worker', () => {
       'file-1',
     ])
   })
+
+  it('keeps a healthy version restorable while a damaged sibling blocks every cloud write', async () => {
+    const f = setup()
+    const healthy = await f.populate()
+    f.cloud.set('damaged', {
+      file: { ...healthy, id: 'damaged', size: 0 },
+      blob: new Blob(),
+    })
+    const service = f.create()
+    expect(await service.connect()).toMatchObject({
+      mode: 'paused',
+      failure: 'corrupt-backup',
+    })
+    expect(await service.listVersions()).toEqual([
+      { versionId: healthy.id, createdAt: date, size: healthy.size },
+    ])
+    expect(await service.push(true)).toMatchObject({
+      failure: 'corrupt-backup',
+    })
+    const { preview } = await service.previewRestore(healthy.id)
+    await expect(service.restore(healthy.id, 'stale')).rejects.toThrow(
+      'Preview no longer matches',
+    )
+    expect(f.deps.restore).not.toHaveBeenCalled()
+
+    expect(
+      await service.restore(healthy.id, preview.confirmationToken),
+    ).toMatchObject({
+      localRestored: true,
+      state: { mode: 'paused', failure: 'corrupt-backup' },
+    })
+    const restarted = f.create()
+    expect(
+      await restarted.hasPendingTakeover(await restarted.readState()),
+    ).toBe(true)
+    expect(await restarted.retry()).toMatchObject({ failure: 'corrupt-backup' })
+    expect(f.client.allocateFileId).not.toHaveBeenCalled()
+    expect(f.client.uploadFile).not.toHaveBeenCalled()
+    expect(f.client.deleteFile).not.toHaveBeenCalled()
+    expect([...f.cloud.keys()]).toEqual([healthy.id, 'damaged'])
+
+    f.cloud.delete('damaged')
+    expect(await restarted.retry()).toMatchObject({
+      mode: 'enabled',
+      restoreIntent: null,
+      binding: { writerGeneration: 5 },
+    })
+    expect(f.deps.restore).toHaveBeenCalledOnce()
+    expect(f.client.uploadFile).toHaveBeenCalledOnce()
+    expect(f.cloud.has(healthy.id)).toBe(true)
+  })
+
+  it.each(['checksum mismatch', 'invalid media length'] as const)(
+    'keeps takeover blocked when the governing sibling has valid metadata and %s',
+    async (failure) => {
+      const f = setup()
+      const healthy = await f.populate()
+      const service = f.create()
+      await service.connect()
+      expect(await service.push(true)).toMatchObject({ mode: 'enabled' })
+      f.client.allocateFileId.mockClear()
+      f.client.uploadFile.mockClear()
+      f.client.deleteFile.mockClear()
+
+      const { blob, appProperties } = await prepareDriveBackupEnvelope(
+        backupFileSchema.parse(fixture),
+        {
+          deviceId: 'other-device',
+          writerGeneration: 6,
+          localRevision: 9,
+          createdAt: date,
+        },
+      )
+      const damaged = {
+        ...healthy,
+        id: 'damaged',
+        appProperties,
+        size: blob.size,
+      }
+      f.cloud.set(damaged.id, {
+        file: damaged,
+        blob: new Blob([blob.slice(0, -1), '!']),
+      })
+      if (failure === 'invalid media length') {
+        const download = f.client.downloadFile.getMockImplementation()!
+        f.client.downloadFile.mockImplementation((id, size) =>
+          id === damaged.id && f.cloud.get(id)?.file.version === damaged.version
+            ? Promise.reject(
+                new DriveClientError(
+                  'invalid-response',
+                  'Drive response length does not match.',
+                ),
+              )
+            : download(id, size),
+        )
+      }
+      expect(await service.push(false)).toMatchObject({
+        mode: 'paused',
+        failure: 'corrupt-backup',
+      })
+
+      const { preview } = await service.previewRestore(healthy.id)
+      expect(
+        await service.restore(healthy.id, preview.confirmationToken),
+      ).toMatchObject({
+        localRestored: true,
+        state: { mode: 'paused', failure: 'corrupt-backup' },
+      })
+      const restarted = f.create()
+      expect(await restarted.retry()).toMatchObject({
+        failure: 'corrupt-backup',
+      })
+      expect(await restarted.push(true)).toMatchObject({
+        failure: 'corrupt-backup',
+      })
+      expect(f.client.allocateFileId).not.toHaveBeenCalled()
+      expect(f.client.uploadFile).not.toHaveBeenCalled()
+      expect(f.client.deleteFile).not.toHaveBeenCalled()
+      expect(f.cloud.has(healthy.id)).toBe(true)
+      expect(f.cloud.has(damaged.id)).toBe(true)
+
+      f.cloud.set(damaged.id, { file: { ...damaged, version: '2' }, blob })
+      expect(await restarted.retry()).toMatchObject({
+        mode: 'enabled',
+        restoreIntent: null,
+        binding: { writerGeneration: 7 },
+      })
+      expect(f.deps.restore).toHaveBeenCalledOnce()
+      expect(f.client.uploadFile).toHaveBeenCalledOnce()
+    },
+  )
+
+  it('preserves local data when provider discovery is incomplete rather than identifying a bad sibling', async () => {
+    const f = setup()
+    const file = await f.populate()
+    const service = f.create()
+    await service.connect()
+    const { preview } = await service.previewRestore(file.id)
+    f.client.listDataFiles.mockRejectedValueOnce(
+      new DriveClientError(
+        'invalid-response',
+        'Google Drive returned an incomplete list.',
+      ),
+    )
+
+    await expect(
+      service.restore(file.id, preview.confirmationToken),
+    ).rejects.toThrow('incomplete list')
+    expect(f.deps.restore).not.toHaveBeenCalled()
+    expect((await service.readState()).restoreIntent).toBeFalsy()
+  })
+
+  it('keeps the automatic backup deadline fixed even if more edits arrive after it', async () => {
+    const f = setup()
+    const service = f.create()
+    await service.connect()
+
+    for (let edit = 0; edit < 110; edit++) {
+      f.advance(3_000)
+      f.current.head.revision += 1
+      await service.reconcile(true)
+    }
+
+    const deadline = Date.parse(date) + 5 * 60_000
+    expect(await service.reconcile(false)).toBe(deadline)
+    expect(await f.create().reconcile(true)).toBe(deadline)
+    await f.create().runDue()
+    expect(f.client.uploadFile).toHaveBeenCalledOnce()
+    expect(f.deps.acknowledge).toHaveBeenCalledWith(
+      f.current.head.revision,
+      undefined,
+    )
+  })
 })

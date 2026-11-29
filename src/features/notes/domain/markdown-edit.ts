@@ -6,7 +6,7 @@ export type MarkdownEditAction =
   | 'code-block'
   | { kind: 'prompt'; heading: 'Approach' | 'Mistakes' | 'Complexity' }
 
-export function wrapMarkdownSelection(
+function wrapMarkdownSelection(
   value: string,
   start: number,
   end: number,

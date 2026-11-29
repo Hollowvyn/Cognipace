@@ -320,3 +320,43 @@ recovery available. For a Drive-enabled release, set
 `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID` to the public Chrome client and
 `COGNIPACE_REQUIRE_DRIVE_BACKUP=1` so packaging fails if it is omitted. The key
 recovery plan remains a separate phase. No package was published.
+
+### PR review follow-up
+
+- Dashboard drafts now follow the dashboard document through route changes.
+  Returning to a failed draft refreshes its scope before Retry can send the
+  original command. A scope change still fences the old draft. The history
+  and saved content use read access while acquiring an edit lease can fail.
+- Editing a final reflection clears its merge confirmation. Reconciliation
+  reuses exact immutable code and retains verified verdicts and diagnostics
+  while both reflections stay available for review. The overlay keeps failed
+  captures by attempt ID and shows expiry as a terminal state.
+- Drive exposes independently eligible versions for verified local recovery
+  when a sibling is damaged. An ambiguous folder holds cloud takeover and
+  cleanup until a later safe retry. The alarm keeps the five-minute deadline
+  through repeated autosaves and repairs a missing Chrome alarm on restart.
+
+Chrome DevTools ran the production-mode extension in a disposable profile
+with a synthetic v7 archive. A deferred save failed after navigation from
+Library details. The reopened editor retained the draft, and Retry sent the
+same command and lease and reached Saved. A second dashboard document rejected
+edit-lease writes while the history still displayed archived code.
+[Retained draft](../evidence/notes/review-draft-recovery.png) ·
+[Readable history](../evidence/notes/review-readonly-history.png)
+
+A Drive-enabled build also ran in disposable Chrome against a loopback Google
+Drive fixture. A zero-byte sibling and a separate sibling with valid metadata
+and invalid content each allowed local restore of the healthy version. Both
+held cloud takeover with zero file allocations, uploads, or deletions. Retry
+verified the new local revision in Drive after the fixture removed the
+damaged sibling. The packed Chrome alarm timing was exercised in a focused
+test with the 30-second floor. The follow-up used synthetic credentials and
+data throughout.
+
+`rtk proxy env VITEST_MAX_WORKERS=4 npm run check` passed 4,847 tests across
+325 suites, including the retained pruning patch and new review regressions.
+The default run skipped 20 opt-in tests in five suites. Formatting, the
+default and Drive-configured `npm run build` and `npm run store:check`, and
+`git diff --check` passed. The follow-up skipped `npm run db:generate`
+because it changed neither the Drizzle schema nor migrations. Chrome used
+synthetic data and a loopback provider for the new Drive failure cases.

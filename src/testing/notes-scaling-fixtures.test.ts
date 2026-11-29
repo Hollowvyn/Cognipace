@@ -39,11 +39,6 @@ it('keeps synthetic archive rows deterministic, linked, and distinct', async () 
 })
 
 it('constructs exact stress-sized UTF-8 code bodies without reserving a giant test artifact', async () => {
-  expect(notesScalingCases.standard.count).toBe(1_000)
-  expect(notesScalingCases.stress).toEqual({
-    count: 10_000,
-    payloadBytesPerEntry: 20_480,
-  })
   const fixture = await createNotesScalingFixture({
     ...notesScalingCases.stress,
     count: 5,

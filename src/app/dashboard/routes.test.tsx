@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -256,6 +263,104 @@ describe('dashboard routes', () => {
       await screen.findByRole('heading', { name: 'Library' }),
     ).toBeVisible()
   })
+
+  it.each([false, true])(
+    'handles a failed save across a route unmount when the scope changes: %s',
+    async (scopeChanges) => {
+      const bridge = vi.mocked(sendMessage)
+      const defaultResponse = bridge.getMockImplementation()!
+      const scope = { datasetToken: 'dataset', problemToken: 'scope' }
+      const doc = {
+        formatVersion: 1 as const,
+        markdown: 'Previously saved',
+        revision: 1,
+        updatedAt: '2026-11-28T10:00:00Z',
+      }
+      let activeScope = scope
+      let activeDoc = doc
+      let returning = false
+      let finishRead!: () => void
+      const recheck = new Promise<void>((resolve) => {
+        finishRead = resolve
+      })
+      let failSave!: (error: Error) => void
+      const pending = new Promise<never>((_, reject) => {
+        failSave = reject
+      })
+      bridge.mockImplementation((method, request) => {
+        if (method === 'notes.openEditor')
+          return Promise.resolve({
+            scope: activeScope,
+            document: activeDoc,
+            editLeaseId: 'initial-lease',
+          })
+        if (method === 'notes.readEditor') {
+          const snapshot = { scope: activeScope, document: activeDoc }
+          return returning
+            ? recheck.then(() => snapshot)
+            : Promise.resolve(snapshot)
+        }
+        if (method === 'notes.saveDocument') return pending
+        return defaultResponse(method, request)
+      })
+      const { router, user } = renderDashboard('/library/problems/two-sum')
+      const editor = await screen.findByRole('textbox', {
+        name: 'Problem notes',
+      })
+      fireEvent.change(editor, { target: { value: 'My unsaved notes' } })
+      await user.click(screen.getByRole('link', { name: 'Library' }))
+      expect(
+        await screen.findByRole('heading', { name: 'Library' }),
+      ).toBeVisible()
+      expect(
+        screen.queryByRole('textbox', { name: 'Problem notes' }),
+      ).toBeNull()
+      const save = bridge.mock.calls.find(
+        ([method]) => method === 'notes.saveDocument',
+      )
+      expect(save?.[1]).toMatchObject({
+        editLeaseId: 'initial-lease',
+        command: {
+          problemSlug: 'two-sum',
+          markdown: 'My unsaved notes',
+          scope,
+        },
+      })
+      await act(async () => {
+        failSave(new Error('Temporary write failure'))
+        await pending.catch(() => {})
+      })
+      if (scopeChanges) {
+        activeScope = { ...scope, datasetToken: 'restored' }
+        activeDoc = { ...doc, markdown: 'Restored notes' }
+      }
+      returning = true
+      act(() => router.history.back())
+      expect(
+        await screen.findByRole('heading', { name: 'Two Sum', level: 1 }),
+      ).toBeVisible()
+      expect(screen.queryByDisplayValue('My unsaved notes')).toBeNull()
+      await act(async () => {
+        finishRead()
+        await recheck
+      })
+      if (scopeChanges) {
+        expect(await screen.findByText('Restored notes')).toBeVisible()
+        expect(screen.queryByDisplayValue('My unsaved notes')).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+      } else {
+        expect(
+          await screen.findByDisplayValue('My unsaved notes'),
+        ).toBeVisible()
+        await user.click(await screen.findByRole('button', { name: 'Retry' }))
+        expect(
+          bridge.mock.calls.filter(
+            ([method]) => method === 'notes.saveDocument',
+          ),
+        ).toEqual([save, save])
+      }
+    },
+  )
 
   it.each([
     ['entry%3Afixture', 'entry:fixture'],

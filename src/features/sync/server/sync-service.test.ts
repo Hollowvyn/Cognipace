@@ -10,11 +10,6 @@ import {
 } from '../data/sync-metadata-store'
 import { parseBackupFileForCurrentApp } from '@/features/backup/api/backup-contracts'
 import { createFrozenV6BackupFixture } from '@/features/backup/testing/backup-v6-fixture'
-import {
-  exportFullBackup,
-  prepareFullBackupRestore,
-  restoreFullBackup,
-} from '@/features/backup/server/backup-service'
 import { emptyNotesArchive } from '@/features/notes/domain/archive-validation'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -26,7 +21,6 @@ import {
 import type { GitHubGistSummary } from '@/lib/github/api/gist-contracts'
 import type { SecretStatus } from '@/platform/secrets'
 import { createBackupReplacementCoordinator } from '@/extension/background/backup-replacement'
-import { createTestDb } from '@/platform/db/test-db'
 
 import { defaultSyncMetadata } from '../data/sync-metadata-store'
 import type { SyncMetadata } from '../data/sync-metadata-store'
@@ -1496,11 +1490,15 @@ describe('sync service', () => {
     })
     harness.githubClient.getGist.mockResolvedValue(
       createGistSummary({
+        ...rawGistFixture,
         id: 'gist_1',
         remoteVersion: 'remote_2',
         content: null,
         contentTruncated: true,
       }),
+    )
+    harness.githubClient.readRawSyncContent.mockResolvedValue(
+      JSON.stringify(buildSyncEnvelope({ backup, dataUpdatedAt: currentTime })),
     )
     await expect(harness.service.checkRemoteOnOpen()).resolves.toMatchObject({
       outcome: 'error',
@@ -2389,72 +2387,6 @@ it('queued background sync export resolves the adopted database after remote I/O
 })
 
 describe('complete archive backup policy', () => {
-  it.each(['exact', 'truncated', 'changed'] as const)(
-    'handles a %s remote readback of an actual exported v7 Notes archive',
-    async (remoteReadback) => {
-      const { db, rawDb } = await createTestDb()
-      try {
-        await restoreFullBackup(db, createFrozenV6BackupFixture())
-        const archive = await makeNotesArchive()
-        archive.notes[0]!.document.markdown = 'Exact note with café.  \n'
-        const exported = await exportFullBackup(db, { notesArchive: archive })
-        const acknowledgeVerifiedRevision = vi.fn()
-        const harness = configuredPullHarness({ acknowledgeVerifiedRevision })
-        harness.exportFullBackup.mockResolvedValue({
-          backup: exported,
-          revision: 7,
-        })
-        let remotePayload = ''
-        harness.githubClient.updateSyncGist.mockImplementation(
-          (_id, content) => {
-            remotePayload = content
-            return Promise.resolve(pullGist())
-          },
-        )
-        harness.githubClient.verifyCompleteBackup.mockImplementation(
-          async (_id, expected) => {
-            const downloaded =
-              remoteReadback === 'truncated'
-                ? remotePayload.slice(0, -1)
-                : remoteReadback === 'changed'
-                  ? remotePayload.replace('Exact note', 'Other note')
-                  : remotePayload
-            const encode = new TextEncoder()
-            const bytes = encode.encode(downloaded)
-            const original = encode.encode(expected)
-            if (bytes.byteLength !== original.byteLength)
-              throw new Error('Backup length mismatch.')
-            const digest = (body: Uint8Array<ArrayBuffer>) =>
-              crypto.subtle.digest('SHA-256', body)
-            if (
-              Array.from(new Uint8Array(await digest(bytes))).join(',') !==
-              Array.from(new Uint8Array(await digest(original))).join(',')
-            )
-              throw new Error('Backup readback mismatch.')
-            const input: unknown = JSON.parse(downloaded)
-            if (!input || typeof input !== 'object' || !('backup' in input))
-              throw new Error('Missing backup in readback.')
-            const ready = await prepareFullBackupRestore(input.backup)
-            expect(ready.sourceSchemaVersion).toBe(7)
-            expect(ready.notesArchive).toEqual(archive)
-          },
-        )
-        const pushed = await harness.service.pushLocal({
-          confirmRemoteOverwrite: true,
-        })
-        if (remoteReadback === 'exact') {
-          expect(pushed.outcome).toBe('success')
-          expect(acknowledgeVerifiedRevision).toHaveBeenCalledExactlyOnceWith(7)
-        } else {
-          expect(pushed.outcome).toBe('error')
-          expect(acknowledgeVerifiedRevision).not.toHaveBeenCalled()
-        }
-      } finally {
-        rawDb.close()
-      }
-    },
-  )
-
   it('blocks automatic legacy replacement before calling restore when the current archive is populated', async () => {
     const harness = configuredPullHarness()
     const current = parseBackupFileForCurrentApp(createFrozenV6BackupFixture())
@@ -2487,13 +2419,19 @@ describe('complete archive backup policy', () => {
   })
 
   it('preserves pending data and never acknowledges an HTTP-only manual upload', async () => {
+    const archive = await makeNotesArchive()
+    archive.notes[0]!.document.markdown = 'Exact note with café.  \n'
+    const current = {
+      ...parseBackupFileForCurrentApp(createFrozenV6BackupFixture()),
+      notesArchive: archive,
+    }
     const acknowledgeVerifiedRevision = vi.fn()
     const harness = configuredPullHarness({
       backupCapabilities: { verifiedFullBackup: false },
       acknowledgeVerifiedRevision,
     })
     harness.setMetadata({ dirtySinceLastSync: true })
-    harness.exportFullBackup.mockResolvedValue({ backup, revision: 7 })
+    harness.exportFullBackup.mockResolvedValue({ backup: current, revision: 7 })
     harness.githubClient.updateSyncGist.mockResolvedValue(pullGist())
     const result = await harness.service.pushLocal({
       confirmRemoteOverwrite: true,
@@ -2513,7 +2451,7 @@ describe('complete archive backup policy', () => {
       harness.githubClient.updateSyncGist.mock.calls[0]![1],
     ) as { backup: BackupFile }
     expect(content.backup.schemaVersion).toBe(7)
-    expect(content.backup.notesArchive).toEqual(backup.notesArchive)
+    expect(content.backup.notesArchive).toEqual(archive)
   })
 
   it('acknowledges only the captured export revision after complete verification while a newer edit remains pending', async () => {

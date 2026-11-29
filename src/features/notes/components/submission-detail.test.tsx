@@ -19,7 +19,7 @@ vi.mock('../hooks/use-problem-notes-controller', () => ({
   useProblemNotesController: () => ({ view: {}, commands: {} }),
 }))
 vi.mock('./note-editor', () => ({
-  NoteEditor: ({ label }: { label: string }) => <textarea aria-label={label} />,
+  NoteEditor: () => null,
 }))
 
 const timestamp = '2026-11-28T20:30:00.000Z'
@@ -105,9 +105,6 @@ describe('selected archived submission', () => {
     expect(await screen.findByText(body.code!)).toBeInTheDocument()
     expect(screen.getByText('[2,7]')).toBeInTheDocument()
     expect(screen.getByText(/omitted from capture/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('textbox', { name: 'Submission reflection' }),
-    ).toBeInTheDocument()
     expect(getNotesSubmissionViaRuntime).toHaveBeenCalledWith({
       surface: 'dashboard',
       problemSlug: 'two-sum',

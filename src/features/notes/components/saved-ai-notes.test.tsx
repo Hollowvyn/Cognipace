@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { makeNotesFeedback } from '../testing/notes-fixtures'
 import { SavedAiNotes } from './saved-ai-notes'
@@ -12,13 +14,14 @@ vi.mock('../api/notes-api', async (importOriginal) => ({
 }))
 
 it('keeps saved disclosures closed and loads only the opened report', async () => {
+  const user = userEvent.setup()
   const feedback = makeNotesFeedback()
   read.mockResolvedValue({ feedback, implementation: null })
   const change = vi.fn()
-  const controller: SavedAiNotesController = {
+  const scope = { datasetToken: 'dataset', problemToken: 'problem' }
+  const controller: Omit<SavedAiNotesController, 'opened' | 'setDisclosure'> = {
     status: 'ready',
     mutation: { status: 'idle' },
-    opened: [],
     canModify: true,
     items: [
       {
@@ -34,31 +37,39 @@ it('keeps saved disclosures closed and loads only the opened report', async () =
       },
     ],
     setSaved: change,
-    setDisclosure: vi.fn(),
     retry: vi.fn(),
     reload: vi.fn(),
   }
   const queryClient = new QueryClient()
-  const view = (opened: string[]) => (
-    <QueryClientProvider client={queryClient}>
-      <SavedAiNotes
-        surface="content-script"
-        problemSlug="two-sum"
-        controller={{ ...controller, opened }}
-      />
-    </QueryClientProvider>
-  )
-  const rendered = render(view([]))
+  function View() {
+    const [opened, setOpened] = useState<string[]>([])
+    return (
+      <QueryClientProvider client={queryClient}>
+        <SavedAiNotes
+          surface="content-script"
+          problemSlug="two-sum"
+          scope={scope}
+          controller={{
+            ...controller,
+            opened,
+            setDisclosure: (id, open) => setOpened(open ? [id] : []),
+          }}
+        />
+      </QueryClientProvider>
+    )
+  }
+  render(<View />)
   expect(screen.getByText(/Accepted · Kotlin/)).toBeVisible()
   expect(read).not.toHaveBeenCalled()
-  rendered.rerender(view(['assessment']))
-  await waitFor(() => expect(screen.getByText(feedback.summary)).toBeVisible())
+  await user.click(screen.getByText('AI notes · Saved'))
+  expect(await screen.findByText(feedback.summary)).toBeVisible()
   expect(read).toHaveBeenCalledExactlyOnceWith({
     surface: 'content-script',
     problemSlug: 'two-sum',
     assessmentId: 'assessment',
+    expectedScope: scope,
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Remove from notes' }))
+  await user.click(screen.getByRole('button', { name: 'Remove from notes' }))
   expect(change).toHaveBeenCalledExactlyOnceWith('assessment', false)
   expect(
     screen.queryByRole('button', { name: /generate/i }),

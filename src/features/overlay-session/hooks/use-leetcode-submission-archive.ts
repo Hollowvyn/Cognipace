@@ -15,6 +15,8 @@ import {
   type BeginSubmissionCaptureInput,
   type BeginSubmissionCaptureResult,
   type SubmissionCaptureAttempt,
+  type SubmissionCaptureIssue,
+  type SubmissionCaptureView,
   type archiveDomSubmissionRequestSchema,
 } from '@/features/notes/api/submission-capture-contracts'
 import {
@@ -35,11 +37,12 @@ type DomArchiveInput = Omit<
   'surface'
 >
 
-export type SubmissionArchiveState =
+type SubmissionArchiveState =
   | { status: 'idle' }
   | { status: 'saving'; attemptId: string }
   | { status: 'saved'; attemptId: string; submissionId: string }
   | { status: 'unsaved'; attemptId: string; canRetry: boolean }
+  | { status: 'expired'; attemptId: string }
   | { status: 'identity-conflict'; attemptId: string }
 
 type Terminal =
@@ -49,6 +52,7 @@ type Terminal =
 type ObservedAttempt = {
   id: string
   problemSlug: string
+  clickedAt: number
   attempt: SubmissionCaptureAttempt | null
   scope: NotesScope | undefined
   pendingBegin: Promise<string | null> | null
@@ -60,6 +64,7 @@ type ObservedAttempt = {
 }
 
 const idle: SubmissionArchiveState = { status: 'idle' }
+const emptyView: SubmissionCaptureView = { saving: false, issues: [] }
 const captureScopeKey = (problemSlug: string | null) =>
   [...queryKeys.notes.all, 'submission-capture-scope', problemSlug] as const
 
@@ -91,7 +96,7 @@ export function createSubmissionArchiveCapture(options: {
   poll: (
     request: SubmissionCapturePollRequest,
   ) => Promise<SubmissionCapturePollResponse>
-  onState: (state: SubmissionArchiveState) => void
+  onState: (state: SubmissionCaptureView) => void
   leaseWaitMs?: number | undefined
 }) {
   const attempts = new Map<string, ObservedAttempt>()
@@ -111,7 +116,24 @@ export function createSubmissionArchiveCapture(options: {
   function emit(entry: ObservedAttempt, state: SubmissionArchiveState) {
     if (!isCurrent(entry)) return
     entry.state = state
-    if (entry.id === latestId) options.onState(state)
+    publishView()
+  }
+
+  function publishView() {
+    let saving = false
+    const issues: SubmissionCaptureIssue[] = []
+    for (const entry of attempts.values()) {
+      const { state, clickedAt } = entry
+      if (
+        state.status === 'idle' ||
+        state.status === 'saved' ||
+        !isCurrent(entry)
+      )
+        continue
+      if (state.status === 'saving') saving = true
+      else issues.push({ ...state, clickedAt })
+    }
+    options.onState({ saving, issues })
   }
 
   function observeAttempt(raw: LeetCodeSubmissionAttempt) {
@@ -131,6 +153,7 @@ export function createSubmissionArchiveCapture(options: {
     const entry: ObservedAttempt = {
       id: raw.attemptId,
       problemSlug,
+      clickedAt: raw.clickedAt,
       attempt: parsed?.data ?? null,
       scope,
       pendingBegin: null,
@@ -144,7 +167,6 @@ export function createSubmissionArchiveCapture(options: {
     if (previous?.state.status === 'saved') previous.attempt = null
     latestId = entry.id
     attempts.set(entry.id, entry)
-    options.onState(idle)
     // Issue the begin inside the raw start event, before the first poll is queued.
     startBegin(entry)
   }
@@ -181,6 +203,10 @@ export function createSubmissionArchiveCapture(options: {
         entry.staleScope = true
         return null
       }
+      if (result.status === 'expired') {
+        updateResult(entry, result)
+        return null
+      }
       entry.captureLeaseId = result.captureLeaseId
       return result.captureLeaseId
     } catch {
@@ -207,6 +233,7 @@ export function createSubmissionArchiveCapture(options: {
         result.submissionId === entry.state.submissionId)
     )
       return
+    if (entry.state.status === 'expired' && result?.status !== 'saved') return
     const attemptId = entry.id
     if (result?.status === 'saved') {
       entry.terminal = null
@@ -216,10 +243,13 @@ export function createSubmissionArchiveCapture(options: {
         attemptId,
         submissionId: result.submissionId,
       })
-    } else if (result?.status === 'identity-conflict') {
+    } else if (
+      result?.status === 'identity-conflict' ||
+      result?.status === 'expired'
+    ) {
       entry.terminal = null
       entry.attempt = null
-      emit(entry, { status: 'identity-conflict', attemptId })
+      emit(entry, { status: result.status, attemptId })
     } else {
       const canRetry = Boolean(
         entry.attempt && entry.scope && !entry.staleScope,
@@ -274,7 +304,8 @@ export function createSubmissionArchiveCapture(options: {
     request: LeetCodeSubmissionResultRemoteRequest,
   ): Promise<SubmissionCapturePollResponse> {
     const entry = attempts.get(request.attemptId)
-    if (!entry || !isCurrent(entry)) return options.poll(request)
+    if (!entry || !isCurrent(entry) || entry.state.status === 'expired')
+      return options.poll(request)
 
     const leaseId = await leaseWithGrace(entry)
     const leased = Boolean(
@@ -293,6 +324,10 @@ export function createSubmissionArchiveCapture(options: {
           })
         : request,
     )
+    if (leased && response.archive?.status === 'expired') {
+      updateResult(entry, response.archive)
+      return response
+    }
     if (
       isCurrent(entry) &&
       response.result?.source === 'api' &&
@@ -328,6 +363,7 @@ export function createSubmissionArchiveCapture(options: {
       return
     if (
       entry.state.status === 'saved' ||
+      entry.state.status === 'expired' ||
       entry.state.status === 'identity-conflict'
     )
       return
@@ -389,8 +425,8 @@ export function createSubmissionArchiveCapture(options: {
     }
   }
 
-  async function retryArchive(attemptId = latestId) {
-    const entry = attemptId ? attempts.get(attemptId) : undefined
+  async function retryArchive(attemptId: string) {
+    const entry = attempts.get(attemptId)
     if (!entry || entry.state.status !== 'unsaved' || !entry.state.canRetry) {
       return
     }
@@ -401,11 +437,12 @@ export function createSubmissionArchiveCapture(options: {
   function clear() {
     attempts.clear()
     latestId = null
-    options.onState(idle)
+    options.onState(emptyView)
   }
 
   function replaceScope(problemSlug: string, scope: NotesScope | undefined) {
     if (!scope) return
+    let changed = false
     for (const entry of attempts.values()) {
       if (
         entry.problemSlug === problemSlug &&
@@ -413,12 +450,11 @@ export function createSubmissionArchiveCapture(options: {
         !sameScope(entry.scope, scope)
       ) {
         attempts.delete(entry.id)
-        if (entry.id === latestId) {
-          latestId = null
-          options.onState(idle)
-        }
+        changed = true
+        if (entry.id === latestId) latestId = null
       }
     }
+    if (changed) publishView()
   }
 
   function readState(attemptId: string) {
@@ -457,7 +493,7 @@ export function createSubmissionArchiveCapture(options: {
 
 export function useLeetCodeSubmissionArchive(problemSlug: string | null) {
   const queryClient = useQueryClient()
-  const [state, setState] = useState<SubmissionArchiveState>(idle)
+  const [state, setState] = useState<SubmissionCaptureView>(emptyView)
   const { data: scope } = useQuery({
     queryKey: captureScopeKey(problemSlug),
     enabled: Boolean(problemSlug),

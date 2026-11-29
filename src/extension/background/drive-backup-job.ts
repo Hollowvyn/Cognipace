@@ -12,7 +12,10 @@ export function createDriveBackupJob({
     ReturnType<typeof createDriveBackupService>,
     'reconcile' | 'runDue'
   >
-  scheduler: Pick<AlarmScheduler, 'register' | 'schedule' | 'clear'>
+  scheduler: Pick<
+    AlarmScheduler,
+    'register' | 'schedule' | 'clear' | 'scheduledTime'
+  >
   onRun?: () => Promise<unknown>
 }) {
   let scheduling: Promise<void> = Promise.resolve()
@@ -21,7 +24,9 @@ export function createDriveBackupJob({
     const result = scheduling.then(async () => {
       const when = await readDue()
       if (when === null) await scheduler.clear(driveBackupAlarmName)
-      else await scheduler.schedule(driveBackupAlarmName, { when })
+      // Recreating the same alarm can restart Chrome's minimum wait.
+      else if ((await scheduler.scheduledTime(driveBackupAlarmName)) !== when)
+        await scheduler.schedule(driveBackupAlarmName, { when })
     })
     scheduling = result.catch(() => {})
     return result

@@ -133,6 +133,48 @@ describe('Drive metadata requests', () => {
     })
   })
 
+  it('finds only usable private versions in a complete recovery listing', async () => {
+    const { fetch, client } = setup()
+    const firstPage = {
+      files: [
+        { ...data, id: 'empty', size: '0' },
+        { ...data, id: 'malformed', version: '?invalid' },
+        { ...data, id: 'unowned', ownedByMe: false },
+        { ...data, id: 'shared', shared: true },
+        { ...data, id: 'other-folder', parents: ['foreign'] },
+      ],
+      nextPageToken: 'next',
+    }
+    const lastPage = { files: [data] }
+    fetch
+      .mockResolvedValueOnce(Response.json(firstPage))
+      .mockResolvedValueOnce(Response.json(lastPage))
+      .mockResolvedValueOnce(Response.json(firstPage))
+      .mockResolvedValueOnce(Response.json(lastPage))
+
+    await expect(
+      client.listDataFiles(folder.id, { recovery: true }),
+    ).resolves.toEqual([{ ...data, size: 10 }])
+    await expect(client.listDataFiles(folder.id)).rejects.toMatchObject({
+      code: 'invalid-response',
+    })
+    expect(fetch).toHaveBeenCalledTimes(4)
+  })
+
+  it('rejects an incomplete recovery listing even when it already found a usable version', async () => {
+    const { fetch, client } = setup()
+    fetch
+      .mockResolvedValueOnce(
+        Response.json({ files: [data], nextPageToken: 'next' }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ files: [], incompleteSearch: true }),
+      )
+    await expect(
+      client.listDataFiles(folder.id, { recovery: true }),
+    ).rejects.toThrow('incomplete list')
+  })
+
   it('rejects a cyclic page token rather than returning a partial list', async () => {
     const { fetch, client } = setup()
     fetch.mockImplementation(() =>
@@ -277,47 +319,21 @@ describe('Drive resumable upload', () => {
     }
   })
 
-  it('preserves the Google session credential across a worker restart', async () => {
-    const sessionUrl = new URL(uploadSession)
-    sessionUrl.searchParams.set(
-      'fields',
-      'id,createdTime,size,appProperties,parents,trashed,mimeType,ownedByMe,shared,version',
-    )
-    sessionUrl.searchParams.set('session_crd', 'provider-session-credential_1')
-    const session = {
+  it('resumes from Drive’s offset using the session credential saved by the first worker', async () => {
+    const blob = new Blob([new Uint8Array(chunkSize + 2)])
+    const expectedSession = {
       ...persistedSession,
       includeFields: true,
       sessionCredential: 'provider-session-credential_1',
     }
-    const saveSession = vi.fn(async () => {})
-    const first = setup()
-    first.fetch
-      .mockResolvedValueOnce(location(sessionUrl.href))
-      .mockRejectedValue(new Error('The previous worker stopped.'))
-    await expect(
-      first.client.uploadFile(uploadInput(), { saveSession }),
-    ).rejects.toMatchObject({ code: 'retryable' })
-    expect(saveSession).toHaveBeenCalledExactlyOnceWith(session)
-
-    const second = setup()
-    second.fetch
-      .mockResolvedValueOnce(resume('bytes=0-1'))
-      .mockResolvedValueOnce(Response.json(data))
-    await expect(
-      second.client.uploadFile(uploadInput(), { session, saveSession }),
-    ).resolves.toMatchObject({ id: data.id })
-    const [probe, remaining] = second.fetch.mock.calls
-    expect(requestUrl(probe![0]).searchParams.get('session_crd')).toBe(
-      session.sessionCredential,
-    )
-    expect(requestUrl(remaining![0]).href).toBe(requestUrl(probe![0]).href)
-    expect(new Headers(remaining![1]?.headers).get('Content-Range')).toBe(
-      'bytes 2-9/10',
-    )
-  })
-
-  it('resumes an interrupted upload from Drive’s offset in a separate client instance', async () => {
-    const blob = new Blob([new Uint8Array(chunkSize + 2)])
+    const sessionUrl = new URL(uploadSession)
+    sessionUrl.search = new URLSearchParams({
+      uploadType: 'resumable',
+      fields:
+        'id,createdTime,size,appProperties,parents,trashed,mimeType,ownedByMe,shared,version',
+      upload_id: expectedSession.uploadId,
+      session_crd: expectedSession.sessionCredential,
+    }).toString()
     const first = setup()
     let saved: DriveUploadSession | null = null
     const saveSession = vi.fn((session: DriveUploadSession | null) => {
@@ -325,9 +341,9 @@ describe('Drive resumable upload', () => {
       return Promise.resolve()
     })
     first.fetch
-      .mockResolvedValueOnce(location())
+      .mockResolvedValueOnce(location(sessionUrl.href))
       .mockImplementationOnce(() => {
-        expect(saved).toEqual(persistedSession)
+        expect(saved).toEqual(expectedSession)
         return Promise.resolve(resume(`bytes=0-${chunkSize - 1}`))
       })
       .mockRejectedValue(new Error('The previous worker stopped.'))
@@ -347,7 +363,7 @@ describe('Drive resumable upload', () => {
         saveSession,
       }),
     ).resolves.toMatchObject({ id: data.id })
-    expect(saveSession).toHaveBeenCalledExactlyOnceWith(persistedSession)
+    expect(saveSession).toHaveBeenCalledExactlyOnceWith(expectedSession)
     expect(
       second.fetch.mock.calls.map(([url, init]) => [
         requestUrl(url).href,
@@ -355,9 +371,9 @@ describe('Drive resumable upload', () => {
         new Headers(init?.headers).get('Content-Range'),
       ]),
     ).toEqual([
-      [uploadSession, 'PUT', `bytes */${blob.size}`],
+      [sessionUrl.href, 'PUT', `bytes */${blob.size}`],
       [
-        uploadSession,
+        sessionUrl.href,
         'PUT',
         `bytes ${chunkSize}-${blob.size - 1}/${blob.size}`,
       ],

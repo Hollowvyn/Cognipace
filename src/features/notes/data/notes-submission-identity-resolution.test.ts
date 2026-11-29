@@ -12,6 +12,15 @@ const provisionalDate = '2026-10-31T12:03:01Z'
 
 async function setup(
   canonicalCode: SubmissionUpsert['code'] = { completeness: 'missing' },
+  options: {
+    provisionalCode?: SubmissionUpsert['code']
+    canonicalOutcome?: Partial<
+      Pick<
+        SubmissionUpsert,
+        'status' | 'statusText' | 'language' | 'diagnostics'
+      >
+    >
+  } = {},
 ) {
   const c = await createNotesTestContext()
   const scope = await c.repository.acquireScope(problemSlug)
@@ -26,6 +35,7 @@ async function setup(
     statusText: 'Accepted',
     language: 'JavaScript',
     code: canonicalCode,
+    ...options.canonicalOutcome,
   }
   const provisional: SubmissionUpsert = {
     ...verified,
@@ -34,7 +44,7 @@ async function setup(
     submittedAt: provisionalDate,
     status: 'wrong-answer',
     statusText: 'Wrong Answer',
-    code: { completeness: 'complete', body: code },
+    code: options.provisionalCode ?? { completeness: 'complete', body: code },
   }
   const storedCanonical = await c.repository.upsertSubmission(verified)
   const storedProvisional = await c.repository.upsertSubmission(provisional)
@@ -76,6 +86,193 @@ async function setup(
 }
 
 describe('verified submission identity resolution', () => {
+  it.each(['exact', 'corrupted'] as const)(
+    'reconciles a verified body already saved by another attempt only when its stored bytes are %s',
+    async (stored) => {
+      const c = await setup(undefined, {
+        provisionalCode: { completeness: 'missing' },
+      })
+      try {
+        const capturedCode = { completeness: 'complete', body: code } as const
+        const other = await c.repository.upsertSubmission({
+          ...c.delivery,
+          attemptId: 'another-observation',
+          externalSubmissionId: '124',
+          code: capturedCode,
+        })
+        if (other.status !== 'saved')
+          throw new Error('Expected another capture')
+        const row = await c.repository.readSubmission(
+          problemSlug,
+          other.submissionId,
+        )
+        if (!row?.codePayloadId)
+          throw new Error('Expected another code pointer')
+        if (stored === 'corrupted') {
+          const id = row.codePayloadId
+          await c.localStore.transact(['payloads'], 'readwrite', (s, done) => {
+            const request = s.payloads.get(id)
+            request.onsuccess = () => {
+              s.payloads.put(
+                { ...request.result, body: 'unverified bytes' },
+                id,
+              )
+              done(undefined)
+            }
+          })
+        }
+
+        const before = (await c.localStore.readHead())!
+        const result = await c.repository.upsertSubmission({
+          ...c.delivery,
+          code: capturedCode,
+        })
+        const archive = (await c.repository.listSubmissionMetadata(problemSlug))
+          .items
+        if (stored === 'corrupted') {
+          expect(result).toEqual({ status: 'identity-conflict' })
+          expect(archive).toHaveLength(3)
+          expect(await c.localStore.readHead()).toEqual(before)
+          return
+        }
+
+        expect(result).toEqual({
+          status: 'saved',
+          submissionId: c.canonicalSubmissionId,
+          changed: true,
+        })
+        expect(archive.map(({ id }) => id).sort()).toEqual(
+          [c.canonicalSubmissionId, other.submissionId].sort(),
+        )
+        expect(
+          await c.repository.readSubmissionEntry(
+            problemSlug,
+            c.provisionalSubmissionId,
+          ),
+        ).toMatchObject({
+          code,
+          submission: {
+            id: c.canonicalSubmissionId,
+            codePayloadId: row.codePayloadId,
+          },
+        })
+      } finally {
+        await c.close()
+      }
+    },
+  )
+
+  it.each(['retained', 'new'] as const)(
+    'keeps verified result details during reflection review with %s code',
+    async (source) => {
+      const capturedCode = { completeness: 'complete', body: code } as const
+      const c = await setup(source === 'retained' ? capturedCode : undefined, {
+        provisionalCode: { completeness: 'missing' },
+        canonicalOutcome: {
+          status: 'unknown',
+          statusText: '',
+          language: null,
+          diagnostics: { lastTestcase: '[7]' },
+        },
+      })
+      try {
+        await c.repository.saveDocument(
+          c.reflect(c.provisionalSubmissionId, 'First reflection'),
+        )
+        await c.repository.saveDocument(
+          c.reflect(c.canonicalSubmissionId, 'Second reflection'),
+        )
+        const provisional = await c.repository.readSubmission(
+          problemSlug,
+          c.provisionalSubmissionId,
+        )
+        for (const event of await c.repository.listPendingInvalidations())
+          await c.repository.acknowledgeInvalidation(event.key)
+        const before = (await c.localStore.readHead())!
+        const delivery = {
+          ...c.delivery,
+          status: 'wrong-answer' as const,
+          statusText: 'Wrong Answer',
+          language: 'Kotlin',
+          diagnostics: { expectedOutput: '7' },
+          code: capturedCode,
+        }
+        const retainedOutcome = {
+          status: 'wrong-answer',
+          statusText: 'Wrong Answer',
+          language: 'Kotlin',
+          diagnostics: { lastTestcase: '[7]', expectedOutput: '7' },
+        }
+
+        expect(await c.repository.upsertSubmission(delivery)).toEqual({
+          status: 'identity-conflict',
+        })
+        expect(
+          await c.repository.upsertSubmission({
+            ...delivery,
+            diagnostics: { expectedOutput: 'conflicting output' },
+          }),
+        ).toEqual({ status: 'identity-conflict' })
+        expect(
+          await c.repository.readSubmission(
+            problemSlug,
+            c.canonicalSubmissionId,
+          ),
+        ).toMatchObject({
+          ...retainedOutcome,
+          observedAttemptIds: ['verified-observation'],
+          externalSubmissionId: '123',
+          submittedAt: canonicalDate,
+          reflection: { markdown: 'Second reflection', revision: 1 },
+        })
+        expect(
+          await c.repository.readSubmission(
+            problemSlug,
+            c.provisionalSubmissionId,
+          ),
+        ).toEqual(provisional)
+        const enriched = (await c.localStore.readHead())!
+        expect(enriched.revision).toBe(before.revision + 1)
+        const events = await c.repository.listPendingInvalidations()
+        expect(events).toHaveLength(1)
+        expect(events[0]).toMatchObject({
+          problemSlug,
+          tags: ['notes', 'submissions', 'sync'],
+        })
+        await c.repository.acknowledgeInvalidation(events[0]!.key)
+
+        expect(await c.repository.upsertSubmission(delivery)).toEqual({
+          status: 'identity-conflict',
+        })
+        expect(
+          await c.repository.readSubmission(
+            problemSlug,
+            c.canonicalSubmissionId,
+          ),
+        ).toMatchObject(retainedOutcome)
+        expect(await c.localStore.readHead()).toEqual(enriched)
+        expect(await c.repository.listPendingInvalidations()).toEqual([])
+        expect(
+          await c.repository.resolveSubmissionIdentity(c.resolution),
+        ).toMatchObject({ status: 'resolved' })
+        expect(
+          await c.repository.readSubmissionEntry(
+            problemSlug,
+            c.canonicalSubmissionId,
+          ),
+        ).toMatchObject({
+          code,
+          submission: {
+            ...retainedOutcome,
+            reflection: { markdown: c.resolution.markdown },
+          },
+        })
+      } finally {
+        await c.close()
+      }
+    },
+  )
+
   it('recovers the sole complete code when a legacy v7 row claimed completeness without a payload', async () => {
     const c = await setup()
     try {

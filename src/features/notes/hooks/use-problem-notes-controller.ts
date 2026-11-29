@@ -1,5 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 import {
   notesQueryKeys,
@@ -67,6 +74,7 @@ export type ProblemNotesController = {
   commands: NoteEditorCommands
   scope: NotesScope | null
   editLeaseId: string | null
+  refreshRead: () => void
 }
 
 type Entry = {
@@ -97,6 +105,7 @@ const loadingView: NoteEditorView = {
 const emptySnapshot = {
   key: null as string | null,
   canRefresh: false,
+  checkingDraft: false,
   view: unavailableView,
   scope: null as NotesScope | null,
   editLeaseId: null as string | null,
@@ -109,6 +118,11 @@ const emptyDocument: NoteDocument = {
   revision: 0,
   updatedAt: null,
 }
+
+export const DashboardNoteRegistries = createContext<Record<
+  NoteTarget['kind'],
+  ReturnType<typeof createEditorRegistry>
+> | null>(null)
 
 // Read-query data can be shared by multiple controllers in this document.
 let observation = 0
@@ -127,8 +141,9 @@ function sameScope(first: NotesScope, second: NotesScope) {
 
 function readEntryView(entry: Entry): NoteEditorView {
   const state = entry.state
+  const visible = state?.lifecycle === 'retired' ? null : state
   return {
-    document: state?.document ?? null,
+    document: visible?.document ?? null,
     draft: state?.draft ?? '',
     mode: entry.mode,
     saveStatus: entry.opening
@@ -138,15 +153,15 @@ function readEntryView(entry: Entry): NoteEditorView {
         : state
           ? getNoteSaveStatus(state)
           : 'unavailable',
-    conflict: state?.conflict ?? null,
+    conflict: visible?.conflict ?? null,
     error: entry.loadError ? errorOpening : state?.error ? errorSaving : null,
-    scope: state && !state.awaitingScope ? state.session.scope : null,
+    scope: visible && !visible.awaitingScope ? visible.session.scope : null,
     copyStatus: entry.copyStatus,
   }
 }
 
 /** Keeps retired routes until their accepted writes and final drafts settle. */
-function createEditorRegistry() {
+export function createEditorRegistry() {
   const entries = new Map<string, Entry>()
   const listeners = new Set<() => void>()
   let current: Entry | null = null
@@ -161,6 +176,7 @@ function createEditorRegistry() {
       ? {
           key: current.key,
           canRefresh: state !== null,
+          checkingDraft: state?.lifecycle === 'retired',
           view: readEntryView(current),
           scope: ownsLease ? state.session.scope : null,
           editLeaseId: ownsLease ? state.session.editLeaseId : null,
@@ -276,8 +292,15 @@ function createEditorRegistry() {
     const existing = entries.get(key)
     if (existing) {
       current = existing
-      if (existing.state) existing.state = resumeNoteEditor(existing.state)
-      publish()
+      if (
+        existing.owner.surface === 'dashboard' &&
+        existing.state?.lifecycle === 'retired'
+      ) {
+        void resumeDashboardDraft(existing)
+      } else {
+        if (existing.state) existing.state = resumeNoteEditor(existing.state)
+        publish()
+      }
       return
     }
     const entry: Entry = {
@@ -314,6 +337,28 @@ function createEditorRegistry() {
     finish(entry)
   }
 
+  async function resumeDashboardDraft(entry: Entry) {
+    if (entry.opening) {
+      publish()
+      return
+    }
+    entry.opening = true
+    entry.loadError = false
+    publish()
+    const ordinal = nextOrdinal()
+    try {
+      const data = await readNotesEditorViaRuntime(entry.owner)
+      receive(entry.key, data, ordinal)
+      if (current === entry && entry.state)
+        entry.state = resumeNoteEditor(entry.state)
+    } catch {
+      entry.loadError = true
+    } finally {
+      entry.opening = false
+      finish(entry)
+    }
+  }
+
   function commandsFor(key: string | null): NoteEditorCommands {
     const active = () => (current?.key === key ? current : null)
     function modify(transition: (state: NoteEditorState) => NoteEditorState) {
@@ -341,7 +386,12 @@ function createEditorRegistry() {
         const entry = active()
         if (!entry) return
         if (entry.loadError || !entry.state) {
-          void open(entry)
+          if (
+            entry.owner.surface === 'dashboard' &&
+            entry.state?.lifecycle === 'retired'
+          )
+            void resumeDashboardDraft(entry)
+          else void open(entry)
           return
         }
         const transition = retryNoteSave(entry.state)
@@ -430,7 +480,11 @@ export function useProblemNotesController({
   target: NoteTarget
   enabled?: boolean
 }): ProblemNotesController {
-  const [registry] = useState(createEditorRegistry)
+  const [localRegistry] = useState(createEditorRegistry)
+  const dashboardRegistries = useContext(DashboardNoteRegistries)
+  const dashboard = surface === 'dashboard'
+  const registry =
+    (dashboard && dashboardRegistries?.[target.kind]) || localRegistry
   const submissionId = target.kind === 'reflection' ? target.submissionId : null
   const owner = useMemo<EditorOwner | null>(
     () =>
@@ -452,26 +506,59 @@ export function useProblemNotesController({
     registry.getSnapshot,
   )
   const active = key !== null && snapshot.key === key
-  const { data } = useQuery({
+  const { data, isFetchedAfterMount, refetch } = useQuery({
     queryKey: notesQueryKeys.editor(surface, problemSlug ?? '', target),
-    enabled: Boolean(owner && active && snapshot.canRefresh),
+    enabled: Boolean(
+      owner &&
+      active &&
+      !snapshot.checkingDraft &&
+      (dashboard || snapshot.canRefresh),
+    ),
     retry: false,
+    ...(dashboard ? { staleTime: 0 } : {}),
     queryFn: async () => {
       if (!owner || !key) throw new Error('The note editor is unavailable.')
       const ordinal = nextOrdinal()
-      return { key, ordinal, result: await readNotesEditorViaRuntime(owner) }
+      const refreshEditor = snapshot.canRefresh
+      return {
+        key,
+        ordinal,
+        refreshEditor,
+        result: await readNotesEditorViaRuntime(owner),
+      }
     },
   })
   useLayoutEffect(() => registry.attach(), [registry])
   useLayoutEffect(() => registry.activate(owner), [registry, owner])
   useLayoutEffect(() => {
-    if (data?.key === key) registry.receive(data.key, data.result, data.ordinal)
+    // An initial read can precede creation of a new scope by openEditor.
+    if (data?.key === key && data.refreshEditor)
+      registry.receive(data.key, data.result, data.ordinal)
   }, [registry, key, data])
   const commands = useMemo(() => registry.commandsFor(key), [registry, key])
+  const readOnly =
+    dashboard &&
+    active &&
+    !snapshot.canRefresh &&
+    isFetchedAfterMount &&
+    data?.key === key
+      ? data.result
+      : null
   return {
-    view: active ? snapshot.view : owner ? loadingView : unavailableView,
+    view: readOnly
+      ? { ...snapshot.view, document: readOnly.document, scope: readOnly.scope }
+      : active
+        ? snapshot.view
+        : owner
+          ? loadingView
+          : unavailableView,
     commands,
     scope: active ? snapshot.scope : null,
     editLeaseId: active ? snapshot.editLeaseId : null,
+    refreshRead: () => {
+      if (!active) return
+      if (snapshot.checkingDraft) commands.retry()
+      else void refetch()
+    },
   }
 }

@@ -180,10 +180,103 @@ describe('submission archive capture', () => {
       status: 'saved',
       submissionId: 'old-id',
     })
+    expect(s.archive.readArchivedSubmission('newer')).toEqual({
+      captureLeaseId: leaseB,
+      archiveSubmissionId: 'new-id',
+    })
+  })
+
+  it('keeps earlier failed captures visible and retries their exact observation after another submission succeeds', async () => {
+    const s = setup()
+    const first = attempt('older')
+    const newer = attempt('newer', 'return next')
+    s.begin.mockResolvedValueOnce({ status: 'ready', captureLeaseId: leaseA })
+    s.begin.mockResolvedValueOnce({ status: 'ready', captureLeaseId: leaseB })
+    const olderResult = pending<PollResponse>()
+    s.poll.mockReturnValueOnce(olderResult.promise).mockResolvedValueOnce({
+      ...emptyPoll,
+      result: terminal('api'),
+      archive: { status: 'saved', submissionId: 'new-id' },
+    })
+
+    s.archive.observeAttempt(first)
+    const olderRead = s.archive.readSubmissionResult(pollRequest(first))
+    s.archive.observeAttempt(newer)
+    await s.archive.readSubmissionResult(pollRequest(newer))
+    olderResult.resolve({
+      ...emptyPoll,
+      result: terminal('api'),
+      archive: { status: 'unsaved' },
+    })
+    await olderRead
+    const failure = {
+      status: 'unsaved',
+      attemptId: first.attemptId,
+      clickedAt: first.clickedAt,
+      canRetry: true,
+    }
     expect(s.onState).toHaveBeenLastCalledWith({
-      status: 'saved',
-      attemptId: 'newer',
-      submissionId: 'new-id',
+      saving: false,
+      issues: [failure],
+    })
+    s.archive.observeAttempt(attempt('newest'))
+    expect(s.onState).toHaveBeenLastCalledWith({
+      saving: false,
+      issues: [failure],
+    })
+
+    s.poll.mockResolvedValueOnce({
+      ...emptyPoll,
+      result: terminal('api'),
+      archive: { status: 'saved', submissionId: 'old-id' },
+    })
+    await s.archive.retryArchive(first.attemptId)
+    expect(s.poll).toHaveBeenLastCalledWith({
+      ...pollRequest(first),
+      captureLeaseId: leaseA,
+    })
+    expect(s.onState).toHaveBeenLastCalledWith({ saving: false, issues: [] })
+  })
+
+  it('marks expired captures terminal even when a poll returns no new result', async () => {
+    const s = setup()
+    const source = attempt('expired')
+    s.poll.mockResolvedValueOnce({
+      ...emptyPoll,
+      archive: { status: 'expired' },
+    })
+    s.archive.observeAttempt(source)
+    await s.archive.readSubmissionResult(pollRequest(source))
+    expect(s.onState).toHaveBeenLastCalledWith({
+      saving: false,
+      issues: [
+        {
+          status: 'expired',
+          attemptId: source.attemptId,
+          clickedAt: source.clickedAt,
+        },
+      ],
+    })
+    await s.archive.retryArchive(source.attemptId)
+    expect(s.poll).toHaveBeenCalledTimes(1)
+    const beforeLease = attempt('expired-before-lease')
+    s.begin.mockResolvedValueOnce({ status: 'expired' })
+    s.archive.observeAttempt(beforeLease)
+    await s.archive.readSubmissionResult(pollRequest(beforeLease))
+    expect(s.onState).toHaveBeenLastCalledWith({
+      saving: false,
+      issues: [
+        {
+          status: 'expired',
+          attemptId: source.attemptId,
+          clickedAt: source.clickedAt,
+        },
+        {
+          status: 'expired',
+          attemptId: beforeLease.attemptId,
+          clickedAt: beforeLease.clickedAt,
+        },
+      ],
     })
   })
 

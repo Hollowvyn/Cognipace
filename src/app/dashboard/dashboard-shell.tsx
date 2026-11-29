@@ -5,6 +5,7 @@ import { dashboardPaths } from '@/app/dashboard/navigation/route-manifest'
 import { SurfaceRoot } from '@/components/ui/surface'
 import { DashboardNav } from '@/app/dashboard/navigation/dashboard-nav'
 import { DashboardHeaderActions } from '@/app/dashboard/components/dashboard-header-actions'
+import { DashboardNotesDraftProvider } from '@/features/notes'
 import {
   useCycleThemeMode,
   useSettings,
@@ -108,7 +109,9 @@ export function DashboardShell() {
             id="dashboard-main"
             tabIndex={-1}
           >
-            <Outlet />
+            <DashboardNotesDraftProvider>
+              <Outlet />
+            </DashboardNotesDraftProvider>
           </main>
         </div>
       </SurfaceRoot>

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
 import type { NotesRequest } from '../api/notes-contracts'
+import type { SubmissionCaptureView } from '../api/submission-capture-contracts'
 import type {
   NoteEditorCommands,
   NoteEditorView,
@@ -9,18 +10,19 @@ import { NoteEditor } from './note-editor'
 import { RecentSubmissions } from './recent-submissions'
 import { SavedAiNotes } from './saved-ai-notes'
 
-type CaptureStatus = {
-  status: 'idle' | 'saving' | 'saved' | 'unsaved' | 'identity-conflict'
-  canRetry?: boolean | undefined
-}
+const captureTime = new Intl.DateTimeFormat(undefined, {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+})
 
 export type ProblemNotesPanelProps = {
   surface: NotesRequest<'notes.openEditor'>['surface']
   problemSlug: string
   editor: { view: NoteEditorView; commands: NoteEditorCommands }
   savedAi: SavedAiNotesController
-  capture?: CaptureStatus | undefined
-  onRetryCapture?: (() => void) | undefined
+  capture?: SubmissionCaptureView | undefined
+  onRetryCapture?: ((attemptId: string) => void) | undefined
   onOpenDetails?: (() => void) | undefined
   onOpenHistory?: (() => void) | undefined
   onOpenSubmission?: ((submissionId: string) => void) | undefined
@@ -54,34 +56,39 @@ export function ProblemNotesPanel({
         controller={savedAi}
         scope={editor.view.scope}
       />
-      {capture?.status === 'saving' ? (
+      {capture?.saving ? (
         <p role="status" className="text-sm text-muted-foreground">
           Saving submission…
         </p>
       ) : null}
-      {capture?.status === 'unsaved' ||
-      capture?.status === 'identity-conflict' ? (
+      {capture?.issues.map((issue) => (
         <div
+          key={issue.attemptId}
           role="alert"
           className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
         >
           <span>
-            {capture.status === 'identity-conflict'
+            {issue.status === 'identity-conflict'
               ? 'The attempt could not be matched to one submission.'
-              : 'The submission could not be saved.'}
+              : issue.status === 'expired'
+                ? 'The submission capture expired.'
+                : 'The submission could not be saved.'}{' '}
+            <time dateTime={new Date(issue.clickedAt).toISOString()}>
+              {captureTime.format(issue.clickedAt)}
+            </time>
           </span>
-          {capture.canRetry && onRetryCapture ? (
+          {issue.status === 'unsaved' && issue.canRetry && onRetryCapture ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={onRetryCapture}
+              onClick={() => onRetryCapture(issue.attemptId)}
             >
               Retry submission save
             </Button>
           ) : null}
         </div>
-      ) : null}
+      ))}
       {showRecent ? (
         <details
           className="min-w-0 rounded-md border border-border"

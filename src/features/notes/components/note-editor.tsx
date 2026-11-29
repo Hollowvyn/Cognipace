@@ -204,6 +204,9 @@ export function NoteEditor({
           </div>
         </>
       ) : null}
+      {view.saveStatus === 'load-error' && view.document?.markdown ? (
+        <PreviewBoundary markdown={view.document.markdown} />
+      ) : null}
       {view.saveStatus === 'reset' ? (
         <div className="grid min-w-0 justify-items-start gap-2">
           {view.document?.markdown ? (

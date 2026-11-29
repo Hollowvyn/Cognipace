@@ -315,6 +315,8 @@ describe('submission capture leases', () => {
     currentScope = scope
     now = clickedAt + captureLeaseDurationMs
     await expect(leases().read(owner, id)).rejects.toThrow('expired')
-    await expect(begin()).rejects.toThrow('expired')
+    await expect(
+      leases().begin(owner, { expectedScope: scope, attempt }),
+    ).resolves.toEqual({ status: 'expired' })
   })
 })

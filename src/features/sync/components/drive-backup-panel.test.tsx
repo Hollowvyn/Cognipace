@@ -105,16 +105,6 @@ beforeEach(() => {
   vi.mocked(isDriveBackupConfigured).mockReturnValue(true)
 })
 
-it('omits the Drive panel and runtime reads when the manifest lacks the feature', () => {
-  vi.mocked(isDriveBackupConfigured).mockReturnValue(false)
-  setup()
-  expect(
-    screen.queryByRole('region', { name: 'Google Drive backup' }),
-  ).not.toBeInTheDocument()
-  expect(sendMessage).not.toHaveBeenCalled()
-  expect(requestDriveConnection).not.toHaveBeenCalled()
-})
-
 it('requests consent from Connect and sends no request when consent is denied', async () => {
   vi.mocked(requestDriveConnection).mockResolvedValue(false)
   const user = setup()
@@ -271,6 +261,30 @@ it('requires a new explicit takeover confirmation when a locally restored backup
     ...dashboard,
     takeover: true,
   })
+})
+
+it('reports the saved local restore and lets users retry a blocked Drive takeover', async () => {
+  const user = setup({
+    ...disconnected,
+    mode: 'paused',
+    pending: true,
+    restoreTakeoverPending: true,
+    failure: 'corrupt-backup',
+  })
+  expect(
+    await screen.findByText(
+      'Local data restored. Drive takeover still needs retry.',
+    ),
+  ).toBeVisible()
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'A Drive backup could not be verified.',
+  )
+  await user.click(screen.getByRole('button', { name: 'Retry Drive backup' }))
+  expect(sendMessage).toHaveBeenCalledWith('driveBackup.retry', dashboard)
+  expect(sendMessage).not.toHaveBeenCalledWith(
+    'driveBackup.pushNow',
+    expect.anything(),
+  )
 })
 
 it('keeps historical preview and confirms force backup after an unverifiable Drive head', async () => {

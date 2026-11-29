@@ -16,11 +16,7 @@ describe('archive submission identity', () => {
     expect(() => externalSubmissionKey('leetcode.com', 'not-an-id')).toThrow()
   })
 
-  it('indexes the exact opaque attempt IDs already stored in v7', () => {
-    expect(observedAttemptKey('attempt-a')).toBe('attempt-a')
-    expect(observedAttemptKey('attempt-a')).not.toBe(
-      observedAttemptKey('attempt-b'),
-    )
+  it('rejects blank attempt IDs', () => {
     expect(() => observedAttemptKey(' ')).toThrow()
   })
 })

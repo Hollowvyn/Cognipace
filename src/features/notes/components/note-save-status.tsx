@@ -34,7 +34,11 @@ export function NoteSaveStatus({
       id={id}
       role="status"
     >
-      {status === 'saved' && !hasSavedDocument ? '' : saveLabels[status]}
+      {status === 'load-error' && hasSavedDocument
+        ? 'Read only'
+        : status === 'saved' && !hasSavedDocument
+          ? ''
+          : saveLabels[status]}
     </p>
   )
 }

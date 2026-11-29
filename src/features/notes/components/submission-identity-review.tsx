@@ -214,6 +214,12 @@ function ResolutionForm({
     : null
   const reviewed = revision !== null && revision === checkedRevision
 
+  function changeMarkdown(next: string) {
+    if (next === markdown) return
+    setMarkdown(next)
+    setCheckedRevision(null)
+  }
+
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value)
@@ -314,7 +320,7 @@ function ResolutionForm({
             document={documents.provisional}
             locked={locked}
             onCopy={copy}
-            onUse={setMarkdown}
+            onUse={changeMarkdown}
           />
           <SourceReflection
             label="Verified capture"
@@ -322,7 +328,7 @@ function ResolutionForm({
             document={documents.canonical}
             locked={locked}
             onCopy={copy}
-            onUse={setMarkdown}
+            onUse={changeMarkdown}
           />
         </div>
       ) : null}
@@ -338,7 +344,7 @@ function ResolutionForm({
         aria-describedby={`${labelId}-hint`}
         value={markdown}
         readOnly={locked}
-        onChange={(event) => setMarkdown(event.currentTarget.value)}
+        onChange={(event) => changeMarkdown(event.currentTarget.value)}
         rows={5}
         className="min-w-0 w-full resize-y rounded-md border border-input bg-background p-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />

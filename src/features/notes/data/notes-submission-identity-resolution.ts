@@ -11,6 +11,7 @@ import {
   assessmentRecordSchema,
   noteDocumentSchema,
   notesPayloadSchema,
+  submissionDiagnosticsSchema,
   submissionRecordSchema,
   type NotesPayload,
   type NotesScope,
@@ -628,6 +629,13 @@ export function createNotesSubmissionIdentityResolution(
             diagnostics,
             omittedDiagnostics,
           } = outcome
+          const outcomeFields = {
+            status,
+            statusText,
+            language,
+            diagnostics,
+            omittedDiagnostics,
+          }
           const base = { ...canonical }
           delete base.codeUnavailableReason
           const snapshot = mergeCode(
@@ -647,14 +655,31 @@ export function createNotesSubmissionIdentityResolution(
             !candidate.provisionalCode
           const write = () => {
             if (pendingReview) {
+              const changed =
+                needsPayload ||
+                status !== canonical.status ||
+                statusText !== canonical.statusText ||
+                language !== canonical.language ||
+                submissionDiagnosticsSchema
+                  .keyof()
+                  .options.some(
+                    (field) =>
+                      diagnostics[field] !== canonical.diagnostics[field],
+                  ) ||
+                omittedDiagnostics.length !==
+                  canonical.omittedDiagnostics.length ||
+                omittedDiagnostics.some(
+                  (field, index) =>
+                    field !== canonical.omittedDiagnostics[index],
+                )
               const pendingKey = proofKey(key)
               readIdb(s.records.get(pendingKey), fail, (value) => {
-                // Keep a newly captured complete source with the verified row
-                // so it survives export while the reflection review is pending.
-                if (needsPayload) {
+                // Preserve verified enrichment in exports while keeping both
+                // original identities and reflections available for review.
+                if (changed) {
                   putArchivedSubmission(s.submissions, generation, {
-                    ...base,
-                    ...snapshot,
+                    ...(needsPayload ? { ...base, ...snapshot } : canonical),
+                    ...outcomeFields,
                   })
                   advanceHead(s, head, key, timestamp)
                 }
@@ -671,7 +696,7 @@ export function createNotesSubmissionIdentityResolution(
                     proof.provisionalSubmissionId
                 ) {
                   s.records.put(proof, pendingKey)
-                  if (!needsPayload)
+                  if (!changed)
                     s.records.put(
                       {
                         problemSlug: key.problemSlug,
@@ -710,11 +735,7 @@ export function createNotesSubmissionIdentityResolution(
             const next: SubmissionRecord = {
               ...base,
               ...snapshot,
-              status,
-              statusText,
-              language,
-              diagnostics,
-              omittedDiagnostics,
+              ...outcomeFields,
               reflection: document,
               observedAttemptIds: [
                 ...new Set([
@@ -776,12 +797,19 @@ export function createNotesSubmissionIdentityResolution(
             readIdb(s.payloads.get(incomingCode.id), fail, (value) => {
               if (value === undefined)
                 s.payloads.add(incomingCode, incomingCode.id)
-              else if (
-                JSON.stringify(notesPayloadSchema.safeParse(value).data) !==
-                JSON.stringify(incomingCode)
-              ) {
-                finish(identityConflict)
-                return
+              else {
+                const stored = notesPayloadSchema.safeParse(value)
+                if (
+                  !stored.success ||
+                  stored.data.kind !== 'submitted-code' ||
+                  stored.data.id !== incomingCode.id ||
+                  stored.data.body !== incomingCode.body ||
+                  stored.data.byteLength !== incomingCode.byteLength ||
+                  stored.data.sha256 !== incomingCode.sha256
+                ) {
+                  finish(identityConflict)
+                  return
+                }
               }
               write()
             })

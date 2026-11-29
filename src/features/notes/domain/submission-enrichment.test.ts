@@ -11,9 +11,15 @@ describe('archive submission enrichment', () => {
     const missing = { completeness: 'missing' as const }
     const partial = { completeness: 'partial' as const }
     const complete = { completeness: 'complete' as const }
-    expect(preferCompleteSnapshot(missing, partial)).toBe(partial)
-    expect(preferCompleteSnapshot(partial, complete)).toBe(complete)
-    expect(preferCompleteSnapshot(complete, partial)).toBe(complete)
+    expect(preferCompleteSnapshot(missing, partial).completeness).toBe(
+      'partial',
+    )
+    expect(preferCompleteSnapshot(partial, complete).completeness).toBe(
+      'complete',
+    )
+    expect(preferCompleteSnapshot(complete, partial).completeness).toBe(
+      'complete',
+    )
   })
 
   it('keeps original code whitespace and records no body above the UTF-8 limit', async () => {

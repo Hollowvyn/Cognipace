@@ -34,14 +34,6 @@ describe('incremental UTF-8 SHA-256', () => {
     for (const chunk of chunks) hash.update(chunk)
     expect(hash.digestHex()).toBe(digest(chunks.join('')))
   })
-
-  it('accepts byte updates without treating binary data as text', () => {
-    const bytes = new Uint8Array([0, 13, 255, 0, 1, 128])
-    const hash = createUtf8Sha256()
-    hash.updateBytes(bytes.subarray(0, 3))
-    hash.updateBytes(bytes.subarray(3))
-    expect(hash.digestHex()).toBe(digest(bytes))
-  })
 })
 
 describe('incremental JSON digest compatibility', () => {

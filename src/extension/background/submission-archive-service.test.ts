@@ -5,6 +5,7 @@ import type {
   LeetCodeSubmissionResultRemoteResponse,
 } from '@/lib/leetcode'
 import { createSubmissionArchiveService } from './submission-archive-service'
+import { SubmissionCaptureLeaseError } from './submission-capture-leases'
 
 const location = {
   url: 'https://leetcode.com/problems/two-sum/',
@@ -101,6 +102,35 @@ function fixture() {
 }
 
 describe('submission archive publication', () => {
+  it('reports lease expiry while preserving the ordinary submission result', async () => {
+    const { archive, read, upsert, leases, response } = fixture()
+    const expired = new SubmissionCaptureLeaseError(
+      'expired',
+      'Internal diagnostic',
+    )
+    leases.validatePoll.mockRejectedValueOnce(expired)
+    leases.validateDom.mockRejectedValueOnce(expired)
+    await expect(archive.poll(owner, request, read)).resolves.toEqual({
+      ...response,
+      archive: { status: 'expired' },
+    })
+    await expect(
+      archive.dom(owner, {
+        surface: 'content-script',
+        captureLeaseId: request.captureLeaseId,
+        attempt: {
+          attemptId: request.attemptId,
+          location,
+          clickedAt,
+          submitButtonText: 'Submit',
+          submittedCodeSnapshot: source,
+        },
+        result: { ...result, location, source: 'dom', submissionId: null },
+      }),
+    ).resolves.toEqual({ status: 'expired' })
+    expect(upsert).not.toHaveBeenCalled()
+  })
+
   it('discovers the external ID in the background and retains verbatim API code with the issued source', async () => {
     const { archive, read, upsert, flush } = fixture()
     expect(await archive.poll(owner, request, read)).toMatchObject({

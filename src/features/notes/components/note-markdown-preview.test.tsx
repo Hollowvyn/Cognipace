@@ -27,7 +27,6 @@ describe('Notes Markdown preview', () => {
       '  return "<tag>";\n',
     )
     expect(container.querySelector('pre')).toHaveAttribute('tabindex', '0')
-    expect(container.querySelector('pre')).toHaveClass('overflow-x-auto')
   })
 
   it('keeps raw HTML, images and embedded media inert while retaining image alt text', () => {

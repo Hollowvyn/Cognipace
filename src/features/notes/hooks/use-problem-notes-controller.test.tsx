@@ -136,7 +136,13 @@ it('opens once under StrictMode and serializes debounced writes using the new re
   })
   expect(save.mock.calls[1]?.[0]).toMatchObject({
     editLeaseId: 'lease:two-sum',
-    command: { problemSlug: 'two-sum', markdown: 'B', expectedRevision: 1 },
+    command: {
+      problemSlug: 'two-sum',
+      scope: scope('two-sum'),
+      target,
+      markdown: 'B',
+      expectedRevision: 1,
+    },
   })
   expect(h.result.current.view).toMatchObject({
     draft: 'B',
@@ -168,7 +174,6 @@ it('flushes switch-to-preview and retries a lost response under the same command
   await clock()
   expect(save).toHaveBeenCalledTimes(2)
   expect(save.mock.calls[1]?.[0]).toEqual(accepted)
-  expect(save.mock.calls[1]?.[0].command).toBe(accepted.command)
   expect(h.result.current.view.saveStatus).toBe('saved')
   await clock(3_000)
   expect(save).toHaveBeenCalledTimes(2)

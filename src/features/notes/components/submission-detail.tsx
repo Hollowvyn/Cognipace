@@ -81,9 +81,7 @@ export function SubmissionDetail({
   const reflection = useProblemNotesController({
     surface,
     problemSlug,
-    target: submission
-      ? { kind: 'reflection', submissionId: submission.id }
-      : { kind: 'problem' },
+    target: { kind: 'reflection', submissionId: submission?.id ?? '' },
     enabled: enabled && Boolean(scope && submission),
   })
 

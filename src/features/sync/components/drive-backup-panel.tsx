@@ -78,7 +78,8 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
     status?.failure === 'account-mismatch'
   const takeoverPending = status?.restoreTakeoverPending === true
   const headConflict = status?.failure === 'head-conflict'
-  const needsWriterChoice = headConflict || status?.failure === 'corrupt-backup'
+  const needsWriterChoice =
+    headConflict || (!takeoverPending && status?.failure === 'corrupt-backup')
   const canChooseVersion = connected && !needsConsent && !takeoverPending
   const canPush =
     connected && !needsConsent && (!takeoverPending || needsWriterChoice)
@@ -376,7 +377,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
       {confirmation?.kind === 'restore' ? (
         <ConfirmationDialog
           title="Restore Drive backup?"
-          description="This will replace the current local study data with the selected Drive backup and keep a local recovery copy. A successful restore also makes the restored data the newest Drive backup. Earlier versions remain available under the backup retention policy."
+          description="This will replace the current local study data with the selected Drive backup and keep a local recovery copy. CogniPace will try to make the restored data the newest Drive backup. Earlier versions remain available under the backup retention policy."
           confirmLabel="Confirm Drive restore"
           error={error}
           isPending={busy}

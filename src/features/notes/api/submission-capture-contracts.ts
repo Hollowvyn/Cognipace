@@ -68,6 +68,7 @@ export const beginSubmissionCaptureResultSchema = z.discriminatedUnion(
       captureLeaseId: captureLeaseIdSchema,
     }),
     z.strictObject({ status: z.literal('stale-scope') }),
+    z.strictObject({ status: z.literal('expired') }),
   ],
 )
 export type BeginSubmissionCaptureInput = z.infer<
@@ -99,9 +100,23 @@ export const archiveCaptureResultSchema = z.discriminatedUnion('status', [
   }),
   z.strictObject({ status: z.literal('unsaved') }),
   z.strictObject({ status: z.literal('stale-scope') }),
+  z.strictObject({ status: z.literal('expired') }),
   z.strictObject({ status: z.literal('identity-conflict') }),
 ])
 export type ArchiveCaptureResult = z.infer<typeof archiveCaptureResultSchema>
+
+export type SubmissionCaptureIssue = {
+  attemptId: string
+  clickedAt: number
+} & (
+  | { status: 'unsaved'; canRetry: boolean }
+  | { status: 'expired' | 'identity-conflict' }
+)
+
+export type SubmissionCaptureView = {
+  saving: boolean
+  issues: readonly SubmissionCaptureIssue[]
+}
 
 export function normalizeSubmissionCaptureSnapshot(
   snapshot: SubmissionCaptureSnapshot,

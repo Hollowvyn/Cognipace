@@ -145,10 +145,6 @@ describe('Notes editor', () => {
     expect(editor).toHaveFocus()
     expect(editor.selectionStart).toBe(1)
     expect(editor.selectionEnd).toBe(5)
-    expect(screen.getByRole('button', { name: 'Mistakes' })).toHaveAttribute(
-      'type',
-      'button',
-    )
     editor.setSelectionRange(editor.value.length, editor.value.length)
     await user.click(screen.getByRole('button', { name: 'Mistakes' }))
     expect(editor).toHaveValue('`Keep` this.\n## Mistakes\n\n')

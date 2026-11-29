@@ -1,7 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
-import { notesQueryKeys } from '../api/notes-api'
 import { useProblemNotesController } from '../hooks/use-problem-notes-controller'
 import { useSavedAiNotes } from '../hooks/use-saved-ai-notes'
 import { ProblemNotesPanel } from './problem-notes-panel'
@@ -32,7 +30,6 @@ export function ProblemDetailsScreen({
   onNavigate,
   secondary,
 }: ProblemDetailsScreenProps) {
-  const client = useQueryClient()
   const editor = useProblemNotesController({
     surface,
     problemSlug,
@@ -54,15 +51,6 @@ export function ProblemDetailsScreen({
 
   function openSubmission(id: string) {
     onNavigate({ view: 'history', submissionId: id })
-  }
-
-  function refreshArchive() {
-    void client.invalidateQueries({
-      queryKey: notesQueryKeys.editor(surface, problemSlug, {
-        kind: 'problem',
-      }),
-      exact: true,
-    })
   }
 
   return (
@@ -110,13 +98,13 @@ export function ProblemDetailsScreen({
         submissionId={submissionId}
         enabled={view === 'history'}
         onSelect={openSubmission}
-        onRefreshScope={refreshArchive}
+        onRefreshScope={editor.refreshRead}
         archiveReset={editor.view.saveStatus === 'reset' && !editor.view.scope}
         onRetryScope={
           editor.view.saveStatus === 'reset'
             ? editor.commands.startFresh
             : editor.view.saveStatus === 'load-error'
-              ? editor.commands.retry
+              ? editor.refreshRead
               : undefined
         }
       />

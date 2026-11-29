@@ -7,6 +7,7 @@ import type { PreparedBackupRestore } from '@/features/backup/domain/backup-pref
 import type { LocalHead } from '@/platform/db/local-store-types'
 import {
   DriveClientError,
+  DriveDataListingEntryError,
   isDriveBackupFolder,
   type DriveClient,
   type DriveFile,
@@ -159,17 +160,30 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
     return result
   }
 
-  async function readCandidates(client: DriveClient, binding: Binding) {
+  async function readCandidates(
+    client: DriveClient,
+    binding: Binding,
+    recovery = false,
+  ) {
     const folder = await client.getFile(binding.folderId)
     if (!folder || !isDriveBackupFolder(folder))
       throw new DriveBackupError('folder-unavailable')
     const folders = await client.listFolders()
     if (folders.some(({ id }) => id !== binding.folderId))
       throw new DriveBackupError('folder-unavailable')
-    const files = await client.listDataFiles(binding.folderId)
+    const files = await client.listDataFiles(binding.folderId, { recovery })
     const operations = new Map<string, string>()
-    return files.map((file) => {
-      const candidate = parseCandidate(file, binding.folderId)
+    const candidates: Candidate[] = []
+    for (const file of files) {
+      let candidate: Candidate
+      try {
+        candidate = parseCandidate(file, binding.folderId)
+      } catch (error) {
+        if (!recovery) throw error
+        continue
+      }
+      candidates.push(candidate)
+      if (recovery) continue
       const identity = JSON.stringify([
         candidate.writerGeneration,
         candidate.deviceId,
@@ -180,8 +194,8 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
       if (earlier !== undefined && earlier !== identity)
         throw new DriveBackupError('head-conflict')
       operations.set(candidate.operationId, identity)
-      return candidate
-    })
+    }
+    return candidates
   }
 
   async function verify(
@@ -189,7 +203,19 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
     binding: Binding,
     item: Candidate,
   ) {
-    const blob = await client.downloadFile(item.file.id, item.size)
+    const blob = await client
+      .downloadFile(item.file.id, item.size)
+      .catch((error: unknown) => {
+        // A malformed media response is a corrupt entry. Keep provider status
+        // and transport failures distinct from an unusable readback.
+        if (
+          error instanceof DriveClientError &&
+          error.code === 'invalid-response' &&
+          error.status === null
+        )
+          throw new DriveBackupError('corrupt-backup')
+        throw error
+      })
     try {
       return await verifyDriveBackupEnvelope(blob, item.file, binding.folderId)
     } catch {
@@ -317,13 +343,17 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
       state.nextAttemptAt = null
       return
     }
-    if (state.retryCount > 0 || (state.nextAttemptAt !== null && !changed))
-      return
     const time = now()
+    if (
+      state.retryCount > 0 ||
+      (state.nextAttemptAt !== null &&
+        (!changed || state.nextAttemptAt <= time))
+    )
+      return
     state.pendingSince ??= time
     state.nextAttemptAt = Math.min(
       time + quietPeriod,
-      Math.max(time, state.pendingSince + maxPendingAge),
+      state.pendingSince + maxPendingAge,
     )
   }
 
@@ -657,12 +687,24 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
         state,
         binding,
         undefined,
-        intent.writerGeneration,
+        intent.writerGeneration ?? 0,
       )
       let upload = await deps.store.readUpload()
-      if (upload && upload.descriptor.purpose !== 'takeover') {
+      const unassignedGeneration = intent.writerGeneration === null
+      if (intent.writerGeneration === null)
+        intent.writerGeneration = nextGeneration(
+          binding.writerGeneration,
+          remote.generation,
+        )
+      if (
+        upload &&
+        (unassignedGeneration || upload.descriptor.purpose !== 'takeover')
+      ) {
         await deps.store.clearUpload(upload.descriptor.operationId)
         upload = null
+      }
+      if (unassignedGeneration) {
+        await deps.store.writeState(state)
       }
       if (
         remote.generation > intent.writerGeneration ||
@@ -762,7 +804,7 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
     async listVersions() {
       const binding = requireBinding(await deps.store.readState())
       const { client } = await deps.authorize(binding.accountId)
-      const versions = await readCandidates(client, binding)
+      const versions = await readCandidates(client, binding, true)
       return versions
         .sort(
           (left, right) =>
@@ -807,15 +849,28 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
             throw new DriveBackupError('corrupt-backup')
           return finishRestore(state)
         }
+        const priorState = structuredClone(state)
         const binding = requireBinding(state)
         const { client } = await deps.authorize(binding.accountId)
-        const remote = await readRemote(
-          client,
-          state,
-          binding,
-          undefined,
-          Infinity,
-        )
+        let writerGeneration: number | null = null
+        try {
+          const remote = await readRemote(client, state, binding)
+          writerGeneration = nextGeneration(
+            binding.writerGeneration,
+            remote.generation,
+          )
+        } catch (error) {
+          // Local recovery can still use an independently verified selection.
+          // A failed or incomplete search cannot establish the bound folder.
+          if (
+            !(error instanceof DriveDataListingEntryError) &&
+            !(
+              error instanceof DriveBackupError &&
+              ['corrupt-backup', 'head-conflict'].includes(error.code)
+            )
+          )
+            throw error
+        }
         const { candidate, backup } = await selected(client, binding, fileId)
         const selectedSource = {
           ...binding,
@@ -829,7 +884,6 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
         )
         if (await deps.readRestoreDataset(commandId))
           return { state, localRestored: true }
-        const priorState = structuredClone(state)
         state.restoreIntent = {
           accountId: binding.accountId,
           folderId: binding.folderId,
@@ -837,10 +891,7 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
           commandId,
           sha256: candidate.outerSha256,
           expectedLocalRevision,
-          writerGeneration: nextGeneration(
-            binding.writerGeneration,
-            remote.generation,
-          ),
+          writerGeneration,
         }
         state.mode = 'paused'
         state.failure = null
@@ -864,7 +915,8 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
         const state = await deps.store.readState()
         try {
           if (state.restoreIntent) {
-            if (!takeover) return (await finishRestore(state)).state
+            if (!takeover || state.restoreIntent.writerGeneration === null)
+              return (await finishRestore(state)).state
             const dataset = await deps.readRestoreDataset(
               state.restoreIntent.commandId,
             )

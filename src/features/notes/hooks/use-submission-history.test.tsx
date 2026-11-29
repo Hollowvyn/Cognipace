@@ -14,8 +14,8 @@ vi.mock('../api/notes-api', async (importOriginal) => ({
 const problemSlug = 'two-sum'
 const scope = { datasetToken: 'dataset', problemToken: 'one' }
 type Metadata = NotesResult<'notes.listSubmissions'>['items'][number]
-const rows: Metadata[] = Array.from({ length: 125 }, (_, index) => ({
-  id: String(125 - index).padStart(3, '0'),
+const first: Metadata = {
+  id: 'first',
   problemSlug,
   externalSubmissionId: null,
   host: 'leetcode.com',
@@ -25,7 +25,14 @@ const rows: Metadata[] = Array.from({ length: 125 }, (_, index) => ({
   language: 'TypeScript',
   completeness: 'missing',
   omittedDiagnostics: [],
-}))
+}
+const second: Metadata = { ...first, id: 'second' }
+const cursor = {
+  problemSlug,
+  scope,
+  id: first.id,
+  submittedAt: first.submittedAt,
+}
 
 function setup() {
   const client = new QueryClient({
@@ -47,57 +54,36 @@ beforeEach(() => {
 })
 
 describe('submission history paging', () => {
-  it('uses exclusive 50-item cursors and retains all timestamp ties', async () => {
-    vi.mocked(listNotesSubmissionsViaRuntime).mockImplementation((request) => {
-      const offset = request.cursor
-        ? rows.findIndex((row) => row.id === request.cursor?.id) + 1
-        : 0
-      const items = rows.slice(offset, offset + 50)
-      const last = items.at(-1)!
-      return Promise.resolve({
-        items,
-        nextCursor:
-          offset + 50 < rows.length
-            ? { problemSlug, scope, id: last.id, submittedAt: last.submittedAt }
-            : null,
-      })
-    })
+  it('forwards the returned cursor and appends the next page within the same scope', async () => {
+    vi.mocked(listNotesSubmissionsViaRuntime)
+      .mockResolvedValueOnce({ items: [first], nextCursor: cursor })
+      .mockResolvedValueOnce({ items: [second], nextCursor: null })
     const view = setup()
-    await waitFor(() => expect(view.result.current.items).toHaveLength(50))
+    await waitFor(() => expect(view.result.current.items).toEqual([first]))
     await act(() => view.result.current.loadMore())
-    await waitFor(() => expect(view.result.current.items).toHaveLength(100))
-    await act(() => view.result.current.loadMore())
-    await waitFor(() => expect(view.result.current.items).toEqual(rows))
+    await waitFor(() =>
+      expect(view.result.current.items).toEqual([first, second]),
+    )
     expect(view.result.current.hasMore).toBe(false)
-    expect(
-      vi.mocked(listNotesSubmissionsViaRuntime).mock.calls.map(([request]) => ({
-        limit: request.limit,
-        cursor: request.cursor?.id ?? null,
-      })),
-    ).toEqual([
-      { limit: 50, cursor: null },
-      { limit: 50, cursor: '076' },
-      { limit: 50, cursor: '026' },
-    ])
-    expect(
-      new Set(view.result.current.items.map((item) => item.id)),
-    ).toHaveProperty('size', 125)
+    const request = {
+      surface: 'dashboard',
+      problemSlug,
+      limit: 50,
+      expectedScope: scope,
+    }
+    expect(listNotesSubmissionsViaRuntime).toHaveBeenNthCalledWith(1, request)
+    expect(listNotesSubmissionsViaRuntime).toHaveBeenNthCalledWith(2, {
+      ...request,
+      cursor,
+    })
   })
 
   it('drops previous pages and cursors when the problem scope changes', async () => {
     vi.mocked(listNotesSubmissionsViaRuntime)
-      .mockResolvedValueOnce({
-        items: rows.slice(0, 50),
-        nextCursor: {
-          problemSlug,
-          scope,
-          id: '076',
-          submittedAt: rows[0]!.submittedAt,
-        },
-      })
+      .mockResolvedValueOnce({ items: [first], nextCursor: cursor })
       .mockResolvedValueOnce({ items: [], nextCursor: null })
     const view = setup()
-    await waitFor(() => expect(view.result.current.items).toHaveLength(50))
+    await waitFor(() => expect(view.result.current.items).toEqual([first]))
     view.rerender({
       problemSlug,
       scope: { ...scope, problemToken: 'new' },

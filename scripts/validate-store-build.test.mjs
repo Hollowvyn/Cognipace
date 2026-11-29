@@ -99,15 +99,6 @@ describe('validateStoreBuild', () => {
     await validateStoreBuild({ rootDir, env: driveEnv })
   })
 
-  it('keeps an ordinary release without Drive variables valid', async () => {
-    const rootDir = await createFixture({
-      manifest: releaseManifest(),
-      files: Object.values(completeIcons),
-    })
-
-    await validateStoreBuild({ rootDir, env: {} })
-  })
-
   it('rejects a Drive release flag with no public client ID', async () => {
     const rootDir = await createFixture({
       manifest: releaseManifest(),

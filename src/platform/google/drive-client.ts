@@ -49,7 +49,7 @@ const minimalUploadReceiptSchema = z.strictObject({
   mimeType: z.literal(driveBackupMimeType).optional(),
 })
 const filePageSchema = z.object({
-  files: z.array(fileSchema).max(pageSize),
+  files: z.array(z.unknown()).max(pageSize),
   incompleteSearch: z.boolean().default(false),
   nextPageToken: z.string().min(1).max(4096).optional(),
 })
@@ -84,6 +84,13 @@ export class DriveClientError extends Error {
   ) {
     super(message)
     this.name = 'DriveClientError'
+  }
+}
+
+export class DriveDataListingEntryError extends DriveClientError {
+  constructor() {
+    super('invalid-response', 'Google Drive returned an unusable backup entry.')
+    this.name = 'DriveDataListingEntryError'
   }
 }
 
@@ -494,10 +501,13 @@ export function createDriveClient(
   async function listFiles(
     query: string,
     includes: (file: DriveFile) => boolean,
+    dataFileMode?: 'strict' | 'recovery',
   ) {
     const files: DriveFile[] = []
     const ids = new Set<string>()
     const pageTokens = new Set<string>()
+    const entryIdSchema = z.object({ id: fileIdSchema })
+    let unusable = false
     const parameters = {
       q: query,
       fields: `incompleteSearch,nextPageToken,files(${fileFields})`,
@@ -515,16 +525,27 @@ export function createDriveClient(
       if (page.incompleteSearch)
         throw invalidResponse('Google Drive returned an incomplete list.')
       for (const row of page.files) {
-        const file = normalizeFile(row)
-        if (!includes(file) || ids.has(file.id))
+        const parsed = fileSchema.safeParse(row)
+        const file = parsed.success ? normalizeFile(parsed.data) : null
+        const id = file?.id ?? entryIdSchema.safeParse(row).data?.id
+        if (id) {
+          if (ids.has(id))
+            throw invalidResponse('Google Drive returned a duplicate file.')
+          ids.add(id)
+        }
+        if (file && includes(file)) files.push(file)
+        else unusable = true
+      }
+      pageToken = page.nextPageToken
+      if (!pageToken) {
+        if (unusable && dataFileMode === 'strict')
+          throw new DriveDataListingEntryError()
+        if (unusable && dataFileMode !== 'recovery')
           throw invalidResponse(
             'Google Drive returned an unexpected file in the list.',
           )
-        files.push(file)
-        ids.add(file.id)
+        return files
       }
-      pageToken = page.nextPageToken
-      if (!pageToken) return files
       if (pageTokens.has(pageToken))
         throw invalidResponse('Google Drive returned an incomplete list.')
       pageTokens.add(pageToken)
@@ -788,10 +809,11 @@ export function createDriveClient(
         throw invalidResponse('Google Drive returned an invalid backup folder.')
       return file
     },
-    async listDataFiles(folderId: string) {
+    async listDataFiles(folderId: string, { recovery = false } = {}) {
       return listFiles(
         `${marked('data')} and mimeType = '${driveBackupMimeType}' and '${validatedFileId(folderId)}' in parents`,
         (file) => matchesDataFile(file, folderId),
+        recovery ? 'recovery' : 'strict',
       )
     },
     async allocateFileId() {

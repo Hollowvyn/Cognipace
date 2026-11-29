@@ -1,4 +1,5 @@
 export * from './api/notes-api'
+export { DashboardNotesDraftProvider } from './components/dashboard-notes-draft-provider'
 export { NoteEditor } from './components/note-editor'
 export {
   ProblemDetailsScreen,

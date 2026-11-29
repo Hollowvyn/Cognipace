@@ -266,8 +266,8 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
             editor: notesEditor,
             savedAi,
             capture: pageSync.submission.archive,
-            onRetryCapture: () => {
-              void pageSync.submission.retryArchive()
+            onRetryCapture: (attemptId) => {
+              void pageSync.submission.retryArchive(attemptId)
             },
             onOpenDetails: () => openProblemDetails('notes'),
             onOpenHistory: () => openProblemDetails('history'),

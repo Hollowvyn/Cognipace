@@ -64,6 +64,7 @@ function exactCode(
 
 function mapLeaseFailure(error: unknown): ArchiveCaptureResult {
   if (error instanceof SubmissionCaptureLeaseError) {
+    if (error.reason === 'expired') return { status: 'expired' }
     if (error.reason === 'stale-scope') return { status: 'stale-scope' }
     if (error.reason === 'identity-conflict')
       return { status: 'identity-conflict' }

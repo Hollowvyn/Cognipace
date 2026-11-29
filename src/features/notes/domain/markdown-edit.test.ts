@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { editMarkdownSelection, wrapMarkdownSelection } from './markdown-edit'
+import { editMarkdownSelection } from './markdown-edit'
 
 describe('Markdown selection edits', () => {
-  it('wraps a selection without changing the surrounding text', () => {
-    expect(wrapMarkdownSelection('Before code after', 7, 11, '`', '`')).toEqual(
-      {
-        value: 'Before `code` after',
-        selectionStart: 8,
-        selectionEnd: 12,
-      },
-    )
-  })
-
   it('formats the current line and keeps the caret next to the written text', () => {
     const formatted = editMarkdownSelection(
       'Paragraph\nIdea continues',

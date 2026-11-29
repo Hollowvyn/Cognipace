@@ -8,7 +8,7 @@ import {
   type NotesRequest,
   type NotesResult,
 } from '../api/notes-contracts'
-import { makeNotesArchive } from '../testing/notes-fixtures'
+import { makeNotesArchive, makeNotesFeedback } from '../testing/notes-fixtures'
 import {
   ProblemDetailsScreen,
   type ProblemDetailsSelection,
@@ -214,5 +214,99 @@ describe('problem details Notes and History views', () => {
     expect(
       screen.queryByText('An unfinished old reflection.'),
     ).not.toBeInTheDocument()
+  })
+
+  it('reads saved Notes and history when storage quota prevents creating an edit lease', async () => {
+    const archive = await makeNotesArchive()
+    const submission = archive.submissions[0]!
+    const assessment = archive.assessments[0]!
+    let rejectLease!: (error: DOMException) => void
+    const lease = new Promise<never>((_, reject) => {
+      rejectLease = reject
+    })
+    const source = {
+      submissionId: submission.id,
+      submittedAt: submission.submittedAt,
+      status: submission.status,
+      language: submission.language,
+    }
+    const bridge = vi.mocked(sendMessage).mockReset()
+    bridge.mockImplementation((method, request) => {
+      if (method === 'notes.openEditor') return lease
+      if (method === 'notes.readEditor')
+        return Promise.resolve({
+          scope,
+          document: {
+            ...empty,
+            markdown:
+              request &&
+              'target' in request &&
+              request.target.kind === 'reflection'
+                ? 'Saved reflection'
+                : 'Saved problem notes',
+          },
+        })
+      if (request && 'expectedScope' in request)
+        expect(request.expectedScope).toEqual(scope)
+      if (method === 'notes.listSubmissions')
+        return Promise.resolve({ items: [], nextCursor: null })
+      if (method === 'notes.listSubmissionIdentityConflicts')
+        return Promise.resolve({ scope, conflicts: [] })
+      if (method === 'notes.getSubmission')
+        return Promise.resolve({ submission, code: 'const savedCode = true' })
+      if (method === 'notes.listSubmissionAssessments')
+        return Promise.resolve({ items: [] })
+      if (method === 'notes.listSavedAiNoteSummaries')
+        return Promise.resolve({
+          collectionRevision: 1,
+          items: [
+            {
+              problemSlug: submission.problemSlug,
+              assessmentId: assessment.id,
+              savedAt: submission.submittedAt,
+              source,
+            },
+          ],
+        })
+      if (method === 'notes.getAssessment')
+        return Promise.resolve({
+          assessment,
+          feedback: makeNotesFeedback(),
+          implementation: null,
+        })
+      return Promise.reject(new Error(`Unexpected runtime request ${method}`))
+    })
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    render(
+      <QueryClientProvider client={client}>
+        <ScreenHarness
+          initial={{ view: 'history', submissionId: submission.id }}
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByText('const savedCode = true')).toBeVisible()
+    await act(async () => {
+      rejectLease(new DOMException('Storage is full', 'QuotaExceededError'))
+      await lease.catch(() => {})
+    })
+    expect(await screen.findByText('Saved reflection')).toBeVisible()
+    expect(
+      screen.queryByRole('textbox', { name: 'Submission reflection' }),
+    ).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Notes' }))
+    expect(await screen.findByText('Saved problem notes')).toBeVisible()
+    expect(screen.queryByRole('textbox', { name: 'Problem notes' })).toBeNull()
+    fireEvent.click(await screen.findByText('AI notes · Saved'))
+    expect(await screen.findByText(makeNotesFeedback().summary)).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Remove from notes' }),
+    ).toBeDisabled()
+    expect(bridge).not.toHaveBeenCalledWith(
+      'notes.saveDocument',
+      expect.anything(),
+    )
   })
 })

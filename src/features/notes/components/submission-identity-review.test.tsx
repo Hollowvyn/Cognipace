@@ -163,4 +163,27 @@ describe('submission identity review', () => {
     expect(reviewed).not.toBeChecked()
     expect(merge).toBeDisabled()
   })
+
+  it('clears confirmation when the user chooses another source or edits the final text', async () => {
+    setup()
+    const { draft, reviewed, merge } = await openReview()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Use first capture reflection' }),
+    )
+    fireEvent.click(reviewed)
+    expect(merge).toBeEnabled()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Use verified capture reflection' }),
+    )
+    expect(draft).toHaveValue('# Second reflection')
+    expect(reviewed).not.toBeChecked()
+    expect(merge).toBeDisabled()
+
+    fireEvent.click(reviewed)
+    fireEvent.change(draft, { target: { value: '' } })
+    expect(reviewed).not.toBeChecked()
+    expect(merge).toBeDisabled()
+    expect(resolveSubmissionIdentityViaRuntime).not.toHaveBeenCalled()
+  })
 })

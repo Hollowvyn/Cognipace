@@ -20,8 +20,7 @@ vi.mock('../api/notes-api', async (importOriginal) => ({
   listSubmissionIdentityConflictsViaRuntime: vi.fn(),
 }))
 vi.mock('./submission-detail', () => ({
-  SubmissionDetail: ({ submissionId }: { submissionId: string | null }) =>
-    submissionId ? <p>Selected archive ID {submissionId}</p> : null,
+  SubmissionDetail: () => null,
 }))
 
 const scope = { datasetToken: 'dataset', problemToken: 'current' }
@@ -109,7 +108,6 @@ describe('submission history timeline', () => {
     )
     expect(selected).toHaveBeenCalledWith('second')
     expect(chosen).toHaveAttribute('aria-current', 'true')
-    expect(screen.getByText('Selected archive ID first')).toBeInTheDocument()
   })
 
   it('waits for the history view and shows the empty state without an external history read', async () => {

@@ -65,7 +65,7 @@ export const driveBackupStateSchema = z.strictObject({
       fileId: id,
       sha256,
       expectedLocalRevision: revision,
-      writerGeneration: revision,
+      writerGeneration: revision.nullable(),
     })
     .nullable()
     .optional(),

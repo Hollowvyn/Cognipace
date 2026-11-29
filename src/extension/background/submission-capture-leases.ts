@@ -370,7 +370,7 @@ export function createSubmissionCaptureLeases(
         observationDigest: await observationDigest(attempt),
         verifiedExternalSubmissionId: null,
       })
-      assertLive(lease)
+      if (lease.expiresAt <= now()) return { status: 'expired' }
       if (!sameScope(await readScope(slug), expectedScope))
         return { status: 'stale-scope' }
       await collectExpired().catch(() => {})
@@ -382,6 +382,10 @@ export function createSubmissionCaptureLeases(
             records.get(attemptKey(lease.attemptId)),
             fail,
             (existingId) => {
+              if (lease.expiresAt <= now()) {
+                done({ status: 'expired' })
+                return
+              }
               if (existingId === undefined) {
                 records.add(lease, leaseKey(lease.captureLeaseId))
                 records.add(lease.captureLeaseId, attemptKey(lease.attemptId))
@@ -396,7 +400,10 @@ export function createSubmissionCaptureLeases(
                 (value) => {
                   const existing = leaseSchema.parse(value)
                   assertNotesEditOwner(existing.owner, owner)
-                  assertLive(existing)
+                  if (existing.expiresAt <= now()) {
+                    done({ status: 'expired' })
+                    return
+                  }
                   if (!sameScope(existing.scope, expectedScope)) {
                     done({ status: 'stale-scope' })
                     return
