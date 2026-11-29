@@ -178,6 +178,12 @@ describe('PopupShell', () => {
     const action = screen.getByRole('button', { name: 'Start freestyle mode' })
     await userEvent.setup().click(action)
     rerender(
+      <PopupShell controller={createController({ isUpdatingStudyMode: true })} />,
+    )
+    expect(action).toBeEnabled()
+    expect(action).toHaveAttribute('aria-disabled', 'true')
+    expect(action).toHaveFocus()
+    rerender(
       <PopupShell
         controller={createController({
           view: {
@@ -544,16 +550,18 @@ describe('PopupShell', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('disables the mode action while study mode is saving', () => {
+  it('guards the mode action while saving and keeps it keyboard focusable', async () => {
+    const controller = createController({ isUpdatingStudyMode: true })
     render(
-      <PopupShell
-        controller={createController({ isUpdatingStudyMode: true })}
-      />,
+      <PopupShell controller={controller} />,
     )
-
-    expect(
-      screen.getByRole('button', { name: 'Start freestyle mode' }),
-    ).toBeDisabled()
+    const action = screen.getByRole('button', { name: 'Start freestyle mode' })
+    expect(action).toBeEnabled()
+    expect(action).toHaveAttribute('aria-disabled', 'true')
+    const user = userEvent.setup()
+    await user.click(action)
+    await user.keyboard('{Enter} ')
+    expect(controller.actions.toggleStudyMode).not.toHaveBeenCalled()
   })
 
   it('renders compact empty and no-active-track states', () => {
@@ -626,7 +634,7 @@ describe('PopupShell', () => {
     )
     expect(
       screen.getByRole('button', { name: 'Start freestyle mode' }),
-    ).toBeDisabled()
+    ).toHaveAttribute('aria-disabled', 'true')
   })
 })
 

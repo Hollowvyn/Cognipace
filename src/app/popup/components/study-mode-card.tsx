@@ -245,9 +245,11 @@ function StudyModeFooter({
       <ScopedStatus status={status} />
       <div className="mt-3 flex items-center gap-2">
         <Button
-          className="flex-1"
-          disabled={isModeActionDisabled}
-          onClick={onToggleStudyMode}
+          className="flex-1 aria-disabled:cursor-wait aria-disabled:opacity-50"
+          aria-disabled={isModeActionDisabled || undefined}
+          onClick={() => {
+            if (!isModeActionDisabled) onToggleStudyMode()
+          }}
           variant="outline"
         >
           {label}
