@@ -175,3 +175,13 @@ html[data-cp-surface='popup'] body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+[data-cp-surface='dashboard']
+  :is(input, textarea, select):not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [aria-invalid='true']
+  ) {
+  border-color: var(--cp-color-input-border);
+}

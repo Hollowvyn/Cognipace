@@ -10,6 +10,7 @@
   --color-muted: var(--cp-color-muted);
   --color-muted-foreground: var(--cp-color-muted-foreground);
   --color-border: var(--cp-color-border);
+  --color-input: var(--cp-color-input-border);
   --color-primary: var(--cp-color-primary);
   --color-primary-foreground: var(--cp-color-primary-foreground);
   --color-secondary: var(--cp-color-secondary);
@@ -49,6 +50,7 @@
     --cp-color-popover-foreground: #16181f;
     --cp-color-muted: #eef1f5;
     --cp-color-muted-foreground: #616977;
+    --cp-color-input-border: var(--cp-color-muted-foreground);
     --cp-color-border: #d9dee7;
     --cp-color-primary: #2347a8;
     --cp-color-primary-foreground: #ffffff;
@@ -177,6 +179,7 @@
     --cp-color-popover-foreground: #eef2f1;
     --cp-color-muted: #262b2b;
     --cp-color-muted-foreground: #b6c0ba;
+    --cp-color-input-border: var(--cp-color-muted-foreground);
     --cp-color-border: #414943;
     --cp-color-primary: #a1d1b4;
     --cp-color-primary-foreground: #063824;
@@ -284,6 +287,7 @@
       --cp-color-popover-foreground: #eef2f1;
       --cp-color-muted: #262b2b;
       --cp-color-muted-foreground: #b6c0ba;
+      --cp-color-input-border: var(--cp-color-muted-foreground);
       --cp-color-border: #414943;
       --cp-color-primary: #a1d1b4;
       --cp-color-primary-foreground: #063824;
