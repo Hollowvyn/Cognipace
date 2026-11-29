@@ -1,15 +1,10 @@
 import { Check, Download, Loader2, Upload } from 'lucide-react'
-import {
-  useEffect,
-  useRef,
-  type ChangeEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { useRef, type ChangeEvent, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
+import { useModalFocus } from '@/components/ui/use-modal-focus'
 import type { Tone } from '@/components/ui/types'
 import { formatDateTime } from '@/utils/date-format'
 
@@ -279,67 +274,12 @@ export function BackupConfirmationDialog({
     .filter(Boolean)
     .join(' ')
 
-  useEffect(() => {
-    const previouslyFocused =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null
-    const dialog = dialogRef.current
-    const initialFocusTarget =
-      cancelButtonRef.current ??
-      (dialog ? getFocusableElements(dialog)[0] : null)
-
-    initialFocusTarget?.focus()
-
-    return () => {
-      previouslyFocused?.focus()
-    }
-  }, [])
-
-  useEffect(() => {
-    if (isDialogPending) {
-      dialogRef.current?.focus()
-    }
-  }, [isDialogPending])
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape' && !isDialogPending && !savingPending) {
-      event.preventDefault()
-      onCancel()
-      return
-    }
-
-    if (event.key !== 'Tab') {
-      return
-    }
-
-    const dialog = dialogRef.current
-    const focusableElements = dialog ? getFocusableElements(dialog) : []
-
-    if (focusableElements.length === 0) {
-      event.preventDefault()
-      dialog?.focus()
-      return
-    }
-
-    const firstElement = focusableElements[0]
-    const lastElement = focusableElements[focusableElements.length - 1]
-
-    if (!firstElement || !lastElement) {
-      return
-    }
-
-    if (event.shiftKey && document.activeElement === firstElement) {
-      event.preventDefault()
-      lastElement.focus()
-      return
-    }
-
-    if (!event.shiftKey && document.activeElement === lastElement) {
-      event.preventDefault()
-      firstElement.focus()
-    }
-  }
+  const handleKeyDown = useModalFocus({
+    dialogRef,
+    initialFocusRef: cancelButtonRef,
+    onDismiss: onCancel,
+    dismissDisabled: isDialogPending || savingPending,
+  })
 
   return (
     <div
@@ -359,7 +299,7 @@ export function BackupConfirmationDialog({
         aria-describedby={describedBy}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="grid w-full max-w-md gap-4 rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="grid max-h-[calc(100dvh-2rem)] w-full max-w-md gap-4 overflow-y-auto overscroll-contain rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}
@@ -438,20 +378,4 @@ export function BackupConfirmationDialog({
       </section>
     </div>
   )
-}
-
-const focusableSelector = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',')
-
-function getFocusableElements(element: HTMLElement) {
-  return Array.from(element.querySelectorAll<HTMLElement>(focusableSelector))
-    .filter((candidate) => !candidate.hasAttribute('disabled'))
-    .filter((candidate) => candidate.getAttribute('aria-hidden') !== 'true')
-    .filter((candidate) => candidate.tabIndex >= 0)
 }

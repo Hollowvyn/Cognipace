@@ -86,10 +86,12 @@ export function TrackForm(props: TrackFormProps) {
 
   if (editQuery.isPending) {
     return (
-      <InlineStatus>
-        <Loader2 aria-hidden="true" className="animate-spin" />
-        Loading track form…
-      </InlineStatus>
+      <div aria-busy="true" className="min-h-[max(0px,calc(100dvh-10rem))]">
+        <InlineStatus>
+          <Loader2 aria-hidden="true" className="animate-spin" />
+          Loading track form…
+        </InlineStatus>
+      </div>
     )
   }
 
@@ -406,7 +408,7 @@ function TrackFormFields({
 
       <div
         aria-label="Track form actions"
-        className="-mx-[var(--cp-panel-padding)] sticky bottom-0 z-10 mt-1 flex justify-end gap-3 border-t border-border bg-card px-[var(--cp-panel-padding)] py-4"
+        className="-mx-[var(--cp-panel-padding)] mt-1 flex flex-wrap justify-end gap-3 border-t border-border bg-card px-[var(--cp-panel-padding)] py-4"
         role="group"
       >
         <Button onClick={onCancel} type="button" variant="ghost">
