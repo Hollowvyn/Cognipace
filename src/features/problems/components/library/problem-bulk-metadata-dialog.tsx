@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useModalFocus } from '@/components/ui/use-modal-focus'
 import {
   problemDifficulties,
   type ProblemDifficulty,
@@ -44,6 +45,7 @@ export function ProblemBulkMetadataDialog({
   selectedCount: number
 }) {
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const [enabledFields, setEnabledFields] =
     useState<EnabledFields>(defaultEnabledFields)
   const [companyLabels, setCompanyLabels] = useState<string[]>([])
@@ -52,9 +54,12 @@ export function ProblemBulkMetadataDialog({
   const [topicLabels, setTopicLabels] = useState<string[]>([])
   const canSubmit = Object.values(enabledFields).some(Boolean)
 
-  useEffect(() => {
-    cancelButtonRef.current?.focus()
-  }, [])
+  const handleKeyDown = useModalFocus({
+    dialogRef,
+    initialFocusRef: cancelButtonRef,
+    onDismiss: onCancel,
+    dismissDisabled: pending,
+  })
 
   function setEnabled(field: keyof EnabledFields, enabled: boolean) {
     setEnabledFields((current) => ({ ...current, [field]: enabled }))
@@ -85,11 +90,7 @@ export function ProblemBulkMetadataDialog({
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-background/75 p-4"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !pending) {
-          onCancel()
-        }
-      }}
+      onKeyDown={handleKeyDown}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) {
           event.preventDefault()
@@ -105,6 +106,8 @@ export function ProblemBulkMetadataDialog({
         aria-modal="true"
         className="grid max-h-[min(42rem,calc(100vh-2rem))] w-full max-w-2xl gap-4 overflow-y-auto rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="grid gap-2">
           <h2

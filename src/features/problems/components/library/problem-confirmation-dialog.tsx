@@ -1,7 +1,8 @@
 import { Loader2 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useModalFocus } from '@/components/ui/use-modal-focus'
 
 export function ProblemConfirmationDialog({
   confirmLabel,
@@ -23,21 +24,28 @@ export function ProblemConfirmationDialog({
   title: string
 }) {
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const titleId = `problem-confirmation-${title.toLowerCase().replace(/\W+/g, '-')}`
   const descriptionId = `${titleId}-description`
 
-  useEffect(() => {
-    cancelButtonRef.current?.focus()
-  }, [])
+  const handleKeyDown = useModalFocus({
+    dialogRef,
+    initialFocusRef: cancelButtonRef,
+    onDismiss: onCancel,
+    dismissDisabled: pending || savingPending,
+    fallbackFocus: () => {
+      const heading = document.querySelector<HTMLElement>(
+        'main h1, main h2, main h3',
+      )
+      if (heading) heading.tabIndex = -1
+      return heading
+    },
+  })
 
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-background/75 p-4"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !pending && !savingPending) {
-          onCancel()
-        }
-      }}
+      onKeyDown={handleKeyDown}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) {
           event.preventDefault()
@@ -52,8 +60,10 @@ export function ProblemConfirmationDialog({
         aria-describedby={descriptionId}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="grid w-full max-w-md gap-4 rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface"
+        className="grid max-h-[calc(100dvh-2rem)] w-full max-w-md gap-4 overflow-y-auto rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="grid gap-2">
           <h2
