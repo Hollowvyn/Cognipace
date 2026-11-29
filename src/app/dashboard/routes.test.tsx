@@ -103,6 +103,16 @@ describe('dashboard routes', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toEqual([heading])
   })
 
+  it('retains one Settings H1 after data-management sections finish loading', async () => {
+    renderDashboard('/settings')
+    await screen.findByRole('region', { name: 'Data Management' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toEqual([
+      screen.getByRole('heading', { name: 'Settings', level: 1 }),
+    ])
+    expect(screen.getByRole('heading', { name: 'Data Management', level: 2 })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Erase installation data', level: 3 })).toBeVisible()
+  })
+
   it('moves navigation focus to the destination heading and updates the document title', async () => {
     const { user } = renderDashboard('/')
     await screen.findByRole('heading', { name: 'Overview' })

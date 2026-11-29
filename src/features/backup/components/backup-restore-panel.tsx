@@ -44,12 +44,12 @@ export function BackupRestorePanel({
   return (
     <Surface aria-labelledby="backup-restore-title" className="grid gap-4">
       <header className="grid gap-1">
-        <h2
+        <h3
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="backup-restore-title"
         >
           Export backup
-        </h2>
+        </h3>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
           Save or restore a complete local CogniPace backup.
         </p>
@@ -74,9 +74,9 @@ export function BackupRestorePanel({
       </div>
 
       <div className="grid gap-2">
-        <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
+        <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
           Import full backup
-        </h3>
+        </h4>
         <div className="flex min-w-0 flex-wrap items-center gap-3 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2">
           <input
             accept="application/json,.json"

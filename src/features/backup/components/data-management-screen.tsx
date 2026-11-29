@@ -244,12 +244,12 @@ export function DataManagementScreen({
       className="grid min-w-0 w-full max-w-[64rem] gap-[var(--cp-surface-gap)]"
     >
       <header className="grid gap-1">
-        <h1
+        <h2
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="data-management-title"
         >
           Data Management
-        </h1>
+        </h2>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
           Back up, restore, import, or clear local study data.
         </p>

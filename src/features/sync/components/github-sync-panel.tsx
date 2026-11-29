@@ -153,12 +153,12 @@ export function GitHubSyncPanel({
     <Surface aria-labelledby="github-sync-title" className="grid gap-4">
       <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <h2
+          <h3
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id="github-sync-title"
           >
             GitHub Sync
-          </h2>
+          </h3>
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
             Sync local CogniPace data through a private GitHub Gist.
           </p>
@@ -192,9 +192,9 @@ export function GitHubSyncPanel({
         <div className="grid gap-3 rounded-[var(--cp-radius-md)] border border-border bg-background/60 p-3">
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1">
-              <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
+              <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
                 Connected Gist
-              </h3>
+              </h4>
               <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
                 Token saved and verified in trusted extension storage. Gist{' '}
                 <span className="font-mono text-foreground">
@@ -271,9 +271,9 @@ export function GitHubSyncPanel({
       ) : (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[var(--cp-radius-md)] border border-border bg-background/60 p-3">
           <div className="grid gap-1">
-            <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
+            <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
               No GitHub connection
-            </h3>
+            </h4>
             <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
               Add a token and connect a private Gist to start syncing.
             </p>

@@ -55,12 +55,12 @@ export function InstallationErasurePanel({
       aria-labelledby="installation-erasure-title"
       className="grid gap-3"
     >
-      <h2
+      <h3
         className="m-0 text-[length:var(--cp-title-font-size)] font-bold"
         id="installation-erasure-title"
       >
         Erase installation data
-      </h2>
+      </h3>
       <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
         Permanently remove this installation's study data, recovery copies,
         saved credentials and connection metadata. Remote copies and downloaded

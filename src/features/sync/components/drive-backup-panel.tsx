@@ -197,9 +197,9 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
 
   return (
     <Surface aria-labelledby={titleId} className="grid gap-3">
-      <h2 id={titleId} className="text-base font-semibold">
+      <h3 id={titleId} className="text-base font-semibold">
         Google Drive backup
-      </h2>
+      </h3>
       <a
         className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
         href={privacyPolicyUrl}

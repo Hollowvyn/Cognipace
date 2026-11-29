@@ -22,12 +22,12 @@ export function ResetLocalDataPanel({
   return (
     <Surface aria-labelledby="reset-local-data-title" className="grid gap-4">
       <header className="grid gap-1">
-        <h2
+        <h3
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="reset-local-data-title"
         >
           Clear local data
-        </h2>
+        </h3>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
           Reset active study data to defaults. This recoverable reset retains a
           prior local copy and saved connection credentials. Use Erase
