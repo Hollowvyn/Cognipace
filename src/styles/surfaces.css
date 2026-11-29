@@ -71,7 +71,7 @@
     height: clamp(560px, 75vh, calc(100vh - 32px));
     max-height: calc(100vh - 32px);
     flex-direction: column;
-    overflow: visible;
+    overflow: hidden;
   }
 
   [data-cp-surface='overlay'][data-cp-overlay-mode='docked'] {
@@ -93,5 +93,20 @@
     --cp-icon-button-size: 2.5rem;
     --cp-title-font-size: 1.25rem;
     --cp-copy-font-size: 0.875rem;
+  }
+}
+
+/* At high zoom the header and Solve actions belong to one reachable scroller. */
+@media (max-height: 36rem) {
+  [data-cp-surface='overlay'][data-cp-overlay-mode='expanded'] {
+    display: block;
+    height: auto;
+    overflow-y: auto;
+  }
+
+  [data-cp-overlay-mode='expanded'] > [role='tabpanel'],
+  [data-cp-overlay-mode='expanded'] > [role='tabpanel'] > div {
+    flex: none;
+    overflow: visible;
   }
 }
