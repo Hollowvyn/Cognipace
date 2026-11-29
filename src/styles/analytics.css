@@ -74,17 +74,35 @@
   .cp-analytics-summary-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: var(--cp-space-4);
     min-width: 0;
   }
 
   .cp-analytics-summary-card {
-    height: 148px;
+    min-height: 9.25rem;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 16px;
+    grid-template-rows: auto auto auto;
+    align-content: space-between;
+    gap: var(--cp-space-2);
+    padding: var(--cp-space-4);
     min-width: 0;
+  }
+
+  @supports (grid-template-rows: subgrid) {
+    .cp-analytics-summary-card {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  .cp-analytics-unavailable-ratings-key {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--cp-analytics-empty),
+      var(--cp-analytics-empty) 4px,
+      var(--cp-analytics-hatch) 4px,
+      var(--cp-analytics-hatch) 5px
+    );
   }
 
   .cp-analytics-summary-card h2 {

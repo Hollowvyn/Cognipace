@@ -631,11 +631,7 @@ export function PracticeRatingsLegend({
       <li className="inline-flex items-center gap-1.5">
         <span
           aria-hidden="true"
-          className="h-3 w-3"
-          style={{
-            background:
-              'repeating-linear-gradient(135deg, var(--cp-analytics-empty), var(--cp-analytics-empty) 4px, var(--cp-analytics-hatch) 4px, var(--cp-analytics-hatch) 5px)',
-          }}
+          className="cp-analytics-unavailable-ratings-key h-3 w-3"
         />
         Unavailable ratings
       </li>
