@@ -30,6 +30,12 @@ export function DashboardRouteEffects() {
       previous.current.path !== route.location.pathname &&
       !returningFromModal
     previous.current = { path: route.location.pathname, presentation, section }
+    let focusedHeading: HTMLElement | null = null
+    let ownsHeadingFocus = false
+    function observeFocus(event: FocusEvent) {
+      if (event.target !== focusedHeading) ownsHeadingFocus = false
+    }
+    document.addEventListener('focusin', observeFocus)
 
     function updateContext() {
       const heading = main!.querySelector<HTMLElement>('h1')
@@ -47,9 +53,16 @@ export function DashboardRouteEffects() {
       document.title = [title || 'Overview', detail, 'CogniPace']
         .filter(Boolean)
         .join(' · ')
-      if (focusPending && heading) {
+      const replacedOwnedHeading =
+        ownsHeadingFocus &&
+        focusedHeading &&
+        !focusedHeading.isConnected &&
+        document.activeElement === document.body
+      if ((focusPending || replacedOwnedHeading) && heading) {
         heading.tabIndex = -1
+        focusedHeading = heading
         heading.focus({ preventScroll: true })
+        ownsHeadingFocus = true
         focusPending = false
       }
     }
@@ -61,7 +74,10 @@ export function DashboardRouteEffects() {
       subtree: true,
       characterData: true,
     })
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('focusin', observeFocus)
+    }
   }, [
     route.status,
     route.location.href,

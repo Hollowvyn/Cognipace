@@ -130,6 +130,47 @@ describe('dashboard routes', () => {
     )
   })
 
+  it.each([false, true])(
+    'hands off a replaced pending heading without taking focus back from the user: %s',
+    async (moveFocus) => {
+      const bridge = vi.mocked(sendMessage)
+      const defaultResponse = bridge.getMockImplementation()!
+      let finish!: () => void
+      const delayed = new Promise<void>((resolve) => {
+        finish = resolve
+      })
+      bridge.mockImplementation((method, request) => {
+        if (method === 'problems.getProblemForEdit')
+          return delayed.then(() => defaultResponse(method, request))
+        return defaultResponse(method, request)
+      })
+      const { router } = renderDashboard('/library')
+      await screen.findByRole('heading', { name: 'Library', level: 1 })
+      await act(async () => {
+        await router.navigate({
+          to: '/library/problems/$problemSlug',
+          params: { problemSlug: 'two-sum' },
+        })
+      })
+      const pending = await screen.findByRole('heading', {
+        name: 'Problem details',
+        level: 1,
+      })
+      await waitFor(() => expect(pending).toHaveFocus())
+      const other = screen.getByRole('link', { name: 'Tracks' })
+      if (moveFocus) act(() => other.focus())
+      await act(async () => {
+        finish()
+        await delayed
+      })
+      const final = await screen.findByRole('heading', {
+        name: 'Two Sum',
+        level: 1,
+      })
+      await waitFor(() => expect(moveFocus ? other : final).toHaveFocus())
+    },
+  )
+
   it('enables route transitions only with browser support and the current motion preference', async () => {
     let preferenceChanged = () => {}
     const preference = {
