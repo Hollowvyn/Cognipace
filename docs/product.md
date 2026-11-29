@@ -185,11 +185,15 @@ The overlay distinguishes idle, capture preparation, generation, ready,
 unavailable, and controlled-error states, with Settings and Retry where useful.
 Capture preparation has a 15-second deadline, background analysis a 60-second
 deadline including configuration loading, and the whole client operation a
-80-second deadline. Assessments using any supported provider/model may recover once from a temporary
-provider failure within that same deadline. Quota, authentication and invalid
-reports require an explicit recovery action. Assessment guidance stays concise
-while retaining all scored sections. Full suggested code is generated only on
-explicit request and has the same bounded recovery/deadline policy.
+80-second deadline. Assessments using any supported provider/model get at most
+one recovery request within that deadline. A temporary outage retries the
+original request. A truncated or invalid assessment gets a concise correction
+request to the saved provider and model. A single Markdown JSON fence or a
+missing optional Consider note can be resolved locally. All scores and
+consistency checks still apply. The AI tab offers Retry and Settings after
+unusable assessment output. Quota, authentication, billing and refusal
+require an explicit action. Full suggested code is generated only on explicit
+request and keeps its existing temporary-outage recovery and deadlines.
 Explicit Retry
 uses a new request identity for the retained submission. New attempts,
 configuration/key/model changes, navigation, restart, disable, and clear/reset

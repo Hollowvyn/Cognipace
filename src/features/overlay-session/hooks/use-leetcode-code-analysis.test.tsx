@@ -656,6 +656,8 @@ describe('useLeetCodeCodeAnalysis', () => {
     'billing',
     'not-configured',
     'stale-configuration',
+    'invalid-output',
+    'refused',
   ] as const)('offers Settings for %s', async (code) => {
     analyze.mockImplementation((request) =>
       Promise.resolve({

@@ -65,10 +65,42 @@ const messages: Record<AiErrorCode, string> = {
 const openRouterModelUnavailableMessage =
   'The selected OpenRouter model may be unavailable or excluded by required capabilities or account privacy/routing settings. Check the model and your OpenRouter settings.'
 
+const outputIssueMessages = {
+  truncated:
+    'The model ended before finishing the assessment. Retry or choose another model in Settings.',
+  unreadable:
+    'The model returned an unreadable assessment. Retry or choose another model in Settings.',
+  'invalid-report':
+    'The model returned an assessment that failed validation checks. Retry or choose another model in Settings.',
+} as const
+
+type StructuredOutputIssue = keyof typeof outputIssueMessages
+
 class ControlledAiError extends Error {
-  constructor(readonly code: AiErrorCode) {
+  constructor(
+    readonly code: AiErrorCode,
+    readonly outputIssue?: StructuredOutputIssue,
+  ) {
     super(messages[code])
   }
+}
+
+function structuredOutputIssue(
+  error: unknown,
+): StructuredOutputIssue | undefined {
+  if (error instanceof ControlledAiError) return error.outputIssue
+  if (!NoObjectGeneratedError.isInstance(error)) return undefined
+  if (error.finishReason === 'length') return 'truncated'
+  if (error.finishReason !== 'stop') return undefined
+  if (JSONParseError.isInstance(error.cause)) return 'unreadable'
+  if (TypeValidationError.isInstance(error.cause)) return 'invalid-report'
+}
+
+function unwrapJsonFence(text: string): string {
+  const fenced = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i.exec(
+    text.trim(),
+  )
+  return fenced?.[1] ?? text
 }
 
 export async function generateJson<T>(
@@ -120,10 +152,13 @@ export async function generateJson<T>(
   let preparingSchema = false
   let transportStatus: number | undefined
   let retryAfter: string | null = null
+  const deadlineMs = request.timeoutMs ?? 30_000
+  const recovery = request.structuredOutputRecovery
+  const collectMetrics = request.collectMetrics === true
   try {
     return await withAiDeadline(
       {
-        timeoutMs: request.timeoutMs ?? 30_000,
+        timeoutMs: deadlineMs,
         ...(request.signal ? { signal: request.signal } : {}),
       },
       async (signal) => {
@@ -145,22 +180,25 @@ export async function generateJson<T>(
         }
         preparingSchema = true
         const originalOutput = Output.object({ schema: request.schema })
-        const output =
-          request.collectMetrics === true
+        const output: typeof originalOutput =
+          collectMetrics || recovery
             ? {
                 ...originalOutput,
-                parseCompleteOutput: async (
-                  ...args: Parameters<typeof originalOutput.parseCompleteOutput>
-                ) => {
-                  validationStartedAt = Date.now()
+                parseCompleteOutput: async (value, context) => {
+                  if (collectMetrics) validationStartedAt = Date.now()
                   try {
-                    return await originalOutput.parseCompleteOutput(...args)
-                  } finally {
-                    validationMs += Math.max(
-                      0,
-                      Date.now() - validationStartedAt,
+                    return await originalOutput.parseCompleteOutput(
+                      recovery ? { text: unwrapJsonFence(value.text) } : value,
+                      context,
                     )
-                    validationStartedAt = undefined
+                  } finally {
+                    if (validationStartedAt !== undefined) {
+                      validationMs += Math.max(
+                        0,
+                        Date.now() - validationStartedAt,
+                      )
+                      validationStartedAt = undefined
+                    }
                   }
                 },
               }
@@ -171,7 +209,7 @@ export async function generateJson<T>(
         signal.throwIfAborted()
         const providerFetch: typeof fetch = async (input, init) => {
           signal.throwIfAborted()
-          if (request.collectMetrics === true && typeof init?.body === 'string')
+          if (collectMetrics && typeof init?.body === 'string')
             metrics.requestBodyBytes =
               (metrics.requestBodyBytes ?? 0) +
               new TextEncoder().encode(init.body).length
@@ -187,17 +225,18 @@ export async function generateJson<T>(
           }
         }
         const model = createModel(request, providerFetch)
+        let system = request.prompt.system
         for (let attempt = 0; ; attempt++) {
           transportStatus = undefined
           retryAfter = null
           try {
-            if (request.collectMetrics === true)
+            if (collectMetrics)
               metrics.attemptCount = (metrics.attemptCount ?? 0) + 1
             generationStartedAt = Date.now()
             const result = await generateText({
               model,
               output,
-              system: request.prompt.system,
+              system,
               prompt: request.prompt.user,
               maxOutputTokens,
               maxRetries: 0,
@@ -216,24 +255,25 @@ export async function generateJson<T>(
             })
             generationMs += Math.max(0, Date.now() - generationStartedAt)
             generationStartedAt = undefined
-            if (request.collectMetrics === true)
-              Object.assign(metrics, projectAiUsage(result.usage))
             signal.throwIfAborted()
             if (result.finishReason === 'content-filter')
               throw new ControlledAiError('refused')
             if (result.finishReason === 'length')
-              throw new ControlledAiError('invalid-output')
+              throw new ControlledAiError('invalid-output', 'truncated')
+            const data = result.output
             const resolvedModel =
               request.provider === 'openrouter'
                 ? validResolvedModel(result.response.modelId, request.model)
                 : undefined
-            if (request.collectMetrics === true)
+            if (collectMetrics) {
+              Object.assign(metrics, projectAiUsage(result.usage))
               metrics.outputJsonBytes = new TextEncoder().encode(
-                JSON.stringify(result.output),
+                JSON.stringify(data),
               ).length
+            }
             return {
               status: 'success' as const,
-              data: result.output,
+              data,
               providerMetadata: {
                 ...metadata(),
                 ...(resolvedModel === undefined ? {} : { resolvedModel }),
@@ -245,13 +285,17 @@ export async function generateJson<T>(
               generationStartedAt = undefined
             }
             signal.throwIfAborted()
+            if (attempt !== 0) throw error
+            const remainingMs = deadlineMs - (Date.now() - startedAt)
+            if (recovery && structuredOutputIssue(error) && remainingMs > 0) {
+              system = `${request.prompt.system}\n\n${recovery.retryInstructions}`
+              continue
+            }
             const delayMs = retryDelayMs(retryAfter)
             if (
-              attempt !== 0 ||
               request.retryTransientErrors !== true ||
               !isTransientError(error, request.provider, transportStatus) ||
-              delayMs >=
-                (request.timeoutMs ?? 30_000) - (Date.now() - startedAt)
+              delayMs >= remainingMs
             )
               throw error
             await waitForRetry(delayMs, signal)
@@ -264,11 +308,13 @@ export async function generateJson<T>(
       preparingSchema && !(error instanceof AiDeadlineError)
         ? 'invalid-output'
         : normalizeError(error, request.provider, transportStatus)
+    const outputIssue = recovery ? structuredOutputIssue(error) : undefined
     return {
       status: 'error',
       code,
-      message:
-        request.provider === 'openrouter' && code === 'model-unavailable'
+      message: outputIssue
+        ? outputIssueMessages[outputIssue]
+        : request.provider === 'openrouter' && code === 'model-unavailable'
           ? openRouterModelUnavailableMessage
           : messages[code],
       providerMetadata: metadata(),

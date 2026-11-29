@@ -68,6 +68,10 @@ describe('analyzeCode', () => {
       const call = vi.mocked(generateJson).mock.calls[0]?.[0]
       if (!call) throw new Error('Expected one SDK generation.')
       expect(call.prompt.system).toContain('leetcode-code-feedback-v1')
+      expect(call.schema.parse(report)).toEqual(report)
+      expect(call.structuredOutputRecovery?.retryInstructions).toContain(
+        'Return one concise, complete assessment',
+      )
       expect(call).toEqual({
         ...config,
         prompt: {
@@ -84,40 +88,14 @@ describe('analyzeCode', () => {
             },
           }),
         },
-        schema: codeFeedbackSchema,
+        schema: call.schema,
         signal,
         timeoutMs,
         maxOutputTokens: 8192,
         retryTransientErrors: true,
+        structuredOutputRecovery: call.structuredOutputRecovery,
         collectMetrics: true,
       })
-    },
-  )
-
-  it.each(['strategy'] as const)(
-    'rejects inconsistent %s without downgrading or another call',
-    async (kind) => {
-      const report = makeValidFeedback()
-      if (kind === 'strategy') report.approach.score = 5
-      vi.mocked(generateJson).mockResolvedValue({
-        status: 'success',
-        data: report,
-        providerMetadata: metadata,
-      })
-      const result = await analyzeCode(
-        makeAnalysisRequest(),
-        config,
-        new AbortController().signal,
-        30000,
-      )
-      expect(result).toEqual({
-        status: 'error',
-        code: 'invalid-output',
-        message: 'AI returned inconsistent analysis. Retry this submission.',
-        providerMetadata: metadata,
-      })
-      expect(generateJson).toHaveBeenCalledTimes(1)
-      expect(report.approach.score).toBe(kind === 'strategy' ? 5 : 3)
     },
   )
 
