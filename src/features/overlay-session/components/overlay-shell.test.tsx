@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { OverlayHintState } from '../hooks/use-leetcode-code-hints'
 import type { CodeAnalysisState } from '../hooks/use-leetcode-code-analysis'
@@ -10,7 +10,7 @@ import { OverlayShell } from './overlay-shell'
 
 vi.mock('./modes/collapsed/collapsed-overlay', () => ({
   CollapsedOverlay: ({ themeMode }: { themeMode: string }) => (
-    <div>
+    <div data-cp-overlay-mode="collapsed">
       <button aria-label="Open Review">Open</button>Collapsed mode: {themeMode}
     </div>
   ),
@@ -18,7 +18,7 @@ vi.mock('./modes/collapsed/collapsed-overlay', () => ({
 
 vi.mock('./modes/docked/docked-overlay', () => ({
   DockedOverlay: ({ themeMode }: { themeMode: string }) => (
-    <div>
+    <div data-cp-overlay-mode="docked">
       <button aria-label="Show Overlay">Restore</button>Docked mode: {themeMode}
     </div>
   ),
@@ -50,6 +50,7 @@ vi.mock('./modes/expanded/expanded-overlay', () => ({
       data-help-search-query={view.helpSearchQuery ?? 'unavailable'}
       data-problem-title={view.problemTitle}
       data-testid="expanded-overlay"
+      data-cp-overlay-mode="expanded"
     >
       <button aria-label="Collapse Overlay">Collapse</button>
       <button onClick={commands.onToggleHints}>Toggle hints</button>
@@ -71,6 +72,107 @@ vi.mock('./modes/expanded/expanded-overlay', () => ({
 }))
 
 describe('OverlayShell', () => {
+  it('recognises owned focus through shadow-root event retargeting', async () => {
+    const user = userEvent.setup()
+    const shadowHost = document.createElement('div')
+    const shadow = shadowHost.attachShadow({ mode: 'open' })
+    const mount = document.createElement('div')
+    shadow.append(mount)
+    const hostButton = document.createElement('button')
+    hostButton.textContent = 'External host action'
+    document.body.append(shadowHost, hostButton)
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-cp-overlay-mode')
+          ? new DOMRect(100, 100, 300, 200)
+          : new DOMRect(200, 200, 40, 40)
+      })
+    const view = render(<OverlayShell {...createSession()} />, {
+      container: mount,
+    })
+    try {
+      const ownedButton = within(mount).getByRole('button', {
+        name: 'Open Review',
+      })
+      const frame = ownedButton.closest('[lang]')
+      await user.click(ownedButton)
+      expect(shadow.activeElement).toBe(ownedButton)
+      expect(frame).not.toHaveAttribute('inert')
+      await user.click(hostButton)
+      expect(hostButton).toHaveFocus()
+      expect(frame).toHaveAttribute('inert')
+    } finally {
+      view.unmount()
+      bounds.mockRestore()
+      shadowHost.remove()
+      hostButton.remove()
+    }
+  })
+
+  it('uses English LTR chrome and reveals a completely covered host focus without taking it', async () => {
+    const user = userEvent.setup()
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-cp-overlay-mode')
+          ? new DOMRect(100, 100, 300, 200)
+          : this.dataset.host === 'partial'
+            ? new DOMRect(380, 280, 40, 40)
+            : this.dataset.host === 'covered'
+              ? new DOMRect(200, 200, 40, 40)
+              : new DOMRect(0, 0, 40, 40)
+      })
+    const session = createSession()
+    try {
+      render(
+        <>
+          <button data-host="covered" type="button">
+            Covered host action
+          </button>
+          <button type="button">Clear host action</button>
+          <button data-host="partial" type="button">
+            Partially covered host action
+          </button>
+          <OverlayShell {...session} />
+        </>,
+      )
+      const frame = screen
+        .getByRole('button', { name: 'Open Review' })
+        .closest('[lang]')
+      expect(frame).toHaveAttribute('lang', 'en')
+      expect(frame).toHaveAttribute('dir', 'ltr')
+      await user.click(
+        screen.getByRole('button', { name: 'Covered host action' }),
+      )
+      expect(
+        screen.getByRole('button', { name: 'Covered host action' }),
+      ).toHaveFocus()
+      expect(frame).toHaveAttribute('inert')
+      expect(frame).toHaveStyle({ visibility: 'hidden' })
+      expect(
+        screen.queryByRole('button', { name: 'Open Review' }),
+      ).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Clear host action' }),
+      )
+      expect(frame).not.toHaveAttribute('inert')
+      expect(screen.getByRole('button', { name: 'Open Review' })).toBeVisible()
+      await user.click(
+        screen.getByRole('button', { name: 'Partially covered host action' }),
+      )
+      expect(frame).not.toHaveAttribute('inert')
+      expect(
+        screen.getByRole('button', { name: 'Partially covered host action' }),
+      ).toHaveFocus()
+      expect(session.actions.dock).not.toHaveBeenCalled()
+      expect(session.actions.submitReview).not.toHaveBeenCalled()
+      expect(session.retryAiAnalysis).not.toHaveBeenCalled()
+    } finally {
+      bounds.mockRestore()
+    }
+  })
+
   it.each([
     ['collapsed', 'expanded', 'Collapse Overlay'],
     ['expanded', 'collapsed', 'Open Review'],

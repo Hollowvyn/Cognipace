@@ -5,6 +5,7 @@ import { markOverlayStartup } from '@/lib/performance/overlay-startup-timing'
 
 import { selectOverlayHelpSearchQuery } from '../domain'
 import type { LeetCodeOverlaySession } from '../hooks/use-leetcode-overlay-session'
+import { useHostFocusReveal } from '../hooks/use-host-focus-reveal'
 import { CollapsedOverlay } from './modes/collapsed/collapsed-overlay'
 import { DockedOverlay } from './modes/docked/docked-overlay'
 import { ExpandedOverlay } from './modes/expanded/expanded-overlay'
@@ -51,6 +52,7 @@ export function OverlayShell({
   const timerReadySlugRef = useRef<string | null>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const previousMode = useRef(overlay.visualMode)
+  const revealHostFocus = useHostFocusReveal(frameRef, overlay.visualMode)
 
   useLayoutEffect(() => {
     if (previousMode.current === overlay.visualMode) return
@@ -68,7 +70,15 @@ export function OverlayShell({
 
   function frame(children: ReactNode) {
     return (
-      <div className="contents" ref={frameRef}>
+      <div
+        aria-hidden={revealHostFocus || undefined}
+        className="contents"
+        dir="ltr"
+        inert={revealHostFocus || undefined}
+        lang="en"
+        ref={frameRef}
+        style={revealHostFocus ? { visibility: 'hidden' } : undefined}
+      >
         {children}
       </div>
     )
