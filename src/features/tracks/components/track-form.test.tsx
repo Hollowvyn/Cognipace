@@ -9,7 +9,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { ProblemDifficulty } from '@/features/problems'
 import type {
   TrackForEditResponse,
@@ -26,7 +26,7 @@ import {
 
 import { TrackForm } from './track-form'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

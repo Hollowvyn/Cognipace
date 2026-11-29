@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   createLeetCodeCaptureRemoteClient,
   type SubmissionCapturePollRequest,

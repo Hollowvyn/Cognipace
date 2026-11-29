@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 const repoRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
 const srcRoot = join(repoRoot, 'src')
 const featureDeepImportPattern =
-  /(?:\bfrom\s+|\bimport\s+|\bimport\()\s*['"](@\/features\/([^/'"]+)\/(?!(?:domain|api\/[^'"]*(?:contracts|serializers)|server\/[^'"]*service)(?:['"]|\/))[^'"]+)['"]/g
+  /(?:\bfrom\s+|\bimport\s+|\bimport\()\s*['"](@\/features\/([^/'"]+)\/(?!(?:domain|client|api\/[^'"]*(?:contracts|serializers)|server\/[^'"]*service)(?:['"]|\/))[^'"]+)['"]/g
 const featureIndexRuntimeExportPattern =
   /export\s+(?:type\s+)?(?:\{[\s\S]*?\}|\*)\s+from\s+['"]\.\/(?:data|server)(?:\/|['"])/
 const reviewSchedulingWritePattern =
@@ -70,6 +70,17 @@ describe('architecture boundaries', () => {
       return featureIndexRuntimeExportPattern.test(content)
     })
 
+    expect(offenders.map(toRepoPath)).toEqual([])
+  })
+
+  it('keeps lightweight feature clients free of component and worker exports', () => {
+    const offenders = walk(join(srcRoot, 'features'))
+      .filter((file) => /[/\\]client\.ts$/.test(file))
+      .filter((file) =>
+        /from\s+['"]\.\/(?:components|data|server)(?:\/|['"])/.test(
+          readFileSync(file, 'utf8'),
+        ),
+      )
     expect(offenders.map(toRepoPath)).toEqual([])
   })
 

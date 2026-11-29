@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { SerializedProblem } from '@/features/problems'
 import {
   createSerializedTrack,
@@ -27,7 +27,7 @@ import { tracksQueryKeys } from '../api/tracks-api'
 import { OtherTracksAccordion } from './other-tracks-accordion'
 import { TracksScreen } from './tracks-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

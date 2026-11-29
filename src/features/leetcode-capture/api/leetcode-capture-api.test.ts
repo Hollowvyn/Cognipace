@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { createLeetCodeCaptureRemoteClient } from './leetcode-capture-api'
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 const location = {
   slug: 'two-sum',
   url: 'https://leetcode.com/problems/two-sum/',

@@ -1,13 +1,10 @@
+import { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
 import { useQueryClient } from '@tanstack/react-query'
 import { browser } from 'wxt/browser'
 import { z } from 'zod'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import {
-  installationErasedEventSchema,
-  onMessage,
-  type UiSurface,
-} from '@/extension/messaging'
+import { onMessage, type UiSurface } from '@/extension/runtime-client'
 import {
   clearErasedSurfaceStorage,
   eraseEpochSessionKey,

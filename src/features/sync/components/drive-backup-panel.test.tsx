@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   BackupConfirmationDialog,
   backupFileSchema,
@@ -16,7 +16,7 @@ import backup from '../../../../docs/superpowers/fixtures/notes-phase-1-v7.json'
 import type { DriveBackupStatus } from '../api/drive-backup-contracts'
 import { DriveBackupPanel } from './drive-backup-panel'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 vi.mock('@/platform/google/drive-permissions', () => ({
   isDriveBackupConfigured: vi.fn(),
   requestDriveConnection: vi.fn(),

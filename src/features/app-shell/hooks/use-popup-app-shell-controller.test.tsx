@@ -1,7 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-import { sendMessage, type SerializedTodayQueue } from '@/extension/messaging'
+import {
+  sendMessage,
+  type SerializedTodayQueue,
+} from '@/extension/runtime-client'
 import {
   type AppShellProblemSummary,
   type PopupAppShellData,
@@ -26,8 +29,8 @@ vi.mock('wxt/browser', () => ({
   },
 }))
 
-vi.mock('@/extension/messaging', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/extension/messaging')>()),
+vi.mock('@/extension/runtime-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/extension/runtime-client')>()),
   sendMessage: vi.fn(),
 }))
 

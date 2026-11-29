@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TOOLTIP_EXIT_ANIMATION_MS } from '@/components/ui/tooltip'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   setAiProviderSecretRequestSchema,
   testAiConnectionRequestSchema,
@@ -18,7 +18,7 @@ import {
 import { settingsUpdateRequestSchema } from '../api/settings-contracts'
 import { SettingsScreen } from './settings-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

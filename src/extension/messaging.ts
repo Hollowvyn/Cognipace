@@ -1,4 +1,3 @@
-import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import type * as Transfer from '@/features/backup/api/backup-transfer-contracts'
 import type { EraseInstallationRequest } from '@/features/backup/api/installation-erasure-contracts'
 export { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
@@ -16,7 +15,6 @@ import type {
   GenerateLeetCodeImplementationRequest,
   GenerateLeetCodeImplementationResponse,
 } from '@/features/leetcode-review-assistant/api/code-implementation-contracts'
-import { defineExtensionMessaging } from '@webext-core/messaging'
 import { z } from 'zod'
 
 import type {
@@ -119,7 +117,6 @@ import type {
   CancelLeetCodeAnalysisResponse,
 } from '@/features/leetcode-review-assistant/api/code-analysis-contracts'
 import {
-  normalizedPracticeStateSchema,
   type PracticeDetailsRequest,
   type PracticePreviewRequest,
   type PracticePreviewResponse,
@@ -131,8 +128,6 @@ import {
   type SerializedPracticeDetails,
 } from '@/features/practice/api/practice-contracts'
 import {
-  problemDifficultySchema,
-  problemSlugSchema,
   type ProblemBulkUpdateResponse,
   type ProblemDeleteResponse,
   type ProblemForEditResponse,
@@ -248,71 +243,27 @@ export type {
   TrackWorkspaceResponse,
 } from '@/features/tracks/api/tracks-contracts'
 import { dashboardRouteSchema } from '@/platform/chrome/extension-pages'
-import { cacheInvalidationTags } from '@/platform/query/cache-invalidation'
 
-export const extensionSurfaceSchema = z.enum([
-  'background',
-  'popup',
-  'dashboard',
-  'content-script',
-])
+import {
+  extensionSurfaceSchema,
+  type ExtensionSurface,
+  type CacheInvalidationEvent,
+} from './message-contracts'
+export * from './message-contracts'
 
-export type ExtensionSurface = z.infer<typeof extensionSurfaceSchema>
-
-export const uiSurfaceSchema = z.enum(['popup', 'dashboard', 'content-script'])
-
-export type UiSurface = z.infer<typeof uiSurfaceSchema>
-
-export const cacheInvalidationReasonSchema = z.enum([
-  'notes-updated',
-  'submissions-updated',
-  'practice-updated',
-  'problem-catalog-updated',
-  'settings-updated',
-  'genai-updated',
-  'sync-updated',
-  'tracks-updated',
-])
-
-export const cacheInvalidationEventSchema = z.object({
-  emittedAt: utcIsoDatetimeSchema,
-  problemSlug: problemSlugSchema.optional(),
-  reason: cacheInvalidationReasonSchema,
-  source: uiSurfaceSchema,
-  tags: z.array(z.enum(cacheInvalidationTags)).min(1),
-})
-
-export type CacheInvalidationEvent = z.infer<
-  typeof cacheInvalidationEventSchema
->
-
-export const queueItemSchema = z.object({
-  category: z.enum(['due', 'new', 'reinforcement']),
-  problemSlug: problemSlugSchema,
-  title: z.string(),
-  difficulty: problemDifficultySchema,
-  isPremium: z.boolean(),
-  state: normalizedPracticeStateSchema,
-  reason: z.enum(['overdue', 'due-today', 'reinforcement', 'new-problem']),
-})
-
-export const todayQueueSchema = z.object({
-  generatedAt: utcIsoDatetimeSchema,
-  dueCount: z.number().int().min(0),
-  dueToday: z.number().int().min(0),
-  newCount: z.number().int().min(0),
-  newAvailable: z.number().int().min(0),
-  queueLoad: z.number().int().min(0),
-  reinforcementCount: z.number().int().min(0),
-  excludedCount: z.number().int().min(0),
-  recommendationReason: z
-    .enum(['overdue', 'due-today', 'reinforcement', 'new-problem'])
-    .nullable(),
-  items: z.array(queueItemSchema),
-  topRecommendation: queueItemSchema.nullable(),
-})
-
-export type SerializedTodayQueue = z.infer<typeof todayQueueSchema>
+import type {
+  QueueRequest,
+  SerializedTodayQueue,
+} from '@/features/queue/api/queue-contracts'
+export {
+  queueItemSchema,
+  todayQueueSchema,
+  queueRequestSchema,
+} from '@/features/queue/api/queue-contracts'
+export type {
+  QueueRequest,
+  SerializedTodayQueue,
+} from '@/features/queue/api/queue-contracts'
 
 export const pingRequestSchema = z.object({
   surface: extensionSurfaceSchema,
@@ -325,14 +276,6 @@ export type PingResponse = {
   surface: ExtensionSurface
   receivedAt: string
 }
-
-export const queueRequestSchema = z.object({
-  surface: z.enum(['popup', 'dashboard']),
-  at: utcIsoDatetimeSchema.optional(),
-  intent: z.enum(['automatic', 'extra-practice']).default('automatic'),
-})
-
-export type QueueRequest = z.input<typeof queueRequestSchema>
 
 export const openDashboardRequestSchema = z.object({
   surface: z.literal('content-script'),
@@ -721,9 +664,4 @@ type MissingProtocolMethod = Exclude<
 const protocolMethodCoverageCheck: Record<MissingProtocolMethod, never> = {}
 void protocolMethodCoverageCheck
 
-const extensionMessenger = defineExtensionMessaging<ProtocolMap>()
-
-export const onMessage = extensionMessenger.onMessage.bind(extensionMessenger)
-
-export const sendMessage =
-  extensionMessenger.sendMessage.bind(extensionMessenger)
+export { onMessage, sendMessage } from './runtime-client'

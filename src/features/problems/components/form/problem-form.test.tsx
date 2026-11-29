@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   createProblemForEditResponse,
   createProblemLibraryResponse,
@@ -12,7 +12,7 @@ import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { ProblemForm } from './problem-form'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

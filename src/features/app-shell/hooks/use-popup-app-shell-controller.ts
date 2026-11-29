@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { browser } from 'wxt/browser'
 
-import { useToggleStudyMode, type StudyMode } from '@/features/settings'
-import { useExtraPractice } from '@/features/queue'
-import type { SerializedTodayQueue } from '@/extension/messaging'
+import { useToggleStudyMode, type StudyMode } from '@/features/settings/client'
+import { useExtraPractice } from '@/features/queue/client'
+import type { SerializedTodayQueue } from '@/extension/runtime-client'
 import {
   getDashboardUrl,
   type DashboardRoute,

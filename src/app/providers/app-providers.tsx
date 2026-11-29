@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 
-import type { UiSurface } from '@/extension/messaging'
+import type { UiSurface } from '@/extension/runtime-client'
 
 import { ErrorBoundary } from './error-boundary'
 import { CacheInvalidationListener } from './cache-invalidation-listener'

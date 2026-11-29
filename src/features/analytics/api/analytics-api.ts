@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { useUpdateSettings, type AnalyticsTargets } from '@/features/settings'
 import { applyHistoricalChartTargets } from '../domain/historical-presentation'
 import {

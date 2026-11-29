@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   createAppShellQueueItem,
   createDashboardAppShellData,
@@ -12,8 +12,8 @@ import { createSerializedNormalizedPracticeState } from '@/testing/practice-fixt
 
 import { OverviewScreen } from './overview-screen'
 
-vi.mock('@/extension/messaging', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/extension/messaging')>()),
+vi.mock('@/extension/runtime-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/extension/runtime-client')>()),
   sendMessage: vi.fn(),
 }))
 

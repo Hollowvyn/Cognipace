@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { DashboardRoute } from '@/platform/chrome/extension-pages'
 import { queryKeys } from '@/platform/query/query-keys'
 import { timeOverlayStartup } from '@/lib/performance/overlay-startup-timing'

@@ -7,7 +7,7 @@ import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
 import { ProblemDifficultyBadge } from '@/features/problems'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
-import type { SerializedTodayQueue } from '@/extension/messaging'
+import type { SerializedTodayQueue } from '@/extension/runtime-client'
 
 import type { AppShellProblemSummary } from '../../api/app-shell-contracts'
 import type {

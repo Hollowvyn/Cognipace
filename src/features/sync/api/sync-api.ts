@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { sendMessage, type UiSurface } from '@/extension/messaging'
+import { sendMessage, type UiSurface } from '@/extension/runtime-client'
 import {
   invalidateTaggedQueries,
   type CacheInvalidationTag,
@@ -92,9 +92,7 @@ export function checkRemoteOnOpenViaRuntime(surface: UiSurface) {
   return sendMessage('sync.checkRemoteOnOpen', { surface })
 }
 
-export function requestOpenCheckViaRuntime(surface: UiSurface) {
-  return sendMessage('sync.requestOpenCheck', { surface })
-}
+export { requestOpenCheckViaRuntime } from './open-check-api'
 
 export function useSyncStatus(surface: UiSurface = 'dashboard') {
   return useQuery({

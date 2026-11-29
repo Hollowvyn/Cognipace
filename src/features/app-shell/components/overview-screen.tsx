@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
-import { useExtraPractice } from '@/features/queue'
+import { useExtraPractice } from '@/features/queue/client'
 import { readErrorMessage } from '@/utils/errors'
 
 import { useDashboardAppShellData } from '../api/app-shell-api'

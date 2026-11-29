@@ -11,7 +11,7 @@ import {
   useCycleThemeMode,
   useSettings,
   type ThemeMode,
-} from '@/features/settings'
+} from '@/features/settings/client'
 import { readErrorMessage } from '@/utils/errors'
 
 interface DashboardChromeContextValue {

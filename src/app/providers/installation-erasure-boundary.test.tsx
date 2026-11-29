@@ -9,7 +9,7 @@ const messages = vi.hoisted(() => ({
     (message: { data: unknown; sender: unknown }) => unknown
   >(),
 }))
-vi.mock('@/extension/messaging', async () => {
+vi.mock('@/extension/runtime-client', async () => {
   const contracts =
     await import('@/features/backup/api/installation-erasure-contracts')
   return {

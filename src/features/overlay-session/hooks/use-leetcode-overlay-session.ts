@@ -4,7 +4,7 @@ import {
 } from './use-leetcode-code-implementation'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
-import { openDashboardViaRuntime } from '@/features/app-shell'
+import { openDashboardViaRuntime } from '@/features/app-shell/client'
 import { useAiHintConnection } from '@/features/genai'
 import { getLeetCodeSolveTimeTargetSeconds } from '@/features/assessment'
 import {

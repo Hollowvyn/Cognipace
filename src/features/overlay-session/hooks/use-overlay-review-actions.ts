@@ -5,7 +5,7 @@ import {
   type LeetCodeAssessmentDecision,
   type AssessmentSubmissionIntent,
 } from '@/features/assessment'
-import { openDashboardViaRuntime } from '@/features/app-shell'
+import { openDashboardViaRuntime } from '@/features/app-shell/client'
 import {
   overrideLastReviewResultViaRuntime,
   saveReviewResultViaRuntime,

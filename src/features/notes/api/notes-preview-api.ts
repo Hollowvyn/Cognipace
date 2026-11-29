@@ -1,4 +1,4 @@
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   maxNotePreviewInputBytes,
   notePreviewLimitMessage,

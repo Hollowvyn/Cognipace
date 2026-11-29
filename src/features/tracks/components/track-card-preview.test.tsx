@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   createSerializedProblem,
   createProblemLibraryResponse,
@@ -12,7 +12,7 @@ import { createTrackForEditResponse } from '@/testing/track-fixtures'
 
 import { TrackCardPreview } from './track-card-preview'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 
 describe('TrackCardPreview row bounds', () => {
   beforeEach(() => vi.clearAllMocks())

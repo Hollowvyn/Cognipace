@@ -235,7 +235,14 @@ Runtime messaging is the extension boundary between UI surfaces and trusted
 background work.
 
 - Feature API contracts live in `src/features/*/api/*-contracts.ts`.
-- Shared protocol types and message helpers live in `src/extension/messaging.ts`.
+- Shared protocol types and trusted worker schema exports live in
+  `src/extension/messaging.ts`. UI transports import
+  `src/extension/runtime-client.ts`, which erases the protocol type import;
+  small shared event envelopes live in `src/extension/message-contracts.ts`.
+- Features may expose a root `client.ts` entrypoint for their UI hooks and pure
+  runtime request helpers. These entrypoints must not export components,
+  repositories, services or worker implementations. Common providers and compact
+  surfaces use these entries to preserve deferred feature loading.
 - Sender and method authorization lives in
   `src/extension/background/runtime-policy.ts`.
 - Background handler registration lives in

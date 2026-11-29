@@ -2,14 +2,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { createProblemLibraryResponse } from '@/testing/problem-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { createLibrarySelectionTrackDraft } from '../utils/library-selection-track-draft'
 import { LibrarySelectionTrackForm } from './library-selection-track-form'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 vi.mock('./track-form', () => ({
   TrackForm: ({
     initialDraft,

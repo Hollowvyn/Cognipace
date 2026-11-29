@@ -10,7 +10,7 @@ export interface BackupDownload {
 }
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import {
   invalidateTaggedQueries,

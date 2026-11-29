@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { AiProviderSecretPresence } from '@/features/genai'
 import {
   clearAiProviderSecretRequestSchema,
@@ -21,7 +21,7 @@ import { useAiConnectionController } from '../../hooks/use-ai-connection-control
 import { useSettingsOperationGate } from '../../hooks/use-settings-operation-gate'
 import { AiAssessmentSection } from './ai-assessment-section'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 
 function renderSection(
   overrides: Partial<UserSettings['aiAssessment']> = {},

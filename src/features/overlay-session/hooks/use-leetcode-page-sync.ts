@@ -6,7 +6,7 @@ import {
   getOverlayAppShellDataViaRuntime,
   useOverlayAppShellData,
   type OverlayAppShellData,
-} from '@/features/app-shell'
+} from '@/features/app-shell/client'
 import { createLeetCodeCaptureRemoteClient } from '@/features/leetcode-capture'
 import { upsertProblemFromPageViaRuntime } from '@/features/problems'
 import {

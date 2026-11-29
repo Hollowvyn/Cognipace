@@ -5,7 +5,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { useSyncAction } from '@/features/sync/api/sync-api'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
@@ -19,7 +19,7 @@ import {
 } from '../api/backup-contracts'
 import { DataManagementScreen } from './data-management-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

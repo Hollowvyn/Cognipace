@@ -11,7 +11,7 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 
-import { sendMessage, type ProtocolMap } from '@/extension/messaging'
+import { sendMessage, type ProtocolMap } from '@/extension/runtime-client'
 import {
   readyPreview,
   validTwoQuestionTrackFileText,
@@ -45,7 +45,7 @@ import {
 } from './navigation/routes'
 import { dashboardModalRouteMeta } from './navigation/route-manifest'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -109,8 +109,15 @@ describe('dashboard routes', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toEqual([
       screen.getByRole('heading', { name: 'Settings', level: 1 }),
     ])
-    expect(screen.getByRole('heading', { name: 'Data Management', level: 2 })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Erase installation data', level: 3 })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Data Management', level: 2 }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Erase installation data',
+        level: 3,
+      }),
+    ).toBeVisible()
   })
 
   it('moves navigation focus to the destination heading and updates the document title', async () => {

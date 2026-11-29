@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { defaultUserSettings } from '@/features/settings/domain'
 import type {
   ReadinessFailure,
@@ -21,7 +21,7 @@ import { buildAnalyticsHistoryTimeFrame } from '../domain/analytics-history-fram
 import { analyticsQueryKeys } from '../api/analytics-api'
 import { AnalyticsScreen } from './analytics-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

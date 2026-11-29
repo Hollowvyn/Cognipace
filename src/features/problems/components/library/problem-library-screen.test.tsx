@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/ui/button'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   useProblemDataConfirmation,
   ProblemRowActionsBar,
@@ -24,7 +24,7 @@ import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { ProblemLibraryScreen } from './problem-library-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

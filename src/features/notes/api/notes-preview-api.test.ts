@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { parseNotesPreviewViaRuntime } from './notes-preview-api'
 import {
   maxNotePreviewInputBytes,
   notePreviewLimitMessage,
 } from './notes-preview-contracts'
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 beforeEach(() => {
   vi.mocked(sendMessage).mockReset()
 })
