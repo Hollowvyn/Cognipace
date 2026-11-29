@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react'
+import { lazy } from 'react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -11,16 +12,57 @@ import type {
 } from '../api/analytics-contracts'
 import { AnalyticsChartPanel } from './analytics-chart-panel'
 import { AnalyticsMetricRow } from './analytics-metric-row'
-import { PerformanceCard } from './cards/performance-card'
-import { TimeTargetCard } from './cards/time-target-card'
-import { PracticeCard } from './cards/practice-card'
-import { TopicsCard } from './cards/topics-card'
-import { RecallCard } from './cards/recall-card'
-import { MemoryStrengthCard } from './cards/memory-strength-card'
-import { RetentionCard } from './cards/retention-card'
-import { MemorySignalsCard } from './cards/memory-signals-card'
-import { BacklogCard } from './cards/backlog-card'
-import { UpcomingCard } from './cards/upcoming-card'
+import { DeferredAnalyticsCard } from './deferred-analytics-card'
+const PerformanceCard = lazy(() =>
+  import('./cards/performance-card').then((module) => ({
+    default: module.PerformanceCard,
+  })),
+)
+const TimeTargetCard = lazy(() =>
+  import('./cards/time-target-card').then((module) => ({
+    default: module.TimeTargetCard,
+  })),
+)
+const PracticeCard = lazy(() =>
+  import('./cards/practice-card').then((module) => ({
+    default: module.PracticeCard,
+  })),
+)
+const TopicsCard = lazy(() =>
+  import('./cards/topics-card').then((module) => ({
+    default: module.TopicsCard,
+  })),
+)
+const RecallCard = lazy(() =>
+  import('./cards/recall-card').then((module) => ({
+    default: module.RecallCard,
+  })),
+)
+const MemoryStrengthCard = lazy(() =>
+  import('./cards/memory-strength-card').then((module) => ({
+    default: module.MemoryStrengthCard,
+  })),
+)
+const RetentionCard = lazy(() =>
+  import('./cards/retention-card').then((module) => ({
+    default: module.RetentionCard,
+  })),
+)
+const MemorySignalsCard = lazy(() =>
+  import('./cards/memory-signals-card').then((module) => ({
+    default: module.MemorySignalsCard,
+  })),
+)
+const BacklogCard = lazy(() =>
+  import('./cards/backlog-card').then((module) => ({
+    default: module.BacklogCard,
+  })),
+)
+const UpcomingCard = lazy(() =>
+  import('./cards/upcoming-card').then((module) => ({
+    default: module.UpcomingCard,
+  })),
+)
 
 type ReportState = 'loading' | 'error' | 'ready' | 'updating' | 'refresh-failed'
 
@@ -110,60 +152,80 @@ function AnalyticsCards({ data }: { data: SerializedAnalyticsSummary }) {
     timeZoneFallback: data.timeFrame.timeZoneFallback,
   }
 
-  return (
-    <>
-      <PerformanceCard
-        view={data.views.problemSolving}
-        timeFrame={data.timeFrame}
-        onSaveTarget={updateTargets.mutateAsync}
-        historicalReadiness={data.historicalReadiness}
-        activity={data.activity}
-      />
-      <TimeTargetCard
-        view={data.views.problemSolving}
-        timeFrame={data.timeFrame}
-      />
-      <PracticeCard
-        view={data.views.practiceRhythm}
-        ratingsView={data.views.ratingsMix}
-        timeFrame={data.timeFrame}
-        targets={targets}
-        onSaveTarget={updateTargets.mutateAsync}
-        practiceReadiness={data.historicalReadiness.practiceRhythm}
-        ratingsReadiness={data.historicalReadiness.ratingsMix}
-      />
-      <TopicsCard
-        view={data.views.topicPerformance}
-        timeFrame={data.timeFrame}
-        targets={targets}
-        onSaveTarget={updateTargets.mutateAsync}
-      />
-      <RecallCard
-        view={data.views.observedRecallVsFsrs}
-        targets={targets}
-        onSaveTarget={updateTargets.mutateAsync}
-        readiness={data.historicalReadiness.recallQuality}
-      />
-      <MemoryStrengthCard
-        view={data.views.memoryStrength}
-        timeFrame={data.timeFrame}
-        readiness={data.historicalReadiness.stability}
-      />
-      <RetentionCard
-        view={data.views.retentionMap}
-        timeFrame={data.timeFrame}
-      />
-      <MemorySignalsCard
-        view={data.views.memorySignals}
-        reportContext={reportContext}
-      />
-      <BacklogCard view={data.views.overdueBacklog} />
-      <UpcomingCard
-        view={data.views.upcomingReviewLoad}
-        reportContext={reportContext}
-      />
-    </>
-  )
+  const cards = [
+    <PerformanceCard
+      key="performance"
+      view={data.views.problemSolving}
+      timeFrame={data.timeFrame}
+      onSaveTarget={updateTargets.mutateAsync}
+      historicalReadiness={data.historicalReadiness}
+      activity={data.activity}
+    />,
+    <TimeTargetCard
+      key="time-target"
+      view={data.views.problemSolving}
+      timeFrame={data.timeFrame}
+    />,
+    <PracticeCard
+      key="practice"
+      view={data.views.practiceRhythm}
+      ratingsView={data.views.ratingsMix}
+      timeFrame={data.timeFrame}
+      targets={targets}
+      onSaveTarget={updateTargets.mutateAsync}
+      practiceReadiness={data.historicalReadiness.practiceRhythm}
+      ratingsReadiness={data.historicalReadiness.ratingsMix}
+    />,
+    <TopicsCard
+      key="topics"
+      view={data.views.topicPerformance}
+      timeFrame={data.timeFrame}
+      targets={targets}
+      onSaveTarget={updateTargets.mutateAsync}
+    />,
+    <RecallCard
+      key="recall"
+      view={data.views.observedRecallVsFsrs}
+      targets={targets}
+      onSaveTarget={updateTargets.mutateAsync}
+      readiness={data.historicalReadiness.recallQuality}
+    />,
+    <MemoryStrengthCard
+      key="memory-strength"
+      view={data.views.memoryStrength}
+      timeFrame={data.timeFrame}
+      readiness={data.historicalReadiness.stability}
+    />,
+    <RetentionCard
+      key="retention"
+      view={data.views.retentionMap}
+      timeFrame={data.timeFrame}
+    />,
+    <MemorySignalsCard
+      key="memory-signals"
+      view={data.views.memorySignals}
+      reportContext={reportContext}
+    />,
+    <BacklogCard key="backlog" view={data.views.overdueBacklog} />,
+    <UpcomingCard
+      key="upcoming"
+      view={data.views.upcomingReviewLoad}
+      reportContext={reportContext}
+    />,
+  ]
+
+  return cards.map((card, index) => {
+    const item = pendingCards[index]!
+    return (
+      <DeferredAnalyticsCard
+        key={item[0]}
+        label={item[1]}
+        placeholder={<AnalyticsCardPlaceholder item={item} />}
+      >
+        {card}
+      </DeferredAnalyticsCard>
+    )
+  })
 }
 
 const pendingCards = [
@@ -240,11 +302,22 @@ const pendingCards = [
 ] as const
 
 function AnalyticsPendingCards({ failed }: { failed: boolean }) {
-  return pendingCards.map(([id, title, description, control, scope]) => (
+  return pendingCards.map((item) => (
+    <AnalyticsCardPlaceholder item={item} failed={failed} key={item[0]} />
+  ))
+}
+
+function AnalyticsCardPlaceholder({
+  item: [id, title, description, control, scope],
+  failed = false,
+}: {
+  item: (typeof pendingCards)[number]
+  failed?: boolean
+}) {
+  return (
     <AnalyticsChartPanel
       compact
       id={`analytics-${id}`}
-      key={id}
       title={title}
       description={description}
       headerAction={
@@ -269,7 +342,7 @@ function AnalyticsPendingCards({ failed }: { failed: boolean }) {
         {failed ? 'Report unavailable' : 'Awaiting report'}
       </div>
     </AnalyticsChartPanel>
-  ))
+  )
 }
 
 function AnalyticsScopeMetadata({

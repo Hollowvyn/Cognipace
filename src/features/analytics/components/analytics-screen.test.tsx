@@ -152,7 +152,7 @@ describe('AnalyticsScreen', () => {
       screen.queryByRole('region', { name: 'Problem Solving' }),
     ).not.toBeInTheDocument()
     for (const name of titles) {
-      const card = within(screen.getByRole('region', { name }))
+      const card = within(await findLoadedRegion({ name }))
       await user.click(card.getByRole('button', { name: /Details$/ }))
       await user.click(card.getByRole('button', { name: /Overview$/ }))
     }
@@ -933,6 +933,13 @@ function createDeferred<T>() {
 
 async function findLoadedRegion(options: { name: string }) {
   await screen.findByText('Report ready.')
+  await waitFor(() => {
+    expect(
+      within(screen.getByRole('region', options)).getByRole('button', {
+        name: /Details$/,
+      }),
+    ).toBeEnabled()
+  })
   return screen.getByRole('region', options)
 }
 
