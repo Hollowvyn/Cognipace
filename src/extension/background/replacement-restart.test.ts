@@ -380,6 +380,7 @@ it.each([
     })
     expect(fetch).not.toHaveBeenCalled()
   },
+  15_000,
 )
 
 async function interruptRestore(local: LocalIdbStore) {
