@@ -282,6 +282,12 @@ remaining production consent configuration.
 The earlier Chrome fixture tests used synthetic Identity and Drive responses.
 LeetCode capture and AI quality evidence above also use controlled responses.
 
+Chrome DevTools captured the [dashboard notes](../evidence/notes/dashboard.png),
+[overlay editor](../evidence/notes/overlay.png),
+[320 px submission history](../evidence/notes/history-320.png), and
+[restore retry state](../evidence/notes/restore-quota.png) with synthetic data.
+Live Google sign-in and provider readback remain open for release.
+
 A normal build without the public client keeps local Notes, exports and Gist
 recovery available. For a Drive-enabled release, set
 `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID` to the public Chrome client and
