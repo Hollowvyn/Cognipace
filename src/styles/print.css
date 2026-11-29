@@ -1,7 +1,7 @@
 @media print {
   [data-cp-surface='overlay'],
   [data-cp-dashboard-navigation],
-  [data-cp-surface='dashboard'] :is(button, [data-cp-print-hide]) {
+  [data-cp-surface='dashboard'] :is(button, [data-cp-control], [data-cp-print-hide]) {
     display: none !important;
   }
 
