@@ -23,17 +23,66 @@ type LeetCodeSubmissionResultRemoteRequest = Parameters<
   LeetCodeRemoteClient['readSubmissionResult']
 >[0]
 
+class BoundedCaptureCache<T> {
+  private readonly entries = new Map<string, { value: T; bytes: number }>()
+  private bytes = 0
+
+  constructor(
+    private readonly maxEntries: number,
+    private readonly maxBytes: number,
+  ) {}
+
+  get(key: string): T | undefined {
+    const entry = this.entries.get(key)
+    if (!entry) return undefined
+    this.entries.delete(key)
+    this.entries.set(key, entry)
+    return entry.value
+  }
+
+  set(key: string, value: T) {
+    this.delete(key)
+    // A conservative UTF-16 serialized size plus an entry-count cap bounds
+    // both large code/context bodies and the number of retained object graphs.
+    const bytes = JSON.stringify(value).length * 2
+    if (bytes > this.maxBytes) return
+    this.entries.set(key, { value, bytes })
+    this.bytes += bytes
+    while (this.entries.size > this.maxEntries || this.bytes > this.maxBytes) {
+      const oldest = this.entries.keys().next().value
+      if (oldest === undefined) break
+      this.delete(oldest)
+    }
+  }
+
+  delete(key: string) {
+    const entry = this.entries.get(key)
+    if (!entry) return
+    this.bytes -= entry.bytes
+    this.entries.delete(key)
+  }
+}
+
 const leetCodeRemoteClient = createLeetCodeFetchRemoteClient()
-const metadataCache = new Map<string, SerializedLeetCodeMetadataResult>()
-const contentCache = new Map<string, SerializedLeetCodeProblemContentResult>()
-const submissionResultCache = new Map<
-  string,
-  LeetCodeSubmissionResultRemoteResponse
->()
-const submissionAttemptResultCache = new Map<
-  string,
-  LeetCodeSubmissionResultRemoteResponse
->()
+const metadataCache = new BoundedCaptureCache<SerializedLeetCodeMetadataResult>(
+  64,
+  512 * 1024,
+)
+const contentCache =
+  new BoundedCaptureCache<SerializedLeetCodeProblemContentResult>(
+    16,
+    4 * 1024 * 1024,
+  )
+const submissionResultCache =
+  new BoundedCaptureCache<LeetCodeSubmissionResultRemoteResponse>(
+    32,
+    4 * 1024 * 1024,
+  )
+const submissionAttemptResultCache =
+  new BoundedCaptureCache<LeetCodeSubmissionResultRemoteResponse>(
+    32,
+    4 * 1024 * 1024,
+  )
 
 export async function readLeetCodeProblemMetadataInBackground(
   request: LeetCodeProblemRemoteRequest,
@@ -127,6 +176,16 @@ export async function readLeetCodeSubmissionResultInBackground(
   return response
 }
 
+/** Called by the trusted archive consumer after its durable saved acknowledgement. */
+export function releaseLeetCodeSubmissionAttemptCache(
+  request: Pick<
+    LeetCodeSubmissionResultRemoteRequest,
+    'location' | 'attemptId'
+  >,
+) {
+  submissionAttemptResultCache.delete(createSubmissionAttemptCacheKey(request))
+}
+
 function createProblemCacheKey(request: LeetCodeProblemRemoteRequest) {
   return JSON.stringify([request.location.host, request.location.slug])
 }
@@ -175,7 +234,10 @@ function serializeLeetCodeMetadataResult(
 }
 
 function createSubmissionAttemptCacheKey(
-  request: LeetCodeSubmissionResultRemoteRequest,
+  request: Pick<
+    LeetCodeSubmissionResultRemoteRequest,
+    'location' | 'attemptId'
+  >,
 ) {
   return JSON.stringify([
     request.location.host,
