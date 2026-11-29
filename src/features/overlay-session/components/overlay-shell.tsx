@@ -8,7 +8,7 @@ import type { LeetCodeOverlaySession } from '../hooks/use-leetcode-overlay-sessi
 import { useHostFocusReveal } from '../hooks/use-host-focus-reveal'
 import { CollapsedOverlay } from './modes/collapsed/collapsed-overlay'
 import { DockedOverlay } from './modes/docked/docked-overlay'
-import { ExpandedOverlay } from './modes/expanded/expanded-overlay'
+import { DeferredExpandedOverlay } from './modes/expanded/deferred-expanded-overlay'
 
 type OverlayShellProps = LeetCodeOverlaySession
 
@@ -103,7 +103,7 @@ export function OverlayShell({
 
   if (overlay.visualMode === 'expanded') {
     return frame(
-      <ExpandedOverlay
+      <DeferredExpandedOverlay
         commands={{
           onCollapse: actions.collapse,
           onDock: actions.dock,

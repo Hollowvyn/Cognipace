@@ -24,8 +24,8 @@ vi.mock('./modes/docked/docked-overlay', () => ({
   ),
 }))
 
-vi.mock('./modes/expanded/expanded-overlay', () => ({
-  ExpandedOverlay: ({
+vi.mock('./modes/expanded/deferred-expanded-overlay', () => ({
+  DeferredExpandedOverlay: ({
     themeMode,
     view,
     commands,

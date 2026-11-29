@@ -1,4 +1,5 @@
 // src/app/dashboard/screens/analytics-page.tsx
+import '@/styles/analytics.css'
 import { useSearch } from '@tanstack/react-router'
 
 import { useDashboardChrome } from '@/app/dashboard/dashboard-shell'

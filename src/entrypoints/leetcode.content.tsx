@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 
-import '@/app/styles.css'
+import '@/app/overlay.css'
 import { OverlayApp } from '@/app/overlay/overlay-app'
 import { AppProviders } from '@/app/providers/app-providers'
 import { parseLeetCodeProblemLocation } from '@/lib/leetcode'

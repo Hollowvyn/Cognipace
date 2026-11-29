@@ -1,0 +1,8 @@
+/* Emit deferred utilities only; the entry owns theme, reset and surface rules. */
+@reference 'tailwindcss';
+@reference '../../../styles/tokens.css';
+@import 'tailwindcss/utilities' source(none);
+
+@source '../components/modes/expanded';
+@source '../../notes/components';
+@source '../../leetcode-review-assistant/components';
