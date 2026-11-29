@@ -2276,18 +2276,19 @@ watcher coverage; real-browser proof remains pending.
 
 #### Code analysis provider evaluation
 
-The six authored evaluation inputs in
+The seven authored evaluation inputs in
 `src/features/leetcode-review-assistant/testing/code-analysis-evaluation-fixtures.ts`
 cover correct brute-force Two Sum with an expected linear-time goal, small
 constant-space Two Sum, sorted one-based Two Sum with a map space violation,
-insert-before-lookup wrong answer, Kotlin initialized Int inference, and Kotlin
-Long prefix sums with an empty generic collection. Neutral problem titles,
+insert-before-lookup wrong answer, Kotlin initialized Int inference, Kotlin
+Long prefix sums with an empty generic collection, and Kotlin Group Anagrams
+using sorted keys. Neutral problem titles,
 constraints, examples, and current code go to the model. Fixture ids and human
 criteria stay outside the prompt. Fixture tests strictly parse the requests,
 check constraint differences and metadata isolation, and execute only authored
 JavaScript baseline inputs; that does not test generated suggestions.
 
-Normal checks leave `COGNIPACE_AI_EVAL` unset or set it to `0`. All six live
+Normal checks leave `COGNIPACE_AI_EVAL` unset or set it to `0`. All seven live
 cases skip before reading evaluation configuration. Only a human who intends
 a provider request should privately prepare `COGNIPACE_AI_EVAL=1`,
 `COGNIPACE_AI_EVAL_PROVIDER` (openai, anthropic, gemini, or openrouter),
@@ -2430,6 +2431,12 @@ reports supplement this proof and cannot replace it.
    Verify useful Settings/Retry actions. Change provider, key, or model during
    preparation and generation; old results must not appear and Retry must use
    the saved connection.
+   Use an accepted Group Anagrams submission for the happy path and confirm one
+   complete report with three scores. In a controlled provider-failure session,
+   verify a fenced report or missing optional Consider note succeeds in one
+   request, a recoverable invalid reply can succeed in two, and two unusable
+   replies show the failure with Retry and Settings. Confirm refusal and quota
+   failures make one request and that the Solve tab remains usable.
 5. Navigate during generation, restart, disable AI, and clear/reset. Confirm
    stale work cannot reappear, the retained handled attempt stays idle until
    explicit Retry, and new attempts can run. Collapse/dock/restore and open

@@ -185,6 +185,40 @@ kotlinLongAndGeneric.submission.code = [
   '}',
 ].join('\n')
 
+export const groupAnagramsAnalysisRequest = makeEvaluationRequest()
+groupAnagramsAnalysisRequest.problemSlug = 'group-anagrams'
+groupAnagramsAnalysisRequest.problem = {
+  slug: 'group-anagrams',
+  title: 'Group Anagrams',
+  difficulty: 'Medium',
+  topics: ['Array', 'Hash Table', 'String', 'Sorting'],
+  statement:
+    'Group strings that are anagrams of one another. Return the groups in any order.',
+  examples: [
+    'strs = ["eat","tea","tan","ate","nat","bat"]; output [["bat"],["tan","nat"],["eat","tea","ate"]]',
+    'strs = [""]; output [[""]]',
+  ],
+  constraints: [
+    '1 <= strs.length <= 10000.',
+    '0 <= strs[i].length <= 100.',
+    'Strings contain lowercase English letters only.',
+  ],
+  followUps: [],
+}
+groupAnagramsAnalysisRequest.submission.language = 'Kotlin'
+groupAnagramsAnalysisRequest.submission.code = [
+  'class Solution {',
+  '    fun groupAnagrams(strs: Array<String>): List<List<String>> {',
+  '        val groups = mutableMapOf<String, MutableList<String>>()',
+  '        for (word in strs) {',
+  '            val key = word.toCharArray().sortedArray().concatToString()',
+  '            groups.getOrPut(key) { mutableListOf() }.add(word)',
+  '        }',
+  '        return groups.values.toList()',
+  '    }',
+  '}',
+].join('\n')
+
 export const codeAnalysisEvaluationFixtures: CodeAnalysisEvaluationFixture[] = [
   {
     id: 'brute-force-linear-goal',
@@ -221,5 +255,11 @@ export const codeAnalysisEvaluationFixtures: CodeAnalysisEvaluationFixture[] = [
     request: kotlinLongAndGeneric,
     criterion:
       'Preserve valid Solution.runningSum(nums: IntArray): LongArray and inclusive prefix sums beyond Int range. total: Long = 0 is valid; inference must use 0L. If retaining an empty generic collection, keep Long on its annotation or initializer. A justified direct LongArray is valid and avoids the intermediate list: O(n) time for both, O(n) current auxiliary space to O(1) auxiliary space excluding required O(n) output. Do not narrow intended types or return IntArray.',
+  },
+  {
+    id: 'group-anagrams-kotlin',
+    request: groupAnagramsAnalysisRequest,
+    criterion:
+      'Explain why sorting preserves the anagram invariant and handles empty strings. Distinguish per-word sorting cost from storing group keys and result references. A fixed-alphabet count key is optional and must distinguish all 26 counts unambiguously. Preserve the Kotlin signature.',
   },
 ]

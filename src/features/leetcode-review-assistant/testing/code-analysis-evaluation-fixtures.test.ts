@@ -40,7 +40,7 @@ function expectDistinctPair(
 }
 
 describe('code analysis evaluation inputs', () => {
-  it('contains exactly the six distinct rubric cases', () => {
+  it('contains the distinct rubric cases and the reported Group Anagrams case', () => {
     expect(codeAnalysisEvaluationFixtures.map(({ id }) => id)).toEqual([
       'brute-force-linear-goal',
       'small-constant-space',
@@ -48,6 +48,7 @@ describe('code analysis evaluation inputs', () => {
       'insert-before-lookup',
       'kotlin-inferred-int',
       'kotlin-long-and-generic',
+      'group-anagrams-kotlin',
     ])
   })
 
@@ -56,9 +57,12 @@ describe('code analysis evaluation inputs', () => {
       expect(analyzeLeetCodeSubmissionRequestSchema.parse(request)).toEqual(
         request,
       )
-      expect(['Two Sum', 'Search Insert Position', 'Running Sum']).toContain(
-        request.problem.title,
-      )
+      expect([
+        'Two Sum',
+        'Search Insert Position',
+        'Running Sum',
+        'Group Anagrams',
+      ]).toContain(request.problem.title)
       expect(request.submission).toMatchObject({
         languageVersion: null,
         runtime: null,

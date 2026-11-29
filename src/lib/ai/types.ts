@@ -42,6 +42,8 @@ export type AiGenerateJsonRequest<T> = AiProviderConfig & {
   timeoutMs?: number
   /** One transient retry for any provider/model; disabled by default. */
   retryTransientErrors?: boolean
+  /** Accept one JSON fence and use the shared retry slot to request corrected output. */
+  structuredOutputRecovery?: { retryInstructions: string }
   /** Safe numeric measurements; omitted unless explicitly requested. */
   collectMetrics?: boolean
   signal?: AbortSignal

@@ -147,6 +147,8 @@ const settingsErrors: ReadonlySet<CodeAnalysisErrorCode> = new Set([
   'billing',
   'not-configured',
   'stale-configuration',
+  'invalid-output',
+  'refused',
 ])
 
 type Operation = {

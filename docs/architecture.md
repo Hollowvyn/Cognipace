@@ -753,9 +753,14 @@ only the selected model, without paid fallback IDs or privacy overrides;
 OpenRouter can perform internal routing within each request. Assessments alone
 opt into one application recovery attempt for any provider/model after a recognized
 transient upstream failure; SDK retries remain disabled. Recovery preserves the
-selected model, strict output and the shared whole-operation deadline. It uses
-abortable backoff, honors Retry-After, and returns the original error if the delay
-cannot fit. Quota, auth, billing, refusal and output errors do not trigger recovery.
+selected model, strict output and the shared whole-operation deadline. Outage
+retries use abortable backoff, honor Retry-After, and return the original error
+if the delay cannot fit. Initial scored feedback also uses that same single
+retry slot when generation is truncated or when finished output fails JSON
+parsing or report validation. It resends the same captured input with fixed
+correction instructions. A single complete JSON fence can be unwrapped locally,
+and the assessment service fills only an omitted optional Consider note.
+Quota, auth, billing and refusal do not trigger automatic recovery.
 
 Metadata keeps requested `model` as configuration identity and optionally adds
 bounded `resolvedModel` for a successful OpenRouter response that identifies a
@@ -877,14 +882,14 @@ key-save transport and provider authentication still carry keys where required.
 
 Evaluation inputs live in the owning review-assistant testing folder, and the
 test-only private environment configuration lives in GenAI testing. The opt-in
-harness calls the real `analyzeCode` SDK path with six cases and writes controlled
+harness calls the real `analyzeCode` SDK path with seven cases and writes controlled
 success and failure artifacts before asserting success. Successful cases include
 the validated report; failed cases include only the controlled error category.
 Artifacts retain fixture identity, allowlisted provider metadata and checked date;
 a current-run summary records counts, error categories and durations under
 `/private/tmp/cognipace-ai-evaluation`. Raw SDK messages, bodies and keys are never
 written. Its environment option does not replace
-or read the application's trusted secret store. Normal tests skip all six live
+or read the application's trusted secret store. Normal tests skip all seven live
 cases before reading any evaluation provider/model/key values.
 
 ### Manual adaptive hints
