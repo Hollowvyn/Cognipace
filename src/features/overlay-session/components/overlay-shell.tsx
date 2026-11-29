@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import type { ThemeMode } from '@/features/settings'
 import { markOverlayStartup } from '@/lib/performance/overlay-startup-timing'
@@ -49,6 +49,30 @@ export function OverlayShell({
       (overlay.visualMode === 'expanded' && overlay.expandedTab === 'solve'))
   const themeMode: ThemeMode = context?.appearance.themeMode ?? 'system'
   const timerReadySlugRef = useRef<string | null>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const previousMode = useRef(overlay.visualMode)
+
+  useLayoutEffect(() => {
+    if (previousMode.current === overlay.visualMode) return
+    previousMode.current = overlay.visualMode
+    const label =
+      overlay.visualMode === 'expanded'
+        ? 'Collapse Overlay'
+        : overlay.visualMode === 'docked'
+          ? 'Show Overlay'
+          : 'Open Review'
+    frameRef.current
+      ?.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
+      ?.focus()
+  }, [overlay.visualMode])
+
+  function frame(children: ReactNode) {
+    return (
+      <div className="contents" ref={frameRef}>
+        {children}
+      </div>
+    )
+  }
 
   useEffect(() => {
     if (!location?.slug) {
@@ -62,11 +86,13 @@ export function OverlayShell({
   }, [location?.slug, timerControlEnabled])
 
   if (overlay.visualMode === 'docked') {
-    return <DockedOverlay onRestore={actions.restore} themeMode={themeMode} />
+    return frame(
+      <DockedOverlay onRestore={actions.restore} themeMode={themeMode} />,
+    )
   }
 
   if (overlay.visualMode === 'expanded') {
-    return (
+    return frame(
       <ExpandedOverlay
         commands={{
           onCollapse: actions.collapse,
@@ -108,11 +134,11 @@ export function OverlayShell({
           timerStatus: timer.status,
         }}
         themeMode={themeMode}
-      />
+      />,
     )
   }
 
-  return (
+  return frame(
     <CollapsedOverlay
       commands={{
         onDock: actions.dock,
@@ -132,6 +158,6 @@ export function OverlayShell({
         timerStatus: timer.status,
       }}
       themeMode={themeMode}
-    />
+    />,
   )
 }

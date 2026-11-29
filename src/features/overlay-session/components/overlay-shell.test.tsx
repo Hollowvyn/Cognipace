@@ -10,13 +10,17 @@ import { OverlayShell } from './overlay-shell'
 
 vi.mock('./modes/collapsed/collapsed-overlay', () => ({
   CollapsedOverlay: ({ themeMode }: { themeMode: string }) => (
-    <div>Collapsed mode: {themeMode}</div>
+    <div>
+      <button aria-label="Open Review">Open</button>Collapsed mode: {themeMode}
+    </div>
   ),
 }))
 
 vi.mock('./modes/docked/docked-overlay', () => ({
   DockedOverlay: ({ themeMode }: { themeMode: string }) => (
-    <div>Docked mode: {themeMode}</div>
+    <div>
+      <button aria-label="Show Overlay">Restore</button>Docked mode: {themeMode}
+    </div>
   ),
 }))
 
@@ -47,6 +51,7 @@ vi.mock('./modes/expanded/expanded-overlay', () => ({
       data-problem-title={view.problemTitle}
       data-testid="expanded-overlay"
     >
+      <button aria-label="Collapse Overlay">Collapse</button>
       <button onClick={commands.onToggleHints}>Toggle hints</button>
       <button onClick={commands.onRevealNextHint}>Reveal hint</button>
       <button onClick={commands.onRetryHints}>Retry hints</button>
@@ -66,6 +71,42 @@ vi.mock('./modes/expanded/expanded-overlay', () => ({
 }))
 
 describe('OverlayShell', () => {
+  it.each([
+    ['collapsed', 'expanded', 'Collapse Overlay'],
+    ['expanded', 'collapsed', 'Open Review'],
+    ['collapsed', 'docked', 'Show Overlay'],
+    ['expanded', 'docked', 'Show Overlay'],
+    ['docked', 'collapsed', 'Open Review'],
+    ['docked', 'expanded', 'Collapse Overlay'],
+  ] as const)('moves focus from %s to %s', (from, to, target) => {
+    const session = createSession()
+    const { rerender } = render(
+      <OverlayShell
+        {...session}
+        overlay={{ ...session.overlay, visualMode: from }}
+      />,
+    )
+    screen.getAllByRole('button')[0]?.focus()
+    rerender(
+      <OverlayShell
+        {...session}
+        overlay={{ ...session.overlay, visualMode: to }}
+      />,
+    )
+    expect(screen.getByRole('button', { name: target })).toHaveFocus()
+    expect(session.actions.submitReview).not.toHaveBeenCalled()
+    expect(session.retryAiAnalysis).not.toHaveBeenCalled()
+  })
+
+  it('leaves existing host focus alone on initial injection', () => {
+    const hostInput = document.createElement('input')
+    document.body.append(hostInput)
+    hostInput.focus()
+    render(<OverlayShell {...createSession()} />)
+    expect(hostInput).toHaveFocus()
+    hostInput.remove()
+  })
+
   it('marks timer readiness once per active slug after ready render', () => {
     const mark = vi.spyOn(performance, 'mark')
     const session = createSession({
