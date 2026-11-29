@@ -83,6 +83,16 @@ debugging, code review, or general programming concepts.
 - `docs/superpowers/*` files are planning artifacts unless current docs say
   otherwise.
 
+## Chrome Web Store
+
+Whenever creating or changing the Chrome extension, review and maintain
+[`CHROMEWEBSTORE.md`](CHROMEWEBSTORE.md). Use Google's `chrome-extensions`
+skill for the format. Keep the listing, permission justifications, privacy
+disclosures, assets, and reviewer instructions aligned with the shipped
+behavior and generated production manifest. Review both the default and
+Drive-enabled manifests when a change affects Chrome grants. Follow the
+[Store runbook](docs/chrome-web-store.md) for submission steps.
+
 ## Safety Rules
 
 - Do not revert unrelated user work.
