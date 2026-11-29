@@ -69,7 +69,8 @@ Current behavior:
 - shows compact metric tiles
 - shows a review recommendation
 - allows recommendation shuffle when available
-- shows study-mode or freestyle track guidance
+- shows study-mode or freestyle guidance, with a visible **Continue track**
+  button beside the next track problem when one is available
 - opens the current problem when a problem action is available
 - links to Settings and Tracks where relevant
 - keeps feedback scoped to the affected surface area
