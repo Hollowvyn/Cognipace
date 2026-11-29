@@ -774,10 +774,12 @@ describe('TrackForm', () => {
       modalHeight = 240
       fireEvent(window, new Event('resize'))
       const menu = screen.getByRole('menu')
-      const top = Number.parseFloat(menu.style.top)
-      const height = Number.parseFloat(menu.style.maxHeight)
-      expect(top).toBeGreaterThanOrEqual(8)
-      expect(top + height).toBeLessThanOrEqual(modalHeight - 8)
+      await waitFor(() => {
+        const top = Number.parseFloat(menu.style.top)
+        const height = Number.parseFloat(menu.style.maxHeight)
+        expect(top).toBeGreaterThanOrEqual(8)
+        expect(top + height).toBeLessThanOrEqual(modalHeight - 8)
+      })
     } finally {
       bounds.mockRestore()
       heights.mockRestore()

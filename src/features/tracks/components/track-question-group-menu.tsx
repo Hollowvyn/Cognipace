@@ -21,12 +21,30 @@ export function TrackQuestionGroupMenu({
   const menuId = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const onOpenChangeRef = useRef(onOpenChange)
+  const destinationKey = destinations
+    .map((group) => `${group.key}\u0000${group.title}`)
+    .join('\u0001')
+  useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange
+  }, [onOpenChange])
 
   useLayoutEffect(() => {
     if (!isOpen) return
     const trigger = triggerRef.current
     const menu = menuRef.current
     if (!trigger || !menu) return
+    let pendingFrame = 0
+    let cachedWidth = -1
+    let naturalHeight: number | null = null
+
+    function requestPosition() {
+      if (pendingFrame) return
+      pendingFrame = window.requestAnimationFrame(() => {
+        pendingFrame = 0
+        positionMenu()
+      })
+    }
 
     function positionMenu() {
       if (!trigger || !menu) return
@@ -50,8 +68,15 @@ export function TrackQuestionGroupMenu({
       const bottomBoundary =
         Math.min(viewportBottom, dialogBounds?.bottom ?? viewportBottom) - 8
       const width = Math.max(0, Math.min(288, rightBoundary - leftBoundary))
-      menu.style.width = `${width}px`
-      const naturalHeight = Math.min(320, menu.scrollHeight)
+      if (cachedWidth !== width) {
+        cachedWidth = width
+        naturalHeight = null
+        menu.style.width = `${width}px`
+        // Read intrinsic height on the next frame, after this width has settled.
+        requestPosition()
+        return
+      }
+      naturalHeight ??= Math.min(320, menu.scrollHeight)
       const belowSpace = Math.max(0, bottomBoundary - triggerBounds.bottom - 6)
       const aboveSpace = Math.max(0, triggerBounds.top - topBoundary - 6)
       const placeAbove = belowSpace < naturalHeight && aboveSpace > belowSpace
@@ -60,7 +85,7 @@ export function TrackQuestionGroupMenu({
         Math.max(0, bottomBoundary - topBoundary),
         placeAbove ? aboveSpace : belowSpace,
       )
-      const height = Math.min(menu.scrollHeight, maxHeight)
+      const height = Math.min(naturalHeight, maxHeight)
       menu.style.maxHeight = `${maxHeight}px`
       menu.style.left = `${Math.max(leftBoundary, Math.min(triggerBounds.right - width, rightBoundary - width))}px`
       const desiredTop = placeAbove
@@ -76,26 +101,41 @@ export function TrackQuestionGroupMenu({
         !menu?.contains(target) &&
         !trigger?.contains(target)
       )
-        onOpenChange(false)
+        onOpenChangeRef.current(false)
+    }
+
+    function handleResize() {
+      naturalHeight = null
+      requestPosition()
+    }
+    function handleScroll(event: Event) {
+      if (event.target instanceof Node && menu?.contains(event.target)) return
+      requestPosition()
     }
 
     positionMenu()
     menu.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
     document.addEventListener('pointerdown', dismissOutside)
     document.addEventListener('focusin', dismissOutside)
-    window.addEventListener('resize', positionMenu)
-    window.addEventListener('scroll', positionMenu, true)
-    window.visualViewport?.addEventListener('resize', positionMenu)
-    window.visualViewport?.addEventListener('scroll', positionMenu)
+    window.addEventListener('resize', handleResize)
+    window.addEventListener('scroll', handleScroll, {
+      capture: true,
+      passive: true,
+    })
+    window.visualViewport?.addEventListener('resize', handleResize)
+    window.visualViewport?.addEventListener('scroll', handleScroll, {
+      passive: true,
+    })
     return () => {
       document.removeEventListener('pointerdown', dismissOutside)
       document.removeEventListener('focusin', dismissOutside)
-      window.removeEventListener('resize', positionMenu)
-      window.removeEventListener('scroll', positionMenu, true)
-      window.visualViewport?.removeEventListener('resize', positionMenu)
-      window.visualViewport?.removeEventListener('scroll', positionMenu)
+      window.cancelAnimationFrame(pendingFrame)
+      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('scroll', handleScroll, true)
+      window.visualViewport?.removeEventListener('resize', handleResize)
+      window.visualViewport?.removeEventListener('scroll', handleScroll)
     }
-  }, [isOpen, onOpenChange])
+  }, [isOpen, destinationKey])
 
   function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape') {
