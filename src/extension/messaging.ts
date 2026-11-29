@@ -1,5 +1,7 @@
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import type * as Transfer from '@/features/backup/api/backup-transfer-contracts'
+import type { EraseInstallationRequest } from '@/features/backup/api/installation-erasure-contracts'
+export { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import type {
   NotesRequest,
@@ -368,6 +370,13 @@ export type LeetCodeSubmissionResultRemoteRuntimeResponse =
   }
 
 export interface ProtocolMap {
+  'installation.erased'(request: { epoch: string }): null
+  'backup.getInstallationErasureState'(request: BackupRequest): {
+    pending: boolean
+  }
+  'backup.eraseInstallation'(request: EraseInstallationRequest): {
+    status: 'erased'
+  }
   'notes.getSubmissionCaptureScope'(
     request: NotesRequest<'notes.getSubmissionCaptureScope'>,
   ): NotesResult<'notes.getSubmissionCaptureScope'>
@@ -613,6 +622,9 @@ export const protocolMethodNames = [
   'notes.setSavedAiNote',
   'analytics.getSummary',
   'cache.invalidate',
+  'installation.erased',
+  'backup.getInstallationErasureState',
+  'backup.eraseInstallation',
   'runtime.ping',
   'app.getShellData',
   'app.openDashboard',

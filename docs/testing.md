@@ -1008,6 +1008,48 @@ confirmation, restore success resets the import card, and clear offers backup
 first inside the confirmation dialog. After that backup export succeeds, the
 dialog button changes to a success state labeled Backup exported.
 
+### Installation Erasure Human Smoke
+
+Use a disposable extension profile and synthetic study data. Export a full backup
+first when comparing the recoverable reset. Do not erase a working user profile.
+
+1. Create a synthetic note, completed submission/code, saved AI report, practice
+   review, custom problem and track, dummy provider key, Gist metadata and a prior
+   recovery generation. Keep two dashboard tabs, the toolbar popup and the
+   LeetCode overlay open. Leave an unsubmitted track-selection draft in one tab.
+2. Open Settings > Clear local data. Verify the confirmation describes a
+   recoverable reset retaining one prior copy and saved connection credentials.
+   Cancel once. In the disposable profile, confirm a reset and verify the active
+   archive resets while the described recovery and credentials remain.
+3. Re-seed synthetic data. Open the separate Erase installation data confirmation.
+   Verify it names active data, recovery copies, credentials, metadata and drafts,
+   explains the default catalog, and says remote/downloaded copies are unaffected.
+   Capture this dialog, cancel, and confirm no storage or UI state changed.
+4. Confirm erasure. Verify old popup, dashboard and overlay study state disappears
+   and pages reload or ask to reload. Reopen each surface and verify the default
+   catalog, no prior study history or saved key, no connected backup and no old
+   track draft. Confirm the host LeetCode editor/session remains intact.
+5. Inspect only aggregate storage inventories in the disposable profile: one
+   fresh active core/head/readiness plus fresh scope metadata, no prior recovery
+   pointers, old cores, notes/submissions/reports/payloads, transfer sources,
+   outboxes, leases or old receipts. Chrome local storage retains only the random
+   erasure epoch until new activity. Never attach raw keys, note text or code to
+   public evidence. Capture redacted counts and visible confirmation/results.
+6. Edge path: restore/reopen the second old dashboard tab after erasure. Verify
+   its prior session draft is removed before the app mounts and old pending
+   review/note actions cannot restore erased history. Exercise popup and overlay
+   reload too. Retained downloaded backups and remote Drive/Gist copies must
+   remain unchanged.
+7. The automated synthetic suite injects failures at every phase/marker boundary,
+   checks rollback and restart retry, blocks late key saves and stale queued
+   writes, and scans the vacuumed SQLite binary for a private sentinel. If testing
+   such a failure with a local fixture, verify Retry installation erasure remains
+   available while ordinary writes are blocked and completes the same accepted
+   operation without a second reset. Capture the controlled failure and recovery.
+
+Human installed-extension happy-path and edge-case proof remains required before
+PR review or merge; automated/agent evidence does not satisfy this gate.
+
 ### Settings Content Import
 
 Use an isolated Chrome profile with disposable data. These real-extension

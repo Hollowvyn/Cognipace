@@ -15,6 +15,8 @@ export const queryKeys = {
   },
   backup: {
     all: ['backup'] as const,
+    installationErasure: () =>
+      [...queryKeys.backup.all, 'installation-erasure'] as const,
     pendingReplacement: () =>
       [...queryKeys.backup.all, 'pending-replacement'] as const,
   },

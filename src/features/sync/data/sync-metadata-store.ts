@@ -1,6 +1,10 @@
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { readLocalDataHead } from '@/platform/db/instance'
 import { z } from 'zod'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 
 import {
   syncActionReasonSchema,
@@ -75,6 +79,8 @@ export async function writeSyncMetadata(
   const current = await readStoredSyncMetadata()
   const next = syncMetadataSchema.parse({ ...current, ...patch })
 
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await readChromeLocalStorage().set({ [syncMetadataKey]: next })
 
   return next

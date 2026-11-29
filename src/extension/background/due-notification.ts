@@ -1,6 +1,10 @@
 import { toPracticeDateKey } from '@/features/practice'
 import type { UserSettings } from '@/features/settings/domain'
 import { browser } from 'wxt/browser'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 import type { AlarmScheduler } from './scheduler/alarm-scheduler'
 
 export const dueCheckAlarmName = 'due:daily-check'
@@ -64,6 +68,8 @@ export async function readDueNotificationState(): Promise<{
 }
 
 export async function writeDueNotificationState(date: string): Promise<void> {
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await browser.storage.local.set({ [localNotificationStateKey]: date })
 }
 

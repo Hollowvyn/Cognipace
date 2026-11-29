@@ -223,8 +223,9 @@ function readRecord(value: unknown): ActiveSnapshotRecord | null {
 export function createSnapshotIdbStore(
   factory: IDBFactory,
   databaseName = 'cognipace-local-v1',
+  options: { localStore?: import('./local-store-types').LocalIdbStore } = {},
 ): SnapshotIdbStore {
-  const local = createLocalIdbStore(factory, databaseName)
+  const local = options.localStore ?? createLocalIdbStore(factory, databaseName)
   function transact<T>(
     mode: IDBTransactionMode,
     operate: (

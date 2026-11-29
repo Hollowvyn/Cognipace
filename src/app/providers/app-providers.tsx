@@ -7,6 +7,7 @@ import { ErrorBoundary } from './error-boundary'
 import { CacheInvalidationListener } from './cache-invalidation-listener'
 import { createAppQueryClient } from './query-client'
 import { SyncOpenCheck } from './sync-open-check'
+import { InstallationErasureBoundary } from './installation-erasure-boundary'
 
 type AppProvidersProps = {
   children: ReactNode
@@ -19,9 +20,11 @@ export function AppProviders({ children, surface }: AppProvidersProps) {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <CacheInvalidationListener />
-        <SyncOpenCheck surface={surface} />
-        {children}
+        <InstallationErasureBoundary surface={surface}>
+          <CacheInvalidationListener />
+          <SyncOpenCheck surface={surface} />
+          {children}
+        </InstallationErasureBoundary>
       </QueryClientProvider>
     </ErrorBoundary>
   )

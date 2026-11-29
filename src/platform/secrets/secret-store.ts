@@ -5,6 +5,10 @@ import {
   type SecretStatus,
 } from './secret-contracts'
 import { createSecretFingerprint } from './secret-redaction'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 
 const secretKeyPrefix = 'cognipace_secret_v1:'
 const secretRevisions = new Map<SecretProviderId, number>()
@@ -57,6 +61,8 @@ export async function saveSecret(
     fingerprint: await createSecretFingerprint(normalizedValue),
   })
 
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await readChromeLocalStorage().set({
     [createSecretStorageKey(provider)]: storedSecret,
   })

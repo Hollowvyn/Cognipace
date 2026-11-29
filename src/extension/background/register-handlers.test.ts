@@ -221,6 +221,7 @@ const backgroundMocks = vi.hoisted(() => {
     writeSyncMetadata: vi.fn(),
     readLeetCodeProblemContentInBackground: vi.fn(),
     readLeetCodeSubmissionResultInBackground: vi.fn(),
+    releaseLeetCodeSubmissionAttemptCache: vi.fn(),
     alarmScheduler,
     syncAutoSync,
     syncService: {
@@ -467,6 +468,8 @@ vi.mock('@/features/leetcode-capture/server/leetcode-capture-service', () => ({
     backgroundMocks.readLeetCodeProblemContentInBackground,
   readLeetCodeSubmissionResultInBackground:
     backgroundMocks.readLeetCodeSubmissionResultInBackground,
+  releaseLeetCodeSubmissionAttemptCache:
+    backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
 }))
 
 vi.mock(
@@ -1332,7 +1335,10 @@ describe('background handler registration', () => {
       registerBackgroundHandlers()
       expect([...backgroundMocks.handlers.keys()].sort()).toEqual(
         extensionMethodNames
-          .filter((method) => method !== 'cache.invalidate')
+          .filter(
+            (method) =>
+              method !== 'cache.invalidate' && method !== 'installation.erased',
+          )
           .sort(),
       )
     })
@@ -1690,7 +1696,14 @@ describe('background handler registration', () => {
     )
     const set = vi.fn()
     vi.stubGlobal('chrome', {
-      storage: { local: { QUOTA_BYTES: 1000, getBytesInUse, set } },
+      storage: {
+        local: {
+          QUOTA_BYTES: 1000,
+          get: () => Promise.resolve({}),
+          getBytesInUse,
+          set,
+        },
+      },
     })
 
     const response = await sendRuntimeMessage('devSmoke.run', {
@@ -1726,7 +1739,13 @@ describe('background handler registration', () => {
       key === null ? pendingStorageRead : Promise.resolve(0),
     )
     vi.stubGlobal('chrome', {
-      storage: { local: { QUOTA_BYTES: 1000, getBytesInUse } },
+      storage: {
+        local: {
+          QUOTA_BYTES: 1000,
+          get: () => Promise.resolve({}),
+          getBytesInUse,
+        },
+      },
     })
 
     const smoke = sendRuntimeMessage('devSmoke.run', {
@@ -2125,6 +2144,44 @@ describe('background handler registration', () => {
       confirmRemoteOverwrite: false,
     })
     expect(response).toEqual(syncActionResultSchema.parse(syncActionResult))
+  })
+
+  it('requires explicit dashboard confirmation before invoking installation erasure', async () => {
+    const owner = await import('./installation-erasure')
+    const commandId = crypto.randomUUID()
+    const erase = vi.fn().mockResolvedValue({ status: 'erased' })
+    const factory = vi
+      .spyOn(owner, 'createBackgroundInstallationErasure')
+      .mockReturnValue({
+        erase,
+        pending: () => Promise.resolve({ pending: false }),
+      })
+    try {
+      for (const request of [
+        { surface: 'dashboard', commandId },
+        {
+          surface: 'popup',
+          commandId,
+          confirmation: 'erase-installation',
+        },
+      ])
+        expect(() =>
+          sendRuntimeMessage('backup.eraseInstallation', request),
+        ).toThrow()
+      expect(factory).not.toHaveBeenCalled()
+      await expect(
+        sendRuntimeMessage('backup.eraseInstallation', {
+          surface: 'dashboard',
+          commandId,
+          confirmation: 'erase-installation',
+        }),
+      ).resolves.toEqual({ status: 'erased' })
+      expectRuntimePolicy('backup.eraseInstallation', 'dashboard')
+      expect(erase).toHaveBeenCalledExactlyOnceWith(commandId)
+      expect(backgroundMocks.getAppDb).not.toHaveBeenCalled()
+    } finally {
+      factory.mockRestore()
+    }
   })
 
   it('passes parsed first-upload destination confirmation through the authorized dashboard handler', async () => {
@@ -4730,6 +4787,74 @@ describe('background handler registration', () => {
       backgroundMocks.readLeetCodeSubmissionResultInBackground,
     ).toHaveBeenCalledWith(submissionRequest)
   })
+
+  it.each(['saved', 'unsaved'] as const)(
+    'releases an attempt cache alias only after %s archive acknowledgement',
+    async (status) => {
+      const notesOwner = await import('./notes-handlers')
+      const archivePoll = vi.fn().mockResolvedValue({
+        archive:
+          status === 'saved'
+            ? { status, submissionId: 'archived-submission' }
+            : { status },
+      })
+      const register = vi
+        .spyOn(notesOwner, 'registerNotesHandlers')
+        .mockReturnValue({
+          archivePoll,
+          drainPendingForContentScript: () => Promise.resolve(),
+        })
+      try {
+        registerBackgroundHandlers()
+        const location = {
+          slug: 'two-sum',
+          host: 'leetcode.com',
+          url: 'https://leetcode.com/problems/two-sum/',
+        }
+        const request = {
+          surface: 'content-script',
+          location,
+          attemptId: 'attempt-for-cache-release',
+          captureLeaseId: crypto.randomUUID(),
+          click: { location, clickedAt: 5000, buttonText: 'Submit' },
+          submittedCodeSnapshot: {
+            code: 'synthetic code',
+            language: 'Python3',
+            source: 'monaco',
+            completeness: 'complete',
+            capturedAt: 5000,
+          },
+        }
+        const response: unknown = await backgroundMocks.handlers.get(
+          'leetcode.readSubmissionResult',
+        )!({
+          data: request,
+          sender: {
+            documentId: 'test-capture-document',
+            tab: { id: 1 },
+            frameId: 0,
+            url: location.url,
+          },
+        })
+        expect(response).toEqual({
+          archive:
+            status === 'saved'
+              ? { status, submissionId: 'archived-submission' }
+              : { status },
+        })
+        if (status === 'saved')
+          expect(
+            backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
+          ).toHaveBeenCalledExactlyOnceWith(request)
+        else
+          expect(
+            backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
+          ).not.toHaveBeenCalled()
+      } finally {
+        register.mockRestore()
+      }
+    },
+  )
   it('authorizes and forwards explicit extra practice without changing the response contract', async () => {
     backgroundMocks.getTodayQueue.mockResolvedValueOnce({
       ...todayQueue,
@@ -5109,20 +5234,7 @@ function createDeferred<T>() {
 }
 
 async function waitUntil(assertion: () => void) {
-  let lastError: unknown
-
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    try {
-      assertion()
-      return
-    } catch (error) {
-      lastError = error
-      if (vi.isFakeTimers()) await Promise.resolve()
-      else await new Promise((resolve) => setTimeout(resolve, 0))
-    }
-  }
-
-  throw lastError
+  await vi.waitFor(assertion, { timeout: 1000, interval: 1 })
 }
 
 function expectFlushBeforeBroadcast() {

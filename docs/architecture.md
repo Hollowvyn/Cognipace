@@ -1054,6 +1054,20 @@ failure without printing snapshot bytes, topic values, tokens, or settings.
 
 ### Notes Archive
 
+Explicit installation erasure is separate from recoverable Clear local data.
+Its accepted phase marker lives in Chrome local storage and fences ordinary
+mutations, IndexedDB writes and late Chrome writes across worker restart. A
+privileged worker-only store runs the existing durable reset, with VACUUM before
+serializing the detached fresh SQLite core. Once that exact pair is adopted, a
+single strict transaction removes every prior archive, core, recovery, transfer,
+outbox, lease and receipt. Only fresh active roots and seed problem scopes remain.
+Chrome cleanup retains a random nonpersonal epoch before removing credentials
+and metadata, then disposes surface state and reloads the extension. The epoch
+clears restored extension tabs' session drafts before their app mounts; content
+scripts never clear LeetCode's Web Storage. No migration or remote deletion is
+introduced. Interrupted stages use explicit Retry erasure and the same accepted
+command; routine cleanup and recoverable replacement keep their existing rules.
+
 The database name remains `cognipace-local-v1`, now at IndexedDB version 3.
 `records` stores the versioned local head and technical state; `coreSnapshots`
 stores SQLite bytes. The head references one core snapshot, archive generation,

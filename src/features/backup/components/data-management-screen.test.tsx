@@ -407,7 +407,10 @@ describe('DataManagementScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Clear local data' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Clear local data?' })
-    expect(dialog).toHaveTextContent('Are you sure?')
+    expect(dialog).toHaveTextContent('recoverable reset')
+    expect(dialog).toHaveTextContent(
+      'retains one local recovery copy and saved connection credentials',
+    )
 
     await user.click(
       within(dialog).getByRole('button', { name: 'Export backup first' }),
@@ -568,12 +571,20 @@ describe('DataManagementScreen', () => {
       expect(
         await screen.findByRole('button', { name: 'Retry saving' }),
       ).toBeEnabled()
-      expect(sendMessage).toHaveBeenCalledTimes(2)
-      expect(sendMessage).toHaveBeenNthCalledWith(
-        2,
-        'backup.getPendingReplacement',
-        { surface: 'dashboard' },
-      )
+      const calls = vi.mocked(sendMessage).mock.calls
+      expect(
+        calls.filter(([method]) => method === 'backup.getPendingReplacement'),
+      ).toEqual([
+        ['backup.getPendingReplacement', { surface: 'dashboard' }],
+        ['backup.getPendingReplacement', { surface: 'dashboard' }],
+      ])
+      expect(
+        calls.filter(
+          ([method]) =>
+            method !== 'backup.getPendingReplacement' &&
+            method !== 'backup.getInstallationErasureState',
+        ),
+      ).toEqual([])
       expectReplacementActionsDisabled()
     },
   )
@@ -1151,6 +1162,8 @@ function mockTransferRuntime(
   }
   let uploaded = ''
   vi.mocked(sendMessage).mockImplementation(async (method, data) => {
+    if (method === 'backup.getInstallationErasureState')
+      return { pending: false }
     if (method === 'backup.beginTransfer') {
       const request = data as { direction: 'import' | 'export' }
       if (request.direction === 'export') await implementation(method, data)

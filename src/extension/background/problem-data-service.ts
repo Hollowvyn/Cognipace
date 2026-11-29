@@ -52,6 +52,7 @@ export type ProblemDataReplacementInput = z.infer<typeof inputSchema>
 export async function prepareProblemDataReplacement(
   local: LocalIdbStore,
   raw: ProblemDataReplacementInput,
+  options: { eraseDeletedContent?: boolean } = {},
 ): Promise<PreparedReplacement> {
   const input = inputSchema.parse(raw)
   const completed = await local.readRecord(
@@ -123,6 +124,13 @@ export async function prepareProblemDataReplacement(
           { cause: error },
         )
       throw error
+    }
+    if (options.eraseDeletedContent) {
+      if (input.kind !== 'reset')
+        throw new Error('Erasure requires a fresh installation reset.')
+      // DELETE alone leaves old text in SQLite free pages. Rebuild the detached
+      // fresh database before any erasure candidate is serialized or published.
+      handle.rawDb.exec('VACUUM')
     }
     const candidateProblemSlugs = await listProblemSlugs(handle.db)
     const archive = createArchiveGenerationRepository(local)

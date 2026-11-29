@@ -29,7 +29,9 @@ export function ResetLocalDataPanel({
           Clear local data
         </h2>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Remove local CogniPace data from this extension install.
+          Reset active study data to defaults. This recoverable reset retains a
+          prior local copy and saved connection credentials. Use Erase
+          installation data to remove those too.
         </p>
       </header>
 

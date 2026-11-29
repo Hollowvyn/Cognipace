@@ -182,6 +182,7 @@ import {
   readLeetCodeProblemContentInBackground,
   readLeetCodeProblemMetadataInBackground,
   readLeetCodeSubmissionResultInBackground,
+  releaseLeetCodeSubmissionAttemptCache,
 } from '@/features/leetcode-capture/server/leetcode-capture-service'
 import {
   analysisIdentity,
@@ -287,6 +288,13 @@ import {
 } from './dev-smoke-service'
 import { registerImportHandlers } from './import-handlers'
 import { createBackupReplacementCoordinator } from './backup-replacement'
+import { createBackgroundInstallationErasure } from './installation-erasure'
+import { readErasureMarker } from '@/platform/storage/installation-erasure-state'
+import {
+  eraseInstallationRequestSchema,
+  installationErasureStateSchema,
+  installationErasedResultSchema,
+} from '@/features/backup/api/installation-erasure-contracts'
 import {
   assertCanSenderCallExtensionMethod,
   assertHintProblemSender,
@@ -427,6 +435,19 @@ const dueNotification = createDueNotification({
 })
 
 export function registerBackgroundHandlers() {
+  let installationErasure:
+    | ReturnType<typeof createBackgroundInstallationErasure>
+    | undefined
+  const requireInstallationErasure = () => {
+    installationErasure ??= createBackgroundInstallationErasure(async () => {
+      await backupReplacement.ready()
+      backupReplacement.assertIdle()
+      await resumePendingLocalSave()
+      await getAppDb()
+      await flushDbSnapshot()
+    })
+    return installationErasure
+  }
   const notesLocal =
     typeof indexedDB === 'undefined'
       ? undefined
@@ -1330,6 +1351,30 @@ export function registerBackgroundHandlers() {
       { kind: 'reset', problemSlugs: [], commandId: request.commandId },
       request.surface,
     )
+  })
+
+  onMessage('backup.getInstallationErasureState', ({ data, sender }) => {
+    const request = backupRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'backup.getInstallationErasureState',
+      request.surface,
+      sender,
+    )
+    return readErasureMarker(chrome.storage.local).then((marker) =>
+      installationErasureStateSchema.parse({ pending: marker !== null }),
+    )
+  })
+
+  onMessage('backup.eraseInstallation', ({ data, sender }) => {
+    const request = eraseInstallationRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'backup.eraseInstallation',
+      request.surface,
+      sender,
+    )
+    return requireInstallationErasure()
+      .erase(request.commandId)
+      .then((result) => installationErasedResultSchema.parse(result))
   })
 
   onMessage('backup.getPendingReplacement', ({ data, sender }) => {
@@ -2359,11 +2404,17 @@ export function registerBackgroundHandlers() {
       return readLeetCodeSubmissionResultInBackground(request)
     assertNotesProblemSender(sender, request.location.slug)
     assertHintProblemSender(sender, request.location)
-    return notes.archivePoll(
-      notesEditOwner(request.surface, sender),
-      request,
-      readLeetCodeSubmissionResultInBackground,
-    )
+    return notes
+      .archivePoll(
+        notesEditOwner(request.surface, sender),
+        request,
+        readLeetCodeSubmissionResultInBackground,
+      )
+      .then((response) => {
+        if (response.archive?.status === 'saved')
+          releaseLeetCodeSubmissionAttemptCache(request)
+        return response
+      })
   })
 }
 

@@ -276,6 +276,13 @@ Current behavior:
   atomically. Retry saving and worker restart resume accepted publication or
   bookkeeping without reapplying the operation. One prior local pair is retained
   for recovery; resets change active data and do not promise secure erasure.
+- Settings also offers a separate confirmed Erase installation data action. It
+  removes previous local study data, all recovery generations, credentials,
+  connection metadata and extension-owned drafts, then reloads with the default
+  catalog. Accepted erasure blocks ordinary writes and can be retried after a
+  worker restart. A random completion epoch and fresh technical scopes remain;
+  remote services and downloaded backups are unaffected. This is logical local
+  deletion rather than a promise to overwrite physical browser or OS backups.
 - The dashboard header shows compact pull and push shortcuts after GitHub Gist
   sync is configured.
 - Analytics shows four selected-period activity totals and ten local evidence

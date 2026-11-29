@@ -32,6 +32,7 @@ import {
   BackupRestorePanel,
 } from './backup-restore-panel'
 import { ResetLocalDataPanel } from './reset-local-data-panel'
+import { InstallationErasurePanel } from './installation-erasure-panel'
 
 export function DataManagementScreen({
   driveBackupPanel,
@@ -329,6 +330,7 @@ export function DataManagementScreen({
         }}
         status={resetStatus}
       />
+      <InstallationErasurePanel disabled={isReplacementPending} />
 
       {restoreDialogOpen ? (
         <BackupConfirmationDialog
@@ -357,7 +359,7 @@ export function DataManagementScreen({
           confirmLabel={
             isReplacementPending ? 'Retry saving' : 'Clear local data'
           }
-          description="Are you sure? This clears notes, submission history, saved AI, practice history and schedules, problems, tracks, and settings from this extension install. Export a backup first if you might need this data later."
+          description="This recoverable reset clears active notes, submission history, saved AI, practice history, problems, tracks and settings, then restores the default catalog. It retains one local recovery copy and saved connection credentials. Use Erase installation data to remove those too. Export a backup first if you might need this data later."
           error={resetError}
           savingPending={isReplacementPending}
           status={
