@@ -1,5 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { finalizeProductionArtifacts } from './scripts/build-artifact-hygiene'
 import { defineConfig } from 'wxt'
 import { driveManifestConfiguration } from './src/platform/google/drive-configuration'
 
@@ -68,6 +71,22 @@ export default defineConfig({
     }
   },
   hooks: {
+    'build:done': async (wxt, output) => {
+      if (wxt.config.mode !== 'production') return
+      const revision =
+        process.env.GITHUB_SHA ??
+        execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+      await finalizeProductionArtifacts(
+        wxt.config.outDir,
+        join(wxt.config.root, '.private-source-maps'),
+        revision,
+      )
+      for (const step of output.steps) {
+        step.chunks = step.chunks.filter(
+          (chunk) => !chunk.fileName.endsWith('.map'),
+        )
+      }
+    },
     'build:manifestGenerated': (_, manifest: GeneratedManifestBranding) => {
       if (manifest.action) {
         manifest.action.default_title = manifest.name
@@ -75,6 +94,12 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    build: {
+      sourcemap: 'hidden',
+      rolldownOptions: {
+        treeshake: { manualPureFunctions: ['console.debug'] },
+      },
+    },
     plugins: [tailwindcss()],
     optimizeDeps: {
       // WXT recreates dist during startup; scan only source entrypoints.
