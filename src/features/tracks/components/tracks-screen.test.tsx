@@ -36,6 +36,35 @@ describe('TracksScreen', () => {
     vi.clearAllMocks()
   })
 
+  it('keeps disclosure references valid in every collection state and exposes a track list', async () => {
+    const user = userEvent.setup()
+    mockWorkspaceAndTrackPreview()
+    renderTracksScreen()
+    await screen.findByRole('button', { name: 'Preview Grind 75' })
+    const list = screen.getByRole('list', { name: 'Track collection' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    function checkReferences() {
+      for (const control of document.querySelectorAll('[aria-controls]')) {
+        for (const id of control.getAttribute('aria-controls')!.split(/\s+/)) {
+          expect(document.getElementById(id)).not.toBeNull()
+        }
+      }
+      const ids = Array.from(
+        document.querySelectorAll('[id]'),
+        (element) => element.id,
+      )
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'Preview Grind 75' }))
+    await screen.findByRole('region', { name: 'Grind 75 preview' })
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'All tracks' }))
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'All tracks' }))
+    checkReferences()
+  })
+
   it('renders the loading state', () => {
     vi.mocked(sendMessage).mockReturnValueOnce(new Promise(() => undefined))
     renderTracksScreen()

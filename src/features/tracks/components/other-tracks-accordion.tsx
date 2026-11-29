@@ -86,7 +86,7 @@ export function OtherTracksAccordion({
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="m-0 font-sans text-2xl font-bold leading-tight text-foreground">
                 <button
-                  aria-controls={collectionId}
+                  aria-controls={isOpen ? collectionId : undefined}
                   aria-expanded={isOpen}
                   className="rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
                   disabled={!canToggle}
@@ -116,7 +116,7 @@ export function OtherTracksAccordion({
           {importTrackAction}
           {tracks.length > 0 ? (
             <IconButton
-              aria-controls={collectionId}
+              aria-controls={isOpen ? collectionId : undefined}
               aria-expanded={isOpen}
               label={isOpen ? 'Hide all tracks' : 'Show all tracks'}
               onClick={toggleCollection}
@@ -139,27 +139,31 @@ export function OtherTracksAccordion({
               {error}
             </InlineStatus>
           ) : null}
-          <div className="grid gap-2 p-3">
+          <ul
+            aria-label="Track collection"
+            className="m-0 grid list-none gap-2 p-3"
+          >
             {tracks.map((row) => (
-              <OtherTrackRow
-                key={row.track.id}
-                disabled={setActiveTrack.isPending}
-                isActive={row.track.id === activeTrackId}
-                isPreviewOpen={row.track.id === expandedTrackId}
-                onTogglePreview={() => {
-                  setExpandedTrackId((current) =>
-                    current === row.track.id ? null : row.track.id,
-                  )
-                }}
-                onSetActive={() => {
-                  void setActive(row.track.id)
-                }}
-                generatedAt={generatedAt}
-                renderEditTrackAction={renderEditTrackAction}
-                row={row}
-              />
+              <li key={row.track.id}>
+                <OtherTrackRow
+                  disabled={setActiveTrack.isPending}
+                  isActive={row.track.id === activeTrackId}
+                  isPreviewOpen={row.track.id === expandedTrackId}
+                  onTogglePreview={() => {
+                    setExpandedTrackId((current) =>
+                      current === row.track.id ? null : row.track.id,
+                    )
+                  }}
+                  onSetActive={() => {
+                    void setActive(row.track.id)
+                  }}
+                  generatedAt={generatedAt}
+                  renderEditTrackAction={renderEditTrackAction}
+                  row={row}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ) : null}
     </section>
@@ -213,7 +217,7 @@ function OtherTrackRow({
         )}
       >
         <button
-          aria-controls={previewId}
+          aria-controls={isPreviewOpen ? previewId : undefined}
           aria-expanded={isPreviewOpen}
           aria-label={`Preview ${row.track.title}`}
           className="absolute inset-0 cursor-pointer rounded-[var(--cp-control-radius)] transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/70"
