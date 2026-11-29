@@ -103,7 +103,9 @@ export async function updateGitHubGistFile(input: {
 function summarizeGist(gist: GitHubGist): GitHubGistSummary {
   const syncFile = gist.files[cognipaceGistFileName]
   const latestHistory = gist.history?.[0]
-  const contentTruncated = Boolean(syncFile?.truncated)
+  const contentTruncated =
+    syncFile?.truncated === true ||
+    (syncFile === undefined && gist.truncated === true)
 
   return {
     id: gist.id,
@@ -113,5 +115,6 @@ function summarizeGist(gist: GitHubGist): GitHubGistSummary {
     content: contentTruncated ? null : (syncFile?.content ?? null),
     contentTruncated,
     rawUrl: syncFile?.raw_url ?? null,
+    ...(syncFile?.size === undefined ? {} : { rawSize: syncFile.size }),
   }
 }

@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { browser } from 'wxt/browser'
 
 import { sendMessage } from '@/extension/messaging'
 import {
@@ -10,6 +11,7 @@ import {
 } from '@/features/imports/testing/import-fixtures'
 import { defaultUserSettings } from '@/features/settings/domain'
 import type { SyncActionResult } from '@/features/sync'
+import { driveOAuthScope } from '@/platform/google/drive-configuration'
 import { createLibrarySelectionTrackDraft } from '@/features/tracks'
 import { createDashboardAppShellData } from '@/testing/app-shell-fixtures'
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
@@ -41,6 +43,11 @@ vi.mock('@/extension/messaging', () => ({
 }))
 
 let analyticsSummary = createSerializedAnalyticsSummary()
+const manifest = {
+  name: 'CogniPace test extension',
+  version: '0.0.0',
+  manifest_version: 3,
+} as const
 const analyticsTimeZone =
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
@@ -75,6 +82,7 @@ describe('dashboard routes', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.spyOn(browser.runtime, 'getManifest').mockReturnValue(manifest)
     analyticsSummary = createSerializedAnalyticsSummary()
     vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'app.getShellData') {
@@ -87,6 +95,17 @@ describe('dashboard routes', () => {
 
       if (method === 'sync.getStatus') {
         return Promise.resolve(notConfiguredSyncStatus)
+      }
+
+      if (method === 'driveBackup.getStatus') {
+        return Promise.resolve({
+          mode: 'disconnected',
+          pending: false,
+          cleanupPending: false,
+          restoreTakeoverPending: false,
+          lastVerified: null,
+          failure: null,
+        })
       }
 
       if (method === 'tracks.getWorkspace') {
@@ -342,6 +361,42 @@ describe('dashboard routes', () => {
     expect(
       (await screen.findAllByText(new RegExp(expectedCopy, 'i')))[0],
     ).toBeVisible()
+    if (path === '/settings') {
+      expect(
+        screen.queryByRole('region', { name: 'Google Drive backup' }),
+      ).not.toBeInTheDocument()
+      expect(sendMessage).not.toHaveBeenCalledWith(
+        'driveBackup.getStatus',
+        expect.anything(),
+      )
+    }
+  })
+
+  it('shows Drive backup in Data Management on a configured build', async () => {
+    vi.mocked(browser.runtime.getManifest).mockReturnValue({
+      ...manifest,
+      oauth2: {
+        client_id: 'fixture.apps.googleusercontent.com',
+        scopes: [driveOAuthScope],
+      },
+    })
+    renderDashboard('/settings')
+
+    const management = await screen.findByRole('region', {
+      name: 'Data Management',
+    })
+    expect(
+      await within(management).findByRole('button', {
+        name: 'Connect Google Drive',
+      }),
+    ).toBeVisible()
+    expect(sendMessage).toHaveBeenCalledWith('driveBackup.getStatus', {
+      surface: 'dashboard',
+    })
+    expect(sendMessage).not.toHaveBeenCalledWith(
+      'driveBackup.listVersions',
+      expect.anything(),
+    )
   })
 
   it('navigates from Settings to Overview through the brand link', async () => {

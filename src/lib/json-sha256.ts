@@ -40,16 +40,8 @@ function omitted(value: unknown) {
   )
 }
 
-function digestJson(value: unknown, stable: boolean) {
-  const hash = createUtf8Sha256()
+function writeJson(value: unknown, stable: boolean, write: Write) {
   const ancestors = new Set<object>()
-  let buffered = ''
-  function write(text: string) {
-    buffered += text
-    if (buffered.length < fragmentLength) return
-    hash.update(buffered)
-    buffered = ''
-  }
   function visit(current: unknown, absent: string) {
     if (typeof current === 'string') {
       writeString(current, write)
@@ -108,6 +100,22 @@ function digestJson(value: unknown, stable: boolean) {
     ancestors.delete(current)
   }
   visit(stable ? value : normalizeJsonValue(value, ''), '')
+}
+
+/** Emit the JSON.stringify representation as bounded, UTF-8-safe fragments. */
+export function writeJsonFragments(value: unknown, write: Write) {
+  writeJson(value, false, write)
+}
+
+function digestJson(value: unknown, stable: boolean) {
+  const hash = createUtf8Sha256()
+  let buffered = ''
+  writeJson(value, stable, (text) => {
+    buffered += text
+    if (buffered.length < fragmentLength) return
+    hash.update(buffered)
+    buffered = ''
+  })
   hash.update(buffered)
   return hash.digestHex()
 }

@@ -1,7 +1,11 @@
-import { render, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { browser } from 'wxt/browser'
 
-import type { CacheInvalidationEvent } from '@/extension/messaging'
+import { sendMessage, type CacheInvalidationEvent } from '@/extension/messaging'
+import { BackupConfirmationDialog } from '@/features/backup'
+import { DriveBackupPanel } from '@/features/sync'
+import { driveOAuthScope } from '@/platform/google/drive-configuration'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 import { queryKeys } from '@/platform/query/query-keys'
 
@@ -29,6 +33,7 @@ vi.mock('@/extension/messaging', async (importOriginal) => {
   return {
     ...actual,
     onMessage: messagingMocks.onMessage,
+    sendMessage: vi.fn(),
   }
 })
 
@@ -72,6 +77,66 @@ describe('CacheInvalidationListener', () => {
         queryKey: ['app-shell-data'],
       })
     })
+  })
+
+  it('refreshes Drive verification on an open dashboard after the alarm emits sync-updated', async () => {
+    const manifest = vi.spyOn(browser.runtime, 'getManifest').mockReturnValue({
+      manifest_version: 3,
+      name: 'CogniPace fixture',
+      version: '0.0.0',
+      oauth2: {
+        client_id: 'fixture.apps.googleusercontent.com',
+        scopes: [driveOAuthScope],
+      },
+    })
+    try {
+      let pending = true
+      const verifiedAt = '2026-11-28T22:00:00.000Z'
+      vi.mocked(sendMessage).mockImplementation((method) => {
+        if (method === 'driveBackup.getStatus')
+          return Promise.resolve({
+            mode: 'enabled',
+            pending,
+            cleanupPending: false,
+            restoreTakeoverPending: false,
+            lastVerified: pending ? null : { revision: 13, verifiedAt },
+            failure: null,
+          })
+        if (method === 'driveBackup.listVersions')
+          return Promise.resolve({ versions: [] })
+        return Promise.reject(new Error('Unexpected Drive fixture method.'))
+      })
+      const { wrapper } = createQueryTestHarness()
+      render(
+        <>
+          <CacheInvalidationListener />
+          <DriveBackupPanel ConfirmationDialog={BackupConfirmationDialog} />
+        </>,
+        { wrapper },
+      )
+      expect(await screen.findByText('Drive backup is pending.')).toBeVisible()
+      pending = false
+      const receive = messagingMocks.onMessage.mock.calls[0]![1]
+      act(() => {
+        receive({
+          data: {
+            reason: 'sync-updated',
+            source: 'dashboard',
+            tags: ['sync'],
+            emittedAt: verifiedAt,
+          },
+          sender: { id: 'fixture-extension' },
+        })
+      })
+      expect(
+        await screen.findByText(/Last verified .*revision 13/),
+      ).toBeVisible()
+      expect(
+        screen.queryByText('Drive backup is pending.'),
+      ).not.toBeInTheDocument()
+    } finally {
+      manifest.mockRestore()
+    }
   })
 
   it('clears public hint metadata for the full reset and restore invalidation signature', async () => {

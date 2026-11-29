@@ -8,6 +8,11 @@ import type {
 } from '../api/sync-contracts'
 import type { GitHubSyncPanelActions } from './github-sync-panel'
 import { GitHubSyncConnectionDialog } from './github-sync-connection-dialog'
+import { requestRawGistAccess } from '@/platform/google/drive-permissions'
+
+vi.mock('@/platform/google/drive-permissions', () => ({
+  requestRawGistAccess: vi.fn(),
+}))
 
 const createActions = (
   overrides: Partial<GitHubSyncPanelActions> = {},
@@ -30,6 +35,45 @@ afterEach(() => {
 })
 
 describe('GitHubSyncConnectionDialog', () => {
+  it('asks for raw Gist access only on a separate gesture and retries the pinned Gist after grant', async () => {
+    const user = userEvent.setup()
+    vi.mocked(requestRawGistAccess)
+      .mockReset()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true)
+    const onConnectGist = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...createResult('connect-gist', 'Allow access to recover this backup.'),
+        outcome: 'blocked',
+        reason: 'raw-gist-permission-required',
+      })
+      .mockResolvedValueOnce(
+        createResult('connect-gist', 'Connected existing Gist.'),
+      )
+    renderDialog({
+      status: configuredStatus,
+      actions: createActions({ onConnectGist }),
+    })
+    const gist = screen.getByLabelText('Gist ID')
+    await user.clear(gist)
+    await user.type(gist, 'chosen-gist')
+    await user.click(screen.getByRole('button', { name: 'Connect' }))
+    const allow = await screen.findByRole('button', {
+      name: 'Allow Gist file access',
+    })
+    expect(requestRawGistAccess).not.toHaveBeenCalled()
+    expect(onConnectGist).toHaveBeenCalledExactlyOnceWith('chosen-gist')
+    await user.click(allow)
+    expect(
+      await screen.findByText('Gist file access was not granted.'),
+    ).toBeVisible()
+    expect(onConnectGist).toHaveBeenCalledTimes(1)
+    await user.click(allow)
+    expect(await screen.findByText('Connected existing Gist.')).toBeVisible()
+    expect(onConnectGist.mock.calls).toEqual([['chosen-gist'], ['chosen-gist']])
+  })
+
   it('hands the entered token and Gist properties to the password manager without saving a connection', async () => {
     const user = userEvent.setup()
     const writeText = vi.spyOn(navigator.clipboard, 'writeText')

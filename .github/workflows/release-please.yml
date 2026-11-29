@@ -69,14 +69,23 @@ jobs:
 
       - name: Build extension
         if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          COGNIPACE_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.COGNIPACE_GOOGLE_OAUTH_CLIENT_ID }}
+          COGNIPACE_REQUIRE_DRIVE_BACKUP: ${{ vars.COGNIPACE_REQUIRE_DRIVE_BACKUP }}
         run: npm run build
 
       - name: Check Store metadata
         if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          COGNIPACE_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.COGNIPACE_GOOGLE_OAUTH_CLIENT_ID }}
+          COGNIPACE_REQUIRE_DRIVE_BACKUP: ${{ vars.COGNIPACE_REQUIRE_DRIVE_BACKUP }}
         run: npm run store:check
 
       - name: Zip extension
         if: ${{ steps.release.outputs.release_created == 'true' }}
+        env:
+          COGNIPACE_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.COGNIPACE_GOOGLE_OAUTH_CLIENT_ID }}
+          COGNIPACE_REQUIRE_DRIVE_BACKUP: ${{ vars.COGNIPACE_REQUIRE_DRIVE_BACKUP }}
         run: npm run zip
 
       - name: Prepare release asset

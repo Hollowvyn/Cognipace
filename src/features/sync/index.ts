@@ -1,4 +1,5 @@
 export { DashboardSyncActions } from './components/dashboard-sync-actions'
+export { DriveBackupPanel } from './components/drive-backup-panel'
 export { GitHubSyncPanel } from './components/github-sync-panel'
 export { GitHubSyncSettingsSection } from './components/github-sync-settings-section'
 export {

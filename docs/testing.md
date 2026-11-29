@@ -1218,6 +1218,34 @@ Expected: dev smoke is a local extension development tool only. The live GenAI
 checkbox is opt-in because it may call the configured provider; it relies on
 stored BYOK secret presence and must not expose secret values.
 
+### Google Drive Backup
+
+Use a disposable Chrome profile. A fixture build exercises the extension using a
+synthetic public client ID and DevTools-controlled Google responses. Record the
+fixture acceptance separately from a live run that uses the registered extension
+ID and its published Google OAuth client.
+
+1. Open Settings > Data Management and select Connect Google Drive. Verify that
+   the correct account and only the app-file scope are requested during live
+   consent. Denied access must leave local data and other Settings usable.
+2. Back up a v7 dataset with a problem note and submission history. Verify the
+   readback content and digests, then check that Settings shows the exact saved
+   revision. Make a newer edit mid-upload and confirm it remains pending.
+3. Interrupt the worker after Drive stores the file and before it receives the
+   response. Restart it and verify it reads back the original reserved ID.
+4. Switch the Google account or supply a quota error. Verify upload pauses and
+   Settings retains the last verified result. Confirm another account cannot
+   receive the prior account's staged backup.
+5. In a fresh profile, connect to an account with an existing Drive version.
+   Verify that discovery does not upload the empty profile. Preview the version,
+   cancel once, then confirm replacement. Check the note and submission history,
+   the prior local recovery copy, and the new Drive writer generation.
+6. Fail the cloud takeover after local restore. Verify that Settings reports the
+   two outcomes separately and retry reuses the intended generation. Change the
+   local dataset after a restore preview and verify the stale confirmation fails.
+7. Verify that the first confirmed Drive backup stops automatic Gist actions and
+   leaves manual Gist recovery available.
+
 ### GitHub Gist Sync
 
 1. Open Settings > Data Management.
@@ -1246,12 +1274,12 @@ stored BYOK secret presence and must not expose secret values.
 14. Resume auto-sync.
 15. Open Manage connection, confirm the saved token appears masked, and use Test
     token without retyping the token.
-16. Change local data in one install and confirm sync status shows it needs
-    push.
-17. Wait for the auto-push alarm or trigger it in development, then open or
-    reload the second clean install.
-18. Confirm the second clean install pulls the latest Gist data without a manual
-    pull.
+16. Change local data in one install and confirm the status shows a pending
+    change.
+17. Confirm that the Gist adapter pauses automatic uploads while it lacks full
+    backup verification.
+18. On the same installation, wait for its first verified Drive backup.
+    Reopen the dashboard and confirm it makes no automatic Gist pull.
 19. Use Push local from Settings or the dashboard header when an explicit manual
     upload is needed.
 20. Use Pull latest in the other install when an explicit manual download is
@@ -1266,12 +1294,11 @@ stored BYOK secret presence and must not expose secret values.
 25. Confirm force push replaces the Gist with local data only after
     confirmation.
 
-Expected: sync is pseudo-real-time, with automatic safe push and clean open-check
-pulls plus manual directional pull and push actions for explicit recovery. Local
-writes are not blocked by GitHub failures, destructive local and remote
-overwrites require confirmation dialogs, and tokens stay in trusted local
-extension storage rather than backups, sync files, status payloads, or unmasked
-UI text.
+Expected: Gist offers explicit recovery actions and reports the limits of Gist
+upload verification. A truncated legacy file requests raw-host permission only
+after the user chooses the recovery action. A refused grant or invalid raw file
+leaves the current local dataset active. Destructive overwrites require
+confirmation and tokens remain in trusted local extension storage.
 
 ### Library
 

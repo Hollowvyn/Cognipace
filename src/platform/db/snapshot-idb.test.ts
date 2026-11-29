@@ -493,6 +493,27 @@ it('acknowledges revision seven after an archive write creates eight without rea
   expect((await local.readHead())!.lastVerifiedRevision).toBe(7)
 })
 
+it('rejects a Drive takeover acknowledgement after the active dataset changes', async () => {
+  const name = `test-${crypto.randomUUID()}`
+  const local = createLocalIdbStore(testIndexedDB, name)
+  const snapshots = createSnapshotIdbStore(testIndexedDB, name)
+  await snapshots.commitSnapshot(new Uint8Array([7]), fingerprint, now)
+  const first = (await local.readHead())!
+  await local.writeTechnicalRecord('active', {
+    ...nextDataHead(first, now),
+    datasetToken: 'new-dataset',
+  })
+
+  await expect(
+    snapshots.acknowledgeVerifiedRevision(first.revision, first.datasetToken),
+  ).rejects.toThrow('restored dataset changed')
+  expect((await local.readHead())?.lastVerifiedRevision).toBe(
+    first.lastVerifiedRevision,
+  )
+  await snapshots.acknowledgeVerifiedRevision(first.revision, 'new-dataset')
+  expect((await local.readHead())?.lastVerifiedRevision).toBe(first.revision)
+})
+
 describe('ordinary core retirement', () => {
   function setup() {
     const name = `retirement-${crypto.randomUUID()}`

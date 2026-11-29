@@ -1,9 +1,16 @@
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import { CloudDownload, CloudUpload, Loader2 } from 'lucide-react'
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
+import { requestRawGistAccess } from '@/platform/google/drive-permissions'
 import { readErrorMessage } from '@/utils/errors'
 
 import type { SyncActionResult } from '../api/sync-contracts'
@@ -19,6 +26,11 @@ export type SyncDialogState =
   | {
       message: string
       type: 'force-push'
+    }
+  | {
+      message: string
+      retry: () => Promise<void>
+      type: 'raw-gist-permission'
     }
   | {
       message: string
@@ -201,6 +213,16 @@ export function SyncActionDialogForState({
   onForcePull: (preview?: BackupRestorePreview) => void
   onForcePush: () => void
 }) {
+  if (dialog.type === 'raw-gist-permission') {
+    return (
+      <RawGistPermissionDialog
+        dialog={dialog}
+        isPending={isPending}
+        onClose={onClose}
+      />
+    )
+  }
+
   if (dialog.type === 'force-pull') {
     return (
       <SyncActionDialog
@@ -244,10 +266,76 @@ export function SyncActionDialogForState({
   )
 }
 
+export const rawGistAccessDenied = 'Gist file access was not granted.'
+
+export function useRawGistAccessRetry() {
+  const [isRequesting, setIsRequesting] = useState(false)
+
+  async function requestAndRetry(
+    retry: () => Promise<void>,
+    onDenied: () => void,
+  ) {
+    setIsRequesting(true)
+    try {
+      if (await requestRawGistAccess()) await retry()
+      else onDenied()
+    } finally {
+      setIsRequesting(false)
+    }
+  }
+
+  return { isRequesting, requestAndRetry }
+}
+
+function RawGistPermissionDialog({
+  dialog,
+  isPending,
+  onClose,
+}: {
+  dialog: Extract<SyncDialogState, { type: 'raw-gist-permission' }>
+  isPending: boolean
+  onClose: () => void
+}) {
+  const [denied, setDenied] = useState(false)
+  const { isRequesting, requestAndRetry } = useRawGistAccessRetry()
+
+  return (
+    <SyncActionDialog
+      confirmLabel="Allow Gist file access"
+      description={denied ? rawGistAccessDenied : dialog.message}
+      onCancel={onClose}
+      onConfirm={() => {
+        setDenied(false)
+        void requestAndRetry(dialog.retry, () => setDenied(true))
+      }}
+      pending={isPending || isRequesting}
+      title="Recover large Gist backup"
+      tone={denied ? 'danger' : 'warning'}
+    />
+  )
+}
+
+export function needsRawGistAccess(
+  result: SyncActionResult | null | undefined | void,
+): result is SyncActionResult {
+  return (
+    result?.outcome === 'blocked' &&
+    result.reason === 'raw-gist-permission-required'
+  )
+}
+
 export function createSyncActionDialogState(
   result: SyncActionResult | null | undefined | void,
   fallbackMessage: string,
+  retryRawAccess?: () => Promise<void>,
 ): SyncDialogState {
+  if (retryRawAccess && needsRawGistAccess(result))
+    return {
+      type: 'raw-gist-permission',
+      message: result.message,
+      retry: retryRawAccess,
+    }
+
   if (
     result?.action === 'pull-latest' &&
     result.outcome === 'confirmation-required' &&

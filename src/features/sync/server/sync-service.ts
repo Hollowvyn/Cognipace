@@ -20,6 +20,7 @@ import {
   type GitHubGistClient,
 } from '@/lib/github'
 import type { GitHubGistSummary } from '@/lib/github/api/gist-contracts'
+import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import type { Db } from '@/platform/db'
 import { flushDbSnapshot } from '@/platform/db'
 import { HttpRequestError, isRetryableHttpStatus } from '@/platform/http'
@@ -85,6 +86,8 @@ export type RemoteRestoreContext = {
 }
 export type SyncServiceDependencies = {
   backupCapabilities?: BackupCapabilities | undefined
+  canReadRawGist?: (() => Promise<boolean>) | undefined
+  hasVerifiedDriveBackup?: (() => Promise<boolean>) | undefined
   acknowledgeVerifiedRevision?:
     | ((revision: number) => Promise<void>)
     | undefined
@@ -126,6 +129,15 @@ const sharedSyncOperationCoordinator = createSyncOperationCoordinator({
   queue: Promise.resolve(),
   running: false,
 })
+
+const rawGistPermission = {
+  reason: 'raw-gist-permission-required',
+  message:
+    'Allow access to the GitHub Gist raw file to recover this large backup.',
+} as const
+
+const legacyGistOnlyMessage =
+  'Google Drive now handles automatic backups. GitHub Gist remains available for manual recovery.'
 
 export const remoteReplacementMetadataSchema = z.strictObject({
   enabled: z.boolean(),
@@ -285,7 +297,12 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const result = await runExclusive(async () => {
       const client = await readConfiguredClient()
       const metadata = await deps.readMetadata()
-      const gist = await client.getGist(gistId)
+      const gist = await readManualGist(
+        client,
+        await client.getGist(gistId),
+        gistId,
+      )
+      if (!gist) return { direction: null, ...rawGistPermission }
 
       assertReadableRemoteSyncContent(gist)
 
@@ -342,6 +359,14 @@ export function createSyncService(deps: SyncServiceDependencies) {
       } as const
     })
 
+    if ('reason' in result && result.reason === rawGistPermission.reason) {
+      return createActionResult({
+        action: 'connect-gist',
+        direction: null,
+        outcome: 'blocked',
+        ...rawGistPermission,
+      })
+    }
     if (
       result.message ===
       'Choose whether to pull remote data or push local data.'
@@ -366,6 +391,9 @@ export function createSyncService(deps: SyncServiceDependencies) {
 
   async function setEnabled(enabled: boolean): Promise<SyncActionResult> {
     const message = await runExclusive(async () => {
+      if (enabled && (await deps.hasVerifiedDriveBackup?.())) {
+        return legacyGistOnlyMessage
+      }
       await deps.writeMetadata({ enabled })
 
       return enabled
@@ -379,11 +407,14 @@ export function createSyncService(deps: SyncServiceDependencies) {
       action: 'set-enabled',
       direction: null,
       message,
+      outcome: message === legacyGistOnlyMessage ? 'no-change' : 'success',
     })
   }
 
   async function checkRemoteOnOpen(): Promise<SyncActionResult> {
     return runAction('check-remote-on-open', null, async () => {
+      if (await deps.hasVerifiedDriveBackup?.())
+        return automaticGistCutover('check-remote-on-open')
       const [metadata, tokenStatus] = await Promise.all([
         deps.readMetadata(),
         deps.getTokenStatus(),
@@ -412,6 +443,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
       const client = await readConfiguredClient()
       const remote = await client.getGist(metadata.gistId)
 
+      if (await deps.hasVerifiedDriveBackup?.())
+        return automaticGistCutover('check-remote-on-open')
       if (!hasRemoteChanged(remote, metadata)) {
         await deps.writeMetadata({
           lastSyncAt: deps.now().toISOString(),
@@ -508,18 +541,18 @@ export function createSyncService(deps: SyncServiceDependencies) {
       }
 
       const client = await readConfiguredClient()
-      const remote = await client.getGist(metadata.gistId)
+      const selected = await client.getGist(metadata.gistId)
 
       if (
         !options.confirmationToken &&
         !localIsDirty &&
-        !hasRemoteChanged(remote, metadata)
+        !hasRemoteChanged(selected, metadata)
       ) {
         await deps.writeMetadata({
           lastSyncAt: deps.now().toISOString(),
           lastSyncDirection: 'no-change',
-          lastRemoteVersion: remote.remoteVersion,
-          lastRemoteUpdatedAt: remote.updatedAt,
+          lastRemoteVersion: selected.remoteVersion,
+          lastRemoteUpdatedAt: selected.updatedAt,
           lastBlockingReason: null,
           lastError: null,
         })
@@ -533,6 +566,16 @@ export function createSyncService(deps: SyncServiceDependencies) {
         })
       }
 
+      const remote = await readManualGist(client, selected, metadata.gistId)
+      if (!remote) {
+        return createActionResult({
+          action: 'pull-latest',
+          direction: 'pull',
+          outcome: 'blocked',
+          ...rawGistPermission,
+        })
+      }
+
       if (!options.confirmationToken) {
         if (!deps.previewRemoteRestore)
           throw new Error(
@@ -542,7 +585,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         const sourceInput = syncEnvelopeBackupInput(envelope)
         const restorePreview = await deps.previewRemoteRestore(
           sourceInput,
-          await remotePreviewIdentity(remote),
+          remotePreviewIdentity(remote),
         )
         return createActionResult({
           action: 'pull-latest',
@@ -575,6 +618,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
     options: PushLocalOptions = {},
   ): Promise<SyncActionResult> {
     return runAction('push-local', 'push', async () => {
+      if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
+        return automaticGistCutover('push-local')
       const [metadata, tokenStatus] = await Promise.all([
         deps.readMetadata(),
         deps.getTokenStatus(),
@@ -605,6 +650,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
       const client = await readConfiguredClient()
       const remote = await client.getGist(metadata.gistId)
 
+      if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
+        return automaticGistCutover('push-local')
       if (
         hasRemoteChanged(remote, metadata) &&
         options.confirmRemoteOverwrite !== true
@@ -630,10 +677,14 @@ export function createSyncService(deps: SyncServiceDependencies) {
       }
 
       const local = await createLocalEnvelopeContent()
+      if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
+        return automaticGistCutover('push-local')
       const updated = await client.updateSyncGist(
         metadata.gistId,
         local.content,
       )
+      if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
+        return automaticGistCutover('push-local')
       await recordPush(updated, local, client, {
         enabled: metadata.enabled,
       })
@@ -648,6 +699,35 @@ export function createSyncService(deps: SyncServiceDependencies) {
           ? 'Local data pushed to Gist.'
           : 'Local data uploaded to Gist, but the backup is unverified. Local changes remain pending.',
       })
+    })
+  }
+
+  async function readManualGist(
+    client: GitHubGistClient,
+    gist: GitHubGistSummary,
+    gistId: string,
+  ) {
+    if (!gist.contentTruncated) return gist
+    if (gist.id !== gistId)
+      throw new Error(
+        'The GitHub Gist sync file does not match the selected Gist.',
+      )
+    if (!gist.rawUrl || gist.rawSize === undefined)
+      throw new Error('The GitHub Gist raw sync file metadata is incomplete.')
+    if (!(await deps.canReadRawGist?.()) || !client.readRawSyncContent)
+      return null
+    const content = await client.readRawSyncContent(gist)
+    if (!content.trim())
+      throw new Error('The GitHub Gist raw sync file is empty.')
+    return { ...gist, content, contentTruncated: false }
+  }
+
+  function automaticGistCutover(action: 'check-remote-on-open' | 'push-local') {
+    return createActionResult({
+      action,
+      direction: action === 'push-local' ? 'push' : null,
+      outcome: action === 'push-local' ? 'blocked' : 'no-change',
+      message: legacyGistOnlyMessage,
     })
   }
 
@@ -669,6 +749,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const prepared = await prepareFullBackupRestore(sourceInput)
     if (options.automatic && prepared.sourceSchemaVersion < 7) {
       const currentArchiveHasData = await exportedArchiveHasData()
+      if (await deps.hasVerifiedDriveBackup?.())
+        return automaticGistCutover('check-remote-on-open')
       if (
         needsArchiveRestoreReview({
           automatic: true,
@@ -690,7 +772,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         })
       }
     }
-    const sourceIdentity = await remotePreviewIdentity(gist)
+    const sourceIdentity = remotePreviewIdentity(gist)
     const completedAt = deps.now().toISOString()
     const patch: Partial<SyncMetadata> = {
       enabled: options.enabled,
@@ -714,8 +796,10 @@ export function createSyncService(deps: SyncServiceDependencies) {
       throw new Error('Detached full backup replacement is unavailable.')
     const applyFullReplacement = deps.runFullBackupReplacement
     const result = await runRemoteRestore(
-      () =>
-        applyFullReplacement(
+      async () => {
+        if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
+          return null
+        return applyFullReplacement(
           prepared,
           createRemoteReplacementContinuations(deps, patch),
           {
@@ -725,9 +809,11 @@ export function createSyncService(deps: SyncServiceDependencies) {
               ? { confirmationToken: options.confirmationToken }
               : {}),
           },
-        ),
+        )
+      },
       { confirmLocalOverwrite: options.confirmLocalOverwrite === true },
     )
+    if (!result) return automaticGistCutover('check-remote-on-open')
     return createReplacementActionResult(result, options, patch)
   }
 
@@ -992,6 +1078,8 @@ export function createBackgroundSyncService(
   broadcastInvalidation: () => MaybePromise<void>,
   options: {
     runReplacement: SyncServiceDependencies['runReplacement']
+    canReadRawGist?: SyncServiceDependencies['canReadRawGist']
+    hasVerifiedDriveBackup?: SyncServiceDependencies['hasVerifiedDriveBackup']
     runFullBackupReplacement?: SyncServiceDependencies['runFullBackupReplacement']
     previewRemoteRestore?: SyncServiceDependencies['previewRemoteRestore']
     reconcileRemoteRestore?: SyncServiceDependencies['reconcileRemoteRestore']
@@ -1004,6 +1092,8 @@ export function createBackgroundSyncService(
 ) {
   return createSyncService({
     backupCapabilities: githubGistBackupCapabilities,
+    canReadRawGist: options.canReadRawGist,
+    hasVerifiedDriveBackup: options.hasVerifiedDriveBackup,
     acknowledgeVerifiedRevision: options.acknowledgeVerifiedRevision,
     readToken: () => readSecret('github:gist'),
     saveToken: (token) => saveSecret('github:gist', token),
@@ -1263,13 +1353,13 @@ function getUnknownErrorMessage(error: unknown) {
   return 'Sync failed.'
 }
 
-async function remotePreviewIdentity(gist: GitHubGistSummary): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(gist.content ?? ''),
-  )
-  const hash = Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
-  return JSON.stringify([gist.id, gist.remoteVersion, gist.updatedAt, hash])
+function remotePreviewIdentity(gist: GitHubGistSummary) {
+  const hash = createUtf8Sha256()
+  hash.update(gist.content ?? '')
+  return JSON.stringify([
+    gist.id,
+    gist.remoteVersion,
+    gist.updatedAt,
+    hash.digestHex(),
+  ])
 }

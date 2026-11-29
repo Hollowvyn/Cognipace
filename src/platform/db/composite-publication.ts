@@ -26,6 +26,7 @@ export const compositeDescriptorSchema = z.strictObject({
   datasetToken: z.string().min(1),
   replacementId: z.string().min(1),
   commandFingerprint: z.string().min(1).optional(),
+  captureDatasetReceipt: z.literal(true).optional(),
   commandKind: z
     .enum(['restore', 'gist-pull', 'reset', 'problem-reset', 'problem-delete'])
     .optional(),
@@ -575,6 +576,11 @@ export function createCompositePublication(
                                     requestFingerprint:
                                       input.commandFingerprint,
                                     status: 'committed',
+                                    ...(descriptor.captureDatasetReceipt
+                                      ? {
+                                          datasetToken: descriptor.datasetToken,
+                                        }
+                                      : {}),
                                   })
                                 s.records.add(
                                   command,

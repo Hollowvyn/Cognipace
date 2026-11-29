@@ -96,6 +96,17 @@ normal pull request workflows.
 
 The GitHub Release zip is the official artifact for the version.
 
+## Drive-enabled artifact
+
+For a release that enables Google Drive backup, register the stable Chrome
+extension ID with Google Cloud as a Chrome OAuth client. Enable the Drive API
+for that project and publish its consent configuration. Set the GitHub Actions
+repository variables `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID` to the public client ID
+and `COGNIPACE_REQUIRE_DRIVE_BACKUP` to `1`. Use those same environment values
+for a local Drive-enabled production build. The release artifact check requires
+the exact optional Chrome grants and the app-file OAuth scope. Verify consent, upload, exact v7 readback, and restore with the
+registered extension build before shipping Drive capability.
+
 ## Private Chrome Web Store Handoff
 
 The first private Store submission must use a release newer than `v1.3.2`.

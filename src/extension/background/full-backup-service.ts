@@ -57,7 +57,7 @@ export async function exportDurableFullBackup(local: LocalIdbStore) {
     after.archiveGeneration !== head.archiveGeneration
   )
     throw new Error('Local data changed during backup export. Try again.')
-  return { backup, revision: head.revision }
+  return { backup, revision: head.revision, datasetToken: head.datasetToken }
 }
 
 const previewRecordSchema = z.strictObject({
@@ -83,12 +83,21 @@ export async function createFullBackupPreview(
   const prepared = await prepareFullBackupRestore(input, {
     currentArchiveHasData,
   })
+  return persistFullBackupPreview(local, prepared, head.revision, options)
+}
+
+export async function persistFullBackupPreview(
+  local: LocalIdbStore,
+  prepared: PreparedBackupRestore,
+  revision: number,
+  options: { kind?: 'restore' | 'gist-pull'; sourceIdentity?: string } = {},
+) {
   const confirmationToken = crypto.randomUUID()
   await local.transact(['records'], 'readwrite', (stores, done) => {
     stores.records.put(
       {
         inputDigest: prepared.inputDigest,
-        revision: head.revision,
+        revision,
         sourceSchemaVersion: prepared.sourceSchemaVersion,
         kind: options.kind ?? 'restore',
         sourceIdentity: options.sourceIdentity ?? null,
@@ -111,11 +120,33 @@ export async function validateFullBackupConfirmation(
   confirmationToken: string | undefined,
   options: { kind?: 'restore' | 'gist-pull'; sourceIdentity?: string } = {},
 ) {
-  if (!confirmationToken)
+  requireConfirmationToken(confirmationToken)
+  const prepared = await prepareFullBackupRestore(input)
+  await validatePreparedFullBackupConfirmation(
+    local,
+    prepared,
+    confirmationToken,
+    options,
+  )
+  return prepared
+}
+
+function requireConfirmationToken(
+  value: string | undefined,
+): asserts value is string {
+  if (!value)
     throw new Error(
       'Refresh required: select the backup again for a new preview before restoring.',
     )
-  const prepared = await prepareFullBackupRestore(input)
+}
+
+export async function validatePreparedFullBackupConfirmation(
+  local: LocalIdbStore,
+  prepared: PreparedBackupRestore,
+  confirmationToken: string | undefined,
+  options: { kind?: 'restore' | 'gist-pull'; sourceIdentity?: string } = {},
+) {
+  requireConfirmationToken(confirmationToken)
   const preview = previewRecordSchema.safeParse(
     await local.readRecord(['backup-preview', confirmationToken]),
   )
@@ -141,14 +172,14 @@ export async function validateFullBackupConfirmation(
       throw new Error(
         'Backup preview command identity conflicts. Select the file again.',
       )
-    return prepared
+    return preview.data.revision
   }
   await flushDbSnapshot()
   if ((await local.readHead())?.revision !== preview.data.revision)
     throw new Error(
       'Local data changed. Select the backup again and review a fresh preview before restoring.',
     )
-  return prepared
+  return preview.data.revision
 }
 
 /** Detached owner composition; caller holds the shared mutation queue. */
@@ -157,6 +188,7 @@ export async function prepareFullBackupReplacement(
   input: {
     prepared: PreparedBackupRestore
     commandId: string
+    captureDatasetReceipt?: true
     kind?: 'restore' | 'gist-pull'
     sourceIdentity?: string
   },
@@ -222,6 +254,9 @@ export async function prepareFullBackupReplacement(
       datasetToken: crypto.randomUUID(),
       replacementId: input.commandId,
       commandFingerprint: fingerprint,
+      ...(input.captureDatasetReceipt
+        ? { captureDatasetReceipt: true as const }
+        : {}),
       commandKind,
       initializedProblemScopes: problemSlugs.map((problemSlug) => ({
         problemSlug,

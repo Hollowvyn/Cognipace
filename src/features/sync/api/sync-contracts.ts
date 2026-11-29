@@ -66,6 +66,7 @@ export const syncActionReasonSchema = z.enum([
   'local-dirty',
   'archive-review-required',
   'backup-verification-unavailable',
+  'raw-gist-permission-required',
   'remote-changed',
   'remote-unchanged',
   'auth',

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -33,7 +33,13 @@ import {
 } from './backup-restore-panel'
 import { ResetLocalDataPanel } from './reset-local-data-panel'
 
-export function DataManagementScreen() {
+export function DataManagementScreen({
+  driveBackupPanel,
+}: {
+  driveBackupPanel?:
+    | ((localReplacementPending: boolean) => ReactNode)
+    | undefined
+} = {}) {
   const exportBackup = useExportFullBackup()
   const validateBackup = useValidateFullBackup()
   const restoreBackup = useRestoreFullBackup()
@@ -309,6 +315,7 @@ export function DataManagementScreen() {
         label="Data management feedback"
         status={backupToast}
       />
+      {driveBackupPanel?.(isReplacementPending)}
       <GitHubSyncSettingsSection />
       <ImportContentPanel />
       <ResetLocalDataPanel

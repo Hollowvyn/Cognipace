@@ -12,6 +12,7 @@ const gistFileSchema = z
     content: z.string().optional(),
     truncated: z.boolean().optional(),
     raw_url: z.string().url().optional(),
+    size: z.number().int().nonnegative().optional(),
   })
   .passthrough()
 
@@ -27,6 +28,7 @@ export const githubGistSchema = z
     id: z.string().min(1),
     html_url: z.string().url().optional(),
     updated_at: z.iso.datetime(),
+    truncated: z.boolean().optional(),
     files: z.record(z.string(), gistFileSchema),
     history: z.array(gistHistoryEntrySchema).optional(),
   })
@@ -45,4 +47,5 @@ export type GitHubGistSummary = {
   content: string | null
   contentTruncated: boolean
   rawUrl: string | null
+  rawSize?: number
 }

@@ -111,7 +111,8 @@ Not every feature needs every folder. Add only the folder needed for the change.
   group state, progress, and dashboard track management.
 - `settings`: persisted preferences, defaults, validation, and settings form
   behavior.
-- `sync`: GitHub Gist configuration, sync metadata, directional pull/push
+- `sync`: Google Drive backup policy, version and job state, and legacy GitHub Gist
+  configuration and directional pull/push
   rules, Settings/header sync UI, and background orchestration.
 - `password-manager`: optional copy-and-paste credential handoff UI shared by
   GitHub Sync and AI connection, exposed through its public feature barrel.
@@ -345,7 +346,7 @@ user action
 -> sync metadata dirty mark for local mutations
 -> snapshot flush
 -> invalidation broadcast
--> safe automatic push scheduling when Gist sync is configured
+-> Drive backup scheduling when enabled, plus legacy sync policy when configured
 -> query refetch
 -> render
 ```
@@ -662,8 +663,8 @@ Gist sync runs through the background mutation queue. Local publication and dirt
 metadata stay authoritative. The production adapter advertises
 `verifiedFullBackup: false`: automatic upload stops with action-needed guidance,
 and explicit manual upload remains unverified with local changes pending. It
-cannot satisfy the complete remote Notes backup release capability. No automatic
-upload retry loop runs.
+leaves manual recovery available. Automatic Gist work stops permanently for an
+installation after its first durable Drive verification.
 
 Safe open checks retain dirty-local protection; manual pull/push remain
 dashboard-authorized and enforce overwrite confirmation. Legacy remote restore
@@ -671,6 +672,23 @@ preview retains original source version, remote identity and local head revision
 changing either source or local data invalidates that confirmation. Gist envelopes
 remain version 1 and contain the full v7 core plus reachable active archive when
 manually uploaded. Tokens remain background-only and outside the envelope.
+
+Google Drive configuration is optional and injected at build time. Settings
+requests the Chrome Identity and Google origin permissions from the Connect
+gesture. The background rechecks the current Google account for each bound job.
+The Drive transport owns HTTPS, bounded resumable upload, readback and private
+folder checks. The sync feature owns immutable v7 envelopes, technical IndexedDB
+state, the staged upload, retention and writer policy. The alarm job reconstructs
+missed notifications from the durable local head on startup.
+
+Drive work reserves a file ID and stages exact encoded bytes before sending any
+upload request. The worker reads back the completed file and checks its envelope,
+archive and remote writer before acknowledging the exported revision. Network
+requests stay outside the main mutation queue. Restore downloads and prepares the
+selected version before entering the existing paired core/archive replacement
+gate. Drive takeover verifies the binding, exact source and committed dataset
+before updating status. Persistence failure and cloud takeover failure have
+separate recovery paths.
 
 ## External APIs And Secrets
 
@@ -683,7 +701,9 @@ controlled fetch wrapper to the official adapters and tests native wire response
 
 Current integrations:
 
-- `src/lib/github/api`: GitHub Gist REST requests for sync.
+- `src/lib/github/api`: GitHub Gist REST and bounded private raw recovery reads.
+- `src/platform/google`: narrowly scoped Chrome consent and Google Drive REST
+  requests for app-created full data backups.
 - `src/lib/leetcode/api`: LeetCode GraphQL and submission REST requests used by
   LeetCode capture readers.
 - `src/lib/ai`: reusable structured generation through Vercel AI SDK, official

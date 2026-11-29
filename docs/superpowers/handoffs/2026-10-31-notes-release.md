@@ -177,24 +177,85 @@ as already restored. The rebuilt extension showed the pending message
 before and after the worker restart, and displayed **Backup restored.**
 after durable retry. The focused Data Management suite passed all 23 tests.
 
-The human phase gate still needs proof for normal Save, publication failure,
-legacy migration, replacement recovery, and the installed scaling flows.
-The agent measurements above support the prerequisite. [Local durability checklist](../../testing.md#indexeddb-snapshot-scaling-and-installed-extension-proof)
+For this Notes completion goal, the user approved installed Chrome DevTools
+checks with independent subagents as the acceptance evidence. The historical
+human-proof record in PR #212 remains as originally recorded.
+[Local durability checklist](../../testing.md#indexeddb-snapshot-scaling-and-installed-extension-proof)
 
-## Release gates
+## Google Drive and release
 
-- Human-installed proof is pending. A human engineer must follow both Notes
-  sections of the [smoke checklist](../../testing.md) and attach redacted
-  happy-path and edge-case visual evidence before PR review or merge. Agent
-  Chrome evidence is supplemental. Real LeetCode submission attribution and
-  live provider quality were not verified in these fixture runs.
-- Verified production remote backup is pending. The production Gist adapter
-  cannot guarantee complete readback and remains unverified. Successful
-  manual upload continues to report pending changes. The separate
-  [Drive backup implementation](../plans/2026-10-16-reliable-backup-phase-2-drive-data.md)
-  still needs an implemented adapter and registered Chrome OAuth client,
-  followed by end-to-end verification of the exact v7 revision and payload.
-  The simulated adapter tests do not activate this production capability.
-- Chrome permissions and release automation are unchanged. The conventional
-  PR title is `feat(notes): add permanent problem notes and submission history`.
-  Publishing is subject to the open gates above.
+The data-backup implementation uses the full Notes v7 format and the existing
+local replacement barrier. It adds optional Google authentication, exact
+readback, durable upload staging, writer takeover and a separate legacy Gist
+recovery path. See the
+[Drive execution plan](../plans/2026-11-28-drive-backup-v7-execution.md).
+
+### Installed Drive fixture evidence
+
+Chrome 158.0.8127.88 ran separate disposable profiles with the packaged
+Drive-enabled extension. Chrome DevTools supplied synthetic Chrome Identity
+and routed only the Google API hostname to a pinned loopback HTTPS fixture.
+The actual Chrome worker, IndexedDB, Drive transport, alarms, and browser
+Settings ran from the package.
+
+- The existing Settings page showed the exact verified local revision within
+  30.068 s of Connect, through the automatic alarm. An interrupted final
+  response was recovered by reopening the same profile and checking the
+  reserved Drive file ID. No duplicate allocation or upload occurred.
+- Changing the simulated Google account paused backup with zero remote
+  writes. A historical restore recovered the original note and its archive,
+  acquired writer generation 2 and published the new version. Replaying the
+  completed restore made no cloud write.
+- A 6,098,616-byte v7 file with 275 submissions was interrupted after the
+  first 4,194,304 bytes. The restarted worker probed the original session and
+  resumed exactly there. It created one file and verified both digests,
+  archive and meaningful Practice.
+- The 10,000-submission fixture produced a 219,579,154-byte v7 file and a
+  219,579,541-byte envelope. The worker sent 53 bounded PUTs with 52 partial
+  acknowledgements and did one media readback. Push through verification took
+  32.858 s after the initial 47.097 s local import. The independent check
+  matched both digests, all 10,000 submissions, 1,429 assessments, 715 AI
+  inclusions, 11,906 payloads and meaningful Practice.
+- In a separate extension build without an OAuth client, Chrome Settings
+  opened normal local backup and legacy Gist controls with no Drive panel and
+  no page exception.
+
+### Current validation and package
+
+```sh
+rtk proxy env VITEST_MAX_WORKERS=4 npm run check
+rtk proxy npm run format
+rtk proxy npx prettier --check --ignore-path /dev/null docs/superpowers/plans/2026-11-28-drive-backup-v7-execution.md docs/superpowers/handoffs/2026-10-31-notes-release.md
+rtk proxy npm run build
+rtk proxy npm run store:check
+rtk proxy npm run zip
+rtk proxy unzip -t dist/cognipace-2.3.1-chrome.zip
+rtk proxy git diff --check
+rtk proxy env COGNIPACE_GOOGLE_OAUTH_CLIENT_ID=1234567890-testclient.apps.googleusercontent.com COGNIPACE_REQUIRE_DRIVE_BACKUP=1 npm run build -- --mode driveacceptance
+rtk proxy env COGNIPACE_GOOGLE_OAUTH_CLIENT_ID=1234567890-testclient.apps.googleusercontent.com COGNIPACE_REQUIRE_DRIVE_BACKUP=1 sh -c 'npm run build && npm run store:check && npm run zip'
+rtk proxy env COGNIPACE_REQUIRE_DRIVE_BACKUP=1 npm run build
+```
+
+The full check passed 4,835 tests across 324 suites. The default suite skips
+20 opt-in tests in five suites. The final command is the expected
+missing-client failure. The production ZIP
+without a Google client has SHA-256
+`24ad054a3dff9d7b0d5971922c4a7c99089aa12a15cd7cb50421aefb5d57ed23`.
+The earlier full run exposed a legacy command fence regression and a timeout.
+The fence was corrected to capture a dataset token only for Drive restores.
+The isolated 43-test replacement rerun passed. Build output includes the
+existing large-chunk warning. `npm run db:generate` was skipped because no
+Drizzle schema or migration changed. GitHub release automation was validated
+locally and no live dispatch was run.
+
+Production backup and restore still need the published OAuth client associated
+with CogniPace's stable Chrome extension ID and a live exact-v7 round trip
+on that account. The Google fixture tests exercise the installed extension
+and use synthetic Chrome consent and provider responses. LeetCode capture
+and AI quality evidence above also use controlled responses.
+
+A normal build without the public client keeps local Notes, exports and Gist
+recovery available. For a Drive-enabled release, set
+`COGNIPACE_GOOGLE_OAUTH_CLIENT_ID` to the public Chrome client and
+`COGNIPACE_REQUIRE_DRIVE_BACKUP=1` so packaging fails if it is omitted. The key
+recovery plan remains a separate phase. No package was published.

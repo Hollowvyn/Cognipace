@@ -51,7 +51,7 @@ Implemented or meaningfully wired:
 - Settings
 - Backup, restore, and clear local data from Settings
 - Analytics dashboard route for local review-health reporting
-- Optional GitHub Gist pseudo-sync from Settings > Data Management
+- Optional Google Drive backup and legacy GitHub Gist recovery from Settings > Data Management
 - FSRS-backed practice scheduling
 - AI assessment settings and trusted local provider key storage for approved
   BYOK providers
@@ -248,8 +248,9 @@ Current behavior:
   tracks are not automatically activated.
 - Settings manages persisted user preferences through a dirty-state form workflow.
 - Data Management in Settings exports full local backups, validates and restores
-  full backups, imports versioned content files, configures optional GitHub Gist
-  pseudo-sync, and performs explicit full local clear/reset. Content imports
+  full backups, imports versioned content files, configures optional Google Drive
+  backup and legacy GitHub Gist recovery, and performs explicit full local clear
+  or reset. Content imports
   accept questions (`problems`), tracks, companies, and topics independently
   or together. Preview shows planned additions and row-level diagnostics; valid
   entries can be applied when unrelated rows are invalid. Imports add missing
@@ -379,9 +380,8 @@ Retry review while that worker retains the command. Further edits receive
 "Local data still needs saving. Retry saving before editing." A restart before publication
 reopens the last durable snapshot. Replacement keeps one recovery copy of the
 previous active snapshot, and its pending state can be resumed after restart.
-Synthetic scaling workloads are measurement fixtures, not promised extension
-capacities. A future Drive backup and user-held encryption key remain planned,
-not part of current local storage or sync behavior.
+Synthetic scaling workloads measure local durability and memory. Optional Drive
+backup uses the same durable local data and complete v7 archive.
 
 ### Queue
 
@@ -962,7 +962,28 @@ the practice read model: an earlier time today remains due today, while a prior
 eligible local date is overdue. Historical Overdue Backlog retains its separate
 reporting-timezone snapshot definition.
 
-### Sync
+### Google Drive Backup
+
+Settings > Data Management offers optional Google Drive backup in builds
+configured with an OAuth client. Connect Google Drive starts Chrome consent for
+files created by CogniPace. A private CogniPace Backups folder in the selected
+account holds versioned full v7 backups, including Notes and submission history.
+
+Local edits continue to save in the extension. The background worker groups
+recent changes and marks only the exact uploaded revision as backed up after
+downloading and validating the file. Settings shows pending work, the last
+verified date and revision, and any account, access, quota, cleanup or conflict
+problem. Drive automatically uploads from the currently selected writer.
+
+A connected account with existing backups requires a direction before initial
+upload. Select a version to preview its date, size and contents before confirming
+local replacement. Restore keeps the previous local data in recovery and
+publishes the restored dataset as a new Drive version. Settings distinguishes a
+durable local restore from a pending Drive takeover. Disconnect stops this
+installation's Drive jobs and leaves the remote files available in Google Drive.
+Google Drive backups exclude GitHub tokens and AI-provider keys.
+
+### Legacy GitHub Gist Sync
 
 GitHub Gist sync is optional, BYOK, and pseudo-real-time rather than live
 collaborative editing. A user stores a GitHub token locally, creates or connects
@@ -987,7 +1008,10 @@ Gist adapter cannot verify a complete backup (`verifiedFullBackup: false`).
 Automatic uploads pause with action-needed guidance and do not run an upload
 retry loop. Explicit Push local is best effort and reports an unverified upload;
 it does not clear pending local changes or claim a verified complete remote backup.
-This complete-remote-backup capability remains unmet for Notes release.
+After an installation verifies its first Drive backup, automatic Gist writes
+and automatic Gist pulls stop for that installation. Explicit Gist recovery
+remains available. A legacy file truncated by GitHub may require a separate
+browser permission to read its raw contents.
 
 Safe remote checks retain dirty-local and changed-remote overwrite guards.
 Manual force pull/push requires confirmation. A v1–v6 remote backup previews its
@@ -1040,8 +1064,8 @@ The current product stage is successful when a user can:
 - manage tracks and active progression
 - adjust settings
 - export, restore, and clear local data from Settings
-- optionally keep extension installs aligned through GitHub Gist sync
-- keep all persisted state local unless explicitly using the optional Gist sync
+- optionally back up the active installation to Google Drive and recover data explicitly
+- keep study data local until the user connects optional backup or Gist sync
 
 ## Canonicality
 

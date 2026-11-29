@@ -64,7 +64,11 @@ export function GitHubSyncPanel({
   async function runPanelAction(
     action: () => GitHubSyncActionResult,
     fallbackMessage: string,
-    options: { afterSuccess?: () => void; clearDialog?: boolean } = {},
+    options: {
+      afterSuccess?: () => void
+      clearDialog?: boolean
+      retryRawAccess?: () => Promise<void>
+    } = {},
   ) {
     if (options.clearDialog !== false) {
       setDialog(null)
@@ -77,7 +81,13 @@ export function GitHubSyncPanel({
         options.afterSuccess?.()
       }
 
-      setDialog(createSyncActionDialogState(result, fallbackMessage))
+      setDialog(
+        createSyncActionDialogState(
+          result,
+          fallbackMessage,
+          options.retryRawAccess,
+        ),
+      )
     } catch (error) {
       setDialog(createSyncErrorDialogState(error, 'Sync action failed.'))
     }
@@ -95,7 +105,15 @@ export function GitHubSyncPanel({
           ...(confirmationToken ? { confirmationToken } : {}),
         }),
       'Latest Gist data pulled.',
-      options,
+      {
+        ...options,
+        retryRawAccess: () =>
+          runPullLatestAction(
+            confirmLocalOverwrite,
+            { clearDialog: false },
+            confirmationToken,
+          ),
+      },
     )
   }
 

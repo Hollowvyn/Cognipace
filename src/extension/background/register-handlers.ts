@@ -1,3 +1,14 @@
+import { createDriveBackupStore } from '@/features/sync/data/drive-backup-store'
+import {
+  createDriveBackupService,
+  DriveBackupError,
+} from '@/features/sync/server/drive-backup-service'
+import { createDriveClient } from '@/platform/google/drive-client'
+import { isDriveBackupConfigured } from '@/platform/google/drive-permissions'
+import { rawGistOrigin } from '@/platform/google/drive-configuration'
+import { createDriveAuth, DriveAuthError } from './google-auth'
+import { createDriveBackupJob } from './drive-backup-job'
+import { registerDriveBackupHandlers } from './drive-backup-handlers'
 import {
   resumePendingReplacement,
   validatePendingReplacement,
@@ -26,6 +37,8 @@ import {
   exportDurableFullBackup,
   createFullBackupPreview,
   validateFullBackupConfirmation,
+  validatePreparedFullBackupConfirmation,
+  persistFullBackupPreview,
   prepareFullBackupReplacement,
   prepareGistFullBackupReplacement,
 } from './full-backup-service'
@@ -294,6 +307,19 @@ import {
 } from './due-notification'
 
 const alarmScheduler = createAlarmScheduler()
+let driveBackupStore: ReturnType<typeof createDriveBackupStore> | undefined
+let driveBackupService: ReturnType<typeof createDriveBackupService> | undefined
+let driveBackupJob: ReturnType<typeof createDriveBackupJob> | undefined
+
+async function hasVerifiedDriveBackup() {
+  // Any state read failure leaves the old automatic provider fail-closed.
+  return (
+    driveBackupStore
+      ?.readState()
+      .then((state) => state.firstVerifiedFileId !== null)
+      .catch(() => true) ?? false
+  )
+}
 let requestNotesMaintenance: (() => Promise<unknown>) | undefined
 const replacementStore =
   typeof indexedDB === 'undefined'
@@ -342,6 +368,7 @@ let clearPendingImportPersistence = () => {}
 let hasPendingImportPersistence = () => false
 const syncAutoSync = createSyncAutoSync({
   backupCapabilities: githubGistBackupCapabilities,
+  hasVerifiedDriveBackup,
   scheduler: alarmScheduler,
   hasPendingDirtyMarkRetry: () => hasPendingDirtyMarkRetry,
   now: () => new Date(),
@@ -408,6 +435,128 @@ export function registerBackgroundHandlers() {
     if (!notesLocal) throw new Error('Local Notes storage is unavailable.')
     return notesLocal
   }
+  driveBackupStore = notesLocal && createDriveBackupStore(notesLocal)
+  if (
+    notesLocal &&
+    driveBackupStore &&
+    typeof browser.runtime.getManifest === 'function' &&
+    isDriveBackupConfigured()
+  ) {
+    const local = notesLocal
+    const authorize = createDriveAuth({ createClient: createDriveClient })
+    driveBackupService = createDriveBackupService({
+      store: driveBackupStore,
+      authorize: async (expectedAccountId) => {
+        try {
+          return await authorize(expectedAccountId)
+        } catch (error) {
+          if (error instanceof DriveAuthError)
+            throw new DriveBackupError(
+              error.code === 'account-changed'
+                ? 'account-mismatch'
+                : 'reconnect-required',
+            )
+          throw error
+        }
+      },
+      readHead: () => local.readHead(),
+      exportBackup: () =>
+        runGatedMutationQueue(() => exportDurableFullBackup(local)),
+      acknowledge: (revision, datasetToken) =>
+        createSnapshotIdbStore(indexedDB).acknowledgeVerifiedRevision(
+          revision,
+          datasetToken,
+        ),
+      preview: (prepared, sourceIdentity) =>
+        runGatedMutationQueue(async () => {
+          await getAppDb()
+          await flushDbSnapshot()
+          const head = await local.readHead()
+          if (!head) throw new DriveBackupError('local-storage')
+          return persistFullBackupPreview(local, prepared, head.revision, {
+            sourceIdentity,
+          })
+        }),
+      validateRestore: (prepared, commandId, sourceIdentity) =>
+        runGatedMutationQueue(() =>
+          validatePreparedFullBackupConfirmation(local, prepared, commandId, {
+            sourceIdentity,
+          }),
+        ),
+      readRestoreDataset: async (commandId) => {
+        const raw = await local.readRecord(replacementCommandKey(commandId))
+        if (raw === undefined) return null
+        const command = replacementCommandRecordSchema.parse(raw)
+        if (
+          command.kind !== 'restore' ||
+          command.commandId !== commandId ||
+          !command.datasetToken
+        )
+          throw new DriveBackupError('head-conflict')
+        return command.datasetToken
+      },
+      restore: (prepared, intent, sourceIdentity) =>
+        runInMutationQueue(async () => {
+          await backupReplacement.ready()
+          if (backupReplacement.getState().status !== 'idle') {
+            const continuation = await replacementStore?.readContinuation()
+            const pending = await replacementStore?.readPendingPreparation?.()
+            if (
+              continuation?.replacementId === intent.commandId ||
+              pending?.descriptor.replacementId === intent.commandId
+            )
+              return backupReplacement.retry()
+            backupReplacement.assertIdle()
+          }
+          await resumePendingLocalSave()
+          const revision = await validatePreparedFullBackupConfirmation(
+            local,
+            prepared,
+            intent.commandId,
+            { sourceIdentity },
+          )
+          if (revision !== intent.expectedLocalRevision)
+            throw new DriveBackupError('head-conflict')
+          return backupReplacement.run({
+            kind: 'restore',
+            prepare: () =>
+              prepareFullBackupReplacement(local, {
+                prepared,
+                commandId: intent.commandId,
+                sourceIdentity,
+                captureDatasetReceipt: true,
+              }),
+            onDurable: async () => {
+              clearPendingImportPersistence()
+              recoveredReviewRetry = null
+              clearRecoveredMutationRetry()
+              await broadcastDataManagementInvalidation('dashboard')
+            },
+            finishSyncMetadata: async () => {
+              await markSyncLocalDataChanged()
+              hasPendingDirtyMarkRetry = false
+              await scheduleAutoPushAfterMutationBestEffort()
+            },
+          })
+        }),
+    })
+    driveBackupJob = createDriveBackupJob({
+      service: driveBackupService,
+      scheduler: alarmScheduler,
+      onRun: () => broadcastSyncInvalidation('dashboard'),
+    })
+    void driveBackupJob.repaired().catch(() => {})
+  }
+  registerDriveBackupHandlers({
+    readService: () => driveBackupService,
+    readHead: () => notesLocal?.readHead() ?? Promise.resolve(null),
+    armWatchdog: () => driveBackupJob?.armWatchdog() ?? Promise.resolve(),
+    repairAlarm: async () => {
+      if (!driveBackupJob) return
+      await driveBackupJob.repaired()
+      await broadcastSyncInvalidation('dashboard')
+    },
+  })
   const ownerIsAbsent = createTransferOwnerInventory(
     typeof browser.runtime.getContexts === 'function'
       ? (filter) => browser.runtime.getContexts(filter)
@@ -2330,6 +2479,11 @@ function createSyncServiceForDbInQueue(db: Db, isInsideMutationQueue: boolean) {
     },
     {
       withDb: (work) => withBackgroundDb(({ db: current }) => work(current)),
+      hasVerifiedDriveBackup,
+      canReadRawGist: () =>
+        browser.permissions
+          .contains({ origins: [rawGistOrigin] })
+          .catch(() => false),
       acknowledgeVerifiedRevision: (revision) =>
         createSnapshotIdbStore(indexedDB).acknowledgeVerifiedRevision(revision),
       exportFullBackup: () => {
@@ -2526,6 +2680,12 @@ function mutationRetryKey(method: string, request: unknown) {
 }
 
 async function scheduleAutoPushAfterMutationBestEffort() {
+  // Some callers hold the DB mutation gate. Drive jobs use that gate when
+  // extracting a snapshot, so the durable-change notification cannot await it.
+  void driveBackupJob
+    ?.changed()
+    .then(() => broadcastSyncInvalidation('dashboard'))
+    .catch(() => {})
   try {
     await syncAutoSync.scheduleAutoPushAfterMutation()
   } catch {

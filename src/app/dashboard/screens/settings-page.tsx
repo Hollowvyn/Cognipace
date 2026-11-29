@@ -5,7 +5,9 @@ import {
 } from '@/app/dashboard/layout/dashboard-page'
 import { useDashboardChrome } from '@/app/dashboard/dashboard-shell'
 import { dashboardRouteMeta } from '@/app/dashboard/navigation/route-manifest'
+import { BackupConfirmationDialog } from '@/features/backup'
 import { SettingsScreen } from '@/features/settings'
+import { DriveBackupPanel } from '@/features/sync'
 
 export function SettingsPage() {
   const { headerActions } = useDashboardChrome()
@@ -19,7 +21,14 @@ export function SettingsPage() {
         Configure practice, overlay, review, and timing.
       </DashboardPageHeader>
       <DashboardPageBody>
-        <SettingsScreen />
+        <SettingsScreen
+          driveBackupPanel={(localReplacementPending) => (
+            <DriveBackupPanel
+              ConfirmationDialog={BackupConfirmationDialog}
+              localReplacementPending={localReplacementPending}
+            />
+          )}
+        />
       </DashboardPageBody>
     </DashboardPage>
   )

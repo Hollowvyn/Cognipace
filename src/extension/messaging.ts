@@ -36,6 +36,16 @@ import type {
   BackupReplacementState,
   BackupReplacementResult,
 } from '@/features/backup/api/backup-contracts'
+import type {
+  DriveBackupPreviewRequest,
+  DriveBackupPushRequest,
+  DriveBackupRequest,
+  DriveBackupRestorePreview,
+  DriveBackupRestoreRequest,
+  DriveBackupRestoreResult,
+  DriveBackupStatus,
+  DriveBackupVersions,
+} from '@/features/sync/api/drive-backup-contracts'
 export {
   backupFileSchema,
   backupPayloadRequestSchema,
@@ -442,6 +452,18 @@ export interface ProtocolMap {
   'backup.retryPendingReplacement'(
     request: BackupRequest,
   ): BackupReplacementResult
+  'driveBackup.getStatus'(request: DriveBackupRequest): DriveBackupStatus
+  'driveBackup.connect'(request: DriveBackupRequest): DriveBackupStatus
+  'driveBackup.listVersions'(request: DriveBackupRequest): DriveBackupVersions
+  'driveBackup.pushNow'(request: DriveBackupPushRequest): DriveBackupStatus
+  'driveBackup.previewRestore'(
+    request: DriveBackupPreviewRequest,
+  ): DriveBackupRestorePreview
+  'driveBackup.restore'(
+    request: DriveBackupRestoreRequest,
+  ): DriveBackupRestoreResult
+  'driveBackup.retry'(request: DriveBackupRequest): DriveBackupStatus
+  'driveBackup.disconnect'(request: DriveBackupRequest): DriveBackupStatus
   'genai.getAiProviderSecretPresence'(
     request: GetAiProviderSecretPresenceRequest,
   ): AiProviderSecretPresence
@@ -604,6 +626,14 @@ export const protocolMethodNames = [
   'backup.resetLocalData',
   'backup.getPendingReplacement',
   'backup.retryPendingReplacement',
+  'driveBackup.getStatus',
+  'driveBackup.connect',
+  'driveBackup.listVersions',
+  'driveBackup.pushNow',
+  'driveBackup.previewRestore',
+  'driveBackup.restore',
+  'driveBackup.retry',
+  'driveBackup.disconnect',
   'genai.getAiProviderSecretPresence',
   'genai.setAiProviderSecret',
   'genai.clearAiProviderSecret',
