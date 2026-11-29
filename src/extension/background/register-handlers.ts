@@ -414,7 +414,7 @@ const dueNotification = createDueNotification({
   notify: async (title, message) => {
     await browser.notifications.create('due-review-reminder', {
       type: 'basic',
-      iconUrl: '/icons.svg',
+      iconUrl: '/icon-128.png',
       title,
       message,
     })
