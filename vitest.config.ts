@@ -13,7 +13,7 @@ export default defineConfig({
   }),
   test: {
     environment: 'jsdom',
-    exclude: [...configDefaults.exclude, '.worktrees/**'],
+    exclude: [...configDefaults.exclude, '.worktrees/**', 'test-results/**'],
     globals: true,
     setupFiles: ['./src/testing/setup-tests.ts'],
     env: { TZ: 'UTC' },
