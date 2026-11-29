@@ -134,9 +134,9 @@ in Data Access, then publish production consent before shipping Drive support.
 
 ## Private Chrome Web Store Handoff
 
-The first private Store submission must use a release newer than `v1.3.2`.
-The historical `v1.3.0` release proved the GitHub packaging path but does not
-contain declared PNG extension icons and is not Store-ready.
+Use the existing private Store item and a higher version for each update. The
+historical `v1.3.0` release proved the GitHub packaging path and predates the
+required PNG extension icons.
 
 Before opening the Store dashboard:
 
@@ -147,13 +147,10 @@ Before opening the Store dashboard:
    source artifact is `dist/cognipace-{version}-chrome.zip`.
 3. Confirm `PRIVACY.md` is available from the public `main` branch.
 4. Confirm the Store listing, permission explanations, privacy selections, and
-   reviewer instructions match `docs/chrome-web-store.md`.
+   reviewer instructions match [CHROMEWEBSTORE.md](../CHROMEWEBSTORE.md).
+   Follow the [Store runbook](chrome-web-store.md) for distribution steps.
 5. Confirm the 440×280 promotional tile and three 1280×800 screenshots contain
    no secrets or personal account data.
-
-For the first publication, create the listing manually, set visibility to
-Private, add the approved trusted-tester accounts or Google Group, upload the
-exact GitHub Release ZIP, and submit it for review.
 
 For each manual update, upload the next exact GitHub Release ZIP to the same
 Store item. Keeping the Store item preserves the extension ID and allows Chrome
