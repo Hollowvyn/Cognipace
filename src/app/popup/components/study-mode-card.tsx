@@ -218,7 +218,7 @@ function NextTrackProblem({
         </p>
       </div>
       <Button
-        className="shrink-0 whitespace-normal"
+        className="min-w-0 max-w-full whitespace-normal break-words"
         onClick={() => onOpenProblem(nextProblem, 'track')}
         size="sm"
         variant="outline"
