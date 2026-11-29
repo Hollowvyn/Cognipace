@@ -17,6 +17,7 @@ import { notesEditOwner, type createNotesEditScopes } from './notes-edit-scopes'
 import { createSubmissionArchiveService } from './submission-archive-service'
 import type { createSubmissionCaptureLeases } from './submission-capture-leases'
 import { assertHintProblemSender } from './runtime-policy'
+import { parseNoteMarkdown } from '@/features/notes/server/note-markdown-parser'
 
 type Service = ReturnType<typeof createNotesService>
 export interface NotesHandlerDependencies {
@@ -123,6 +124,14 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     runMutation: (work) => deps.runMutation(work),
     upsert: async (input) => (await deps.getService()).upsertSubmission(input),
     flush: async () => drain(await deps.getService(), 'content-script'),
+  })
+  onMessage('notes.parsePreview', ({ data, sender }) => {
+    const schema = notesRuntimeSchemas['notes.parsePreview']
+    const request = schema.request.parse(data)
+    authorize('notes.parsePreview', request.surface, sender)
+    // Pure CPU work in the background: preview never acquires database access,
+    // edit leases, mutation admission, or a read queue that can drain writes.
+    return schema.result.parse(parseNoteMarkdown(request.markdown))
   })
   onMessage('notes.getSubmissionCaptureScope', ({ data, sender }) => {
     const schema = notesRuntimeSchemas['notes.getSubmissionCaptureScope']

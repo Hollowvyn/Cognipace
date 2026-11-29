@@ -123,6 +123,10 @@ describe('registered Notes protocol schemas', () => {
           browserStorageEstimate: { usageBytes: 1000, quotaBytes: 2000 },
         },
       },
+      'notes.parsePreview': {
+        request: { surface: 'dashboard', markdown: '**Safe** preview' },
+        result: { tokens: [{ kind: 'text', value: 'Safe preview' }] },
+      },
       'notes.openEditor': {
         request: { ...base, target: { kind: 'problem' } },
         result: { scope, editLeaseId: 'lease', document },

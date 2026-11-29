@@ -392,6 +392,9 @@ export interface ProtocolMap {
   'notes.getArchiveUsage'(
     request: NotesRequest<'notes.getArchiveUsage'>,
   ): NotesResult<'notes.getArchiveUsage'>
+  'notes.parsePreview'(
+    request: NotesRequest<'notes.parsePreview'>,
+  ): NotesResult<'notes.parsePreview'>
   'notes.openEditor'(
     request: NotesRequest<'notes.openEditor'>,
   ): NotesResult<'notes.openEditor'>
@@ -608,6 +611,7 @@ export const protocolMethodNames = [
   'notes.archiveSubmission',
   'notes.retryAssessmentPublication',
   'notes.getArchiveUsage',
+  'notes.parsePreview',
   'notes.openEditor',
   'notes.readEditor',
   'notes.saveDocument',

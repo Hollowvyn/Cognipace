@@ -9,6 +9,7 @@ import {
   type NotesResult,
 } from '../api/notes-contracts'
 import { makeNotesArchive, makeNotesFeedback } from '../testing/notes-fixtures'
+import { parseNoteMarkdown } from '../server/note-markdown-parser'
 import {
   ProblemDetailsScreen,
   type ProblemDetailsSelection,
@@ -232,6 +233,8 @@ describe('problem details Notes and History views', () => {
     }
     const bridge = vi.mocked(sendMessage).mockReset()
     bridge.mockImplementation((method, request) => {
+      if (method === 'notes.parsePreview' && request && 'markdown' in request)
+        return Promise.resolve(parseNoteMarkdown(request.markdown))
       if (method === 'notes.openEditor') return lease
       if (method === 'notes.readEditor')
         return Promise.resolve({

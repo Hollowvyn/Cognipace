@@ -1,6 +1,10 @@
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { notesArchiveUsageSchema } from '../domain/notes-usage'
 import {
+  notesPreviewRequestSchema,
+  notesPreviewResultSchema,
+} from './notes-preview-contracts'
+import {
   savedAiNoteSummarySchema,
   submissionAssessmentSummarySchema,
 } from '../domain/saved-ai-note-summary'
@@ -73,6 +77,10 @@ export const submissionMetadataSchema = submissionRecordSchema.omit({
   codePayloadId: true,
 })
 export const notesRuntimeSchemas = {
+  'notes.parsePreview': {
+    request: notesPreviewRequestSchema,
+    result: notesPreviewResultSchema,
+  },
   'notes.getSubmissionCaptureScope': {
     request: z.strictObject({
       surface: z.literal('content-script'),

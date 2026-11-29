@@ -1,0 +1,35 @@
+import { sendMessage } from '@/extension/messaging'
+import {
+  maxNotePreviewInputBytes,
+  notePreviewLimitMessage,
+  notesPreviewRequestSchema,
+  notesPreviewResultSchema,
+  type NotesPreviewRequest,
+} from './notes-preview-contracts'
+
+export async function parseNotesPreviewViaRuntime(input: NotesPreviewRequest) {
+  if (
+    input.markdown.length > maxNotePreviewInputBytes ||
+    new TextEncoder().encode(input.markdown).byteLength >
+      maxNotePreviewInputBytes
+  )
+    throw new Error(notePreviewLimitMessage)
+  const request = notesPreviewRequestSchema.parse(input)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Markdown preview timed out.')),
+      10_000,
+    )
+  })
+  try {
+    return notesPreviewResultSchema.parse(
+      await Promise.race([
+        sendMessage('notes.parsePreview', request),
+        deadline,
+      ]),
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}

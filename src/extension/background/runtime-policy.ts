@@ -7,6 +7,7 @@ const methodSurfaceAccess = {
   'notes.archiveSubmission': ['content-script'],
   'notes.retryAssessmentPublication': ['content-script'],
   'notes.getArchiveUsage': ['dashboard'],
+  'notes.parsePreview': ['dashboard', 'content-script'],
   'notes.openEditor': ['dashboard', 'content-script'],
   'notes.readEditor': ['dashboard', 'content-script'],
   'notes.saveDocument': ['dashboard', 'content-script'],
