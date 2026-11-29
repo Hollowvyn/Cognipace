@@ -262,17 +262,45 @@ its dashboard reported the expected app-file scope and optional grants.
 GitHub listed zero repository variables and environments. The installed Store
 manifest and the published GitHub release artifact contained no OAuth client.
 
-Production backup and restore still need production OAuth consent and a live
-exact-v7 round trip. Google Cloud's
-`cognipace` project has the Drive API enabled and **Chrome client 2** is
-registered to the Store ID. Its audience is still **Testing** with one approved
-test account. The production-mode build passed the Store artifact check with
-that registered client and loaded the synthetic v7 archive in a disposable
-Chrome profile. The first live run timed out before Chrome sign-in and Drive
-consent. A separate offline production-mode run exported the seeded v7 archive
-through the installed extension and matched every archived collection and
-meaningful Practice before the live test. The live run repeats the same export
-comparison after restoring from Drive.
+Google Cloud's `cognipace` project has the Drive API enabled. **Chrome client
+2** is registered to the Store ID. The project's audience is **Testing** with
+one approved test account. An offline installed build under the Store ID
+exported the seeded v7 archive and matched every archived collection and
+meaningful Practice. The first disposable-profile live attempt stopped at
+Chrome sign-in. Production release still requires production OAuth consent
+and a live round trip under the Store ID.
+
+### Live Google Drive verification
+
+Chrome DevTools Auto Connect reused the signed-in main Chrome session. A
+separate unpacked test copy used a dedicated Chrome OAuth client in the same
+Testing project. The test copy omitted LeetCode content scripts to avoid
+competing with the user's existing extension. Only synthetic data was uploaded.
+
+- Chrome granted `drive.file` and the extension found no existing backup
+  versions. Live Drive returned a resumable `Location` that included
+  `session_crd`. The client initially rejected that URL before sending data.
+  The fixed client validates and persists the optional opaque credential
+  with the upload session and sends it only to the pinned Google upload
+  endpoint. The regression test covers carrying it through a restart.
+- Retry reused the staged file ID and verified one 6,099,030-byte Drive
+  envelope for local revision 3. Editing the local note invalidated an older
+  restore preview. A fresh preview and confirmation recovered the original
+  note, kept a local recovery copy, and published and verified revision 5.
+  Both Drive versions were available after restore.
+- The v7 export after restore matched the pre-restore Notes archive digest
+  and the fixture's meaningful Practice digest. It contained one note, 275
+  submissions, 40 assessments, 20 saved AI inclusions, and 329 payloads.
+  [Verified Drive settings](../evidence/notes/drive-live-test.png)
+
+After the live Drive fix, `rtk proxy env VITEST_MAX_WORKERS=4 npm run check`
+passed 4,838 tests across 324 suites. The default run skipped 20 opt-in tests.
+`rtk proxy npm test -- src/platform/google/drive-client.test.ts src/features/sync/data/drive-backup-store.test.ts src/features/sync/server/drive-backup-service.test.ts --maxWorkers=2`
+passed all 69 focused tests. The Drive-configured build passed `npm run build`
+and `npm run store:check`. The default build also passed those commands,
+`rtk proxy npm run zip`, and
+`rtk proxy unzip -t dist/cognipace-2.3.1-chrome.zip`. The new default ZIP
+SHA-256 is `ba5514acb87257d9669142ea3ce7aa28bdfab6bc88d697f02effa86a320772ad`.
 
 The Google Cloud Branding form has empty homepage, privacy policy, terms, and
 authorized-domain fields. The project's Data Access list is empty. See the
@@ -286,7 +314,6 @@ Chrome DevTools captured the [dashboard notes](../evidence/notes/dashboard.png),
 [overlay editor](../evidence/notes/overlay.png),
 [320 px submission history](../evidence/notes/history-320.png), and
 [restore retry state](../evidence/notes/restore-quota.png) with synthetic data.
-Live Google sign-in and provider readback remain open for release.
 
 A normal build without the public client keeps local Notes, exports and Gist
 recovery available. For a Drive-enabled release, set

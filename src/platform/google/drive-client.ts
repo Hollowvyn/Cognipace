@@ -99,6 +99,10 @@ export const driveUploadSessionSchema = z.strictObject({
   uploadId: z.string().regex(/^[A-Za-z0-9._~-]{1,2048}$/),
   includeUploadType: z.boolean(),
   includeFields: z.boolean(),
+  sessionCredential: z
+    .string()
+    .regex(/^[A-Za-z0-9._~-]{1,2048}$/)
+    .optional(),
 })
 
 export type DriveUploadSession = Readonly<
@@ -341,13 +345,15 @@ function readUploadSession(location: string | null) {
   }
   const url = new URL(location)
   const keys = Array.from(url.searchParams.keys())
-  const allowed = ['uploadType', 'upload_id', 'fields']
+  const allowed = ['uploadType', 'upload_id', 'fields', 'session_crd']
   const uploadType = url.searchParams.get('uploadType')
   const requestedFields = url.searchParams.get('fields')
+  const sessionCredential = url.searchParams.get('session_crd')
   const session = driveUploadSessionSchema.safeParse({
     uploadId: url.searchParams.get('upload_id'),
     includeUploadType: uploadType !== null,
     includeFields: requestedFields !== null,
+    ...(sessionCredential !== null ? { sessionCredential } : {}),
   })
   if (
     !session.success ||
@@ -366,6 +372,9 @@ function uploadSessionUrl(session: DriveUploadSession) {
     ...(session.includeUploadType ? { uploadType: 'resumable' } : {}),
     ...(session.includeFields ? { fields: fileFields } : {}),
     upload_id: session.uploadId,
+    ...(session.sessionCredential
+      ? { session_crd: session.sessionCredential }
+      : {}),
   })
 }
 

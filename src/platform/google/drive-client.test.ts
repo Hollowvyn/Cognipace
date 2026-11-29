@@ -277,6 +277,45 @@ describe('Drive resumable upload', () => {
     }
   })
 
+  it('preserves the Google session credential across a worker restart', async () => {
+    const sessionUrl = new URL(uploadSession)
+    sessionUrl.searchParams.set(
+      'fields',
+      'id,createdTime,size,appProperties,parents,trashed,mimeType,ownedByMe,shared,version',
+    )
+    sessionUrl.searchParams.set('session_crd', 'provider-session-credential_1')
+    const session = {
+      ...persistedSession,
+      includeFields: true,
+      sessionCredential: 'provider-session-credential_1',
+    }
+    const saveSession = vi.fn(async () => {})
+    const first = setup()
+    first.fetch
+      .mockResolvedValueOnce(location(sessionUrl.href))
+      .mockRejectedValue(new Error('The previous worker stopped.'))
+    await expect(
+      first.client.uploadFile(uploadInput(), { saveSession }),
+    ).rejects.toMatchObject({ code: 'retryable' })
+    expect(saveSession).toHaveBeenCalledExactlyOnceWith(session)
+
+    const second = setup()
+    second.fetch
+      .mockResolvedValueOnce(resume('bytes=0-1'))
+      .mockResolvedValueOnce(Response.json(data))
+    await expect(
+      second.client.uploadFile(uploadInput(), { session, saveSession }),
+    ).resolves.toMatchObject({ id: data.id })
+    const [probe, remaining] = second.fetch.mock.calls
+    expect(requestUrl(probe![0]).searchParams.get('session_crd')).toBe(
+      session.sessionCredential,
+    )
+    expect(requestUrl(remaining![0]).href).toBe(requestUrl(probe![0]).href)
+    expect(new Headers(remaining![1]?.headers).get('Content-Range')).toBe(
+      'bytes 2-9/10',
+    )
+  })
+
   it('resumes an interrupted upload from Drive’s offset in a separate client instance', async () => {
     const blob = new Blob([new Uint8Array(chunkSize + 2)])
     const first = setup()
@@ -402,6 +441,8 @@ describe('Drive resumable upload', () => {
     'https://user@www.googleapis.com/upload/drive/v3/files?upload_id=fixture-session',
     'https://www.googleapis.com/drive/v3/files?upload_id=fixture-session',
     'https://www.googleapis.com/upload/drive/v3/files?upload_id=a&upload_id=b',
+    'https://www.googleapis.com/upload/drive/v3/files?upload_id=a&session_crd=b&session_crd=c',
+    'https://www.googleapis.com/upload/drive/v3/files?upload_id=a&session_crd=b%26c',
     'https://www.googleapis.com/upload/drive/v3/files?upload_id=a&access_token=leak',
   ])('refuses to send the upload to %s', async (url) => {
     const { fetch, client } = setup()
