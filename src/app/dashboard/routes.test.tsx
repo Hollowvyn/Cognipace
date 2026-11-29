@@ -137,6 +137,18 @@ describe('dashboard routes', () => {
     )
   })
 
+  it.each([
+    ['/library/problems/two-sum/edit', 'Edit: Two Sum'],
+    ['/tracks/leetcode-75/edit', 'Edit: LeetCode 75'],
+  ])(
+    'names the loaded edited record in the browser title for %s',
+    async (path, title) => {
+      renderDashboard(path)
+      await screen.findByRole('dialog', { name: title })
+      await waitFor(() => expect(document.title).toBe(`${title} · CogniPace`))
+    },
+  )
+
   it.each([false, true])(
     'hands off a replaced pending heading without taking focus back from the user: %s',
     async (moveFocus) => {

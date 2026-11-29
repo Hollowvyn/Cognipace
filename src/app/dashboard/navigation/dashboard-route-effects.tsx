@@ -39,8 +39,11 @@ export function DashboardRouteEffects() {
 
     function updateContext() {
       const heading = main!.querySelector<HTMLElement>('h1')
+      const dialogHeading = document.querySelector<HTMLElement>(
+        '[role="dialog"][aria-modal="true"] h2',
+      )
       const title = presentation.startsWith('modal')
-        ? route.metadata?.title
+        ? dialogHeading?.textContent?.trim() || route.metadata?.title
         : heading?.textContent?.trim() || route.metadata?.title
       const detail =
         route.metadata?.title === 'Problem details'
@@ -69,7 +72,7 @@ export function DashboardRouteEffects() {
     updateContext()
     // Details can replace their pending heading after their local query resolves.
     const observer = new MutationObserver(updateContext)
-    observer.observe(main, {
+    observer.observe(document.body, {
       childList: true,
       subtree: true,
       characterData: true,
