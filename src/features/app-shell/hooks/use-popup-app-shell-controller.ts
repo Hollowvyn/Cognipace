@@ -29,6 +29,7 @@ export type PopupControllerStatus = {
 } | null
 
 export interface PopupAppShellActions {
+  retryLoad: () => void
   openOverview: () => void
   openSettings: () => void
   openTracks: () => void
@@ -43,6 +44,7 @@ export interface PopupAppShellActions {
 }
 
 export interface PopupAppShellController {
+  loadState: 'loading' | 'error' | 'ready'
   data: PopupAppShellData
   view: PopupAppShellView
   studyMode: StudyMode
@@ -219,6 +221,7 @@ export function usePopupAppShellController(): PopupAppShellController {
   }
 
   return {
+    loadState: hasShellData ? 'ready' : shell.isError ? 'error' : 'loading',
     data: displayData,
     view,
     studyMode,
@@ -242,6 +245,9 @@ export function usePopupAppShellController(): PopupAppShellController {
           : null,
     },
     actions: {
+      retryLoad: () => {
+        void shell.refetch()
+      },
       openOverview: () => {
         void openDashboard()
       },

@@ -25,13 +25,7 @@ type StudyModeCardProps = {
   view: PopupStudyModeView
 }
 
-type FreePracticeStudyModeView = Extract<
-  PopupStudyModeView,
-  { kind: 'freePractice' }
->
-
 type StudyPlanStudyModeView = Extract<PopupStudyModeView, { kind: 'studyPlan' }>
-
 type StudyModeStatus = Exclude<PopupControllerStatus, null> | null
 
 export function StudyModeCard({
@@ -42,97 +36,39 @@ export function StudyModeCard({
   status,
   view,
 }: StudyModeCardProps) {
-  if (view.kind === 'freePractice') {
-    return (
-      <FreePracticeStudyModeCard
-        isModeActionDisabled={isModeActionDisabled}
-        onToggleStudyMode={onToggleStudyMode}
-        status={status}
-        view={view}
-      />
-    )
-  }
-
+  const titleId = 'popup-study-mode-title'
   return (
-    <StudyPlanModeCard
-      isModeActionDisabled={isModeActionDisabled}
-      onOpenProblem={onOpenProblem}
-      onOpenTracks={onOpenTracks}
-      onToggleStudyMode={onToggleStudyMode}
-      status={status}
-      view={view}
-    />
-  )
-}
-
-function FreePracticeStudyModeCard({
-  isModeActionDisabled,
-  onToggleStudyMode,
-  status,
-  view,
-}: {
-  isModeActionDisabled: boolean
-  onToggleStudyMode: () => void
-  status: StudyModeStatus
-  view: FreePracticeStudyModeView
-}) {
-  return (
-    <StudyModeSurface titleId="popup-study-mode-title">
-      <StudyModeTitleBlock
-        kicker="Freestyle Mode"
-        title={view.title}
-        titleId="popup-study-mode-title"
-      />
-      <StudyModeBody>{view.body}</StudyModeBody>
-      <StudyModeFooter
-        isModeActionDisabled={isModeActionDisabled}
-        label={view.modeActionLabel}
-        onToggleStudyMode={onToggleStudyMode}
-        status={status}
-      />
-    </StudyModeSurface>
-  )
-}
-
-function StudyPlanModeCard({
-  isModeActionDisabled,
-  onOpenProblem,
-  onOpenTracks,
-  onToggleStudyMode,
-  status,
-  view,
-}: {
-  isModeActionDisabled: boolean
-  onOpenProblem: (
-    problem: AppShellProblemSummary,
-    scope: 'recommendation' | 'track',
-  ) => void
-  onOpenTracks: () => void
-  onToggleStudyMode: () => void
-  status: StudyModeStatus
-  view: StudyPlanStudyModeView
-}) {
-  const nextProblem = view.nextProblem
-
-  return (
-    <StudyModeSurface titleId="popup-active-track-title">
-      <ActiveTrackHeader
-        onOpenTracks={onOpenTracks}
-        title={view.title}
-        titleId="popup-active-track-title"
-      />
-      <StudyModeBody variant="clamped">{view.body}</StudyModeBody>
-      <TrackProgressBadges
-        groupTitle={view.groupTitle}
-        progressPercent={view.progressPercent}
-        targetStatus={view.targetStatus}
-      />
-      {nextProblem ? (
-        <NextTrackProblem
-          nextProblem={nextProblem}
-          onOpenProblem={onOpenProblem}
-        />
-      ) : null}
+    <StudyModeSurface titleId={titleId}>
+      {view.kind === 'freePractice' ? (
+        <>
+          <StudyModeTitleBlock
+            kicker="Freestyle Mode"
+            title={view.title}
+            titleId={titleId}
+          />
+          <StudyModeBody>{view.body}</StudyModeBody>
+        </>
+      ) : (
+        <>
+          <ActiveTrackHeader
+            onOpenTracks={onOpenTracks}
+            title={view.title}
+            titleId={titleId}
+          />
+          <StudyModeBody>{view.body}</StudyModeBody>
+          <TrackProgressBadges
+            groupTitle={view.groupTitle}
+            progressPercent={view.progressPercent}
+            targetStatus={view.targetStatus}
+          />
+          {view.nextProblem ? (
+            <NextTrackProblem
+              nextProblem={view.nextProblem}
+              onOpenProblem={onOpenProblem}
+            />
+          ) : null}
+        </>
+      )}
       <StudyModeFooter
         isModeActionDisabled={isModeActionDisabled}
         label={view.modeActionLabel}
@@ -166,7 +102,7 @@ function StudyModeTitleBlock({
 }) {
   const titleClassName =
     titleVariant === 'clamped'
-      ? 'mt-1 line-clamp-2 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
+      ? 'mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
       : 'mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
 
   return (
@@ -191,7 +127,7 @@ function ActiveTrackHeader({
   titleId: string
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+    <div className="grid gap-3">
       <div className="min-w-0 pr-1">
         <StudyModeTitleBlock
           kicker="Active Track"
@@ -224,7 +160,7 @@ function StudyModeBody({
 }) {
   const className =
     variant === 'clamped'
-      ? 'mt-2 line-clamp-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
+      ? 'mt-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
       : 'mt-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
 
   return <p className={className}>{children}</p>
@@ -250,12 +186,9 @@ function TrackProgressBadges({
           {groupTitle}
         </Badge>
       ) : null}
-      <Badge
-        aria-label={`Track progress ${progressPercent} percent complete`}
-        tone="neutral"
-        variant="outline"
-      >
-        {progressPercent}%
+      <Badge tone="neutral" variant="outline">
+        <span className="sr-only">Track progress: </span>
+        {progressPercent}%<span className="sr-only"> complete</span>
       </Badge>
       {targetStatus ? (
         <Badge tone={targetStatus.tone}>{targetStatus.label}</Badge>
@@ -275,17 +208,17 @@ function NextTrackProblem({
   ) => void
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
-      <div className="min-w-0">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
           Up Next
         </p>
-        <p className="mt-1 line-clamp-2 text-[0.875rem] font-semibold leading-tight text-foreground">
+        <p className="mt-1 text-[0.875rem] font-semibold leading-tight text-foreground">
           {nextProblem.title}
         </p>
       </div>
       <Button
-        className="shrink-0"
+        className="shrink-0 whitespace-normal"
         onClick={() => onOpenProblem(nextProblem, 'track')}
         size="sm"
         variant="outline"

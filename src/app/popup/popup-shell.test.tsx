@@ -136,6 +136,106 @@ const shellData = {
 } satisfies PopupAppShellData
 
 describe('PopupShell', () => {
+  it('offers retry without claiming the queue is clear after a failed shell read', async () => {
+    const controller = createController({
+      loadState: 'error',
+      view: {
+        ...createPopupAppShellView(shellData),
+        recommendation: {
+          title: 'Queue Clear',
+          emptyCopy:
+            'No review pressure right now. Your review queue is clear.',
+          problem: null,
+          reason: null,
+          difficulty: null,
+        },
+      },
+      status: {
+        scope: 'surface',
+        message: 'Practice data could not load.',
+        isError: true,
+      },
+    })
+    render(<PopupShell controller={controller} />)
+    expect(
+      screen.queryByRole('heading', { name: 'Queue Clear' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'No review pressure right now. Your review queue is clear.',
+      ),
+    ).not.toBeInTheDocument()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Retry loading practice' }))
+    expect(controller.actions.retryLoad).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Open Settings' })).toBeEnabled()
+  })
+
+  it('keeps the mode action focused when its label and view change', async () => {
+    const controller = createController()
+    const { rerender } = render(<PopupShell controller={controller} />)
+    const action = screen.getByRole('button', { name: 'Start freestyle mode' })
+    await userEvent.setup().click(action)
+    rerender(
+      <PopupShell
+        controller={createController({
+          view: {
+            ...controller.view,
+            studyMode: {
+              kind: 'freePractice',
+              title: 'Freestyle',
+              body: 'Practice freely.',
+              modeActionLabel: 'Start study mode',
+            },
+          },
+        })}
+      />,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Start study mode' }),
+    ).toHaveFocus()
+  })
+
+  it('announces a shuffled title and reason in the same persistent live region', async () => {
+    const controller = createController({ canShuffleRecommendation: true })
+    const { rerender } = render(<PopupShell controller={controller} />)
+    const status = screen.getByRole('status', { name: 'Recommendation update' })
+    expect(status).toBeEmptyDOMElement()
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Shuffle recommendation' }))
+    rerender(
+      <PopupShell
+        controller={createController({
+          canShuffleRecommendation: true,
+          view: {
+            ...controller.view,
+            recommendation: {
+              ...controller.view.recommendation,
+              title: 'Two Sum',
+              problem: twoSum,
+              reason: { label: 'New', tone: 'info' },
+            },
+          },
+        })}
+      />,
+    )
+    expect(status).toHaveTextContent('Two Sum. New')
+    expect(status).toHaveAttribute('aria-live', 'polite')
+  })
+
+  it('uses meaningful heading and progress text without an unsupported generic label', () => {
+    render(<PopupShell controller={createController()} />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'CogniPace practice' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Track progress:')).toBeInTheDocument()
+    expect(
+      screen.queryByLabelText('Track progress 0 percent complete'),
+    ).not.toBeInTheDocument()
+  })
+
   it('offers Extra Practice separately from the automatic recommendation', async () => {
     const user = userEvent.setup()
     const controller = createController({
@@ -221,7 +321,7 @@ describe('PopupShell', () => {
     render(<PopupShell controller={controller} />)
 
     expect(
-      screen.getByRole('heading', { name: 'CogniPace' }),
+      screen.getByRole('heading', { name: 'CogniPace practice' }),
     ).toBeInTheDocument()
     const metrics = screen.getByRole('region', { name: 'Practice Metrics' })
     expect(within(metrics).getByText('Reviews Due')).toBeInTheDocument()
@@ -241,16 +341,16 @@ describe('PopupShell', () => {
     expect(
       within(activeTrack).getByText('Arrays and Hashing'),
     ).toBeInTheDocument()
-    expect(
-      screen.getByLabelText('Track progress 0 percent complete'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Track progress:')).toBeInTheDocument()
     expect(within(activeTrack).getByText('Two Sum')).toBeInTheDocument()
     expect(within(activeTrack).getByText('Continue track')).toBeVisible()
     expect(
       screen.queryByText(/Open the current best review target/i),
     ).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Open Overview' }))
+    await user.click(
+      screen.getByRole('button', { name: 'CogniPace, open Overview' }),
+    )
     await user.click(screen.getByRole('button', { name: 'Open Settings' }))
     await user.click(screen.getByRole('button', { name: 'Open Tracks' }))
     await user.click(
@@ -542,6 +642,7 @@ function createController(
     view,
     studyMode,
     status: null,
+    loadState: 'ready',
     isUpdatingStudyMode: false,
     canToggleStudyMode: true,
     canShuffleRecommendation: false,
@@ -552,6 +653,7 @@ function createController(
       error: null,
     },
     actions: {
+      retryLoad: vi.fn(),
       openOverview: vi.fn(),
       openSettings: vi.fn(),
       openTracks: vi.fn(),

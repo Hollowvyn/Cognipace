@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ExternalLink, NotebookText, Shuffle } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -39,16 +40,17 @@ export function RecommendationCard({
   view,
 }: RecommendationCardProps) {
   const problem = view.problem
+  const [hasShuffled, setHasShuffled] = useState(false)
 
   return (
     <Surface aria-labelledby="popup-recommendation-title">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+      <div className="grid gap-3">
         <div className="min-w-0 pr-1">
           <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
             Recommended Now
           </p>
           <h2
-            className="mt-1 line-clamp-2 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground"
+            className="mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground"
             id="popup-recommendation-title"
           >
             {view.title}
@@ -69,7 +71,10 @@ export function RecommendationCard({
           {canShuffle ? (
             <IconButton
               label="Shuffle recommendation"
-              onClick={onShuffle}
+              onClick={() => {
+                setHasShuffled(true)
+                onShuffle()
+              }}
               size="sm"
               tooltip="Shuffle recommendation"
               variant="ghost"
@@ -116,6 +121,15 @@ export function RecommendationCard({
         </Button>
       </div>
 
+      <p
+        role="status"
+        aria-label="Recommendation update"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {hasShuffled ? `${view.title}. ${view.reason?.label ?? ''}` : ''}
+      </p>
       <ScopedStatus status={status} />
 
       <div className="mt-4 grid gap-2 border-t border-border pt-4">

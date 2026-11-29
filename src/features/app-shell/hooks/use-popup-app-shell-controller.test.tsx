@@ -118,6 +118,22 @@ const popupData = {
 } satisfies PopupAppShellData
 
 describe('usePopupAppShellController', () => {
+  it('retries a failed shell read and exposes success only after data returns', async () => {
+    vi.mocked(sendMessage)
+      .mockRejectedValueOnce(new Error('Synthetic offline'))
+      .mockResolvedValue(popupData)
+    const { wrapper } = createQueryTestHarness()
+    const { result } = renderHook(() => usePopupAppShellController(), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.loadState).toBe('error'))
+    act(() => result.current.actions.retryLoad())
+    await waitFor(() => expect(result.current.loadState).toBe('ready'))
+    expect(result.current.data.recommendation.problem?.problemSlug).toBe(
+      'two-sum',
+    )
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
