@@ -69,7 +69,7 @@ export function OverlayAssessmentRail({
       </h4>
       <div
         aria-label="Review assessment"
-        className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-border"
+        className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-card"
         data-cp-rating-options
         role="group"
       >

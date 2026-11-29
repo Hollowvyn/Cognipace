@@ -30,7 +30,7 @@ export function useDockedOverlayDrag() {
   const commitFrame = useCallback(() => {
     frameRef.current = 0
     if (measureOnFrameRef.current) {
-      boundsRef.current = readDockBounds(dockRef.current)
+      boundsRef.current = readDockBounds(dockRef.current, dockOffsetRef.current)
       measureOnFrameRef.current = false
     }
     dockOffsetRef.current = clampDockOffset(
@@ -68,7 +68,10 @@ export function useDockedOverlayDrag() {
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
     if (event.button !== 0) return
-    boundsRef.current = readDockBounds(dockRef.current ?? event.currentTarget)
+    boundsRef.current = readDockBounds(
+      dockRef.current ?? event.currentTarget,
+      dockOffsetRef.current,
+    )
     measureOnFrameRef.current = false
     activePointerIdRef.current = event.pointerId
     dragStartYRef.current = event.clientY
@@ -106,7 +109,7 @@ export function useDockedOverlayDrag() {
   }
 
   function moveBy(delta: number) {
-    boundsRef.current = readDockBounds(dockRef.current)
+    boundsRef.current = readDockBounds(dockRef.current, dockOffsetRef.current)
     measureOnFrameRef.current = false
     dockOffsetRef.current = clampDockOffset(
       dockOffsetRef.current + delta,
@@ -143,8 +146,17 @@ export function useDockedOverlayDrag() {
   }
 }
 
-function readDockBounds(element: HTMLElement | null) {
-  const height = element?.getBoundingClientRect().height || 132
+function readDockBounds(element: HTMLElement | null, offsetY = 0) {
+  const rect = element?.getBoundingClientRect()
+  if (element && rect?.height) {
+    // Measure the rendered resting position, including rem-sized insets and
+    // browser text enlargement; strip our current transform before clamping.
+    const margin =
+      Number.parseFloat(getComputedStyle(element).scrollMarginBlockStart) ||
+      dockTopMarginPx
+    return { minOffsetY: Math.min(0, margin - (rect.top - offsetY)) }
+  }
+  const height = 132
   const viewportHeight =
     globalThis.window?.visualViewport?.height ??
     globalThis.window?.innerHeight ??

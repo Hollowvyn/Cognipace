@@ -80,6 +80,7 @@
   }
 
   [data-cp-surface='overlay'][data-cp-overlay-mode='docked'] {
+    scroll-margin-block-start: var(--cp-overlay-inset);
     right: 0;
     bottom: var(--cp-space-6);
     width: 2.75rem;
