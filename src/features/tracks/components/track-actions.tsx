@@ -89,6 +89,7 @@ export function TrackActions({
       ) : null}
       <div
         aria-label={ariaLabel}
+        role="group"
         className={cn('flex flex-wrap gap-1.5', className)}
       >
         {setActiveAction ?? clearActiveAction}

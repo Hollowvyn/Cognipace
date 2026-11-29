@@ -110,6 +110,7 @@ export function OtherTracksAccordion({
         </div>
         <div
           aria-label="All tracks actions"
+          role="group"
           className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end"
         >
           {newTrackAction}
@@ -306,11 +307,13 @@ function OtherTrackRow({
 function ProgressText({ row }: { row: SerializedTrackWorkspaceRow }) {
   const percent = Math.max(0, Math.min(row.progress.percent, 100))
   return (
-    <div className="grid w-full max-w-[22rem] gap-1.5">
+    <div
+      aria-label={`${row.track.title} progress: ${row.progress.completedCount} of ${row.progress.totalCount}`}
+      className="grid w-full max-w-[22rem] gap-1.5"
+      role="group"
+    >
       <div className="flex justify-between gap-3 tabular-nums">
-        <span
-          aria-label={`${row.track.title} progress: ${row.progress.completedCount} of ${row.progress.totalCount}`}
-        >
+        <span>
           {row.progress.completedCount} of {row.progress.totalCount} completed
         </span>
         <span className="font-semibold text-foreground">{percent}%</span>

@@ -8,6 +8,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -72,6 +73,17 @@ export function ActiveTrackWorkspace({
     ? rows.filter((row) => row.membership.groupId === activeGroupId)
     : rows
   const groupProgressById = getGroupProgressById(groups, rows)
+  const tabSetId = useId()
+  const activeTable = (
+    <TrackProblemTable
+      key={`${activeTrack.track.id}:${activeGroupId}`}
+      label={`${activeTrack.track.title}: ${groups.find((group) => group.id === activeGroupId)?.title ?? 'Selected group'} problems`}
+      confirmation={confirmation}
+      renderEditProblemAction={renderEditProblemAction}
+      renderViewProblemAction={renderViewProblemAction}
+      rows={activeRows}
+    />
+  )
 
   return (
     <Surface className="grid w-full overflow-hidden p-0">
@@ -87,20 +99,27 @@ export function ActiveTrackWorkspace({
         groups={groups}
         onSelectGroup={setSelectedGroupId}
         trackId={activeTrack.track.id}
+        tabSetId={tabSetId}
       />
       {groups.length === 0 ? (
         <div className="border-t border-border px-4 py-5 md:px-5">
           <InlineStatus>No groups in this track.</InlineStatus>
         </div>
+      ) : groups.length === 1 ? (
+        activeTable
       ) : (
-        <TrackProblemTable
-          label={`${activeTrack.track.title}: ${groups.find((group) => group.id === activeGroupId)?.title ?? 'Selected group'} problems`}
-          key={`${activeTrack.track.id}:${activeGroupId}`}
-          confirmation={confirmation}
-          renderEditProblemAction={renderEditProblemAction}
-          renderViewProblemAction={renderViewProblemAction}
-          rows={activeRows}
-        />
+        groups.map((group, index) => (
+          <div
+            aria-labelledby={`${tabSetId}-tab-${index}`}
+            hidden={group.id !== activeGroupId}
+            id={`${tabSetId}-panel-${index}`}
+            key={group.id}
+            role="tabpanel"
+            tabIndex={0}
+          >
+            {group.id === activeGroupId ? activeTable : null}
+          </div>
+        ))
       )}
     </Surface>
   )
@@ -199,6 +218,7 @@ function ProgressSummaryPanel({
   return (
     <div
       aria-label="Track progress summary"
+      role="group"
       className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
     >
       <ProgressRing percent={progress.percent} />
@@ -225,6 +245,7 @@ function TargetSummaryPanel({
   return (
     <div
       aria-label="Track target summary"
+      role="group"
       className={cn(
         'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3',
         targetStatus.tone === 'danger'
@@ -299,12 +320,14 @@ function ActiveTrackGroups({
   groups,
   onSelectGroup,
   trackId,
+  tabSetId,
 }: {
   activeGroupId: string | null
   groupProgressById: ReadonlyMap<string, TrackGroupProgress>
   groups: readonly SerializedTrackGroup[]
   onSelectGroup: (groupId: string) => void
   trackId: string
+  tabSetId: string
 }) {
   const tabListRef = useRef<HTMLDivElement | null>(null)
   const [scrollState, setScrollState] = useState({
@@ -403,7 +426,7 @@ function ActiveTrackGroups({
           ref={tabListRef}
           role="tablist"
         >
-          {groups.map((group) => {
+          {groups.map((group, groupIndex) => {
             const isActive = group.id === activeGroupId
             const progress =
               groupProgressById.get(group.id) ?? emptyGroupProgress
@@ -411,7 +434,9 @@ function ActiveTrackGroups({
             return (
               <button
                 aria-label={`${group.title}, ${progress.completedCount} of ${progress.totalCount} completed`}
+                aria-controls={`${tabSetId}-panel-${groupIndex}`}
                 aria-selected={isActive}
+                id={`${tabSetId}-tab-${groupIndex}`}
                 className={cn(
                   'inline-flex min-h-12 min-w-0 max-w-[min(18rem,72vw)] shrink-0 items-center gap-2 border-b-2 px-0 py-3 text-[length:var(--cp-badge-font-size)] font-bold uppercase leading-none scroll-mx-14 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                   isActive
@@ -422,9 +447,45 @@ function ActiveTrackGroups({
                 onClick={() => {
                   onSelectGroup(group.id)
                 }}
+                onKeyDown={(event) => {
+                  if (event.altKey || event.ctrlKey || event.metaKey) return
+                  const forward =
+                    getComputedStyle(event.currentTarget).direction === 'rtl'
+                      ? -1
+                      : 1
+                  let nextIndex: number
+                  switch (event.key) {
+                    case 'ArrowRight':
+                      nextIndex =
+                        (groupIndex + forward + groups.length) % groups.length
+                      break
+                    case 'ArrowLeft':
+                      nextIndex =
+                        (groupIndex - forward + groups.length) % groups.length
+                      break
+                    case 'Home':
+                      nextIndex = 0
+                      break
+                    case 'End':
+                      nextIndex = groups.length - 1
+                      break
+                    default:
+                      return
+                  }
+                  event.preventDefault()
+                  const nextGroup = groups[nextIndex]
+                  if (!nextGroup) return
+                  onSelectGroup(nextGroup.id)
+                  const tabs =
+                    tabListRef.current?.querySelectorAll<HTMLButtonElement>(
+                      '[role="tab"]',
+                    )
+                  tabs?.[nextIndex]?.focus()
+                }}
                 role="tab"
                 ref={isActive ? activeTabRef : undefined}
                 type="button"
+                tabIndex={isActive ? 0 : -1}
               >
                 <span className="min-w-0 max-w-full truncate">
                   {group.title}
@@ -493,7 +554,9 @@ function scrollTrackGroups(
   }
 
   tabList.scrollBy({
-    behavior: 'smooth',
+    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth',
     left:
       (direction === 'left' ? -1 : 1) *
       Math.max(180, tabList.clientWidth * 0.72),
@@ -555,6 +618,7 @@ function MetricBlock({
   return (
     <div
       aria-label={ariaLabel}
+      role="group"
       className="grid min-w-0 gap-1 sm:px-3 sm:first:pl-0"
     >
       <div className="flex min-w-0 items-center gap-1.5 text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">

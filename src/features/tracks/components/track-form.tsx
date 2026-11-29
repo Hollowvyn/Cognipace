@@ -558,7 +558,6 @@ function TrackGroupList({
   return (
     <section className="grid min-w-0 content-start gap-3" aria-label="Groups">
       <div
-        aria-label="Track groups header"
         className={cn(editorPaneHeaderClassName, 'flex-wrap justify-between')}
       >
         <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
@@ -790,10 +789,7 @@ function SelectedGroupProblems({
       aria-label="Selected group problems"
       className="grid min-w-0 gap-3"
     >
-      <div
-        aria-label="Selected group problems header"
-        className={cn(editorPaneHeaderClassName, 'flex-wrap gap-y-1')}
-      >
+      <div className={cn(editorPaneHeaderClassName, 'flex-wrap gap-y-1')}>
         <h3 className="m-0 break-words text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
           Questions
         </h3>

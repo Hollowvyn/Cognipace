@@ -589,6 +589,58 @@ describe('TracksScreen', () => {
     }
   })
 
+  it('uses instant group-strip scrolling when reduced motion is requested', async () => {
+    const user = userEvent.setup()
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(
+      window,
+      'matchMedia',
+    )
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockReturnValue({ matches: true }),
+    })
+    const previousScrollBy = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollBy',
+    )
+    const scrollBy = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollBy', {
+      configurable: true,
+      value: scrollBy,
+    })
+    const metrics = mockTrackGroupTabScrollMetrics({
+      clientWidth: 320,
+      scrollLeft: 0,
+      scrollWidth: 960,
+    })
+    try {
+      vi.mocked(sendMessage).mockResolvedValueOnce(
+        createFourGroupWorkspace('leetcode-75:arrays-hashing'),
+      )
+      renderTracksScreen()
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'Scroll track groups right',
+        }),
+      )
+      expect(scrollBy).toHaveBeenCalledWith(
+        expect.objectContaining({ behavior: 'instant' }),
+      )
+    } finally {
+      metrics.restore()
+      if (previousMatchMedia)
+        Object.defineProperty(window, 'matchMedia', previousMatchMedia)
+      else Reflect.deleteProperty(window, 'matchMedia')
+      if (previousScrollBy)
+        Object.defineProperty(
+          HTMLElement.prototype,
+          'scrollBy',
+          previousScrollBy,
+        )
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollBy')
+    }
+  })
+
   it('hides group tabs for a single-group track', async () => {
     vi.mocked(sendMessage).mockResolvedValueOnce(createTrackWorkspaceResponse())
     renderTracksScreen()
