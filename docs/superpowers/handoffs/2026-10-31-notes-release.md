@@ -219,6 +219,13 @@ Settings ran from the package.
 - In a separate extension build without an OAuth client, Chrome Settings
   opened normal local backup and legacy Gist controls with no Drive panel and
   no page exception.
+- A production-mode rebuild of `a5783ec4` also passed a quota-failure restore
+  in the installed extension. When the simulated provider rejected the
+  takeover, Settings reported the completed local restore, kept the prior
+  cloud revision marked verified, and preserved both existing cloud copies.
+  After a Chrome restart, **Retry Drive backup** reused the reserved file ID
+  and verified the v7 archive and Practice data. The active local dataset and
+  revision stayed the same during retry.
 
 ### Current validation and package
 
@@ -248,11 +255,17 @@ existing large-chunk warning. `npm run db:generate` was skipped because no
 Drizzle schema or migration changed. GitHub release automation was validated
 locally and no live dispatch was run.
 
-Production backup and restore still need the published OAuth client associated
-with CogniPace's stable Chrome extension ID and a live exact-v7 round trip
-on that account. The Google fixture tests exercise the installed extension
-and use synthetic Chrome consent and provider responses. LeetCode capture
-and AI quality evidence above also use controlled responses.
+The installed Chrome Web Store manifest's public key derives CogniPace's
+stable extension ID, `nmgecfcafchohlpjkjjbgjijhedbbooi`. A disposable Chrome
+profile loaded a copy of the current production-mode build under that ID and
+its dashboard reported the expected app-file scope and optional grants.
+GitHub listed zero repository variables and environments. The installed Store
+manifest and the published GitHub release artifact contained no OAuth client.
+
+Production backup and restore still need a published public Chrome OAuth
+client registered to that extension ID and a live exact-v7 round trip on a test
+account. The Chrome fixture tests used synthetic Identity and Drive responses.
+LeetCode capture and AI quality evidence above also use controlled responses.
 
 A normal build without the public client keeps local Notes, exports and Gist
 recovery available. For a Drive-enabled release, set

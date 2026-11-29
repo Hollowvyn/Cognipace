@@ -98,14 +98,23 @@ The GitHub Release zip is the official artifact for the version.
 
 ## Drive-enabled artifact
 
-For a release that enables Google Drive backup, register the stable Chrome
-extension ID with Google Cloud as a Chrome OAuth client. Enable the Drive API
-for that project and publish its consent configuration. Set the GitHub Actions
-repository variables `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID` to the public client ID
-and `COGNIPACE_REQUIRE_DRIVE_BACKUP` to `1`. Use those same environment values
-for a local Drive-enabled production build. The release artifact check requires
-the exact optional Chrome grants and the app-file OAuth scope. Verify consent, upload, exact v7 readback, and restore with the
-registered extension build before shipping Drive capability.
+CogniPace's existing Chrome Web Store item ID is
+`nmgecfcafchohlpjkjjbgjijhedbbooi`. Register that ID as a Chrome Extension OAuth
+client in the project's Google Cloud account and enable the Google Drive API.
+Publish the consent configuration for a Drive-enabled release.
+[Chrome OAuth setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth#create_an_oauth_client_id)
+
+Set the GitHub Actions repository variables `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID`
+to the public client ID and `COGNIPACE_REQUIRE_DRIVE_BACKUP` to `1`. Use the
+same environment values for a local Drive-enabled production build. To test the
+unpacked build under the registered ID, set `manifest.json`'s `key` to the
+Store item's public key in a disposable copy of the build. Load that copy in a
+separate Chrome profile and check `chrome.runtime.id` before starting consent.
+[Chrome manifest key](https://developer.chrome.com/docs/extensions/reference/manifest/key)
+
+The release artifact check requires the exact optional Chrome grants and the
+app-file OAuth scope. Verify consent, upload, exact v7 readback, and restore
+with the registered extension build before shipping Drive capability.
 
 ## Private Chrome Web Store Handoff
 
