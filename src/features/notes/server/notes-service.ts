@@ -6,6 +6,16 @@ import {
   type SavedAiCommand,
 } from '../domain/notes-records'
 import type { NotesRepository } from '../data/notes-repository'
+import {
+  submissionUpsertSchema,
+  type SubmissionUpsert,
+} from '../domain/submission-enrichment'
+import type {
+  AssessmentAttachment,
+  AssessmentPublicationIdentity,
+  ImplementationAttachment,
+} from '../domain/assessment-publication'
+import type { ResolveSubmissionIdentityCommand } from '../domain/submission-identity-resolution'
 
 // The app/runtime composes the owning problems reader; notes never reads SQL.
 export function createNotesService(
@@ -32,9 +42,29 @@ export function createNotesService(
       await requireProblem(problemSlug)
       return repository.readAssessment(problemSlug, assessmentId)
     },
+    async attachAssessment(input: AssessmentAttachment) {
+      await requireProblem(input.problemSlug)
+      return repository.attachAssessment(input)
+    },
+    async attachImplementation(input: ImplementationAttachment) {
+      await requireProblem(input.problemSlug)
+      return repository.attachImplementation(input)
+    },
+    async readAssessmentPublication(input: AssessmentPublicationIdentity) {
+      await requireProblem(input.problemSlug)
+      return repository.readAssessmentPublication(input)
+    },
     async readSubmissionEntry(problemSlug: string, submissionId: string) {
       await requireProblem(problemSlug)
       return repository.readSubmissionEntry(problemSlug, submissionId)
+    },
+    async listSubmissionIdentityConflicts(problemSlug: string) {
+      await requireProblem(problemSlug)
+      return repository.listSubmissionIdentityConflicts(problemSlug)
+    },
+    async resolveSubmissionIdentity(command: ResolveSubmissionIdentityCommand) {
+      await requireProblem(command.problemSlug)
+      return repository.resolveSubmissionIdentity(command)
     },
     async setSavedAiNote(command: SavedAiCommand) {
       await requireProblem(command.problemSlug)
@@ -76,6 +106,11 @@ export function createNotesService(
     async readSubmission(problemSlug: string, submissionId: string) {
       await requireProblem(problemSlug)
       return repository.readSubmission(problemSlug, submissionId)
+    },
+    async upsertSubmission(input: SubmissionUpsert) {
+      const command = submissionUpsertSchema.parse(input)
+      await requireProblem(command.problemSlug)
+      return repository.upsertSubmission(command)
     },
   }
 }

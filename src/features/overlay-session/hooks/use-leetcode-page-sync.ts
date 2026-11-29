@@ -23,6 +23,7 @@ import {
   markOverlayStartup,
   timeOverlayStartup,
 } from '@/lib/performance/overlay-startup-timing'
+import { useLeetCodeSubmissionArchive } from './use-leetcode-submission-archive'
 
 export type OverlaySyncStatus =
   | 'booting'
@@ -69,6 +70,8 @@ export function useLeetCodePageSync({
   const onPageChangedRef = useRef(onPageChanged)
   const queryClient = useQueryClient()
   const overlayShell = useOverlayAppShellData(syncedProblemSlug)
+  const { controller: submissionArchive, state: submissionArchiveState } =
+    useLeetCodeSubmissionArchive(syncedProblemSlug)
   const context = overlayShell.data?.overlay ?? null
   const resolvedStatus = overlayShell.isError
     ? 'error'
@@ -174,27 +177,57 @@ export function useLeetCodePageSync({
 
   useEffect(() => {
     const watcher = createLeetCodePageWatcher({
-      remoteClient: createLeetCodeCaptureRemoteClient(),
+      remoteClient: {
+        ...createLeetCodeCaptureRemoteClient(),
+        readSubmissionResult: submissionArchive.readSubmissionResult,
+      },
       onEvent: handlePageEvent,
+      onProblemDeparture: () => {
+        captureRef.current = createEmptyLeetCodeCaptureState(null)
+        setCaptureState(captureRef.current)
+        resetPageContext('booting')
+      },
+      shouldIgnoreSubmitShortcut: (event) =>
+        event
+          .composedPath()
+          .some(
+            (entry) =>
+              entry instanceof HTMLElement &&
+              entry.localName === 'cognipace-overlay',
+          ),
+      onArchiveTerminal: (attempt, result) => {
+        void submissionArchive.publishDomTerminal(attempt, result)
+      },
     })
 
     watcher.start()
 
-    return () => watcher.stop()
+    return () => {
+      watcher.stop()
+      submissionArchive.clear()
+    }
+
+    function resetPageContext(nextStatus: OverlaySyncStatus) {
+      submissionArchive.clear()
+      syncTokenRef.current += 1
+      setSyncedProblemSlug(null)
+      onPageChangedRef.current()
+      requestedMetadataFingerprintRef.current = null
+      syncedMetadataFingerprintRef.current = null
+      setStatus(nextStatus)
+      setFeedback(null)
+    }
 
     function handlePageEvent(event: LeetCodePageEvent) {
+      if (event.type === 'submission-started') {
+        submissionArchive.observeAttempt(event.attempt)
+      }
       captureRef.current = reduceLeetCodeCaptureState(captureRef.current, event)
       setCaptureState(captureRef.current)
 
       switch (event.type) {
         case 'page-changed':
-          syncTokenRef.current += 1
-          setSyncedProblemSlug(null)
-          onPageChangedRef.current()
-          requestedMetadataFingerprintRef.current = null
-          syncedMetadataFingerprintRef.current = null
-          setStatus('reading-page')
-          setFeedback(null)
+          resetPageContext('reading-page')
           return
         case 'page-ready':
         case 'metadata-updated':
@@ -216,7 +249,7 @@ export function useLeetCodePageSync({
           return
       }
     }
-  }, [syncProblem])
+  }, [submissionArchive, syncProblem])
 
   const refreshContext = useCallback(
     async (problemSlug: string, expectedSyncToken: number) => {
@@ -271,6 +304,10 @@ export function useLeetCodePageSync({
     refreshContext,
     submission: {
       result: captureState.submissionResult,
+      archive: submissionArchiveState,
+      readArchivedSubmission: submissionArchive.readArchivedSubmission,
+      readSubmissionForArchive: submissionArchive.readSubmissionResult,
+      retryArchive: submissionArchive.retryArchive,
     },
     status: resolvedStatus,
     syncTokenRef,

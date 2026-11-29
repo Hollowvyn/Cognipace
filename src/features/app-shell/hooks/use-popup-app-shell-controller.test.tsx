@@ -176,6 +176,7 @@ describe('usePopupAppShellController', () => {
     act(() => {
       result.current.actions.openOverview()
       result.current.actions.openSettings()
+      result.current.actions.openProblemDetails(twoSum.problemSlug)
       result.current.actions.openProblem(twoSum, 'recommendation')
     })
 
@@ -187,6 +188,9 @@ describe('usePopupAppShellController', () => {
     })
     expect(browserMocks.tabsCreate).toHaveBeenCalledWith({
       url: 'https://leetcode.com/problems/two-sum/',
+    })
+    expect(browserMocks.tabsCreate).toHaveBeenCalledWith({
+      url: 'chrome-extension://extension-id/dashboard.html#/library/problems/two-sum',
     })
   })
 

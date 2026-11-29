@@ -572,14 +572,21 @@ describe('DataManagementScreen', () => {
 
   it('retries only publication and clears the restore draft after complete durable recovery', async () => {
     const user = userEvent.setup()
-    mockReplacementRuntime({ kind: 'restore' })
+    let resolveRetry!: (result: BackupReplacementResult) => void
+    const retryResult = new Promise<BackupReplacementResult>((resolve) => {
+      resolveRetry = resolve
+    })
+    mockReplacementRuntime({ kind: 'restore', retryResult })
     const { wrapper } = createQueryTestHarness()
     render(<DataManagementScreen />, { wrapper })
     await chooseAndRestoreBackup(user)
-    await screen.findByRole('button', { name: 'Retry saving' })
+    expect(await screen.findByText(persistenceMessage)).toBeVisible()
+    expect(screen.queryByText('Backup restored.')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Retry saving' }))
 
+    expect(screen.getByText(persistenceMessage)).toBeVisible()
+    expect(screen.queryByText('Backup restored.')).not.toBeInTheDocument()
     expect(sendMessage).toHaveBeenCalledWith('backup.retryPendingReplacement', {
       surface: 'dashboard',
     })
@@ -591,9 +598,11 @@ describe('DataManagementScreen', () => {
             method === 'backup.finishTransfer' && hasConfirmation(data),
         ),
     ).toHaveLength(1)
+    resolveRetry(durableResult('restore'))
     expect(
       await screen.findByRole('status', { name: 'Data management feedback' }),
     ).toHaveTextContent('Backup restored.')
+    expect(screen.queryByText(persistenceMessage)).not.toBeInTheDocument()
     expect(screen.getByText('No backup file selected')).toBeVisible()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(
@@ -755,6 +764,7 @@ describe('DataManagementScreen', () => {
     expect(
       await screen.findByRole('button', { name: 'Retry saving' }),
     ).toBeVisible()
+    expect(screen.getByText(persistenceMessage)).toBeVisible()
     expectReplacementActionsDisabled()
     expect(screen.queryByText('Backup restored.')).not.toBeInTheDocument()
   })
@@ -797,7 +807,7 @@ describe('DataManagementScreen', () => {
 })
 
 const persistenceMessage =
-  'Your data was restored, but it still needs saving. Keep this extension open and choose Retry saving.'
+  'The restore still needs saving. Keep this extension open and choose Retry saving.'
 const resetPersistenceMessage =
   'Clearing local data still needs saving. Keep this extension open and choose Retry saving.'
 const metadataMessage = 'Your data is saved. Sync status still needs saving.'
@@ -826,7 +836,7 @@ function mockReplacementRuntime({
   kind: BackupReplacementKind
   status?: Exclude<BackupReplacementState['status'], 'idle'>
   initialPending?: boolean
-  retryResult?: BackupReplacementResult
+  retryResult?: BackupReplacementResult | Promise<BackupReplacementResult>
 }) {
   let state: BackupReplacementState = initialPending
     ? pendingState(kind, status)
@@ -850,8 +860,10 @@ function mockReplacementRuntime({
       )
     }
     if (method === 'backup.retryPendingReplacement') {
-      state = { status: 'idle' }
-      return Promise.resolve(retryResult)
+      return Promise.resolve(retryResult).then((result) => {
+        state = { status: 'idle' }
+        return result
+      })
     }
     return Promise.reject(new Error(`Unexpected method ${method}`))
   })

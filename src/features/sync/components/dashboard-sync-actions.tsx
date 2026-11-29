@@ -77,7 +77,15 @@ export function DashboardSyncActionsView({
         confirmLocalOverwrite,
         ...(confirmationToken ? { confirmationToken } : {}),
       })
-      setDialog(createSyncActionDialogState(result, 'Pulled latest from Gist.'))
+      setDialog(
+        createSyncActionDialogState(result, 'Pulled latest from Gist.', () =>
+          handlePullLatest(
+            confirmLocalOverwrite,
+            { clearDialog: false },
+            confirmationToken,
+          ),
+        ),
+      )
     } catch (error) {
       setDialog(
         createSyncErrorDialogState(error, 'Failed to pull latest from Gist.'),

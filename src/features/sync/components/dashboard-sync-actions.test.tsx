@@ -13,8 +13,86 @@ import type {
 } from '../api/sync-contracts'
 
 import { DashboardSyncActionsView } from './dashboard-sync-actions'
+import { requestRawGistAccess } from '@/platform/google/drive-permissions'
+
+vi.mock('@/platform/google/drive-permissions', () => ({
+  requestRawGistAccess: vi.fn(),
+}))
 
 describe('DashboardSyncActionsView', () => {
+  it('retries the exact confirmed pull from the header only after granting raw Gist access', async () => {
+    const user = userEvent.setup()
+    vi.mocked(requestRawGistAccess).mockReset().mockResolvedValue(true)
+    const restorePreview = {
+      ...createBackupSummary(
+        parseBackupFileForCurrentApp(createFrozenV6BackupFixture()),
+      ),
+      confirmationToken: 'pinned-gist-preview',
+      sourceSchemaVersion: 6,
+      archiveAbsent: true,
+      removesCurrentArchive: true,
+    }
+    const onPullLatest = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...confirmationRequiredResult,
+        action: 'pull-latest',
+        direction: 'pull',
+        outcome: 'confirmation-required',
+        reason: null,
+        restorePreview,
+      })
+      .mockResolvedValueOnce({
+        ...confirmationRequiredResult,
+        action: 'pull-latest',
+        direction: 'pull',
+        outcome: 'blocked',
+        reason: 'raw-gist-permission-required',
+      })
+      .mockResolvedValueOnce({
+        ...confirmationRequiredResult,
+        action: 'pull-latest',
+        direction: 'pull',
+        outcome: 'success',
+        reason: null,
+        message: 'Pulled latest.',
+      })
+    render(
+      <DashboardSyncActionsView
+        isPending={false}
+        onPullLatest={onPullLatest}
+        onPushLocal={vi.fn()}
+        status={configuredStatus}
+      />,
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Pull latest from Gist' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Force pull' }))
+    const allow = await screen.findByRole('button', {
+      name: 'Allow Gist file access',
+    })
+    expect(requestRawGistAccess).not.toHaveBeenCalled()
+    expect(onPullLatest).toHaveBeenCalledTimes(2)
+    await user.click(allow)
+    expect(await screen.findByText('Pulled latest.')).toBeVisible()
+    expect(onPullLatest.mock.calls).toEqual([
+      [{ confirmLocalOverwrite: false }],
+      [
+        {
+          confirmLocalOverwrite: true,
+          confirmationToken: 'pinned-gist-preview',
+        },
+      ],
+      [
+        {
+          confirmLocalOverwrite: true,
+          confirmationToken: 'pinned-gist-preview',
+        },
+      ],
+    ])
+  })
+
   it('hides actions when Gist sync is not configured', () => {
     render(
       <DashboardSyncActionsView

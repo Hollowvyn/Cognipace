@@ -131,13 +131,12 @@ checks exact metadata/token equality on matching reopen. A real staged
 preparation failure rejects a malformed log without changing the stored
 original or first recovery record.
 
-### Notes Phase 1 Human Installed-Extension Proof
+### Notes Archive Storage Human Smoke
 
 **Pending: a human must run these happy-path and edge-case checks and attach
 redacted screenshots or a screen recording before PR review or merge.** Agent
-unit/integration checks and generated fixtures do not satisfy this gate. Notes
-editing and new submission/assessment capture remain off; typing/autosave proof
-belongs to Phase 3.
+unit/integration checks and generated fixtures do not satisfy this gate. Use the
+separate Notes experience checklist below for editing and capture.
 
 Use `npm run build`/`npm run zip`, load `dist/chrome-mv3` in a disposable Chrome
 profile, and record the commit, Chrome version and package used. Never use an
@@ -179,8 +178,8 @@ restore creates fresh effective local write generations.
       (including Unicode and trailing spaces), IDs, dates, FSRS and evidence.
       Ignore only new export timestamp/source metadata and effective write
       generations; full-file byte equality after installed restore is not expected.
-      Confirm archive data survives, while Notes remains a placeholder and new
-      analysis/hints remain session-only.
+      Confirm the restored note, reflection, attempt, saved AI report and
+      implementation open in the extension. Live hints remain session-only.
 - [ ] In packaged worker DevTools Sources, pause inside the native readwrite
       transaction created by `local-idb.ts` for composite publication; abort that
       transaction before completion. Inspect the real IndexedDB database in
@@ -216,6 +215,42 @@ restore creates fresh effective local write generations.
       cleanup and verify it gets a turn. Old reachable learning bodies survive
       regardless of dates; optional browser physical estimates stay separate from
       active logical usage. Do not claim 10k archive capacity or latency from this.
+
+### Notes Experience Human Smoke
+
+Use a disposable Chrome profile and synthetic or redacted content. Record the
+commit, package hash and Chrome version. Attach screenshots or a recording of
+happy paths and edge cases before PR review or merge.
+
+- [ ] Write and preview a problem note in the LeetCode overlay. Verify saved
+      status after idle typing and persistence after collapse, route navigation,
+      tab reload and worker restart. Check short and narrow layouts, keyboard
+      navigation, and safe rendering of pasted HTML and links.
+- [ ] Open the same note in Library details and edit from two tabs. Confirm the
+      second editor can review the saved copy, keep it or explicitly replace it.
+      Stale writes after problem reset or restore must keep their drafts visible
+      for recovery and leave the active data unchanged.
+- [ ] With auto review and AI off, run code, then make a failed and an accepted
+      submission. Verify only the two submits enter history, even if complete
+      code or diagnostics cannot be attributed. Check that Practice and review
+      counts do not change. Retry an interrupted archive save and verify a
+      single row. Review conflicting identities only after comparing both
+      reflections and confirming the exact text to keep.
+- [ ] Open the history through Library, Tracks, Overview, Popup and the overlay.
+      Follow a deep link to a selected attempt, go back, load older rows and
+      switch problem. Verify the selected reflection is independent of the
+      problem note and code, diagnostics and assessments are scoped to that
+      attempt. Confirm a missing attempt has a clear recovery path.
+- [ ] With a dedicated test provider connection, produce feedback for a scoped
+      submission, generate an implementation and save the report to Notes.
+      Reopen the original feedback and implementation after restart. Retry an
+      interrupted archive write without repeating generation. Remove the Saved
+      AI reference and verify the assessment remains attached to its submission.
+- [ ] Export and restore a full v7 backup in a second disposable profile. Compare
+      exact note, reflection, code and AI text, and original submission times.
+      Verify targeted reset leaves sibling archives and Practice intact, and
+      that a legacy restore warns before replacing a populated archive. A
+      configured remote transport must verify a complete restore before release.
 - [ ] With a disposable Gist, verify action-needed/automatic-upload-paused guidance,
       no repeated automatic uploads, explicit manual unverified result with pending
       local changes, and source-bound legacy pull warning. Never claim complete
@@ -1183,6 +1218,34 @@ Expected: dev smoke is a local extension development tool only. The live GenAI
 checkbox is opt-in because it may call the configured provider; it relies on
 stored BYOK secret presence and must not expose secret values.
 
+### Google Drive Backup
+
+Use a disposable Chrome profile. A fixture build exercises the extension using a
+synthetic public client ID and DevTools-controlled Google responses. Record the
+fixture acceptance separately from a live run that uses the registered extension
+ID and its published Google OAuth client.
+
+1. Open Settings > Data Management and select Connect Google Drive. Verify that
+   the correct account and only the app-file scope are requested during live
+   consent. Denied access must leave local data and other Settings usable.
+2. Back up a v7 dataset with a problem note and submission history. Verify the
+   readback content and digests, then check that Settings shows the exact saved
+   revision. Make a newer edit mid-upload and confirm it remains pending.
+3. Interrupt the worker after Drive stores the file and before it receives the
+   response. Restart it and verify it reads back the original reserved ID.
+4. Switch the Google account or supply a quota error. Verify upload pauses and
+   Settings retains the last verified result. Confirm another account cannot
+   receive the prior account's staged backup.
+5. In a fresh profile, connect to an account with an existing Drive version.
+   Verify that discovery does not upload the empty profile. Preview the version,
+   cancel once, then confirm replacement. Check the note and submission history,
+   the prior local recovery copy, and the new Drive writer generation.
+6. Fail the cloud takeover after local restore. Verify that Settings reports the
+   two outcomes separately and retry reuses the intended generation. Change the
+   local dataset after a restore preview and verify the stale confirmation fails.
+7. Verify that the first confirmed Drive backup stops automatic Gist actions and
+   leaves manual Gist recovery available.
+
 ### GitHub Gist Sync
 
 1. Open Settings > Data Management.
@@ -1211,12 +1274,12 @@ stored BYOK secret presence and must not expose secret values.
 14. Resume auto-sync.
 15. Open Manage connection, confirm the saved token appears masked, and use Test
     token without retyping the token.
-16. Change local data in one install and confirm sync status shows it needs
-    push.
-17. Wait for the auto-push alarm or trigger it in development, then open or
-    reload the second clean install.
-18. Confirm the second clean install pulls the latest Gist data without a manual
-    pull.
+16. Change local data in one install and confirm the status shows a pending
+    change.
+17. Confirm that the Gist adapter pauses automatic uploads while it lacks full
+    backup verification.
+18. On the same installation, wait for its first verified Drive backup.
+    Reopen the dashboard and confirm it makes no automatic Gist pull.
 19. Use Push local from Settings or the dashboard header when an explicit manual
     upload is needed.
 20. Use Pull latest in the other install when an explicit manual download is
@@ -1231,12 +1294,11 @@ stored BYOK secret presence and must not expose secret values.
 25. Confirm force push replaces the Gist with local data only after
     confirmation.
 
-Expected: sync is pseudo-real-time, with automatic safe push and clean open-check
-pulls plus manual directional pull and push actions for explicit recovery. Local
-writes are not blocked by GitHub failures, destructive local and remote
-overwrites require confirmation dialogs, and tokens stay in trusted local
-extension storage rather than backups, sync files, status payloads, or unmasked
-UI text.
+Expected: Gist offers explicit recovery actions and reports the limits of Gist
+upload verification. A truncated legacy file requests raw-host permission only
+after the user chooses the recovery action. A refused grant or invalid raw file
+leaves the current local dataset active. Destructive overwrites require
+confirmation and tokens remain in trusted local extension storage.
 
 ### Library
 
@@ -2045,9 +2107,9 @@ this checklist has passed.
 1. Open a LeetCode problem page in Chrome.
 2. Confirm the CogniPace overlay appears after page context is read.
 3. Start, pause, and reset the timer.
-4. Expand the overlay. Confirm Structured Log, Interview Pattern, Time
-   Complexity, Space Complexity, Languages, and Notes editing controls are absent.
-   The reserved Notes tab contains only a placeholder.
+4. Expand the overlay. Confirm Solve omits the former Structured Log,
+   Interview Pattern, Time Complexity, Space Complexity, and Languages controls.
+   Open Notes and confirm its problem editor and save state appear.
 5. Focus the Help shelf’s YouTube action, confirm its tooltip, activate it, and
    confirm a new tab opens with the current problem title.
 6. From `chrome://extensions`, reload the CogniPace extension to clear its
@@ -2089,9 +2151,8 @@ it does not complete these installed-extension checks.
 - [ ] Open a problem and expand into Solve. Verify submission dates, timer,
       assessment, Help, and review controls, then save and check feedback and
       next-step guidance.
-- [ ] Select AI and Notes. Confirm the full review footer is absent, every AI
-      state has useful text and Settings/Retry where appropriate, and Notes has
-      a placeholder with no editor or save action.
+- [ ] Select AI and Notes. Confirm the full review footer stays in Solve. Try
+      AI Settings/Retry where available, and write a note through its Saved state.
 - [ ] Open AI disclosures, scroll, switch through Solve and Notes, and return to
       AI. Verify open disclosures, Copy feedback, and panel scroll positions
       remain. Replace the report and confirm its disclosures start closed.

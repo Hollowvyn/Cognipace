@@ -19,6 +19,7 @@ export const syncOpenCheckFallbackDelayMinutes = 0.5
 
 export type SyncAutoSyncDependencies = {
   backupCapabilities?: BackupCapabilities
+  hasVerifiedDriveBackup?: () => Promise<boolean>
   hasPendingDirtyMarkRetry?: (() => boolean) | undefined
   now: () => Date
   readMetadata: () => Promise<SyncMetadata>
@@ -38,7 +39,11 @@ export function createSyncAutoSync(deps: SyncAutoSyncDependencies) {
     deps.backupCapabilities ?? githubGistBackupCapabilities
 
   async function blockUnsupportedAutoPush() {
-    if (backupCapabilities.verifiedFullBackup) return false
+    if (
+      backupCapabilities.verifiedFullBackup &&
+      !(await deps.hasVerifiedDriveBackup?.())
+    )
+      return false
     // Capability is authoritative across restarts and failed metadata/alarm writes.
     // Stale upload alarms may fire, but can never initiate unsupported uploads.
     await Promise.allSettled([
@@ -114,6 +119,7 @@ export function createSyncAutoSync(deps: SyncAutoSyncDependencies) {
   }
 
   async function runCleanPullCheck() {
+    if (await deps.hasVerifiedDriveBackup?.()) return
     const metadata = await deps.readMetadata()
 
     if (!metadata.enabled || !metadata.gistId || metadata.dirtySinceLastSync) {
@@ -134,6 +140,7 @@ export function createSyncAutoSync(deps: SyncAutoSyncDependencies) {
   }
 
   async function requestOpenCheckAfterSurfaceOpen() {
+    if (await deps.hasVerifiedDriveBackup?.()) return
     if (openCheckPending || openCheckRunning) {
       return
     }
@@ -196,6 +203,7 @@ export function createSyncAutoSync(deps: SyncAutoSyncDependencies) {
   }
 
   async function scheduleRetry(metadata: SyncMetadata) {
+    if (await deps.hasVerifiedDriveBackup?.()) return
     const previousAttempt = metadata.autoSyncRetryAttempt
 
     try {

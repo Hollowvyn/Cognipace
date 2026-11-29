@@ -550,32 +550,31 @@ it.each(['persistence', 'metadata'] as const)(
     expect(
       await local.readRecord(transferSessionKey(session.sessionId)),
     ).toMatchObject({ status: 'ready' })
+    expect(await local.readRecord(transferBudgetKey)).toEqual({
+      bytes: new TextEncoder().encode(text).byteLength,
+      sessions: 1,
+    })
     expect(await coordinator.retry()).toMatchObject({
       status: 'durable',
       syncMetadataPending: false,
     })
     coordinator.assertIdle()
     expect(await reconcileCompletedBackupTransfers(local)).toBe(1)
-    const completed = (await local.readRecord(
-      transferSessionKey(session.sessionId),
-    )) as { spooledBytes: number }
-    expect(completed).toMatchObject({ status: 'complete' })
-    await local.transact(['records'], 'readwrite', (stores, done) => {
-      const budget = stores.records.get(transferBudgetKey)
-      budget.onsuccess = () => {
-        const current = budget.result as { bytes: number; sessions: number }
-        stores.records.delete(transferChunkKey(session.sessionId, 0))
-        stores.records.put(
-          { ...current, bytes: current.bytes - completed.spooledBytes },
-          transferBudgetKey,
-        )
-        stores.records.put(
-          { ...completed, spooledBytes: 0 },
-          transferSessionKey(session.sessionId),
-        )
-        done(undefined)
-      }
+    expect(
+      await local.readRecord(transferSessionKey(session.sessionId)),
+    ).toMatchObject({
+      status: 'complete',
+      spooledBytes: 0,
+      spoolCharged: false,
     })
+    expect(
+      await local.readRecord(transferChunkKey(session.sessionId, 0)),
+    ).toBeUndefined()
+    expect(await local.readRecord(transferBudgetKey)).toEqual({
+      bytes: 0,
+      sessions: 0,
+    })
+    expect(await reconcileCompletedBackupTransfers(local)).toBe(0)
     const noReplay = vi.fn(() =>
       Promise.reject(new Error('SQL replay forbidden')),
     )

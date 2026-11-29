@@ -7,6 +7,7 @@ import {
   DashboardPageHeader,
 } from '@/app/dashboard/layout/dashboard-page'
 import { useDashboardChrome } from '@/app/dashboard/dashboard-shell'
+import { ProblemDetailsLink } from '@/app/dashboard/components/problem-details-link'
 import {
   dashboardPaths,
   dashboardRouteMeta,
@@ -32,6 +33,12 @@ export function OverviewPage() {
               Open Library
             </Link>
           }
+          renderViewProblemAction={(problem) => (
+            <ProblemDetailsLink
+              problemSlug={problem.problemSlug}
+              title={problem.title}
+            />
+          )}
           tracksAction={
             <Link to={dashboardPaths.tracks}>
               <Map aria-hidden="true" />

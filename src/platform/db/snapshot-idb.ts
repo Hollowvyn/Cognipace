@@ -92,6 +92,7 @@ export const replacementCommandRecordSchema = z.strictObject({
   ]),
   requestFingerprint: z.string().min(1),
   status: z.literal('committed'),
+  datasetToken: z.string().min(1).optional(),
 })
 export type ReplacementCommandRecord = z.infer<
   typeof replacementCommandRecordSchema
@@ -109,7 +110,10 @@ export interface SnapshotIdbStore {
     fingerprint: string,
     now: Date,
   ): Promise<ActiveSnapshotRecord>
-  acknowledgeVerifiedRevision(revision: number): Promise<void>
+  acknowledgeVerifiedRevision(
+    revision: number,
+    expectedDatasetToken?: string,
+  ): Promise<void>
   readRecovery(key: string): Promise<{ value: unknown } | null>
   commitRecovery(key: string, value: unknown): Promise<void>
   commitReplacement(
@@ -997,7 +1001,7 @@ export function createSnapshotIdbStore(
       return committed
     },
 
-    acknowledgeVerifiedRevision(revision) {
+    acknowledgeVerifiedRevision(revision, expectedDatasetToken) {
       if (!Number.isSafeInteger(revision) || revision < 0) {
         return Promise.reject(new Error('Invalid verified revision.'))
       }
@@ -1016,6 +1020,13 @@ export function createSnapshotIdbStore(
               if (!previous || revision > previous.revision)
                 throw new Error(
                   'Cannot verify a missing or future snapshot revision.',
+                )
+              if (
+                expectedDatasetToken !== undefined &&
+                previous.datasetToken !== expectedDatasetToken
+              )
+                throw new Error(
+                  'The restored dataset changed before backup verification.',
                 )
               stores.records.put(
                 {

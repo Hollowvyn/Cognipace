@@ -1,4 +1,4 @@
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { createLocalIdbStore } from '@/platform/db/local-idb'
 import {
   createBackupTransferService,
@@ -68,10 +68,16 @@ describe('backup API hooks', () => {
     })
     const { wrapper } = createQueryTestHarness()
     const { result } = renderHook(() => useExportFullBackup(), { wrapper })
-    await act(async () => {
-      const download = await result.current.mutateAsync()
-      expect(await download.blob.text()).toBe(text)
-    })
+    const readWholeBlob = vi.spyOn(Blob.prototype, 'text')
+    try {
+      await act(async () => {
+        const download = await result.current.mutateAsync()
+        expect(readWholeBlob).not.toHaveBeenCalled()
+        expect(await download.blob.text()).toBe(text)
+      })
+    } finally {
+      readWholeBlob.mockRestore()
+    }
     expect(sendMessage).toHaveBeenCalledWith(
       'backup.beginTransfer',
       expect.objectContaining({ surface: 'dashboard', direction: 'export' }),
@@ -95,6 +101,7 @@ describe('backup API hooks', () => {
     const file = new NodeFile([text], 'backup.json', {
       type: 'application/json',
     }) as unknown as File
+    const readWholeFile = vi.spyOn(file, 'arrayBuffer')
     const uploaded: string[] = []
     vi.mocked(sendMessage).mockImplementation(async (method, data) => {
       await Promise.resolve()
@@ -140,6 +147,7 @@ describe('backup API hooks', () => {
       const preview = await validate.result.current.mutateAsync(file)
       expect(uploaded.join('')).toBe(text)
       expect(uploaded.length).toBeGreaterThan(2)
+      expect(readWholeFile).not.toHaveBeenCalled()
       await restore.result.current.mutateAsync({
         transfer: preview.transfer,
         confirmationToken: preview.confirmationToken,
@@ -173,6 +181,7 @@ describe('backup API hooks', () => {
     async (streamMode) => {
       const owner = 'bom-document'
       const local = createLocalIdbStore(new IDBFactory())
+      vi.stubGlobal('IDBKeyRange', IDBKeyRange)
       const backup = {
         ...validBackup,
         source: { appVersion: 'before\ufeffafter' },
@@ -272,7 +281,7 @@ describe('backup API hooks', () => {
           await local.readRecord(
             transferChunkKey(selected.transfer.sessionId, 0),
           ),
-        ).toBe(text)
+        ).toBeUndefined()
       } finally {
         await cancelBackupTransfer(selected.transfer)
       }

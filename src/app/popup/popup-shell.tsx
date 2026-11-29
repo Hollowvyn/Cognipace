@@ -67,6 +67,7 @@ export function PopupShell({
         canShuffle={canShuffleRecommendation}
         extraPractice={extraPractice}
         onOpenProblem={actions.openProblem}
+        onOpenProblemDetails={actions.openProblemDetails}
         onRequestExtraPractice={actions.requestExtraPractice}
         onShuffle={actions.shuffleRecommendation}
         status={status?.scope === 'recommendation' ? status : null}

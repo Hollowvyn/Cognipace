@@ -211,6 +211,136 @@ it('stages an imported archive without changing active data or duplicating immut
   ).toBeUndefined()
 })
 
+it('rejects different exact code strings even if UTF-8 encodes them identically', async () => {
+  const local = createLocalIdbStore(new IDBFactory())
+  const two = await makeNotesArchive()
+  const original = await makeNotesPayload('submitted-code', '\uD800', 'code-1')
+  const changed = await makeNotesPayload('submitted-code', '\uD801', 'code-1')
+  expect(changed.sha256).toBe(original.sha256)
+  expect(changed.byteLength).toBe(original.byteLength)
+  two.payloads[0] = changed
+  await local.transact(['payloads'], 'readwrite', (s, done) => {
+    s.payloads.add(original, original.id)
+    done(undefined)
+  })
+  const repository = createArchiveGenerationRepository(local)
+  await expect(repository.validateImportedArchive(two)).rejects.toThrow(
+    'Immutable archive payload identity collision.',
+  )
+})
+
+it('rechecks the exact existing code after preflight and before staging it', async () => {
+  const local = createLocalIdbStore(new IDBFactory())
+  const payload = await makeNotesPayload('submitted-code', 'return 42', 'code')
+  const archive = {
+    formatVersion: 1 as const,
+    notes: [],
+    submissions: [],
+    assessments: [],
+    savedAiNotes: [],
+    payloads: [payload],
+  }
+  await local.transact(['payloads'], 'readwrite', (s, done) => {
+    s.payloads.add(payload, payload.id)
+    done(undefined)
+  })
+  const digest = crypto.subtle.digest.bind(crypto.subtle)
+  let hashed = 0
+  vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (...input) => {
+    const result = await digest(...input)
+    if (++hashed === 2)
+      await local.transact(['payloads'], 'readwrite', (s, done) => {
+        s.payloads.put({ ...payload, body: 'return 43' }, payload.id)
+        done(undefined)
+      })
+    return result
+  })
+
+  await expect(
+    createArchiveGenerationRepository(local).stageImportedArchive({
+      nextGeneration: 'raced',
+      archive,
+    }),
+  ).rejects.toThrow('Immutable archive payload changed during staging.')
+  expect(await local.readRecord(['archive-generation', 'raced'])).toMatchObject(
+    { status: 'staging' },
+  )
+})
+
+it('reads generation presence from metadata and verifies exact staged payloads in bounded batches', async () => {
+  vi.stubGlobal('IDBKeyRange', IDBKeyRange)
+  const local = createLocalIdbStore(new IDBFactory())
+  const repository = createArchiveGenerationRepository(local)
+  const archive = await makeNotesArchive()
+  const template = archive.submissions[0]!
+  for (let index = 0; index < 55; index++) {
+    const id = 'code-batch-' + String(index)
+    archive.submissions.push({
+      ...template,
+      id: 'submission-batch-' + String(index),
+      observedAttemptIds: [],
+      externalSubmissionId: null,
+      codePayloadId: id,
+    })
+    archive.payloads.push(
+      await makeNotesPayload('submitted-code', `return ${index}`, id),
+    )
+  }
+  await repository.stageImportedArchive({
+    nextGeneration: 'staged',
+    archive,
+  })
+  await repository.stageImportedArchive({
+    nextGeneration: 'empty',
+    archive: {
+      ...archive,
+      notes: [],
+      submissions: [],
+      assessments: [],
+      savedAiNotes: [],
+      payloads: [],
+    },
+  })
+  const seen = new Map<IDBTransaction, Array<IDBValidKey | IDBKeyRange>>()
+  const get = Object.getOwnPropertyDescriptor(IDBObjectStore.prototype, 'get')!
+    .value as typeof IDBObjectStore.prototype.get
+  vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (
+    this: IDBObjectStore,
+    key,
+  ) {
+    if (this.name === 'payloads') {
+      const reads = seen.get(this.transaction) ?? []
+      reads.push(key)
+      seen.set(this.transaction, reads)
+    }
+    return get.call(this, key)
+  })
+  await expect(repository.hasArchiveData('empty')).resolves.toBe(false)
+  await expect(repository.hasArchiveData('staged')).resolves.toBe(true)
+  await expect(repository.hasArchiveData('missing')).rejects.toThrow(
+    'archive generation readiness',
+  )
+  expect(seen.size).toBe(0)
+  await repository.verifyImportedArchive('staged', ['two-sum'])
+  expect([...seen.values()].flat()).toEqual(
+    expect.arrayContaining(archive.payloads.map(({ id }) => id)),
+  )
+  expect([...seen.values()].flat()).toHaveLength(archive.payloads.length)
+  expect(seen.size).toBeGreaterThan(1)
+  expect(
+    Math.max(...[...seen.values()].map((batch) => batch.length)),
+  ).toBeLessThanOrEqual(50)
+
+  const last = archive.payloads.at(-1)!
+  await local.transact(['payloads'], 'readwrite', (s, done) => {
+    s.payloads.put({ ...last, body: 'changed' }, last.id)
+    done(undefined)
+  })
+  await expect(
+    repository.verifyImportedArchive('staged', ['two-sum']),
+  ).rejects.toThrow('Archive payload integrity does not match.')
+})
+
 it('reads only generation-reachable bodies, excluding prior recovery and orphan payloads', async () => {
   vi.stubGlobal('IDBKeyRange', IDBKeyRange)
   const local = createLocalIdbStore(new IDBFactory())

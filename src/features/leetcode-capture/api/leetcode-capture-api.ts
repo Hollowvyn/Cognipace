@@ -6,7 +6,10 @@ import {
 import type {
   LeetCodeMetadataResult,
   LeetCodeProblemContentResult,
+  LeetCodeSubmissionResultRemoteRequest,
+  LeetCodeSubmissionResultRemoteResponse,
 } from '@/lib/leetcode'
+import type { ArchiveCaptureResult } from '@/features/notes/api/submission-capture-contracts'
 import {
   readLeetCodeRemoteAuthFromDocument,
   type LeetCodeRemoteAuth,
@@ -18,11 +21,24 @@ import type {
   SerializedLeetCodeProblemContentResult,
 } from './leetcode-capture-contracts'
 
+export type SubmissionCapturePollRequest =
+  LeetCodeSubmissionResultRemoteRequest & {
+    captureLeaseId?: string | undefined
+  }
+export type SubmissionCapturePollResponse =
+  LeetCodeSubmissionResultRemoteResponse & {
+    archive?: ArchiveCaptureResult | undefined
+  }
+
 export function createLeetCodeCaptureRemoteClient(
   options: {
     getAuth?: (() => LeetCodeRemoteAuth) | undefined
   } = {},
-): LeetCodeRemoteClient {
+): Omit<LeetCodeRemoteClient, 'readSubmissionResult'> & {
+  readSubmissionResult: (
+    request: SubmissionCapturePollRequest,
+  ) => Promise<SubmissionCapturePollResponse>
+} {
   const getAuth =
     options.getAuth ?? (() => readLeetCodeRemoteAuthFromDocument(document))
 
@@ -61,12 +77,15 @@ export function createLeetCodeCaptureRemoteClient(
         }
       }
     },
-    readSubmissionResult: async (request) => {
+    readSubmissionResult: async (request: SubmissionCapturePollRequest) => {
       try {
         return await sendMessage('leetcode.readSubmissionResult', {
           surface: 'content-script',
           location: request.location,
           attemptId: request.attemptId,
+          ...(request.captureLeaseId
+            ? { captureLeaseId: request.captureLeaseId }
+            : {}),
           submissionId: request.submissionId,
           refresh: request.refresh,
           click: request.click,

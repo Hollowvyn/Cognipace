@@ -5,7 +5,9 @@ export type AlarmInfo = Browser.alarms.AlarmCreateInfo
 export type AlarmAdapter = {
   clear: (name: string) => Promise<boolean>
   create: (name: string, info: AlarmInfo) => Promise<void>
-  get: (name: string) => Promise<{ name: string } | undefined>
+  get: (
+    name: string,
+  ) => Promise<Pick<Browser.alarms.Alarm, 'name' | 'scheduledTime'> | undefined>
   onAlarm: (
     listener: (alarm: { name: string }) => void | Promise<void>,
   ) => () => void
@@ -70,6 +72,10 @@ export function createAlarmScheduler(
       assertRegisteredJob(name)
       await alarms.create(name, info)
     },
+    async scheduledTime(name: string) {
+      assertRegisteredJob(name)
+      return (await alarms.get(name))?.scheduledTime
+    },
   }
 
   function assertRegisteredJob(name: string) {
@@ -89,10 +95,8 @@ export function createChromeAlarmAdapter(): AlarmAdapter {
     create(name, info) {
       return browser.alarms.create(name, info)
     },
-    async get(name) {
-      const alarm = await browser.alarms.get(name)
-
-      return alarm ? { name: alarm.name } : undefined
+    get(name) {
+      return browser.alarms.get(name)
     },
     onAlarm(listener) {
       const onAlarm = (alarm: { name: string }) => {

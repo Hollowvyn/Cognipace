@@ -138,7 +138,9 @@ function createFakeAlarmAdapter(): FakeAlarmAdapter {
       return Promise.resolve()
     },
     get(name) {
-      return Promise.resolve(existing.has(name) ? { name } : undefined)
+      return Promise.resolve(
+        existing.has(name) ? { name, scheduledTime: 0 } : undefined,
+      )
     },
     onAlarm(listenerInput) {
       listener = listenerInput

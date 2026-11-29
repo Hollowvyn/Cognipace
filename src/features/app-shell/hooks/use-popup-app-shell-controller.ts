@@ -32,6 +32,7 @@ export interface PopupAppShellActions {
   openOverview: () => void
   openSettings: () => void
   openTracks: () => void
+  openProblemDetails: (problemSlug: string) => void
   openProblem: (
     problem: AppShellProblemSummary,
     scope: 'recommendation' | 'track',
@@ -249,6 +250,9 @@ export function usePopupAppShellController(): PopupAppShellController {
       },
       openTracks: () => {
         void openDashboard('tracks')
+      },
+      openProblemDetails: (problemSlug) => {
+        void openDashboard({ kind: 'problem', problemSlug })
       },
       openProblem: (problem, scope) => {
         void openProblem(problem, scope)

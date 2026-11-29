@@ -34,6 +34,7 @@ import type {
 import { upsertProblemFromPageViaRuntime } from '@/features/problems'
 import type {
   LeetCodePageEvent,
+  LeetCodePageWatcherOptions,
   LeetCodeProblemLocation,
   LeetCodeProblemMetadata,
   LeetCodeSubmissionResult,
@@ -46,11 +47,13 @@ import { useLeetCodeOverlaySession } from './use-leetcode-overlay-session'
 
 type LeetCodeMockState = {
   onEvent: ((event: LeetCodePageEvent) => void) | null
+  onArchiveTerminal: LeetCodePageWatcherOptions['onArchiveTerminal']
   problemLocation: LeetCodeProblemLocation
 }
 
 const leetcodeMockState = vi.hoisted<LeetCodeMockState>(() => ({
   onEvent: null,
+  onArchiveTerminal: undefined,
   problemLocation: {
     slug: 'two-sum',
     url: 'https://leetcode.com/problems/two-sum/',
@@ -84,16 +87,15 @@ vi.mock('@/lib/leetcode', async (importOriginal) => {
         capturedAt: 1,
       }),
     ),
-    createLeetCodePageWatcher: vi.fn(
-      (options: { onEvent: (event: LeetCodePageEvent) => void }) => {
-        leetcodeMockState.onEvent = options.onEvent
+    createLeetCodePageWatcher: vi.fn((options: LeetCodePageWatcherOptions) => {
+      leetcodeMockState.onEvent = options.onEvent
+      leetcodeMockState.onArchiveTerminal = options.onArchiveTerminal
 
-        return {
-          start: vi.fn(),
-          stop: vi.fn(),
-        }
-      },
-    ),
+      return {
+        start: vi.fn(),
+        stop: vi.fn(),
+      }
+    }),
     parseLeetCodeProblemLocation: vi.fn(
       () => leetcodeMockState.problemLocation,
     ),
@@ -223,6 +225,7 @@ describe('useLeetCodeOverlaySession', () => {
     vi.restoreAllMocks()
     vi.clearAllMocks()
     leetcodeMockState.onEvent = null
+    leetcodeMockState.onArchiveTerminal = undefined
     vi.mocked(upsertProblemFromPageViaRuntime).mockResolvedValue(problemRecord)
     saveReview.mockResolvedValue(createSavedResult())
     overrideReview.mockResolvedValue(createSavedResult())
@@ -293,6 +296,94 @@ describe('useLeetCodeOverlaySession', () => {
         ),
       )
   })
+
+  it.each([
+    { aiAssessmentEnabled: false, autoDetectSolved: false },
+    { aiAssessmentEnabled: false, autoDetectSolved: true },
+    { aiAssessmentEnabled: true, autoDetectSolved: false },
+    { aiAssessmentEnabled: true, autoDetectSolved: true },
+  ])(
+    'archives raw terminals with AI $aiAssessmentEnabled and auto-detection $autoDetectSolved',
+    async (settings) => {
+      const scope = { datasetToken: 'dataset', problemToken: 'problem' }
+      const captureLeaseId = '019aaa00-0000-7000-8000-000000000001'
+      vi.mocked(sendMessage).mockImplementation((method) => {
+        if (method === 'notes.getSubmissionCaptureScope')
+          return Promise.resolve({ scope })
+        if (method === 'notes.beginSubmissionCapture')
+          return Promise.resolve({ status: 'ready', captureLeaseId })
+        if (method === 'notes.archiveSubmission')
+          return Promise.resolve({ status: 'saved', submissionId: 'retained' })
+        return Promise.resolve(
+          method === 'genai.getHintConnection' ? hintConnection : undefined,
+        )
+      })
+      const { queryClient } = await renderReadySession({
+        ...settings,
+        aiAssessmentAvailable: true,
+      })
+      await waitFor(() =>
+        expect(
+          queryClient.getQueryData([
+            ...queryKeys.notes.all,
+            'submission-capture-scope',
+            problemLocation.slug,
+          ]),
+        ).toEqual(scope),
+      )
+      const capture = makeCompleteCapture()
+      const accepted = {
+        ...capture.submissionResult,
+        source: 'dom',
+        status: 'accepted',
+      } as const
+      const rejected = {
+        ...accepted,
+        status: 'wrong-answer',
+        statusText: 'Wrong Answer',
+      } as const
+      const first = { ...capture.submissionAttempt, attemptId: 'accepted' }
+      const second = { ...capture.submissionAttempt, attemptId: 'rejected' }
+      act(() => {
+        leetcodeMockState.onEvent?.({
+          type: 'submission-started',
+          attempt: first,
+        })
+        leetcodeMockState.onEvent?.({
+          type: 'submission-started',
+          attempt: second,
+        })
+        leetcodeMockState.onArchiveTerminal?.(second, rejected)
+        leetcodeMockState.onArchiveTerminal?.(first, accepted)
+      })
+      await waitFor(() => {
+        const writes = vi
+          .mocked(sendMessage)
+          .mock.calls.filter(([method]) => method === 'notes.archiveSubmission')
+        expect(writes).toHaveLength(2)
+        expect(writes).toContainEqual([
+          'notes.archiveSubmission',
+          {
+            surface: 'content-script',
+            captureLeaseId,
+            attempt: second,
+            result: rejected,
+          },
+        ])
+        expect(writes).toContainEqual([
+          'notes.archiveSubmission',
+          {
+            surface: 'content-script',
+            captureLeaseId,
+            attempt: first,
+            result: accepted,
+          },
+        ])
+      })
+      expect(saveReview).not.toHaveBeenCalled()
+      expect(analyze).not.toHaveBeenCalled()
+    },
+  )
 
   it('requests hints explicitly with assessment disabled and retains them through modes, refetch, save and update', async () => {
     const { queryClient, result } = await renderReadySession({
@@ -761,7 +852,9 @@ describe('useLeetCodeOverlaySession', () => {
         vi
           .mocked(sendMessage)
           .mock.calls.filter(
-            ([method]) => method !== 'genai.getHintConnection',
+            ([method]) =>
+              method !== 'genai.getHintConnection' &&
+              method !== 'notes.getSubmissionCaptureScope',
           ),
       ).toHaveLength(0)
       expect(saveReview).not.toHaveBeenCalled()
@@ -782,6 +875,33 @@ describe('useLeetCodeOverlaySession', () => {
     expect(openDashboardViaRuntime).toHaveBeenCalledWith('settings')
     expect(openSpy).not.toHaveBeenCalled()
     expect(result.current.overlay.feedback).toBeNull()
+  })
+
+  it('opens the selected submission in Dashboard and reports navigation failures in Notes', async () => {
+    const { result } = await renderReadySession()
+    const open = vi.mocked(openDashboardViaRuntime)
+    open.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('offline'))
+
+    act(() => {
+      result.current.actions.expand()
+      result.current.actions.selectExpandedTab('notes')
+    })
+    act(() => result.current.notes?.onOpenSubmission?.('submission-1'))
+
+    expect(open).toHaveBeenCalledWith({
+      kind: 'problem',
+      problemSlug: 'two-sum',
+      view: 'history',
+      submissionId: 'submission-1',
+    })
+
+    act(() => result.current.notes?.onOpenDetails?.())
+
+    await waitFor(() =>
+      expect(result.current.notes?.navigationError).toBe(
+        'Could not open problem details. Try again.',
+      ),
+    )
   })
 
   it('refreshes live overlay context after cross-surface cache invalidation', async () => {
@@ -901,7 +1021,11 @@ describe('useLeetCodeOverlaySession', () => {
     expect(
       vi
         .mocked(sendMessage)
-        .mock.calls.filter(([method]) => method !== 'genai.getHintConnection'),
+        .mock.calls.filter(
+          ([method]) =>
+            method !== 'genai.getHintConnection' &&
+            method !== 'notes.getSubmissionCaptureScope',
+        ),
     ).toHaveLength(0)
     for (const action of ['expand', 'collapse', 'dock', 'restore'] as const) {
       act(() => result.current.actions[action]())

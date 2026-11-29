@@ -4,7 +4,11 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, it } from 'vitest'
 
-import { validateStoreBuild } from './validate-store-build.mjs'
+import { validateStoreBuild as validate } from './validate-store-build.mjs'
+
+function validateStoreBuild({ rootDir, env = {} }) {
+  return validate({ rootDir, env })
+}
 
 const tempDirectories = []
 
@@ -50,8 +54,166 @@ const completeIcons = {
   128: 'icons/128.png',
 }
 const REQUIRED_ICON_SIZES = ['16', '32', '48', '128']
+const driveClientId = '1234-store-fixture.apps.googleusercontent.com'
+const driveScope = 'https://www.googleapis.com/auth/drive.file'
+const driveHost = 'https://www.googleapis.com/*'
+const driveFlag = { COGNIPACE_REQUIRE_DRIVE_BACKUP: '1' }
+const driveEnv = {
+  ...driveFlag,
+  COGNIPACE_GOOGLE_OAUTH_CLIENT_ID: driveClientId,
+}
+
+function releaseManifest(overrides = {}) {
+  return {
+    manifest_version: 3,
+    name: 'CogniPace',
+    description: 'Local-first LeetCode review and study pacing.',
+    version: '1.3.0',
+    icons: completeIcons,
+    action: { default_icon: completeIcons },
+    ...overrides,
+  }
+}
+
+function driveManifest(overrides = {}) {
+  return releaseManifest({
+    oauth2: { client_id: driveClientId, scopes: [driveScope] },
+    permissions: ['storage'],
+    host_permissions: ['https://leetcode.com/*'],
+    optional_permissions: ['identity'],
+    optional_host_permissions: [
+      driveHost,
+      'https://gist.githubusercontent.com/*',
+    ],
+    ...overrides,
+  })
+}
 
 describe('validateStoreBuild', () => {
+  it('accepts the approved optional Drive release configuration', async () => {
+    const rootDir = await createFixture({
+      manifest: driveManifest(),
+      files: Object.values(completeIcons),
+    })
+
+    await validateStoreBuild({ rootDir, env: driveEnv })
+  })
+
+  it('rejects a Drive release flag with no public client ID', async () => {
+    const rootDir = await createFixture({
+      manifest: releaseManifest(),
+      files: Object.values(completeIcons),
+    })
+
+    await assert.rejects(
+      validateStoreBuild({ rootDir, env: driveFlag }),
+      /COGNIPACE_GOOGLE_OAUTH_CLIENT_ID/,
+    )
+  })
+
+  it('rejects an already Drive-enabled artifact when the expected release ID is missing', async () => {
+    const rootDir = await createFixture({
+      manifest: driveManifest(),
+      files: Object.values(completeIcons),
+    })
+
+    await assert.rejects(
+      validateStoreBuild({ rootDir, env: {} }),
+      /COGNIPACE_GOOGLE_OAUTH_CLIENT_ID/,
+    )
+  })
+
+  it('validates an opted-in manifest even when only the public client ID is set', async () => {
+    const rootDir = await createFixture({
+      manifest: releaseManifest(),
+      files: Object.values(completeIcons),
+    })
+
+    await assert.rejects(
+      validateStoreBuild({
+        rootDir,
+        env: { COGNIPACE_GOOGLE_OAUTH_CLIENT_ID: driveClientId },
+      }),
+      /oauth2.client_id/,
+    )
+  })
+
+  it.each([
+    [
+      {
+        oauth2: {
+          client_id: 'wrong.apps.googleusercontent.com',
+          scopes: [driveScope],
+        },
+      },
+      /oauth2.client_id/,
+    ],
+    [
+      {
+        oauth2: {
+          client_id: driveClientId,
+          scopes: [driveScope, 'https://www.googleapis.com/auth/drive'],
+        },
+      },
+      /oauth2.scopes/,
+    ],
+    [
+      {
+        oauth2: {
+          client_id: driveClientId,
+          scopes: [driveScope],
+          client_secret: 'fixture-value-never-print',
+        },
+      },
+      /only contain client_id and scopes/,
+    ],
+    [{ optional_permissions: [] }, /optional_permissions.*identity/],
+    [{ optional_host_permissions: [] }, /optional_host_permissions.*Drive/],
+    [
+      { optional_host_permissions: [driveHost, '<all_urls>'] },
+      /optional_host_permissions.*Drive/,
+    ],
+    [
+      { permissions: ['identity'], host_permissions: [] },
+      /identity must not be mandatory/,
+    ],
+    [
+      { host_permissions: [driveHost] },
+      /Drive host access must not be mandatory/,
+    ],
+    [
+      { host_permissions: ['*://*.googleapis.com/*'] },
+      /Drive host access must not be mandatory/,
+    ],
+    [
+      { host_permissions: ['<all_urls>'] },
+      /Drive host access must not be mandatory/,
+    ],
+    [
+      { permissions: ['https://www.googleapis.com/drive/*'] },
+      /Drive host access must not be mandatory/,
+    ],
+  ])(
+    'rejects a nonconforming Drive release manifest %j',
+    async (overrides, expected) => {
+      const rootDir = await createFixture({
+        manifest: driveManifest(overrides),
+        files: Object.values(completeIcons),
+      })
+      await assert.rejects(
+        validateStoreBuild({ rootDir, env: driveEnv }),
+        (error) => {
+          assert.match(error.message, expected)
+          assert.doesNotMatch(
+            error.message,
+            /fixture-value-never-print|wrong\.apps|1234-store-fixture/,
+          )
+          return true
+        },
+      )
+    },
+  )
+
   it('accepts a valid MV3 identity, version, and complete icon maps', async () => {
     const rootDir = await createFixture({
       manifest: {

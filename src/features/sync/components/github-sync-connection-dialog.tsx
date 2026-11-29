@@ -21,6 +21,11 @@ import type {
   GitHubSyncActionResult,
   GitHubSyncPanelActions,
 } from './github-sync-panel'
+import {
+  needsRawGistAccess,
+  rawGistAccessDenied,
+  useRawGistAccessRetry,
+} from './sync-action-dialog'
 
 type ConnectionFeedback = {
   message: string
@@ -44,7 +49,7 @@ function createGitHubTokenCreationUrl(now: Date): string {
 
 export function GitHubSyncConnectionDialog({
   actions,
-  isPending,
+  isPending: actionPending,
   onActionResult,
   onClose,
   status,
@@ -61,6 +66,11 @@ export function GitHubSyncConnectionDialog({
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLElement>(null)
   const [feedback, setFeedback] = useState<ConnectionFeedback | null>(null)
+  const [rawAccessRetry, setRawAccessRetry] = useState<{
+    retry: () => Promise<void>
+  } | null>(null)
+  const { isRequesting, requestAndRetry } = useRawGistAccessRetry()
+  const isPending = actionPending || isRequesting
   const [gistDraft, setGistDraft] = useState(status.gistId ?? '')
   const [replacingToken, setReplacingToken] = useState(!status.tokenConfigured)
   const [token, setToken] = useState('')
@@ -96,10 +106,20 @@ export function GitHubSyncConnectionDialog({
       afterSuccess?: () => void
       bubbleResult?: boolean
       conflictAsDecision?: boolean
+      recoverRawGist?: boolean
     } = {},
   ) {
+    setRawAccessRetry(null)
     try {
       const result = await action()
+
+      if (options.recoverRawGist && needsRawGistAccess(result)) {
+        setRawAccessRetry({
+          retry: () => runConnectionAction(action, fallbackMessage, options),
+        })
+        setFeedback(readActionFeedback(result, fallbackMessage))
+        return
+      }
 
       if (isSuccessfulAction(result)) {
         options.afterSuccess?.()
@@ -212,6 +232,25 @@ export function GitHubSyncConnectionDialog({
             ) : null}
             {feedback.message}
           </InlineStatus>
+        ) : null}
+        {rawAccessRetry ? (
+          <div>
+            <Button
+              disabled={isPending}
+              onClick={() => {
+                void requestAndRetry(rawAccessRetry.retry, () => {
+                  setFeedback({
+                    message: rawGistAccessDenied,
+                    role: 'alert',
+                    tone: 'danger',
+                  })
+                })
+              }}
+              size="sm"
+            >
+              Allow Gist file access
+            </Button>
+          </div>
         ) : null}
 
         <div aria-labelledby={tokenGroupId} className="grid gap-2" role="group">
@@ -331,6 +370,10 @@ export function GitHubSyncConnectionDialog({
               id="github-sync-dialog-gist"
               onChange={(event) => {
                 setGistDraft(event.currentTarget.value)
+                if (rawAccessRetry) {
+                  setRawAccessRetry(null)
+                  setFeedback(null)
+                }
               }}
               placeholder="Existing Gist ID"
               spellCheck={false}
@@ -341,10 +384,11 @@ export function GitHubSyncConnectionDialog({
                 isPending || !gistDraft.trim() || !hasTokenForGistActions
               }
               onClick={() => {
+                const gistId = gistDraft.trim()
                 void runConnectionAction(
-                  () => actions.onConnectGist(gistDraft.trim()),
+                  () => actions.onConnectGist(gistId),
                   'GitHub Gist connected.',
-                  { conflictAsDecision: true },
+                  { conflictAsDecision: true, recoverRawGist: true },
                 )
               }}
               size="sm"
@@ -389,7 +433,7 @@ export function GitHubSyncConnectionDialog({
                       confirmLocalOverwrite: false,
                     }),
                   'Latest Gist data pulled.',
-                  { bubbleResult: true },
+                  { bubbleResult: true, recoverRawGist: true },
                 )
               }}
               size="sm"

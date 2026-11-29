@@ -1,3 +1,5 @@
+import { digestJsonSha256 } from '@/lib/json-sha256'
+import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import { assertReadyArchive } from './local-root-validation'
 import { z } from 'zod'
 import type { DbHandle } from './client'
@@ -24,6 +26,7 @@ export const compositeDescriptorSchema = z.strictObject({
   datasetToken: z.string().min(1),
   replacementId: z.string().min(1),
   commandFingerprint: z.string().min(1).optional(),
+  captureDatasetReceipt: z.literal(true).optional(),
   commandKind: z
     .enum(['restore', 'gist-pull', 'reset', 'problem-reset', 'problem-delete'])
     .optional(),
@@ -127,15 +130,10 @@ const pendingCompositeSchema = z.strictObject({
   digest: z.string().min(1),
 })
 export async function compositeDigest(value: unknown) {
-  const bytes = isBinary(value)
-    ? value
-    : new TextEncoder().encode(JSON.stringify(value))
-  return Array.from(
-    new Uint8Array(
-      await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)),
-    ),
-    (n) => n.toString(16).padStart(2, '0'),
-  ).join('')
+  if (!isBinary(value)) return Promise.resolve(digestJsonSha256(value))
+  const hash = createUtf8Sha256()
+  hash.updateBytes(value)
+  return Promise.resolve(hash.digestHex())
 }
 export const preparedCompositeCandidateSchema = z
   .strictObject({
@@ -578,6 +576,11 @@ export function createCompositePublication(
                                     requestFingerprint:
                                       input.commandFingerprint,
                                     status: 'committed',
+                                    ...(descriptor.captureDatasetReceipt
+                                      ? {
+                                          datasetToken: descriptor.datasetToken,
+                                        }
+                                      : {}),
                                   })
                                 s.records.add(
                                   command,

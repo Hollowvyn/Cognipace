@@ -1,4 +1,6 @@
 import { createHttpClient, type HttpClient } from '@/platform/http'
+import type { GitHubGistSummary } from './gist-contracts'
+import { readRawGistSyncContent } from './gist-raw'
 
 import {
   createGitHubGist,
@@ -21,6 +23,7 @@ export interface GitHubGistClient {
 
   validateToken(): Promise<Awaited<ReturnType<typeof validateGitHubToken>>>
   getGist(gistId: string): Promise<Awaited<ReturnType<typeof getGitHubGist>>>
+  readRawSyncContent?: (gist: GitHubGistSummary) => Promise<string>
   createSyncGist(
     content: string,
   ): Promise<Awaited<ReturnType<typeof createGitHubGist>>>
@@ -33,14 +36,21 @@ export interface GitHubGistClient {
 export function createGitHubGistClient(input: {
   token: string
   httpClient?: HttpClient | undefined
+  fetch?: typeof fetch | undefined
 }): GitHubGistClient {
-  const httpClient = input.httpClient ?? createHttpClient()
+  const httpClient =
+    input.httpClient ?? createHttpClient({ fetch: input.fetch })
 
   return {
     validateToken: () =>
       validateGitHubToken({ httpClient, token: input.token }),
     getGist: (gistId) =>
       getGitHubGist({ httpClient, token: input.token, gistId }),
+    readRawSyncContent: (gist) =>
+      readRawGistSyncContent(
+        gist,
+        input.fetch ?? globalThis.fetch.bind(globalThis),
+      ),
     createSyncGist: (content) =>
       createGitHubGist({ httpClient, token: input.token, content }),
     updateSyncGist: (gistId, content) =>

@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { sendMessage } from '@/extension/messaging'
 import {
   generateLeetCodeImplementationViaRuntime,
   cancelLeetCodeImplementationViaRuntime,
@@ -13,6 +14,7 @@ import {
 import { useLeetCodeCodeImplementation } from './use-leetcode-code-implementation'
 import type { CodeAnalysisState } from './use-leetcode-code-analysis'
 const connection = vi.hoisted(() => ({ revision: 0 }))
+vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
 vi.mock('@/features/genai', () => ({
   useGenAiConfigurationRevision: () => ({
     revision: connection.revision,
@@ -43,6 +45,7 @@ function deferred<T>() {
   }
 }
 beforeEach(() => {
+  vi.mocked(sendMessage).mockReset()
   connection.revision = 0
   generate.mockReset().mockImplementation((request) =>
     Promise.resolve({
@@ -65,6 +68,83 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+})
+
+it('attaches generated code to the saved assessment and retries only its exact archive publication', async () => {
+  const original = ready()
+  if (original.status !== 'ready')
+    throw new Error('Missing assessment fixture.')
+  const assessmentId = 'retained-feedback'
+  const owner = {
+    ...original,
+    archive: { status: 'saved', assessmentId },
+  } as const
+  const report = {
+    version: 'leetcode-code-implementation-v1',
+    status: 'ready',
+    implementation: makeValidAnalysis().suggestedImplementation!,
+  } as const
+  const providerMetadata = {
+    provider: 'gemini',
+    model: 'fixture',
+    durationMs: 1,
+  } as const
+  const retry = {
+    operationId: 'implementation-operation',
+    receiptToken: '019aaa00-0000-7000-8000-000000000003',
+  }
+  generate.mockImplementation((request) =>
+    Promise.resolve({
+      status: 'ready',
+      ...implementationIdentity(request),
+      report,
+      providerMetadata,
+      archive: { status: 'unsaved', assessmentId, retry },
+    }),
+  )
+  const publication = deferred<{ status: 'saved'; assessmentId: string }>()
+  vi.mocked(sendMessage).mockReturnValue(publication.promise)
+  const { result } = renderHook(useLeetCodeCodeImplementation, {
+    initialProps: owner,
+  })
+  act(() => result.current.generate())
+  await waitFor(() =>
+    expect(result.current.state).toMatchObject({
+      status: 'ready',
+      implementation: report.implementation,
+      archive: { status: 'unsaved', assessmentId, retry },
+    }),
+  )
+  expect(generate.mock.calls[0]?.[0]).toMatchObject({
+    archiveAssessmentId: assessmentId,
+  })
+  act(() => result.current.retryArchive())
+  expect(result.current.state).toMatchObject({
+    status: 'ready',
+    archiveRetryPending: true,
+  })
+  await waitFor(() =>
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith(
+      'notes.retryAssessmentPublication',
+      {
+        surface: 'content-script',
+        problemSlug: owner.assessment.problemSlug,
+        ...retry,
+        artifact: { kind: 'implementation', report, providerMetadata },
+      },
+    ),
+  )
+  await act(async () => {
+    publication.resolve({ status: 'saved', assessmentId })
+    await publication.promise
+  })
+  expect(result.current.state).toMatchObject({
+    status: 'ready',
+    implementation: report.implementation,
+    archive: { status: 'saved', assessmentId },
+  })
+  expect(result.current.state).not.toHaveProperty('archiveRetryPending')
+  expect(generate).toHaveBeenCalledTimes(1)
 })
 it('does no work until explicit activation, sends the original pin and feedback, coalesces and retains code', async () => {
   const owner = ready()

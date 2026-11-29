@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { sendMessage } from '@/extension/messaging'
 import { type PreparedCodeAnalysisContext } from '@/features/leetcode-capture'
 import { makeCompleteCapture } from '@/features/leetcode-capture/testing/code-analysis-capture-fixtures'
 import {
@@ -30,6 +31,7 @@ import {
   type UseLeetCodeCodeAnalysisOptions,
 } from './use-leetcode-code-analysis'
 
+vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
 const remote = vi.hoisted(() => ({
   readProblemMetadata: vi.fn(),
   readProblemContent: vi.fn(),
@@ -83,6 +85,7 @@ function prepare(
 let harness: ReturnType<typeof createQueryTestHarness>
 beforeEach(() => {
   harness = createQueryTestHarness()
+  vi.mocked(sendMessage).mockReset()
   analyze
     .mockReset()
     .mockImplementation((request) => Promise.resolve(ready(request)))
@@ -136,6 +139,165 @@ async function settle() {
     await Promise.resolve()
   })
 }
+
+const archiveSource = {
+  captureLeaseId: '019aaa00-0000-7000-8000-000000000001',
+  archiveSubmissionId: 'archived-attempt',
+}
+const retryReceipt = {
+  operationId: 'assessment-operation',
+  receiptToken: '019aaa00-0000-7000-8000-000000000002',
+}
+
+it('prepares a late DOM terminal through its owned archive poll before binding the analysis source', async () => {
+  const original = makeCompleteCapture()
+  const capture: LeetCodeCaptureState = {
+    ...original,
+    submissionResult: {
+      ...original.submissionResult,
+      source: 'dom',
+      resultCodeSnapshot: {
+        ...original.submissionResult.resultCodeSnapshot,
+        completeness: 'partial',
+        code: 'fragment',
+      },
+    },
+  }
+  const readArchivedSubmission = vi.fn().mockReturnValue(null)
+  const readSubmissionForArchive = vi.fn().mockImplementation(() => {
+    readArchivedSubmission.mockReturnValue(archiveSource)
+    return Promise.resolve({
+      result: original.submissionResult,
+      debugEvents: [],
+    })
+  })
+  const { result } = mount({
+    capture,
+    readSubmissionForArchive,
+    readArchivedSubmission,
+  })
+
+  await waitFor(() => expect(result.current.state.status).toBe('ready'))
+  expect(remote.readSubmissionResult).not.toHaveBeenCalled()
+  expect(readSubmissionForArchive).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      attemptId: capture.submissionAttempt?.attemptId,
+    }),
+  )
+  expect(readArchivedSubmission).toHaveBeenCalledExactlyOnceWith(
+    capture.submissionAttempt?.attemptId,
+  )
+  expect(analyze.mock.calls[0]?.[0]).toMatchObject({
+    archiveSource,
+    submission: { code: original.submissionResult.resultCodeSnapshot.code },
+  })
+})
+
+it('preserves ready feedback and republishes its exact trusted artifact without another generation', async () => {
+  const report = makeValidFeedback()
+  const providerMetadata = {
+    provider: 'gemini',
+    model: 'fixture',
+    durationMs: 10,
+  } as const
+  analyze.mockImplementation((request) =>
+    Promise.resolve({
+      status: 'ready',
+      ...analysisIdentity(request),
+      report,
+      providerMetadata,
+      archive: {
+        status: 'unsaved',
+        assessmentId: 'assessment-1',
+        retry: retryReceipt,
+      },
+    }),
+  )
+  const publication = deferred<{ status: 'saved'; assessmentId: string }>()
+  vi.mocked(sendMessage).mockReturnValue(publication.promise)
+  const { result } = mount({ readArchivedSubmission: () => archiveSource })
+  await waitFor(() =>
+    expect(result.current.state).toMatchObject({
+      status: 'ready',
+      report,
+      archive: { status: 'unsaved', retry: retryReceipt },
+    }),
+  )
+  act(() => {
+    result.current.retryArchive()
+    result.current.retryArchive()
+  })
+  expect(result.current.state).toMatchObject({
+    status: 'ready',
+    archiveRetryPending: true,
+  })
+  await waitFor(() =>
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith(
+      'notes.retryAssessmentPublication',
+      {
+        surface: 'content-script',
+        problemSlug: 'two-sum',
+        ...retryReceipt,
+        artifact: { kind: 'assessment', report, providerMetadata },
+      },
+    ),
+  )
+  await act(async () => {
+    publication.resolve({ status: 'saved', assessmentId: 'assessment-1' })
+    await publication.promise
+  })
+  expect(result.current.state).toMatchObject({
+    status: 'ready',
+    report,
+    archive: { status: 'saved', assessmentId: 'assessment-1' },
+  })
+  expect(result.current.state).not.toHaveProperty('archiveRetryPending')
+  act(() => result.current.retryArchive())
+  expect(sendMessage).toHaveBeenCalledTimes(1)
+  expect(analyze).toHaveBeenCalledTimes(1)
+})
+
+it('does not resubmit an unproven artifact and ignores publication replies after reset', async () => {
+  analyze
+    .mockImplementationOnce((request) =>
+      Promise.resolve({ ...ready(request), archive: { status: 'unsaved' } }),
+    )
+    .mockImplementationOnce((request) =>
+      Promise.resolve({
+        ...ready(request),
+        archive: { status: 'unsaved', retry: retryReceipt },
+      }),
+    )
+  const { result } = mount({ readArchivedSubmission: () => archiveSource })
+  await waitFor(() =>
+    expect(result.current.state).toMatchObject({
+      status: 'ready',
+      archive: { status: 'unsaved' },
+    }),
+  )
+  act(() => result.current.retryArchive())
+  await settle()
+  expect(sendMessage).not.toHaveBeenCalled()
+
+  act(() => result.current.retry())
+  await waitFor(() =>
+    expect(result.current.state).toMatchObject({
+      status: 'ready',
+      archive: { retry: retryReceipt },
+    }),
+  )
+  const publication = deferred<{ status: 'saved'; assessmentId: string }>()
+  vi.mocked(sendMessage).mockReturnValue(publication.promise)
+  act(() => result.current.retryArchive())
+  await waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1))
+  act(() => result.current.reset())
+  await act(async () => {
+    publication.resolve({ status: 'saved', assessmentId: 'late' })
+    await publication.promise
+  })
+  expect(result.current.state).toEqual({ status: 'idle' })
+  expect(analyze).toHaveBeenCalledTimes(2)
+})
 
 describe('buildCodeAnalysisRequest', () => {
   it('preserves complete code, exact context, follow-ups, names and nullable version', () => {

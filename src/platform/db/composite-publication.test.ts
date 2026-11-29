@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto'
 import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createDb, createSqliteWasmLocator, type DbHandle } from './client'
 import { createLocalIdbStore } from './local-idb'
 import { createSnapshotIdbStore } from './snapshot-idb'
 import { serializeDb, deserializeDb } from './snapshot'
-import { createCompositePublication } from './composite-publication'
+import {
+  compositeDigest,
+  createCompositePublication,
+} from './composite-publication'
 // Platform integration exercises the archive owner rather than duplicating it.
 // eslint-disable-next-line no-restricted-imports
 import { createArchiveGenerationRepository } from '@/features/notes/data/archive-generation-repository'
@@ -14,6 +18,17 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   handles.splice(0).forEach((h) => h.rawDb.close())
+})
+
+it('preserves existing JSON fingerprints and selected binary view bytes', async () => {
+  const value = { z: '😀', skipped: undefined, a: [undefined, -0] }
+  const binary = new Uint8Array([10, 99, 255, 0]).subarray(1, 3)
+  await expect(compositeDigest(value)).resolves.toBe(
+    createHash('sha256').update(JSON.stringify(value)).digest('hex'),
+  )
+  await expect(compositeDigest(binary)).resolves.toBe(
+    createHash('sha256').update(binary).digest('hex'),
+  )
 })
 async function core(slug: string) {
   const h = await createDb({

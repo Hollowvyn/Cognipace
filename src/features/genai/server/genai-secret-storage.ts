@@ -38,6 +38,12 @@ export async function getAiProviderSecretPresenceFromTrustedStorage(): Promise<A
   return presence
 }
 
+export function getAiProviderSecretStatusFromTrustedStorage(
+  provider: GenAiProviderId,
+) {
+  return getSecretStatus(secretProviderByGenAiProvider[provider])
+}
+
 export async function saveAiProviderSecretToTrustedStorage(
   provider: GenAiProviderId,
   secret: AiProviderSecret,

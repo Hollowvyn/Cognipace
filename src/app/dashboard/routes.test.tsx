@@ -1,7 +1,15 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { browser } from 'wxt/browser'
 
 import { sendMessage } from '@/extension/messaging'
 import {
@@ -10,6 +18,7 @@ import {
 } from '@/features/imports/testing/import-fixtures'
 import { defaultUserSettings } from '@/features/settings/domain'
 import type { SyncActionResult } from '@/features/sync'
+import { driveOAuthScope } from '@/platform/google/drive-configuration'
 import { createLibrarySelectionTrackDraft } from '@/features/tracks'
 import { createDashboardAppShellData } from '@/testing/app-shell-fixtures'
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
@@ -21,6 +30,7 @@ import {
   createSerializedProblem,
 } from '@/testing/problem-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
+import { createSerializedPracticeDetails } from '@/testing/practice-fixtures'
 import {
   createSerializedTrack,
   createTrackForEditResponse,
@@ -40,6 +50,11 @@ vi.mock('@/extension/messaging', () => ({
 }))
 
 let analyticsSummary = createSerializedAnalyticsSummary()
+const manifest = {
+  name: 'CogniPace test extension',
+  version: '0.0.0',
+  manifest_version: 3,
+} as const
 const analyticsTimeZone =
   Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
@@ -74,6 +89,7 @@ describe('dashboard routes', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.spyOn(browser.runtime, 'getManifest').mockReturnValue(manifest)
     analyticsSummary = createSerializedAnalyticsSummary()
     vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'app.getShellData') {
@@ -86,6 +102,17 @@ describe('dashboard routes', () => {
 
       if (method === 'sync.getStatus') {
         return Promise.resolve(notConfiguredSyncStatus)
+      }
+
+      if (method === 'driveBackup.getStatus') {
+        return Promise.resolve({
+          mode: 'disconnected',
+          pending: false,
+          cleanupPending: false,
+          restoreTakeoverPending: false,
+          lastVerified: null,
+          failure: null,
+        })
       }
 
       if (method === 'tracks.getWorkspace') {
@@ -152,18 +179,243 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'problems.getProblemForEdit') {
+        const problemSlug =
+          typeof request === 'object' &&
+          request !== null &&
+          'problemSlug' in request
+            ? request.problemSlug
+            : 'two-sum'
+        if (problemSlug === 'missing-problem')
+          return Promise.reject(
+            new Error('Problem "missing-problem" was not found.'),
+          )
+        if (problemSlug === 'binary-search')
+          return Promise.resolve(createProblemForEditResponse())
         return Promise.resolve(
           createProblemForEditResponse({
             problem: createSerializedProblem({
-              slug: 'two-sum',
-              title: 'Two Sum',
+              slug: problemSlug === 'new' ? 'new' : 'two-sum',
+              title: problemSlug === 'new' ? 'New challenge' : 'Two Sum',
             }),
           }),
         )
       }
 
+      if (method === 'practice.getDetails')
+        return Promise.resolve(createSerializedPracticeDetails())
+
+      const note = {
+        scope: { datasetToken: 'dataset', problemToken: 'scope' },
+        document: {
+          formatVersion: 1 as const,
+          markdown: '',
+          revision: 0,
+          updatedAt: null,
+        },
+      }
+      if (method === 'notes.openEditor')
+        return Promise.resolve({ ...note, editLeaseId: 'editor-lease' })
+      if (method === 'notes.readEditor') return Promise.resolve(note)
+      if (method === 'notes.getProblemNotes')
+        return Promise.resolve({
+          ...note,
+          collectionRevision: 0,
+          savedAiNotes: [],
+        })
+      if (method === 'notes.listSavedAiNoteSummaries')
+        return Promise.resolve({ items: [] })
+      if (method === 'notes.listSubmissions')
+        return Promise.resolve({ items: [], nextCursor: null })
+      if (method === 'notes.getSubmission') return Promise.resolve(null)
+
       return Promise.resolve(defaultUserSettings)
     })
+  })
+
+  it('loads the problem details route as a full Library page and returns on browser Back', async () => {
+    const { router, user } = renderDashboard('/library')
+    expect(
+      await screen.findByRole('heading', { name: 'Library' }),
+    ).toBeVisible()
+    await user.click(
+      await screen.findByRole('button', { name: 'Expand Binary Search' }),
+    )
+    await user.click(
+      screen.getByRole('link', { name: 'View details for Binary Search' }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Binary Search', level: 1 }),
+    ).toBeVisible()
+    expect(
+      await screen.findByRole('textbox', { name: 'Problem notes' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Library' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    act(() => router.history.back())
+    expect(
+      await screen.findByRole('heading', { name: 'Library' }),
+    ).toBeVisible()
+  })
+
+  it.each([false, true])(
+    'handles a failed save across a route unmount when the scope changes: %s',
+    async (scopeChanges) => {
+      const bridge = vi.mocked(sendMessage)
+      const defaultResponse = bridge.getMockImplementation()!
+      const scope = { datasetToken: 'dataset', problemToken: 'scope' }
+      const doc = {
+        formatVersion: 1 as const,
+        markdown: 'Previously saved',
+        revision: 1,
+        updatedAt: '2026-11-28T10:00:00Z',
+      }
+      let activeScope = scope
+      let activeDoc = doc
+      let returning = false
+      let finishRead!: () => void
+      const recheck = new Promise<void>((resolve) => {
+        finishRead = resolve
+      })
+      let failSave!: (error: Error) => void
+      const pending = new Promise<never>((_, reject) => {
+        failSave = reject
+      })
+      bridge.mockImplementation((method, request) => {
+        if (method === 'notes.openEditor')
+          return Promise.resolve({
+            scope: activeScope,
+            document: activeDoc,
+            editLeaseId: 'initial-lease',
+          })
+        if (method === 'notes.readEditor') {
+          const snapshot = { scope: activeScope, document: activeDoc }
+          return returning
+            ? recheck.then(() => snapshot)
+            : Promise.resolve(snapshot)
+        }
+        if (method === 'notes.saveDocument') return pending
+        return defaultResponse(method, request)
+      })
+      const { router, user } = renderDashboard('/library/problems/two-sum')
+      const editor = await screen.findByRole('textbox', {
+        name: 'Problem notes',
+      })
+      fireEvent.change(editor, { target: { value: 'My unsaved notes' } })
+      await user.click(screen.getByRole('link', { name: 'Library' }))
+      expect(
+        await screen.findByRole('heading', { name: 'Library' }),
+      ).toBeVisible()
+      expect(
+        screen.queryByRole('textbox', { name: 'Problem notes' }),
+      ).toBeNull()
+      const save = bridge.mock.calls.find(
+        ([method]) => method === 'notes.saveDocument',
+      )
+      expect(save?.[1]).toMatchObject({
+        editLeaseId: 'initial-lease',
+        command: {
+          problemSlug: 'two-sum',
+          markdown: 'My unsaved notes',
+          scope,
+        },
+      })
+      await act(async () => {
+        failSave(new Error('Temporary write failure'))
+        await pending.catch(() => {})
+      })
+      if (scopeChanges) {
+        activeScope = { ...scope, datasetToken: 'restored' }
+        activeDoc = { ...doc, markdown: 'Restored notes' }
+      }
+      returning = true
+      act(() => router.history.back())
+      expect(
+        await screen.findByRole('heading', { name: 'Two Sum', level: 1 }),
+      ).toBeVisible()
+      expect(screen.queryByDisplayValue('My unsaved notes')).toBeNull()
+      await act(async () => {
+        finishRead()
+        await recheck
+      })
+      if (scopeChanges) {
+        expect(await screen.findByText('Restored notes')).toBeVisible()
+        expect(screen.queryByDisplayValue('My unsaved notes')).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+      } else {
+        expect(
+          await screen.findByDisplayValue('My unsaved notes'),
+        ).toBeVisible()
+        await user.click(await screen.findByRole('button', { name: 'Retry' }))
+        expect(
+          bridge.mock.calls.filter(
+            ([method]) => method === 'notes.saveDocument',
+          ),
+        ).toEqual([save, save])
+      }
+    },
+  )
+
+  it.each([
+    ['entry%3Afixture', 'entry:fixture'],
+    ['1234', '1234'],
+  ])(
+    'loads a direct History link and keeps the internal ID %s as an exact string',
+    async (encodedId, submissionId) => {
+      const { router } = renderDashboard(
+        `/library/problems/two-sum?view=history&submissionId=${encodedId}`,
+      )
+      expect(
+        await screen.findByRole('heading', { name: 'Two Sum', level: 1 }),
+      ).toBeVisible()
+      expect(router.state.matches.at(-1)?.search).toMatchObject({
+        view: 'history',
+        submissionId,
+      })
+      await waitFor(() =>
+        expect(sendMessage).toHaveBeenCalledWith('notes.getSubmission', {
+          surface: 'dashboard',
+          problemSlug: 'two-sum',
+          submissionId,
+          expectedScope: { datasetToken: 'dataset', problemToken: 'scope' },
+        }),
+      )
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    },
+  )
+
+  it('uses a details-only alias for slug new without breaking the Add Problem modal', async () => {
+    const { router } = renderDashboard(
+      '/library/problems/new/details?view=unsupported',
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'New challenge', level: 1 }),
+    ).toBeVisible()
+    expect(router.state.matches.at(-1)?.search).toMatchObject({ view: 'notes' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await act(async () => {
+      await router.navigate({ to: dashboardPaths.problemNew })
+    })
+    expect(
+      await screen.findByRole('dialog', { name: 'Add problem' }),
+    ).toBeVisible()
+  })
+
+  it('shows a recoverable not found page for an unknown slug without creating catalog or Notes data', async () => {
+    renderDashboard('/library/problems/missing-problem')
+    expect(
+      await screen.findByRole('heading', { name: 'Problem not found' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Back to Library' })).toBeVisible()
+    const called = vi.mocked(sendMessage).mock.calls.map(([method]) => method)
+    expect(called).not.toContain('problems.createProblem')
+    expect(called).not.toContain('notes.openEditor')
   })
 
   it('renders all top-level navigation links', async () => {
@@ -174,6 +426,31 @@ describe('dashboard routes', () => {
     expect(screen.getByRole('link', { name: 'Library' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Analytics' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Settings' })).toBeVisible()
+  })
+
+  it('links Overview recommendation, active track and Today Queue to their problem details', async () => {
+    renderDashboard()
+
+    const detailLinks = await screen.findAllByRole('link', {
+      name: 'View details for Add Binary',
+    })
+    expect(detailLinks).toHaveLength(2)
+    for (const link of detailLinks) {
+      expect(link).toHaveAttribute('href', '/library/problems/add-binary')
+    }
+    expect(
+      screen.getByRole('link', { name: 'View details for Pair Sum - Sorted' }),
+    ).toHaveAttribute(
+      'href',
+      '/library/problems/two-sum-ii-input-array-is-sorted',
+    )
+    expect(screen.getByRole('link', { name: 'Continue Path' })).toHaveAttribute(
+      'href',
+      'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/',
+    )
+    expect(
+      screen.getByRole('link', { name: 'Open Add Binary' }),
+    ).toHaveAttribute('href', 'https://leetcode.com/problems/add-binary/')
   })
 
   it.each([
@@ -189,6 +466,42 @@ describe('dashboard routes', () => {
     expect(
       (await screen.findAllByText(new RegExp(expectedCopy, 'i')))[0],
     ).toBeVisible()
+    if (path === '/settings') {
+      expect(
+        screen.queryByRole('region', { name: 'Google Drive backup' }),
+      ).not.toBeInTheDocument()
+      expect(sendMessage).not.toHaveBeenCalledWith(
+        'driveBackup.getStatus',
+        expect.anything(),
+      )
+    }
+  })
+
+  it('shows Drive backup in Data Management on a configured build', async () => {
+    vi.mocked(browser.runtime.getManifest).mockReturnValue({
+      ...manifest,
+      oauth2: {
+        client_id: 'fixture.apps.googleusercontent.com',
+        scopes: [driveOAuthScope],
+      },
+    })
+    renderDashboard('/settings')
+
+    const management = await screen.findByRole('region', {
+      name: 'Data Management',
+    })
+    expect(
+      await within(management).findByRole('button', {
+        name: 'Connect Google Drive',
+      }),
+    ).toBeVisible()
+    expect(sendMessage).toHaveBeenCalledWith('driveBackup.getStatus', {
+      surface: 'dashboard',
+    })
+    expect(sendMessage).not.toHaveBeenCalledWith(
+      'driveBackup.listVersions',
+      expect.anything(),
+    )
   })
 
   it('navigates from Settings to Overview through the brand link', async () => {
@@ -1042,6 +1355,9 @@ describe('dashboard routes', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Expand Two Sum' }),
     )
+    expect(
+      screen.getByRole('link', { name: 'View details for Two Sum' }),
+    ).toHaveAttribute('href', '/library/problems/two-sum')
     await user.click(screen.getByRole('link', { name: 'Edit' }))
 
     await waitFor(() => {

@@ -2,10 +2,16 @@ import {
   useLeetCodeCodeImplementation,
   type CodeImplementationState,
 } from './use-leetcode-code-implementation'
-import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
+import { openDashboardViaRuntime } from '@/features/app-shell'
 import { useAiHintConnection } from '@/features/genai'
 import { getLeetCodeSolveTimeTargetSeconds } from '@/features/assessment'
+import {
+  useProblemNotesController,
+  useSavedAiNotes,
+  type ProblemNotesPanelProps,
+} from '@/features/notes'
 import type {
   LeetCodeProblemLocation,
   LeetCodeProblemMetadata,
@@ -64,6 +70,9 @@ export type LeetCodeOverlaySession = {
   aiImplementation: CodeImplementationState
   generateAiImplementation: () => void
   retryAiAnalysis: () => void
+  retryAiAnalysisArchive: () => void
+  retryAiImplementationArchive: () => void
+  notes: ProblemNotesPanelProps | null
 }
 
 export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
@@ -140,9 +149,62 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
     capture: pageSync.capture,
     enabled: pageSync.context?.aiAssessmentEnabled ?? false,
     available: pageSync.context?.aiAssessmentAvailable ?? false,
+    readSubmissionForArchive: pageSync.submission.readSubmissionForArchive,
+    readArchivedSubmission: pageSync.submission.readArchivedSubmission,
   })
 
   const implementation = useLeetCodeCodeImplementation(analysis.state)
+
+  // Start on the first Notes visit or when an archived assessment can be saved.
+  // Keep the same owned editor above the visual modes for the rest of the visit.
+  const notesSlug =
+    pageSync.location?.slug === overlay.activeProblemSlug
+      ? overlay.activeProblemSlug
+      : null
+  const [notesSessionSlug, setNotesSessionSlug] = useState<string | null>(null)
+  const [notesNavigationError, setNotesNavigationError] = useState<{
+    problemSlug: string
+    message: string
+  } | null>(null)
+  const notesRequested =
+    (overlay.visualMode === 'expanded' && overlay.expandedTab === 'notes') ||
+    (analysis.state.status === 'ready' &&
+      analysis.state.archive?.status === 'saved')
+  const notesEnabled =
+    !!notesSlug && (notesRequested || notesSessionSlug === notesSlug)
+  if (notesSlug && notesRequested && notesSessionSlug !== notesSlug)
+    setNotesSessionSlug(notesSlug)
+  const notesEditor = useProblemNotesController({
+    surface: 'content-script',
+    problemSlug: notesSlug,
+    target: { kind: 'problem' },
+    enabled: notesEnabled,
+  })
+  const savedAi = useSavedAiNotes({
+    surface: 'content-script',
+    problemSlug: notesEnabled ? notesSlug : null,
+    scope: notesEditor.scope,
+    readScope: notesEditor.view.scope,
+    editLeaseId: notesEditor.editLeaseId,
+  })
+  const openProblemDetails = (
+    view: 'notes' | 'history',
+    submissionId?: string,
+  ) => {
+    if (!notesSlug) return
+    setNotesNavigationError(null)
+    void openDashboardViaRuntime({
+      kind: 'problem',
+      problemSlug: notesSlug,
+      view,
+      ...(submissionId ? { submissionId } : {}),
+    }).catch(() => {
+      setNotesNavigationError({
+        problemSlug: notesSlug,
+        message: 'Could not open problem details. Try again.',
+      })
+    })
+  }
 
   const hintConnection = useAiHintConnection(Boolean(pageSync.location))
   const hints = useLeetCodeCodeHints({
@@ -196,6 +258,26 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
     feedback: pageSync.feedback,
     overlay,
     preview,
+    notes:
+      notesEnabled && notesSlug
+        ? {
+            surface: 'content-script',
+            problemSlug: notesSlug,
+            editor: notesEditor,
+            savedAi,
+            capture: pageSync.submission.archive,
+            onRetryCapture: (attemptId) => {
+              void pageSync.submission.retryArchive(attemptId)
+            },
+            onOpenDetails: () => openProblemDetails('notes'),
+            onOpenHistory: () => openProblemDetails('history'),
+            onOpenSubmission: (id) => openProblemDetails('history', id),
+            navigationError:
+              notesNavigationError?.problemSlug === notesSlug
+                ? notesNavigationError.message
+                : null,
+          }
+        : null,
     timer: {
       elapsedSeconds,
       targetSeconds,
@@ -213,6 +295,8 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
     aiImplementation: implementation.state,
     generateAiImplementation: implementation.generate,
     retryAiAnalysis: analysis.retry,
+    retryAiAnalysisArchive: analysis.retryArchive,
+    retryAiImplementationArchive: implementation.retryArchive,
   }
 }
 

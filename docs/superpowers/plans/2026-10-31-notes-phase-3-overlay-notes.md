@@ -12,6 +12,16 @@
 
 Requires [Phase 1](./2026-10-31-notes-phase-1-archive-and-recovery.md) and [Phase 2](./2026-10-31-notes-phase-2-submission-and-ai-retention.md). Read the [master plan](./2026-10-31-notes-and-submission-history.md). Preserve the current shared header, context strip, tabs, Solve footer, independent AI generation flow and session-only hints.
 
+## Current runtime adaptations
+
+- Open an owned `notes.openEditor` session once per problem, target and active scope. Keep its `editLeaseId` with the immutable accepted save command through retry, navigation flush and acknowledgment. Use a separate read-only `notes.readEditor` operation to refresh the document and scope together. A query invalidation should not allocate a new lease on every save.
+- The outbox can publish the save invalidation before the owning command response arrives. Defer conflict decisions while a remote snapshot may be the current accepted command's echo. Preserve any newer local sequence. Apply confirmed scope changes immediately and ignore late acknowledgments from the retired scope. Never move an accepted edit to a new problem or lease.
+- `src/lib/leetcode/watcher/leetcode-page-watcher.ts` and `use-leetcode-page-sync.ts` must deliver controlled departure for both a different problem and a non-problem SPA URL. Flush and retire the previous Notes controller even when the content script stays mounted. Keep Ctrl/Cmd+Enter from Notes controls out of the LeetCode submission watcher by inspecting the event's composed path. Preserve LeetCode editor shortcuts.
+- Keep collapsed saved AI rows metadata-only through an owning read that joins membership to the assessment's submission timestamp, result and language. Load feedback or generated code only when its unique disclosure opens. Keep disclosure state above visual mode changes. `notes.setSavedAiNote` requires the problem editor lease and expected collection revision.
+- Live report controls stay in the overlay adapter. Use Phase 2's `archive` status and `archiveRetryPending` state. Show publication retry only when the ready state carries `archive.retry`. Missing archive proof leaves the generated result readable as unsaved. Saved reports use the same presentation without generation actions.
+
+Add these cases to the focused Tasks 1–6 tests and browser smoke. Verify a self-invalidation before the save reply, a newer draft typed while the first write is pending, the old lease used on A-to-non-problem navigation, no false submission from a Notes keyboard shortcut, collapsed saved entries without body reads, and a ready result with an unsaved archive both with and without trusted retry proof.
+
 ## File and public UI map
 
 | File                                                                                                                                                                        | Responsibility                                                                          |

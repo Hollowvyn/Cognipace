@@ -21,18 +21,23 @@ import {
 } from './problem-bulk-action-bar'
 import { problemLibraryColumnIds } from './problem-library-filtering'
 import { ProblemLibraryRowDetails } from './problem-library-row-details'
-import type { RenderProblemEditAction } from './problem-row-actions'
+import type {
+  RenderProblemAction,
+  RenderProblemEditAction,
+} from '../problem-row/problem-row-actions'
 
 export function ProblemLibraryTable({
   options,
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   renderSelectedRowsAction,
   table,
 }: {
   options: ProblemLibraryOptions
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   renderSelectedRowsAction?: RenderSelectedRowsAction | undefined
   table: Table<ProblemLibraryRow>
 }) {
@@ -62,6 +67,7 @@ export function ProblemLibraryTable({
                 key={row.id}
                 confirmation={confirmation}
                 renderEditProblemAction={renderEditProblemAction}
+                renderViewProblemAction={renderViewProblemAction}
                 row={row}
               />
             ))}
@@ -130,10 +136,12 @@ function SortableHeader({
 function ProblemLibraryTableRow({
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   row,
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   row: Row<ProblemLibraryRow>
 }) {
   function handleRowClick(event: MouseEvent<HTMLTableRowElement>) {
@@ -178,6 +186,7 @@ function ProblemLibraryTableRow({
             <ProblemLibraryRowDetails
               confirmation={confirmation}
               renderEditProblemAction={renderEditProblemAction}
+              renderViewProblemAction={renderViewProblemAction}
               row={row.original}
             />
           </td>

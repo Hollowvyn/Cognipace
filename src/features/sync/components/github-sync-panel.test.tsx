@@ -6,11 +6,16 @@ import { createFrozenV6BackupFixture } from '@/features/backup/testing/backup-v6
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { requestRawGistAccess } from '@/platform/google/drive-permissions'
 
 import {
   GitHubSyncPanel,
   type GitHubSyncPanelActions,
 } from './github-sync-panel'
+
+vi.mock('@/platform/google/drive-permissions', () => ({
+  requestRawGistAccess: vi.fn(),
+}))
 
 const createActions = (
   overrides: Partial<GitHubSyncPanelActions> = {},
@@ -28,6 +33,55 @@ const createActions = (
 })
 
 describe('GitHubSyncPanel', () => {
+  it('uses permission only to retry the original pull and still requires restore confirmation', async () => {
+    const user = userEvent.setup()
+    vi.mocked(requestRawGistAccess).mockReset().mockResolvedValue(true)
+    const onPullLatest = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...syncActionResult,
+        action: 'pull-latest',
+        direction: 'pull',
+        outcome: 'blocked',
+        reason: 'raw-gist-permission-required',
+      })
+      .mockResolvedValueOnce({
+        ...syncActionResult,
+        action: 'pull-latest',
+        direction: 'pull',
+        outcome: 'confirmation-required',
+        reason: null,
+        restorePreview: {
+          ...createBackupSummary(
+            parseBackupFileForCurrentApp(createFrozenV6BackupFixture()),
+          ),
+          confirmationToken: 'pinned-settings-preview',
+          sourceSchemaVersion: 6,
+          archiveAbsent: true,
+          removesCurrentArchive: true,
+        },
+      })
+    render(
+      <GitHubSyncPanel
+        actions={createActions({ onPullLatest })}
+        status={configuredStatus}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pull latest' }))
+    const allow = await screen.findByRole('button', {
+      name: 'Allow Gist file access',
+    })
+    expect(requestRawGistAccess).not.toHaveBeenCalled()
+    await user.click(allow)
+    expect(
+      await screen.findByRole('dialog', { name: 'Force pull from Gist' }),
+    ).toBeVisible()
+    expect(onPullLatest.mock.calls).toEqual([
+      [{ confirmLocalOverwrite: false }],
+      [{ confirmLocalOverwrite: false }],
+    ])
+  })
+
   it('saves a token and creates a Gist from the not configured state', async () => {
     const user = userEvent.setup()
     const onSaveToken = vi.fn().mockResolvedValue(syncActionResult)

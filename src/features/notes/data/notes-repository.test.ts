@@ -313,6 +313,56 @@ describe('notes durable commands', () => {
 })
 
 describe('saved AI owner and selected reads', () => {
+  it('orders restored membership by precise save instant and breaks equal instants by assessment ID', async () => {
+    const c = await createNotesTestContext()
+    try {
+      const archive = await makeNotesArchive()
+      const savedDates = [
+        ['a-second', '2026-10-31T12:00:00Z'],
+        ['b-millisecond', '2026-10-31T12:00:00.0100Z'],
+        ['c-newest', '2026-10-31T12:00:00.010001Z'],
+        ['d-millisecond', '2026-10-31T12:00:00.01Z'],
+        ['e-microsecond', '2026-10-31T12:00:00.000001Z'],
+      ] as const
+      archive.assessments = savedDates.map(([id]) => ({
+        ...archive.assessments[0]!,
+        id,
+        requestId: id,
+      }))
+      archive.savedAiNotes = savedDates.map(([assessmentId, savedAt]) => ({
+        problemSlug: 'two-sum',
+        assessmentId,
+        savedAt,
+      }))
+      await createArchiveGenerationRepository(
+        c.localStore,
+      ).stageImportedArchive({
+        nextGeneration: 'ordered-restore',
+        archive,
+      })
+      const head = (await c.localStore.readHead())!
+      await c.localStore.writeTechnicalRecord('active', {
+        ...head,
+        archiveGeneration: 'ordered-restore',
+      })
+      const notes = await c.repository.getProblemNotes('two-sum')
+      expect(
+        notes.savedAiNotes.map(({ assessmentId, savedAt }) => [
+          assessmentId,
+          savedAt,
+        ]),
+      ).toEqual([
+        savedDates[2],
+        savedDates[1],
+        savedDates[3],
+        savedDates[4],
+        savedDates[0],
+      ])
+    } finally {
+      await c.close()
+    }
+  })
+
   it('replays original applied revision with current inclusion, independent of document revision', async () => {
     const c = await createNotesTestContext()
     try {

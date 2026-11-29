@@ -9,6 +9,7 @@ import { ProblemDifficultyBadge } from '@/features/problems'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
 import type { SerializedTodayQueue } from '@/extension/messaging'
 
+import type { AppShellProblemSummary } from '../../api/app-shell-contracts'
 import type {
   DashboardOverviewMetricView,
   DashboardOverviewPrimaryView,
@@ -16,11 +17,16 @@ import type {
 } from '../../domain/dashboard-overview'
 import { getQueueItemStatusPresentation } from '../../domain/queue-item-status-presentation'
 
+export type RenderOverviewProblemAction = (
+  problem: AppShellProblemSummary,
+) => ReactNode
+
 export function OverviewPrimaryPanel({
   extraPractice,
   libraryAction,
   onRequestExtraPractice,
   primary,
+  renderViewProblemAction,
 }: {
   extraPractice: {
     item: SerializedTodayQueue['topRecommendation']
@@ -31,6 +37,7 @@ export function OverviewPrimaryPanel({
   libraryAction: ReactNode
   onRequestExtraPractice: () => void
   primary: DashboardOverviewPrimaryView
+  renderViewProblemAction?: RenderOverviewProblemAction | undefined
 }) {
   if (primary.kind === 'queue-clear') {
     return (
@@ -87,7 +94,7 @@ export function OverviewPrimaryPanel({
           <ProblemDifficultyBadge difficulty={primary.problem.difficulty} />
         </div>
       </div>
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <Button asChild className="w-full sm:w-auto">
           <a
             href={createLeetCodeProblemUrl(primary.problem.problemSlug)}
@@ -98,6 +105,7 @@ export function OverviewPrimaryPanel({
             {primary.actionLabel}
           </a>
         </Button>
+        {renderViewProblemAction?.(primary.problem)}
       </div>
       <OverviewExtraPractice
         extraPractice={extraPractice}
@@ -193,9 +201,11 @@ export function OverviewMetrics({
 
 export function OverviewActiveTrackPanel({
   activeTrack,
+  renderViewProblemAction,
   tracksAction,
 }: {
   activeTrack: DashboardOverviewView['activeTrack']
+  renderViewProblemAction?: RenderOverviewProblemAction | undefined
   tracksAction: ReactNode
 }) {
   const nextProblem = activeTrack.nextProblem
@@ -278,6 +288,7 @@ export function OverviewActiveTrackPanel({
               Continue Path
             </a>
           </Button>
+          {renderViewProblemAction?.(nextProblem)}
           <ActionButton action={tracksAction} variant="outline" />
         </div>
       </div>
@@ -287,8 +298,10 @@ export function OverviewActiveTrackPanel({
 
 export function OverviewQueuePreview({
   items,
+  renderViewProblemAction,
 }: {
   items: DashboardOverviewView['queuePreview']
+  renderViewProblemAction?: RenderOverviewProblemAction | undefined
 }) {
   return (
     <Surface
@@ -335,6 +348,7 @@ export function OverviewQueuePreview({
                     Open
                   </a>
                 </Button>
+                {renderViewProblemAction?.(item.problem)}
               </div>
             </li>
           ))}

@@ -3,6 +3,7 @@ export {
   githubGistBackupCapabilities,
 } from './github-client'
 export type { GitHubGistClient, BackupCapabilities } from './github-client'
+export { githubRawGistHostPermission } from './gist-raw'
 export {
   cognipaceGistFileName,
   githubGistSchema,

@@ -12,6 +12,15 @@
 
 Requires [Phase 1](./2026-10-31-notes-phase-1-archive-and-recovery.md), [Phase 2](./2026-10-31-notes-phase-2-submission-and-ai-retention.md), and [Phase 3](./2026-10-31-notes-phase-3-overlay-notes.md). The [master plan](./2026-10-31-notes-and-submission-history.md) owns the release/remote dependency boundary. No additional top-level Notes section, account system, historical import or cloud destination is in scope.
 
+## Current runtime adaptations
+
+- Keep the details route a root child under `/library/problems/$problemSlug`. Library's existing route and modal Outlet stay intact. Preserve `/library/problems/new` for Add Problem and route an actual catalog slug `new` through the details-only alias `/library/problems/new/details`. Cover this collision, the existing edit modal, and details links with optional `view` and internal `submissionId` search parameters. Validate each destination in `src/platform/chrome/extension-pages.ts` within the existing catalog slug contract. Authorize the current LeetCode sender's slug and confirm the catalog problem before opening a content-script details destination. Popup and dashboard continue through their existing trusted opening/navigation paths.
+- Use `ProblemNotesPanel`, `useProblemNotesController` and the metadata-only saved AI summaries from Phase 3. Cursor identity is the existing problem slug, scope tokens, timestamp and internal ID. A reset of an unrelated problem preserves valid cursors. Selected submission code uses `notes.getSubmission`. Add an owning metadata-only list of assessments for that selected source, then load each assessment through `notes.getAssessment` only when expanded.
+- Use the dashboard-only Phase 2 identity list and resolve commands. Read both current reflection documents and revisions through `notes.readEditor`, show them separately, and require deliberate review and an explicit final Markdown decision. Keep the draft if either revision changed. Retry the same accepted command after transport uncertainty and refresh canonical history after resolution.
+- Reuse the shipped v7 transfer, archive counts, usage summaries and legacy replacement confirmation. Restore the existing Phase 1 v7 fixture without an absent-archive warning. Keep the v1–v6 removal preview. An older strict v7 reader can reject a new v7 export that includes an explicit code-unavailability reason. Record the compatible restore path in rollback guidance.
+- Measure the real 256 KiB UTF-8 chunk cap and 256 MiB aggregate transfer spool at 1,000 and 10,000 entries. Use 10,000 unique 20 KiB code bodies for the stress case and measure the JSON overhead, actual max chunk, sustained memory and transfer cleanup before re-import. Include dense 50/50/25 paging, first post-upgrade alias repair of a populated legacy generation, and separate warm local save measurements in native Chrome. Node/fake-IDB instrumentation supplies supporting counts and memory evidence.
+- The only production adapter currently marks Gist uploads unverified. Verified Drive data transport has its own approved work and is absent from the current source. Record that open release dependency until a real configured destination round-trips this archive through readback. A simulated transport exercises compatibility logic while keeping the production proof open.
+
 ## File map
 
 | File                                                                                                                                                                                                                                                                                           | Responsibility                                                                             |
@@ -212,6 +221,17 @@ Record p50/p95 across at least 30 warm note saves and 10 history/export/restore 
 
 Use the existing mutation/capture/backup services in the harness. The browser fixture action is development-only, requires a disposable profile and explicit target fixture selection, and cannot appear in production navigation. Verify transfer chunks stay bounded. Whole JSON parsing memory is measured, not concealed by chunked IPC; if the supported stress archive cannot round-trip safely, the release gate stays closed and the backup implementation must be corrected before activation.
 
+The 219 MB packaged Chrome trial exposed both retained completed transfer
+chunks and whole-archive serialization allocations during confirmation.
+Release completed bytes in the same durable transaction as the existing
+authenticated receipt. Hash JSON incrementally from bounded UTF-8 fragments,
+preserving the exact prior serialization and accepted-source digests for
+restart. Avoid retaining serialized copies of every existing immutable
+payload, and validate staged references with bounded payload readback.
+Retain source snapshots, digest checks, verbatim bodies, detached staging
+and native IndexedDB verification. Repeat restore, immediate export and
+canonical archive comparison in installed Chrome after the fixes.
+
 - [ ] **Step 4: Verify GREEN and commit.** Run `rtk npm test -- src/testing/notes-scaling-fixtures.test.ts`, `rtk proxy env COGNIPACE_NOTES_SCALING=standard npm test -- src/testing/notes-scaling.test.ts`, then repeat with `COGNIPACE_NOTES_SCALING=stress`. Attach machine/browser/build details and raw safe measurements. Commit `test(notes): measure large archive save and recovery behavior`.
 
 ## Task 5: Complete lifecycle and verified remote compatibility
@@ -278,9 +298,12 @@ This assertion complements, not replaces, full parsing and domain preflight. For
 ## Release gate
 
 - [ ] All four phase implementations and required reviews/checks pass.
-- [ ] Main Notes tab and details/history page share the same durable data and conflict rules.
-- [ ] No learning-data TTL; no reset resurrection; no archive-created Practice effects.
+- [x] Main Notes tab and details/history page share the same durable data and conflict rules.
+- [x] No learning-data TTL, reset resurrection, or archive-created Practice effects.
 - [ ] Full v7 local and every supported configured remote path restore exact notes/history/code/reflections/AI; no partial success or silent omission.
-- [ ] 1k/10k public/stress measurements meet the warm-note latency target and reveal actual memory/transport limits.
+- [x] 1k/10k public/stress measurements meet the warm-note latency target and reveal actual memory/transport limits.
 - [ ] Required human installed-extension happy-path/edge-case proof is attached before PR review/merge.
-- [ ] Privacy, recovery, backward-reader and activation state are accurate. Any open remote/human/data-integrity gate keeps release unready.
+- [x] Privacy, recovery, backward-reader and activation state are accurate. Any open remote/human/data-integrity gate keeps release unready.
+
+See the [Notes release handoff](../handoffs/2026-10-31-notes-release.md)
+for local verification and open release dependencies.

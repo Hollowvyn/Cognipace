@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -18,7 +18,11 @@ import { RemindersSection } from './sections/reminders-section'
 import { SettingsSaveDock } from './settings-save-bar'
 import { SettingsToast } from './settings-toast'
 
-export function SettingsScreen() {
+export function SettingsScreen({
+  driveBackupPanel,
+}: {
+  driveBackupPanel?: (localReplacementPending: boolean) => ReactNode
+} = {}) {
   const gate = useSettingsOperationGate()
   const aiController = useAiConnectionController(gate)
   const controller = useSettingsDraft(gate, aiController.actions.reset)
@@ -148,7 +152,7 @@ export function SettingsScreen() {
           </fieldset>
         </Surface>
       </form>
-      <DataManagementScreen />
+      <DataManagementScreen driveBackupPanel={driveBackupPanel} />
     </div>
   )
 }

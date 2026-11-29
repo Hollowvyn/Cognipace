@@ -3,6 +3,7 @@ import { createLocalIdbStore } from '@/platform/db/local-idb'
 import { createSnapshotIdbStore } from '@/platform/db/snapshot-idb'
 import { createNotesRepository } from '@/features/notes/data/notes-repository'
 import { createArchiveGenerationRepository } from '@/features/notes/data/archive-generation-repository'
+import { makeNotesArchive } from '@/features/notes/testing/notes-fixtures'
 import {
   markLocalDataChanged,
   readSyncMetadata,
@@ -32,6 +33,10 @@ import {
 } from './sync-service'
 
 const currentTime = '2026-05-26T12:30:00.000Z'
+const rawGistFixture = {
+  rawUrl: `https://gist.githubusercontent.com/octocat/gist_1/raw/${'a'.repeat(40)}/cognipace-sync.json`,
+  rawSize: 1_100_000,
+}
 
 const backup: BackupFile = {
   schemaVersion: backupSchemaVersion,
@@ -1379,7 +1384,7 @@ describe('sync service', () => {
     })
   })
 
-  it('does not overwrite a truncated remote sync file when connecting a Gist', async () => {
+  it('asks for explicit raw permission without overwriting a truncated Gist when connecting', async () => {
     const harness = createHarness()
     harness.githubClient.getGist.mockResolvedValue(
       createGistSummary({
@@ -1387,18 +1392,185 @@ describe('sync service', () => {
         remoteVersion: 'remote_1',
         content: null,
         contentTruncated: true,
-        rawUrl:
-          'https://gist.githubusercontent.com/octocat/gist_1/raw/sync.json',
+        ...rawGistFixture,
       }),
     )
 
-    await expect(harness.service.connectGithubGist('gist_1')).rejects.toThrow(
-      /truncated/i,
-    )
-    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
-    expect(harness.getMetadata().lastError).toMatchObject({
-      kind: 'remote-invalid',
+    await expect(
+      harness.service.connectGithubGist('gist_1'),
+    ).resolves.toMatchObject({
+      outcome: 'blocked',
+      reason: 'raw-gist-permission-required',
     })
+    expect(harness.githubClient.readRawSyncContent).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+    expect(harness.getMetadata().gistId).toBeNull()
+  })
+
+  it('connects and previews an explicitly authorized raw Gist without publishing until confirmed', async () => {
+    const preview = vi
+      .fn<NonNullable<SyncServiceDependencies['previewRemoteRestore']>>()
+      .mockResolvedValue({
+        ...backupSummary,
+        confirmationToken: 'test-preview-token',
+        sourceSchemaVersion: 7,
+        archiveAbsent: false,
+        removesCurrentArchive: false,
+      })
+    const harness = createHarness({
+      canReadRawGist: () => Promise.resolve(true),
+      previewRemoteRestore: preview,
+    })
+    const raw = createGistSummary({
+      ...rawGistFixture,
+      id: 'gist_1',
+      remoteVersion: 'remote_2',
+      content: null,
+      contentTruncated: true,
+    })
+    harness.githubClient.getGist.mockResolvedValue(raw)
+    harness.githubClient.readRawSyncContent.mockResolvedValue(
+      JSON.stringify(buildSyncEnvelope({ backup, dataUpdatedAt: currentTime })),
+    )
+
+    await expect(
+      harness.service.connectGithubGist('gist_1'),
+    ).resolves.toMatchObject({ outcome: 'success' })
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+    await expect(harness.service.pullLatest()).resolves.toMatchObject({
+      outcome: 'confirmation-required',
+      restorePreview: { confirmationToken: 'test-preview-token' },
+    })
+    expect(preview).toHaveBeenCalledWith(backup, expect.any(String))
+    expect(harness.restoreBackup).not.toHaveBeenCalled()
+
+    await expect(
+      harness.service.pullLatest({ confirmationToken: 'test-preview-token' }),
+    ).resolves.toMatchObject({ outcome: 'success' })
+    expect(harness.githubClient.readRawSyncContent).toHaveBeenCalledTimes(3)
+    expect(harness.restoreBackup).toHaveBeenCalledWith(backup)
+  })
+
+  it('blocks an explicit raw Gist confirmation after the permission is revoked', async () => {
+    const harness = createHarness({
+      canReadRawGist: () => Promise.resolve(false),
+    })
+    harness.setMetadata({
+      enabled: true,
+      gistId: 'gist_1',
+      lastRemoteVersion: 'remote_1',
+    })
+    harness.githubClient.getGist.mockResolvedValue(
+      createGistSummary({
+        ...rawGistFixture,
+        id: 'gist_1',
+        remoteVersion: 'remote_2',
+        content: null,
+        contentTruncated: true,
+      }),
+    )
+    await expect(
+      harness.service.pullLatest({ confirmationToken: 'manual-preview' }),
+    ).resolves.toMatchObject({
+      outcome: 'blocked',
+      reason: 'raw-gist-permission-required',
+    })
+    expect(harness.githubClient.readRawSyncContent).not.toHaveBeenCalled()
+    expect(harness.restoreBackup).not.toHaveBeenCalled()
+  })
+
+  it('never reads raw Gist content automatically, even after manual permission was granted', async () => {
+    const harness = createHarness({
+      canReadRawGist: () => Promise.resolve(true),
+    })
+    harness.setMetadata({
+      enabled: true,
+      gistId: 'gist_1',
+      lastRemoteVersion: 'remote_1',
+    })
+    harness.githubClient.getGist.mockResolvedValue(
+      createGistSummary({
+        ...rawGistFixture,
+        id: 'gist_1',
+        remoteVersion: 'remote_2',
+        content: null,
+        contentTruncated: true,
+      }),
+    )
+    harness.githubClient.readRawSyncContent.mockResolvedValue(
+      JSON.stringify(buildSyncEnvelope({ backup, dataUpdatedAt: currentTime })),
+    )
+    await expect(harness.service.checkRemoteOnOpen()).resolves.toMatchObject({
+      outcome: 'error',
+      reason: 'invalid-remote',
+    })
+    expect(harness.githubClient.readRawSyncContent).not.toHaveBeenCalled()
+    expect(harness.restoreBackup).not.toHaveBeenCalled()
+  })
+
+  it('stops automatic Gist network actions after Drive verification and keeps manual restore available', async () => {
+    const harness = createHarness({
+      hasVerifiedDriveBackup: () => Promise.resolve(true),
+    })
+    harness.setMetadata({
+      enabled: true,
+      gistId: 'gist_1',
+      lastRemoteVersion: 'remote_1',
+    })
+    harness.githubClient.getGist.mockResolvedValue(
+      createGistSummary({
+        id: 'gist_1',
+        remoteVersion: 'remote_2',
+        content: JSON.stringify(
+          buildSyncEnvelope({ backup, dataUpdatedAt: currentTime }),
+        ),
+      }),
+    )
+    await expect(harness.service.checkRemoteOnOpen()).resolves.toMatchObject({
+      outcome: 'no-change',
+    })
+    await expect(
+      harness.service.pushLocal({ automatic: true }),
+    ).resolves.toMatchObject({ outcome: 'blocked' })
+    expect(harness.githubClient.getGist).not.toHaveBeenCalled()
+    await expect(harness.service.setEnabled(true)).resolves.toMatchObject({
+      outcome: 'no-change',
+    })
+    await expect(
+      harness.service.pullLatest({ confirmationToken: 'manual-preview' }),
+    ).resolves.toMatchObject({ outcome: 'success' })
+    expect(harness.restoreBackup).toHaveBeenCalledWith(backup)
+  })
+
+  it('blocks an already-fetched automatic Gist pull when Drive verifies before restore admission', async () => {
+    let verified = false
+    const harness = createHarness({
+      hasVerifiedDriveBackup: () => Promise.resolve(verified),
+      runRemoteRestore: (work) => {
+        verified = true
+        return work()
+      },
+    })
+    harness.setMetadata({
+      enabled: true,
+      gistId: 'gist_1',
+      lastRemoteVersion: 'remote_1',
+    })
+    harness.githubClient.getGist.mockResolvedValue(
+      createGistSummary({
+        id: 'gist_1',
+        remoteVersion: 'remote_2',
+        content: JSON.stringify(
+          buildSyncEnvelope({ backup, dataUpdatedAt: currentTime }),
+        ),
+      }),
+    )
+    await expect(harness.service.checkRemoteOnOpen()).resolves.toMatchObject({
+      outcome: 'no-change',
+    })
+    expect(harness.githubClient.getGist).toHaveBeenCalledTimes(1)
+    expect(harness.restoreBackup).not.toHaveBeenCalled()
+    expect(harness.writeMetadata).not.toHaveBeenCalled()
   })
 
   it('does not overwrite an empty remote sync file when connecting a Gist', async () => {
@@ -1953,6 +2125,8 @@ function createHarness(
       | 'runFullBackupReplacement'
       | 'previewRemoteRestore'
       | 'reconcileRemoteRestore'
+      | 'canReadRawGist'
+      | 'hasVerifiedDriveBackup'
     >
   > = {},
 ) {
@@ -1977,6 +2151,7 @@ function createHarness(
       .fn<() => Promise<{ ok: true; login: string }>>()
       .mockResolvedValue({ ok: true, login: 'octocat' }),
     getGist: vi.fn<(gistId: string) => Promise<GitHubGistSummary>>(),
+    readRawSyncContent: vi.fn<(gist: GitHubGistSummary) => Promise<string>>(),
     createSyncGist: vi.fn<(content: string) => Promise<GitHubGistSummary>>(),
     updateSyncGist:
       vi.fn<(gistId: string, content: string) => Promise<GitHubGistSummary>>(),
@@ -2011,6 +2186,12 @@ function createHarness(
     flushDbSnapshot,
     broadcastInvalidation,
     runReplacement: replacement.run,
+    ...(overrides.canReadRawGist
+      ? { canReadRawGist: overrides.canReadRawGist }
+      : {}),
+    ...(overrides.hasVerifiedDriveBackup
+      ? { hasVerifiedDriveBackup: overrides.hasVerifiedDriveBackup }
+      : {}),
     ...(overrides.previewRemoteRestore
       ? { previewRemoteRestore: overrides.previewRemoteRestore }
       : {}),
@@ -2128,6 +2309,7 @@ function createGistSummary(
     content: input.content ?? null,
     contentTruncated: input.contentTruncated ?? false,
     rawUrl: input.rawUrl ?? null,
+    ...(input.rawSize === undefined ? {} : { rawSize: input.rawSize }),
   }
 }
 
@@ -2237,13 +2419,19 @@ describe('complete archive backup policy', () => {
   })
 
   it('preserves pending data and never acknowledges an HTTP-only manual upload', async () => {
+    const archive = await makeNotesArchive()
+    archive.notes[0]!.document.markdown = 'Exact note with café.  \n'
+    const current = {
+      ...parseBackupFileForCurrentApp(createFrozenV6BackupFixture()),
+      notesArchive: archive,
+    }
     const acknowledgeVerifiedRevision = vi.fn()
     const harness = configuredPullHarness({
       backupCapabilities: { verifiedFullBackup: false },
       acknowledgeVerifiedRevision,
     })
     harness.setMetadata({ dirtySinceLastSync: true })
-    harness.exportFullBackup.mockResolvedValue({ backup, revision: 7 })
+    harness.exportFullBackup.mockResolvedValue({ backup: current, revision: 7 })
     harness.githubClient.updateSyncGist.mockResolvedValue(pullGist())
     const result = await harness.service.pushLocal({
       confirmRemoteOverwrite: true,
@@ -2263,7 +2451,7 @@ describe('complete archive backup policy', () => {
       harness.githubClient.updateSyncGist.mock.calls[0]![1],
     ) as { backup: BackupFile }
     expect(content.backup.schemaVersion).toBe(7)
-    expect(content.backup.notesArchive).toEqual(backup.notesArchive)
+    expect(content.backup.notesArchive).toEqual(archive)
   })
 
   it('acknowledges only the captured export revision after complete verification while a newer edit remains pending', async () => {

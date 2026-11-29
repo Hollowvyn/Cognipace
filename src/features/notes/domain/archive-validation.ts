@@ -21,33 +21,56 @@ export async function assertArchiveReferences(
   problemSlugs: Iterable<string>,
 ): Promise<void> {
   // Parse even typed inputs: restores and prepared snapshots remain trust boundaries.
-  const parsed = notesArchiveSchema.parse(archive)
+  await assertParsedArchiveReferences(
+    notesArchiveSchema.parse(archive),
+    problemSlugs,
+  )
+}
+
+/** Verify a fresh archive snapshot returned by notesArchiveSchema.parse. */
+export async function assertParsedArchiveReferences(
+  archive: NotesArchive,
+  problemSlugs: Iterable<string>,
+): Promise<void> {
+  const references = collectArchivePayloadReferences(archive, problemSlugs)
+  const payloads = uniqueMap(archive.payloads, (row) => row.id, 'payload')
+  for (const [id, kind] of references)
+    if (payloads.get(id)?.kind !== kind)
+      throw new Error('Archive payload is absent or has the wrong kind.')
+  for (const payload of archive.payloads)
+    await assertArchivePayloadIntegrity(payload)
+}
+
+/** Validate parsed metadata independently of hydrating any referenced bodies. */
+export function collectArchivePayloadReferences(
+  archive: Omit<NotesArchive, 'payloads'>,
+  problemSlugs: Iterable<string>,
+): Map<string, NotesPayload['kind']> {
   const problems = new Set(problemSlugs)
   const submissions = uniqueMap(
-    parsed.submissions,
+    archive.submissions,
     (row) => row.id,
     'submission',
   )
   const assessments = uniqueMap(
-    parsed.assessments,
+    archive.assessments,
     (row) => row.id,
     'assessment',
   )
-  const payloads = uniqueMap(parsed.payloads, (row) => row.id, 'payload')
   const notes = uniqueMap(
-    parsed.notes,
+    archive.notes,
     (row) => row.problemSlug,
     'problem note',
   )
   uniqueMap(
-    parsed.savedAiNotes,
+    archive.savedAiNotes,
     (row) => JSON.stringify([row.problemSlug, row.assessmentId]),
     'saved AI inclusion',
   )
 
   const externalAliases = new Set<string>()
   const attemptAliases = new Set<string>()
-  for (const submission of parsed.submissions) {
+  for (const submission of archive.submissions) {
     if (submission.externalSubmissionId !== null) {
       const alias = JSON.stringify([
         submission.host,
@@ -68,17 +91,20 @@ export async function assertArchiveReferences(
     if (!problems.has(problemSlug))
       throw new Error('Archive references an absent problem.')
   }
+  const references = new Map<string, NotesPayload['kind']>()
   const requirePayload = (payloadId: string, kind: NotesPayload['kind']) => {
-    if (payloads.get(payloadId)?.kind !== kind)
+    const previous = references.get(payloadId)
+    if (previous && previous !== kind)
       throw new Error('Archive payload is absent or has the wrong kind.')
+    references.set(payloadId, kind)
   }
-  for (const note of parsed.notes) requireProblem(note.problemSlug)
-  for (const submission of parsed.submissions) {
+  for (const note of archive.notes) requireProblem(note.problemSlug)
+  for (const submission of archive.submissions) {
     requireProblem(submission.problemSlug)
     if (submission.codePayloadId !== null)
       requirePayload(submission.codePayloadId, 'submitted-code')
   }
-  for (const assessment of parsed.assessments) {
+  for (const assessment of archive.assessments) {
     requireProblem(assessment.problemSlug)
     if (
       submissions.get(assessment.submissionId)?.problemSlug !==
@@ -89,7 +115,7 @@ export async function assertArchiveReferences(
     if (assessment.implementationPayloadId !== null)
       requirePayload(assessment.implementationPayloadId, 'implementation-v1')
   }
-  for (const inclusion of parsed.savedAiNotes) {
+  for (const inclusion of archive.savedAiNotes) {
     requireProblem(inclusion.problemSlug)
     if (!notes.has(inclusion.problemSlug))
       throw new Error('Saved AI collection revision is absent.')
@@ -99,21 +125,23 @@ export async function assertArchiveReferences(
     )
       throw new Error('Saved AI assessment ownership does not match.')
   }
+  return references
+}
+
+export async function assertArchivePayloadIntegrity(payload: NotesPayload) {
   // Hash the original serialized body so validation cannot hide changes through
   // report-schema normalization (for example, trimming a report string).
-  for (const payload of archive.payloads) {
-    const bytes = new TextEncoder().encode(
-      payload.kind === 'submitted-code'
-        ? payload.body
-        : JSON.stringify(payload.body),
-    )
-    const digest = await crypto.subtle.digest('SHA-256', bytes)
-    const sha256 = Array.from(new Uint8Array(digest), (byte) =>
-      byte.toString(16).padStart(2, '0'),
-    ).join('')
-    if (bytes.byteLength !== payload.byteLength || sha256 !== payload.sha256)
-      throw new Error('Archive payload integrity does not match.')
-  }
+  const bytes = new TextEncoder().encode(
+    payload.kind === 'submitted-code'
+      ? payload.body
+      : JSON.stringify(payload.body),
+  )
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const sha256 = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('')
+  if (bytes.byteLength !== payload.byteLength || sha256 !== payload.sha256)
+    throw new Error('Archive payload integrity does not match.')
 }
 
 function uniqueMap<T>(

@@ -111,7 +111,8 @@ Not every feature needs every folder. Add only the folder needed for the change.
   group state, progress, and dashboard track management.
 - `settings`: persisted preferences, defaults, validation, and settings form
   behavior.
-- `sync`: GitHub Gist configuration, sync metadata, directional pull/push
+- `sync`: Google Drive backup policy, version and job state, and legacy GitHub Gist
+  configuration and directional pull/push
   rules, Settings/header sync UI, and background orchestration.
 - `password-manager`: optional copy-and-paste credential handoff UI shared by
   GitHub Sync and AI connection, exposed through its public feature barrel.
@@ -345,7 +346,7 @@ user action
 -> sync metadata dirty mark for local mutations
 -> snapshot flush
 -> invalidation broadcast
--> safe automatic push scheduling when Gist sync is configured
+-> Drive backup scheduling when enabled, plus legacy sync policy when configured
 -> query refetch
 -> render
 ```
@@ -662,8 +663,8 @@ Gist sync runs through the background mutation queue. Local publication and dirt
 metadata stay authoritative. The production adapter advertises
 `verifiedFullBackup: false`: automatic upload stops with action-needed guidance,
 and explicit manual upload remains unverified with local changes pending. It
-cannot satisfy the complete remote Notes backup release capability. No automatic
-upload retry loop runs.
+leaves manual recovery available. Automatic Gist work stops permanently for an
+installation after its first durable Drive verification.
 
 Safe open checks retain dirty-local protection; manual pull/push remain
 dashboard-authorized and enforce overwrite confirmation. Legacy remote restore
@@ -671,6 +672,23 @@ preview retains original source version, remote identity and local head revision
 changing either source or local data invalidates that confirmation. Gist envelopes
 remain version 1 and contain the full v7 core plus reachable active archive when
 manually uploaded. Tokens remain background-only and outside the envelope.
+
+Google Drive configuration is optional and injected at build time. Settings
+requests the Chrome Identity and Google origin permissions from the Connect
+gesture. The background rechecks the current Google account for each bound job.
+The Drive transport owns HTTPS, bounded resumable upload, readback and private
+folder checks. The sync feature owns immutable v7 envelopes, technical IndexedDB
+state, the staged upload, retention and writer policy. The alarm job reconstructs
+missed notifications from the durable local head on startup.
+
+Drive work reserves a file ID and stages exact encoded bytes before sending any
+upload request. The worker reads back the completed file and checks its envelope,
+archive and remote writer before acknowledging the exported revision. Network
+requests stay outside the main mutation queue. Restore downloads and prepares the
+selected version before entering the existing paired core/archive replacement
+gate. Drive takeover verifies the binding, exact source and committed dataset
+before updating status. Persistence failure and cloud takeover failure have
+separate recovery paths.
 
 ## External APIs And Secrets
 
@@ -683,7 +701,9 @@ controlled fetch wrapper to the official adapters and tests native wire response
 
 Current integrations:
 
-- `src/lib/github/api`: GitHub Gist REST requests for sync.
+- `src/lib/github/api`: GitHub Gist REST and bounded private raw recovery reads.
+- `src/platform/google`: narrowly scoped Chrome consent and Google Drive REST
+  requests for app-created full data backups.
 - `src/lib/leetcode/api`: LeetCode GraphQL and submission REST requests used by
   LeetCode capture readers.
 - `src/lib/ai`: reusable structured generation through Vercel AI SDK, official
@@ -1027,11 +1047,7 @@ share their contents in an issue; use the scoped local export procedure in
 `docs/testing.md` if recovery is needed. Startup diagnostics must describe the
 failure without printing snapshot bytes, topic values, tokens, or settings.
 
-### Notes Phase 1 Archive Foundation
-
-Phase 1 infrastructure is implemented; the Notes editor and new submission or
-assessment capture remain off. Existing live analysis/hints stay session-only.
-Imported/restored archive data is durable and exportable.
+### Notes Archive
 
 The database name remains `cognipace-local-v1`, now at IndexedDB version 3.
 `records` stores the versioned local head and technical state; `coreSnapshots`
@@ -1076,11 +1092,40 @@ sort keys are excluded from exports. Corrupt indexed fields abort the upgrade.
 
 `features/notes` owns repository and service writes, revision CAS, document leases,
 scopes, durable acknowledgements/outbox recovery and runtime contracts.
-`notes.openEditor`, `saveDocument`, `getProblemNotes`, `listSubmissions`,
-`getSubmission`, `getAssessment`, `setSavedAiNote` and dashboard-only
-`getArchiveUsage` provide the Phase 2 integration surface. Sender authorization,
+`notes.openEditor` issues a document-owned lease. `notes.readEditor` refreshes
+the document and scope without issuing another lease. The shared controller
+captures the exact accepted command and lease for blur, navigation, and retry.
+It defers conflict arbitration while an outbox update may be the accepted
+command's own echo. Sender authorization,
 Zod parsing, problem/document/session ownership and stale-scope checks precede
 storage access. Metadata pages omit large bodies; detail reads fetch them lazily.
+
+Submission capture starts from raw watcher events before polling. A background
+lease binds the source, actual Chrome document and pre-observed scope. Each
+attempt has its own polling state, while review events keep the latest-attempt
+behavior. API results verify identity before archiving. A fresh attributable
+DOM result can save provisional metadata. Conflicting source identities keep
+their records until verified reconciliation can preserve the source and both
+reflections. Selected reads verify immutable payload bytes.
+
+Background assessment publication reuses the pinned source and persists an
+owner- and scope-bound proof of the exact generated artifact. Publication retry
+uses the proof and the existing report. It has no provider call. Durable saved
+AI membership is a separate scoped command, and the collapsed summaries read
+metadata without loading the report or code bodies. Notes writes update the
+archive and outbox without serializing SQLite or writing Practice records.
+
+Dashboard composes a full Library problem page from the catalog and Practice
+features and the shared Notes screen. The overlay asks its background worker
+to open a validated dashboard route for the actual sender problem. The
+history query reads up to 50 metadata rows plus a cursor lookahead, keyed by
+problem and dataset scope. The background rechecks the expected scope on
+dashboard archive reads after reset and restore. Selection loads a single
+attempt, its reflection and assessment metadata. Opening an assessment
+loads its body separately.
+The identity review uses both reflected revisions and the exact chosen
+Markdown in the atomic reconciliation command. Pre-reconciliation links to
+the retired attempt resolve inside the same problem.
 
 Full v7 export reads only the active reachable archive under the mutation gate,
 checks stable head identity, and validates payload digests/references asynchronously.
@@ -1097,8 +1142,10 @@ compact owner resume recipe and a separately referenced accepted-source body.
 Status/startup discover metadata and key existence only; authenticated generic
 Retry saving lazily validates the original source and prepared core, then resumes
 archive and scope staging with the original identities. Publication atomically
-replaces the pending pointer with the committed continuation. Startup can settle
-committed bookkeeping; it does not run prepublication staging. These technical
+replaces the pending pointer with the committed continuation. After durable
+completion, the transfer can discard its chunks while retaining the authenticated
+completion receipt for retries. Startup can settle committed bookkeeping; it
+does not run prepublication staging. These technical
 source records never enter backups and are retired with completed candidates
 after continuation settlement. Maintenance runs bounded,
 yielding mark/sweep batches with root/provenance/readiness and technical-write-epoch

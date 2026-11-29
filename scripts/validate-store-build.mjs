@@ -6,6 +6,11 @@ import { pathToFileURL } from 'node:url'
 const REQUIRED_ICON_SIZES = ['16', '32', '48', '128']
 const EXPECTED_NAME = 'CogniPace'
 const EXPECTED_DESCRIPTION = 'Local-first LeetCode review and study pacing.'
+const DRIVE_HOSTNAME = 'www.googleapis.com'
+const DRIVE_HOST = `https://${DRIVE_HOSTNAME}/*`
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
+const GOOGLE_PUBLIC_CLIENT_ID =
+  /^[a-z0-9][a-z0-9_-]{0,199}\.apps\.googleusercontent\.com$/i
 
 async function readJson(filePath) {
   try {
@@ -30,7 +35,92 @@ function isAbsoluteIconPath(value) {
   )
 }
 
-export async function validateStoreBuild({ rootDir = process.cwd() } = {}) {
+function grantsDriveHost(pattern) {
+  if (typeof pattern !== 'string') return false
+  if (pattern === '<all_urls>') return true
+  const host = /^(?:https?|\*):\/\/([^/]+)\//i
+    .exec(pattern)?.[1]
+    .toLowerCase()
+    .replace(/:\d+$/, '')
+  if (!host) return false
+  if (host === '*' || host === DRIVE_HOSTNAME) return true
+  if (!host.startsWith('*.')) return false
+  const suffix = host.slice(2)
+  return DRIVE_HOSTNAME === suffix || DRIVE_HOSTNAME.endsWith(`.${suffix}`)
+}
+
+function permissionList(value) {
+  return Array.isArray(value) ? value : []
+}
+
+function validateDriveRelease(manifest, env, errors) {
+  const expectedClientId = env.COGNIPACE_GOOGLE_OAUTH_CLIENT_ID?.trim()
+  const optionalDriveHosts = permissionList(
+    manifest.optional_host_permissions,
+  ).filter(grantsDriveHost)
+  const mandatory = [
+    ...permissionList(manifest.permissions),
+    ...permissionList(manifest.host_permissions),
+  ]
+  const mandatoryDriveHost = mandatory.some(grantsDriveHost)
+  const scopes = manifest.oauth2?.scopes
+  const driveScopeDeclared = permissionList(scopes).some(
+    (scope) =>
+      typeof scope === 'string' &&
+      scope.startsWith('https://www.googleapis.com/auth/drive'),
+  )
+  if (
+    !expectedClientId &&
+    env.COGNIPACE_REQUIRE_DRIVE_BACKUP !== '1' &&
+    !optionalDriveHosts.length &&
+    !mandatoryDriveHost &&
+    !driveScopeDeclared
+  )
+    return
+
+  if (!expectedClientId || !GOOGLE_PUBLIC_CLIENT_ID.test(expectedClientId)) {
+    errors.push(
+      'Set COGNIPACE_GOOGLE_OAUTH_CLIENT_ID to the public Chrome OAuth client ID for the Drive release.',
+    )
+  } else if (manifest.oauth2?.client_id !== expectedClientId) {
+    errors.push(
+      'oauth2.client_id must match the configured public Chrome OAuth client ID.',
+    )
+  }
+
+  if (
+    !Array.isArray(scopes) ||
+    scopes.length !== 1 ||
+    scopes[0] !== DRIVE_SCOPE
+  )
+    errors.push('oauth2.scopes must contain only the Google Drive file scope.')
+  if (
+    manifest.oauth2 &&
+    Object.keys(manifest.oauth2).some(
+      (key) => key !== 'client_id' && key !== 'scopes',
+    )
+  )
+    errors.push('oauth2 must only contain client_id and scopes.')
+
+  if (!permissionList(manifest.optional_permissions).includes('identity'))
+    errors.push(
+      'optional_permissions must include identity for the Drive release.',
+    )
+  if (optionalDriveHosts.length !== 1 || optionalDriveHosts[0] !== DRIVE_HOST)
+    errors.push(
+      'optional_host_permissions must grant Drive only through its exact Google HTTPS host.',
+    )
+
+  if (mandatory.includes('identity'))
+    errors.push('identity must not be mandatory.')
+  if (mandatoryDriveHost)
+    errors.push('Drive host access must not be mandatory.')
+}
+
+export async function validateStoreBuild({
+  rootDir = process.cwd(),
+  env = process.env,
+} = {}) {
   const buildRoot = path.join(rootDir, 'dist', 'chrome-mv3')
   const manifestPath = path.join(buildRoot, 'manifest.json')
   const packagePath = path.join(rootDir, 'package.json')
@@ -86,6 +176,7 @@ export async function validateStoreBuild({ rootDir = process.cwd() } = {}) {
   const iconFiles = new Set()
   const invalidIconPaths = new Set()
   if (manifest) {
+    validateDriveRelease(manifest, env, errors)
     const maps = [
       ['manifest.icons', manifest.icons],
       ['manifest.action.default_icon', manifest.action?.default_icon],

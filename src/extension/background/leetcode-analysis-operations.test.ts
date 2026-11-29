@@ -112,6 +112,12 @@ describe('analysis ownership from actual Chrome sender', () => {
     expect(analysisOwner({ tab: { id: 0 }, frameId: 0 })).toBe('0:0')
     expect(analysisOwner({ tab: { id: 7 }, frameId: 2 })).toBe('7:2')
   })
+  it('separates successive documents occupying the same tab and frame', () => {
+    const origin = { tab: { id: 7 }, frameId: 2 }
+    expect(analysisOwner({ ...origin, documentId: 'previous' })).not.toBe(
+      analysisOwner({ ...origin, documentId: 'current' }),
+    )
+  })
   it.each([
     null,
     {},
@@ -129,6 +135,20 @@ describe('analysis ownership from actual Chrome sender', () => {
 })
 
 describe('volatile sender-owned operations', () => {
+  it('rejects an in-flight request ID reused for a different archive source', async () => {
+    const finish = deferred<string>()
+    const work = vi.fn(() => finish.promise)
+    const first = runOwnedAnalysis('document', 'request', work, 'source-a')
+    await expect(
+      runOwnedAnalysis('document', 'request', work, 'source-b'),
+    ).rejects.toThrow('different content')
+    expect(runOwnedAnalysis('document', 'request', work, 'source-a')).toBe(
+      first,
+    )
+    finish.resolve('done')
+    await expect(first).resolves.toBe('done')
+    expect(work).toHaveBeenCalledTimes(1)
+  })
   it('registers synchronously and shares the exact promise for active duplicate ids', async () => {
     const finish = deferred<string>()
     const work = vi.fn<(signal: AbortSignal) => Promise<string>>(

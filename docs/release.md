@@ -96,6 +96,42 @@ normal pull request workflows.
 
 The GitHub Release zip is the official artifact for the version.
 
+## Drive-enabled artifact
+
+CogniPace's existing Chrome Web Store item ID is
+`nmgecfcafchohlpjkjjbgjijhedbbooi`. In the `cognipace` Google Cloud project,
+**Chrome client 2** is the Chrome Extension OAuth client registered to this
+item and the Google Drive API is enabled.
+[Chrome OAuth setup](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth#create_an_oauth_client_id)
+
+Set the GitHub Actions repository variables `COGNIPACE_GOOGLE_OAUTH_CLIENT_ID`
+to the public client ID and `COGNIPACE_REQUIRE_DRIVE_BACKUP` to `1`. Use the
+same environment values for a local Drive-enabled production build. To test the
+unpacked build under the registered ID, set `manifest.json`'s `key` to the
+Store item's public key in a disposable copy of the build. Load that copy in a
+separate Chrome profile and check `chrome.runtime.id` before starting consent.
+[Chrome manifest key](https://developer.chrome.com/docs/extensions/reference/manifest/key)
+
+The release artifact check requires the exact optional Chrome grants and the
+app-file OAuth scope. Verify consent, upload, exact v7 readback, and restore
+with the registered extension build before shipping Drive capability. Use a
+separate Chrome profile with the checked-in synthetic v7 fixture and a test
+account that has no existing CogniPace versions. Stop if the Drive connection
+asks for a backup direction. Testing consent is limited to approved accounts
+and expires after seven days.
+[Google Auth audience and publishing status](https://support.google.com/cloud/answer/15549945)
+
+Complete native Google sign-in with DevTools disconnected. Google may reject
+sign-in when browser automation is attached. Restart the same disposable
+profile with DevTools after sign-in, then run the backup checks there.
+[Google sign-in browser requirements](https://support.google.com/accounts/answer/7675428?hl=en)
+
+For production, complete Branding with the public homepage, privacy policy,
+terms links, and authorized domain. Link the same privacy policy from the
+homepage and consent screen. Declare `https://www.googleapis.com/auth/drive.file`
+in Data Access, then publish production consent before shipping Drive support.
+[Google OAuth branding requirements](https://support.google.com/cloud/answer/15549049)
+
 ## Private Chrome Web Store Handoff
 
 The first private Store submission must use a release newer than `v1.3.2`.

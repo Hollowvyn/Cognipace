@@ -10,7 +10,7 @@ CogniPace is a local-first Chrome extension for planning and recording deliberat
 - Core problem, practice, review, track, settings, and analytics data stays in the user's Chrome browser profile.
 - CogniPace does not contain developer-operated analytics, advertising, or tracking.
 - CogniPace does not sell personal information.
-- GitHub Gist sync, AI assessments, and requested AI hints are optional and use credentials supplied by the user.
+- Google Drive backup, GitHub Gist sync, AI assessments, and requested AI hints are optional.
 
 ## Information CogniPace Handles
 
@@ -18,11 +18,26 @@ CogniPace is a local-first Chrome extension for planning and recording deliberat
 
 CogniPace stores its problem catalog, practice records, review schedules, recall ratings, study tracks, settings, derived analytics, backup metadata, and sync status in the extension's local browser storage.
 
-Imported or restored archives also persist problem notes, submitted code, reflections, assessment feedback, suggested implementations and saved AI inclusions locally. New Notes editing and new submission/assessment archive capture are not activated in Phase 1. Full v7 backups include the active reachable archive, and an explicitly requested manual Gist upload includes that archive. Treat these files and Gists as private study data.
+The local learning archive includes problem notes, detected completed submissions, available submitted code, reflections, assessment feedback, generated implementations, and references saved to Notes. Capture starts when the feature is used on a supported problem page. It excludes older submissions and code runs. Full v7 backups, configured Google Drive backups, and explicitly requested manual Gist uploads include the active archive. Treat these files and Gists as private study data.
 
 ### LeetCode page and submission data
 
 On supported LeetCode problem pages, CogniPace may read the problem URL and slug, title, difficulty, topic labels, problem statement, editor language, solution code, submission status, runtime, memory result, passed and total test counts, failure diagnostics, and timing needed for the user-facing practice and review workflow. CogniPace does not monitor unrelated websites.
+
+### Google Drive backup data
+
+When the user connects Google Drive, Chrome requests access to files that
+CogniPace creates. Chrome manages Google sign-in and temporary access tokens.
+CogniPace keeps an opaque account identifier locally so backup jobs can detect an
+account change. Full v7 backups go to a private CogniPace Backups folder in the
+connected user's Drive. The extension reads back stored files for verification
+and uses separate app-created versions for recovery. The data includes the active
+study archive and excludes GitHub tokens and AI-provider keys.
+
+CogniPace retains recent verified versions and may remove older versions it
+verified. Disconnecting stops future backups from that installation and leaves
+the existing files in Drive. Users can manage or delete those files from their
+Google account.
 
 ### GitHub Gist sync data
 
@@ -57,13 +72,12 @@ and the serving provider's terms, data policies, and account privacy settings
 govern that processing. The app does not override OpenRouter account privacy
 routing settings. See [OpenRouter provider data policies](https://openrouter.ai/docs/guides/privacy/provider-logging).
 
-Provider retention varies by provider policy and settings. New live analysis
-reports remain in the active analysis session until later archive capture is
-activated. Imported/restored saved reports are durable local archive data and
-are included in full v7 backups and configured manual Gist uploads. Prompts and
-raw provider responses are excluded from these archives and transfers. Analysis does not save
-a review automatically; the local workflow stores only review information the
-user separately chooses to save. API keys are excluded from backups, sync,
+Provider retention varies by provider policy and settings. Validated feedback
+and explicitly generated implementations for verified archived submissions
+are stored locally and included in full v7 backups and configured manual Gist
+uploads. Prompts and raw provider responses are excluded from these archives and
+transfers. Storing an assessment leaves the existing practice review workflow
+unchanged. API keys are excluded from backups, sync,
 logs, query caches, and returned runtime data.
 
 ## How Information Is Used
@@ -75,6 +89,7 @@ CogniPace uses this information only to provide the extension's study, practice,
 Core data is processed locally in the browser. Information leaves the browser only when needed for a user-selected function:
 
 - LeetCode requests support the problem-page and submission workflow and may include browser credentials or session cookies through the authenticated user workflow; these requests are sent only to LeetCode.
+- Google Drive requests save, verify and restore the user-enabled study backup.
 - GitHub requests validate a user-supplied token and perform optional Gist sync.
 - AI-service requests perform user-requested connection tests or enabled code
   analysis or explicitly requested code-aware hints using the user's selected

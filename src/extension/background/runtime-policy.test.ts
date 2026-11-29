@@ -80,7 +80,13 @@ describe('runtime-policy', () => {
 
   it('rejects unknown methods', () => {
     expect(isExtensionMethod('unknown.method')).toBe(false)
-    expect(canCallExtensionMethod('unknown.method', 'popup')).toBe(false)
+    for (const surface of [
+      'background',
+      'dashboard',
+      'popup',
+      'content-script',
+    ] as const)
+      expect(canCallExtensionMethod('unknown.method', surface)).toBe(false)
   })
 
   it('throws for unauthorized surfaces', () => {
@@ -277,17 +283,6 @@ describe('runtime-policy', () => {
       expect(canCallExtensionMethod(method, 'dashboard')).toBe(true)
       expect(canCallExtensionMethod(method, 'popup')).toBe(false)
       expect(canCallExtensionMethod(method, 'content-script')).toBe(false)
-    }
-  })
-
-  it('does not expose removed sync runtime methods', () => {
-    for (const method of [
-      'sync.syncNow',
-      'sync.resolveConflict',
-      'sync.checkOnOpen',
-    ]) {
-      expect(isExtensionMethod(method)).toBe(false)
-      expect(canCallExtensionMethod(method, 'dashboard')).toBe(false)
     }
   })
 

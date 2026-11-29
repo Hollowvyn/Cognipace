@@ -36,6 +36,47 @@ describe('createLeetCodePageWatcher', () => {
     vi.restoreAllMocks()
   })
 
+  it('notifies consumers when an SPA leaves a problem without unmounting the watcher', () => {
+    let currentUrl = problemUrl
+    const onProblemDeparture = vi.fn()
+    const { watcher } = createWatcherTestHarness({
+      getCurrentUrl: () => currentUrl,
+      onProblemDeparture,
+    })
+    watcher.start()
+    currentUrl = 'https://leetcode.com/problemset/'
+    watcher.refresh()
+    watcher.refresh()
+    watcher.stop()
+    expect(onProblemDeparture).toHaveBeenCalledExactlyOnceWith(problemLocation)
+  })
+
+  it('can exclude an overlay textarea shortcut using the composed event path', () => {
+    renderProblemEditorPage()
+    const host = document.createElement('cognipace-overlay')
+    const notesTextarea = document.createElement('textarea')
+    host.attachShadow({ mode: 'open' }).append(notesTextarea)
+    document.body.append(host)
+    const shouldIgnoreSubmitShortcut = (event: KeyboardEvent) =>
+      event.composedPath().includes(host)
+    const { watcher, events } = createWatcherTestHarness({
+      shouldIgnoreSubmitShortcut,
+    })
+    watcher.start()
+    const shortcut = () =>
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        ctrlKey: true,
+        bubbles: true,
+        composed: true,
+      })
+    notesTextarea.dispatchEvent(shortcut())
+    expect(filterEvents(events, 'submission-started')).toHaveLength(0)
+    document.querySelector('.view-lines')?.dispatchEvent(shortcut())
+    expect(filterEvents(events, 'submission-started')).toHaveLength(1)
+    watcher.stop()
+  })
+
   it('emits page and metadata events for a LeetCode problem page', async () => {
     renderProblemHeader()
     const fetcher = createQuestionMetadataFetcher()
@@ -794,6 +835,265 @@ describe('createLeetCodePageWatcher', () => {
     })
   })
 
+  it('delivers overlapping terminals against their own raw attempts without replaying an older review', async () => {
+    renderProblemEditorPage()
+    const { result } = await acceptedApiResponse(5000)
+    if (!result) throw new Error('Expected a terminal fixture result.')
+    const first = pendingSubmissionResult()
+    const second = pendingSubmissionResult()
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      submissionResultReadDelays: [0],
+      remoteClient: submissionRemote(readSubmissionResult),
+      onArchiveTerminal,
+    })
+
+    watcher.start()
+    dispatchSubmitClick()
+    const editorLine = document.querySelector('.view-line:last-child')
+    if (editorLine) editorLine.textContent = '    return []'
+    dispatchSubmitClick()
+    const attempts = filterEvents(events, 'submission-started').map(
+      (event) => event.attempt,
+    )
+    expect(attempts).toHaveLength(2)
+    expect(attempts[0]?.submittedCodeSnapshot.code).toContain('pass')
+    expect(attempts[1]?.submittedCodeSnapshot.code).toContain('return []')
+    await vi.advanceTimersByTimeAsync(0)
+
+    const newer = { ...result, submissionId: '222' }
+    const older = {
+      ...result,
+      submissionId: '111',
+      status: 'wrong-answer' as const,
+      statusText: 'Wrong Answer',
+    }
+    second.resolve({ result: newer, debugEvents: [pollingDebug('222')] })
+    await vi.advanceTimersByTimeAsync(0)
+    first.resolve({ result: older, debugEvents: [pollingDebug('111')] })
+    await vi.advanceTimersByTimeAsync(0)
+    watcher.stop()
+
+    expect(
+      readSubmissionResult.mock.calls.map(([request]) => request.attemptId),
+    ).toEqual(attempts.map((attempt) => attempt.attemptId))
+    expect(onArchiveTerminal.mock.calls).toEqual([
+      [attempts[1], newer],
+      [attempts[0], older],
+    ])
+    expect(filterEvents(events, 'submission-result-updated')).toEqual([
+      { type: 'submission-result-updated', result: newer },
+    ])
+    expect(filterEvents(events, 'submission-polling-updated')).toHaveLength(1)
+  })
+
+  it('retains latest-only polling when archive delivery is absent', async () => {
+    renderProblemEditorPage()
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockResolvedValue({ result: null, debugEvents: [] })
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      submissionResultReadDelays: [0],
+      remoteClient: submissionRemote(readSubmissionResult),
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    dispatchSubmitClick()
+    await vi.advanceTimersByTimeAsync(0)
+    watcher.stop()
+
+    expect(readSubmissionResult).toHaveBeenCalledTimes(1)
+    expect(readSubmissionResult.mock.calls[0]?.[0].attemptId).toBe(
+      filterEvents(events, 'submission-started').at(-1)?.attempt.attemptId,
+    )
+  })
+
+  it('issues independent attempt identities for the same observation time across watchers', () => {
+    renderProblemEditorPage()
+    const watchOptions = {
+      hydrationDelays: [],
+      submissionResultReadDelays: [],
+      now: () => 5000,
+    }
+    const first = createWatcherTestHarness(watchOptions)
+    first.watcher.start()
+    dispatchSubmitClick()
+    first.watcher.stop()
+
+    const second = createWatcherTestHarness(watchOptions)
+    second.watcher.start()
+    dispatchSubmitClick()
+    second.watcher.stop()
+
+    const firstAttempt = findEvent(first.events, 'submission-started')?.attempt
+    const secondAttempt = findEvent(
+      second.events,
+      'submission-started',
+    )?.attempt
+    expect(firstAttempt?.clickedAt).toBe(secondAttempt?.clickedAt)
+    expect(firstAttempt?.attemptId).toBeTruthy()
+    expect(secondAttempt?.attemptId).toBeTruthy()
+    expect(firstAttempt?.attemptId).not.toBe(secondAttempt?.attemptId)
+  })
+
+  it('drops in-flight terminals when leaving the problem route and resets on re-entry', async () => {
+    renderProblemEditorPage()
+    let currentUrl = problemUrl
+    const terminal = await acceptedApiResponse(5000)
+    const pending = pendingSubmissionResult()
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockReturnValue(pending.promise)
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      getCurrentUrl: () => currentUrl,
+      hydrationDelays: [],
+      submissionResultReadDelays: [0, 1000],
+      remoteClient: submissionRemote(readSubmissionResult),
+      onArchiveTerminal,
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    await vi.advanceTimersByTimeAsync(0)
+
+    currentUrl = 'https://leetcode.com/problemset/'
+    watcher.refresh()
+    dispatchSubmitClick()
+    pending.resolve(terminal)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(readSubmissionResult).toHaveBeenCalledTimes(1)
+    expect(onArchiveTerminal).not.toHaveBeenCalled()
+    expect(filterEvents(events, 'submission-started')).toHaveLength(1)
+    expect(filterEvents(events, 'submission-result-updated')).toHaveLength(0)
+
+    currentUrl = problemUrl
+    watcher.refresh()
+    watcher.stop()
+    expect(filterEvents(events, 'page-changed')).toHaveLength(2)
+  })
+
+  it('only archives a fresh unpinned DOM terminal', async () => {
+    renderProblemEditorPage()
+    appendAcceptedSubmissionResult({ runtime: '7 ms' })
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockResolvedValue({ result: null, debugEvents: [] })
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      submissionResultReadDelays: [0, 1000],
+      domSubmissionResultFallbackDelayMs: 0,
+      remoteClient: submissionRemote(readSubmissionResult),
+      onArchiveTerminal,
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onArchiveTerminal).not.toHaveBeenCalled()
+
+    document.querySelector('[data-e2e-locator="submission-result"]')?.remove()
+    appendRuntimeErrorSubmissionResult()
+    await vi.advanceTimersByTimeAsync(1000)
+    watcher.stop()
+
+    expect(onArchiveTerminal).toHaveBeenCalledExactlyOnceWith(
+      findEvent(events, 'submission-started')?.attempt,
+      expect.objectContaining({ source: 'dom', status: 'runtime-error' }),
+    )
+    expect(filterEvents(events, 'submission-result-updated')).toHaveLength(1)
+  })
+
+  it('keeps an unpinned DOM terminal out of the archive when attempts overlap', async () => {
+    renderProblemEditorPage()
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockResolvedValue({ result: null, debugEvents: [] })
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      submissionResultReadDelays: [0, 1000],
+      domSubmissionResultFallbackDelayMs: 0,
+      remoteClient: submissionRemote(readSubmissionResult),
+      onArchiveTerminal,
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    dispatchSubmitClick()
+    appendRuntimeErrorSubmissionResult()
+    await vi.advanceTimersByTimeAsync(1000)
+    watcher.stop()
+
+    expect(onArchiveTerminal).not.toHaveBeenCalled()
+    expect(filterEvents(events, 'submission-result-updated')).toHaveLength(1)
+    expect(
+      findEvent(events, 'submission-result-updated')?.result,
+    ).toMatchObject({
+      source: 'dom',
+      status: 'runtime-error',
+    })
+  })
+
+  it('archives a fresh DOM terminal at the fallback deadline during a stalled API poll', async () => {
+    renderProblemEditorPage()
+    const readSubmissionResult = vi
+      .fn<ReadSubmissionResult>()
+      .mockImplementation(() => new Promise(() => {}))
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      now: Date.now,
+      submissionResultReadDelays: [0, 1_000],
+      submissionResultWatchDurationMs: 1_000,
+      domSubmissionResultFallbackDelayMs: 1_000,
+      remoteClient: submissionRemote(readSubmissionResult),
+      onArchiveTerminal,
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    await vi.advanceTimersByTimeAsync(0)
+    appendRuntimeErrorSubmissionResult()
+    await vi.advanceTimersByTimeAsync(1_000)
+    watcher.stop()
+
+    expect(readSubmissionResult).toHaveBeenCalledOnce()
+    expect(onArchiveTerminal).toHaveBeenCalledExactlyOnceWith(
+      findEvent(events, 'submission-started')?.attempt,
+      expect.objectContaining({ source: 'dom', status: 'runtime-error' }),
+    )
+    expect(filterEvents(events, 'submission-result-updated')).toHaveLength(1)
+  })
+
+  it('expires an archive-enabled watch when the last poll stalls without a terminal', async () => {
+    renderProblemEditorPage()
+    const onArchiveTerminal = vi.fn()
+    const { events, watcher } = createWatcherTestHarness({
+      hydrationDelays: [],
+      now: Date.now,
+      submissionResultReadDelays: [1_000],
+      submissionResultWatchDurationMs: 1_000,
+      domSubmissionResultFallbackDelayMs: 1_000,
+      remoteClient: submissionRemote(() => new Promise(() => {})),
+      onArchiveTerminal,
+    })
+    watcher.start()
+    dispatchSubmitClick()
+    await vi.advanceTimersByTimeAsync(6_000)
+    watcher.stop()
+
+    expect(onArchiveTerminal).not.toHaveBeenCalled()
+    expect(
+      filterEvents(events, 'submission-polling-updated').map(
+        (event) => event.debug.phase,
+      ),
+    ).toContain('timed-out')
+  })
+
   it.each(['9999999999', null])(
     'rejects conflicting API result ID %j while retaining the pin',
     async (conflictingId) => {
@@ -1018,6 +1318,16 @@ function submissionRemote(readSubmissionResult: ReadSubmissionResult) {
     readProblemMetadata: vi.fn(),
     readProblemContent: vi.fn(),
   }
+}
+
+function pendingSubmissionResult() {
+  let resolve!: (result: LeetCodeSubmissionResultRemoteResponse) => void
+  const promise = new Promise<LeetCodeSubmissionResultRemoteResponse>(
+    (finish) => {
+      resolve = finish
+    },
+  )
+  return { promise, resolve }
 }
 
 function pollingDebug(

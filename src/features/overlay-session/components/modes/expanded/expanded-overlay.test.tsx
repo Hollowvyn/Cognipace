@@ -169,9 +169,7 @@ describe('ExpandedOverlay', () => {
     )
 
     expect(
-      screen.getByText(
-        'A dedicated space for your problem notes, coming in a later phase.',
-      ),
+      screen.getByText('Notes are available after the problem loads.'),
     ).toBeVisible()
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull()

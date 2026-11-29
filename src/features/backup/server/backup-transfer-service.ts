@@ -8,13 +8,13 @@ import {
 } from '../api/backup-contracts'
 export { splitUtf8Text, transferDigest } from '../api/backup-transfer-contracts'
 import { z } from 'zod'
+import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import type { LocalIdbStore } from '@/platform/db/local-store-types'
 import {
   backupTransferChunkBytes,
   transferSessionSchema,
   type TransferHandle,
   splitUtf8Text,
-  transferDigest,
 } from '../api/backup-transfer-contracts'
 
 // These are technical roots only, never part of learning-data export or TTL.
@@ -43,6 +43,7 @@ const budgetSchema = z.strictObject({
   bytes: z.number().int().min(0),
   sessions: z.number().int().min(0),
 })
+type TransferBudget = z.infer<typeof budgetSchema>
 export const transferRecordSchema = transferSessionSchema.extend({
   documentOwner: z.string(),
   spooledBytes: z.number().int().min(0),
@@ -56,6 +57,41 @@ export const transferRecordSchema = transferSessionSchema.extend({
   confirmationToken: z.string().optional(),
 })
 type Record = z.infer<typeof transferRecordSchema>
+
+function releaseCompletedImportSpool(
+  current: Record,
+  completionResult: unknown,
+  store: IDBObjectStore,
+  budget: TransferBudget,
+) {
+  const record = { ...current, status: 'complete' as const, completionResult }
+  if (record.spoolCharged === false) return { record }
+
+  const nextBudget = budgetSchema.parse({
+    bytes: budget.bytes - record.spooledBytes,
+    sessions: budget.sessions - 1,
+  })
+  // Delete the owned body range without loading chunks. The original sequence
+  // count, digest and capability are still required for exact finish replay.
+  store.delete(
+    IDBKeyRange.bound(
+      transferChunkKey(record.sessionId, 0),
+      transferChunkKey(record.sessionId, record.nextSequence),
+      false,
+      true,
+    ),
+  )
+  return {
+    record: {
+      ...record,
+      spooledBytes: 0,
+      spoolCharged: false,
+      cleanupNextSequence: record.nextSequence,
+    },
+    budget: nextBudget,
+  }
+}
+
 const encoder = new TextEncoder()
 // Emit JSON syntax and bounded string slices incrementally. In particular, a
 // large immutable body is never JSON.stringify'd into a second complete body.
@@ -101,18 +137,28 @@ async function emitJson(
   write: (text: string) => Promise<void>,
 ) {
   let buffer = ''
+  let bufferedBytes = 0
   for (const part of jsonParts(value)) {
-    // Fragments are small; at most a single chunk plus one fragment is buffered.
+    // Each JSON fragment ends on a UTF-8 boundary: string parts preserve
+    // surrogate pairs, and JSON.stringify escapes unpaired surrogates.
     buffer += part
-    if (encoder.encode(buffer).length >= backupTransferChunkBytes) {
-      let last = ''
-      for (const chunk of splitUtf8Text(buffer)) {
-        if (encoder.encode(chunk).length >= backupTransferChunkBytes - 3)
-          await write(chunk)
-        else last = chunk
+    bufferedBytes += encoder.encode(part).byteLength
+    if (bufferedBytes < backupTransferChunkBytes) continue
+
+    // At most a single chunk plus one fragment is buffered. Preserve the
+    // existing boundaries so resumed exports can verify their prior prefix.
+    let remainder = ''
+    let remainderBytes = 0
+    for (const chunk of splitUtf8Text(buffer)) {
+      const bytes = encoder.encode(chunk).byteLength
+      if (bytes >= backupTransferChunkBytes - 3) await write(chunk)
+      else {
+        remainder = chunk
+        remainderBytes = bytes
       }
-      buffer = last
     }
+    buffer = remainder
+    bufferedBytes = remainderBytes
   }
   if (buffer) await write(buffer)
 }
@@ -305,9 +351,7 @@ export function createBackupTransferService<
       await emitJson(pinned, async (text) => {
         await append(owner, record, sequence++, text)
       })
-      const digest = await transferDigest(
-        await readText(record.sessionId, sequence),
-      )
+      const digest = await scanSpool(record.sessionId, sequence)
       await update(owner, record, (current) => ({
         record: { ...current, status: 'ready', digest },
         result: null,
@@ -461,12 +505,59 @@ export function createBackupTransferService<
       )
     return { sequence, text }
   }
-  async function readText(id: string, chunks: number) {
-    let text = ''
-    for (let i = 0; i < chunks; i++)
-      text += z.string().parse(await local.readRecord(transferChunkKey(id, i)))
-    return text
+  async function scanSpool(
+    id: string,
+    chunks: number,
+    consume?: (text: string) => void,
+  ) {
+    const hash = createUtf8Sha256()
+    for (let i = 0; i < chunks; i++) {
+      const part = z
+        .string()
+        .parse(await local.readRecord(transferChunkKey(id, i)))
+      hash.update(part)
+      consume?.(part)
+    }
+    return hash.digestHex()
   }
+  async function readVerifiedInput(
+    record: Record,
+    expectedDigest: string,
+  ): Promise<unknown> {
+    let text = ''
+    const digest = await scanSpool(
+      record.sessionId,
+      record.nextSequence,
+      (part) => {
+        text += part
+      },
+    )
+    if (
+      digest !== expectedDigest ||
+      (record.digest && digest !== record.digest)
+    )
+      throw new Error('Transfer final digest does not match.')
+    // Keep original spool bytes in the checksum and accept one file-leading
+    // BOM in the parsing input, as File.text() did before streaming imports.
+    return JSON.parse(text.startsWith('\ufeff') ? text.slice(1) : text)
+  }
+  function completeImport(
+    owner: string,
+    handle: TransferHandle,
+    result: Result,
+  ) {
+    return update(owner, handle, (record, store, budget) => {
+      const completionResult =
+        record.status === 'complete'
+          ? (record.completionResult as Result)
+          : result
+      return {
+        ...releaseCompletedImportSpool(record, completionResult, store, budget),
+        result: completionResult,
+      }
+    })
+  }
+
   async function finish(
     owner: string,
     handle: TransferHandle,
@@ -491,22 +582,18 @@ export function createBackupTransferService<
         throw new Error(
           'Transfer confirmation does not match its completed receipt.',
         )
-      return record.completionResult as Result
+      const result = record.completionResult as Result
+      return record.spoolCharged === false
+        ? result
+        : completeImport(owner, handle, result)
     }
-    const text = await readText(record.sessionId, record.nextSequence)
-    const digest = await transferDigest(text)
-    if (digest !== input.digest || (record.digest && digest !== record.digest))
-      throw new Error('Transfer final digest does not match.')
-    // Full parsing/preflight remains a whole-file allocation; Phase 4 measures
-    // this separately. Finishing never applies without a confirmed preview.
-    // Preserve original spool bytes for checksums; accept one file-leading BOM
-    // only in the parsing input, as File.text() did before streaming imports.
-    const backup: unknown = JSON.parse(
-      text.startsWith('\ufeff') ? text.slice(1) : text,
+    if (
+      input.confirmationToken &&
+      record.confirmationToken !== input.confirmationToken
     )
+      throw new Error('Transfer confirmation does not match its preview.')
+    const backup = await readVerifiedInput(record, input.digest)
     if (input.confirmationToken) {
-      if (record.confirmationToken !== input.confirmationToken)
-        throw new Error('Transfer confirmation does not match its preview.')
       const result = await dependencies.restore(
         backup,
         input.confirmationToken,
@@ -521,10 +608,7 @@ export function createBackupTransferService<
           'syncMetadataPending' in result && result.syncMetadataPending === true
         )
       ) {
-        await update(owner, handle, (current) => ({
-          record: { ...current, status: 'complete', completionResult: result },
-          result: null,
-        }))
+        return completeImport(owner, handle, result)
       }
       return result
     }
@@ -536,7 +620,7 @@ export function createBackupTransferService<
         ...current,
         status: 'ready',
         sourceRevision,
-        digest,
+        digest: input.digest,
         preview,
         confirmationToken: preview.confirmationToken,
       },
@@ -549,7 +633,8 @@ export function createBackupTransferService<
 
 /** Caller holds the mutation queue and the replacement coordinator is idle.
  * Reconcile durable command fences after generic Retry saving (including a
- * lost reconciliation response). Never read archive body chunks or replay SQL. */
+ * lost reconciliation response). Release charged completed imports left by
+ * earlier workers. Never read archive body chunks or replay SQL. */
 export async function reconcileCompletedBackupTransfers(local: LocalIdbStore) {
   const value = await local.readRecord(transferBudgetKey)
   if (value === undefined || budgetSchema.parse(value).sessions === 0) return 0
@@ -564,96 +649,116 @@ export async function reconcileCompletedBackupTransfers(local: LocalIdbStore) {
           return
         }
         let completed = 0
-        const request = stores.records.openKeyCursor()
+        const request = stores.records.openCursor(
+          IDBKeyRange.bound(
+            ['backup-transfer-session'],
+            ['backup-transfer-session', []],
+          ),
+        )
         request.onsuccess = () => {
           const cursor = request.result
           if (!cursor) {
             done(completed)
             return
           }
-          const key = cursor.key
-          if (!Array.isArray(key) || key[0] !== 'backup-transfer-session') {
-            cursor.continue()
-            return
-          }
-          const selected = stores.records.get(key)
-          selected.onsuccess = () => {
-            try {
-              const record = transferRecordSchema.parse(selected.result)
-              if (
-                record.direction !== 'import' ||
-                record.status !== 'ready' ||
-                !record.confirmationToken
-              ) {
-                cursor.continue()
-                return
-              }
-              const commandRequest = stores.records.get(
-                replacementCommandKey(record.confirmationToken),
-              )
-              commandRequest.onsuccess = () => {
+          try {
+            const record = transferRecordSchema.parse(cursor.value)
+            const complete = (result: unknown) => {
+              const budgetRequest = stores.records.get(transferBudgetKey)
+              budgetRequest.onsuccess = () => {
                 try {
-                  if (commandRequest.result === undefined) {
-                    cursor.continue()
-                    return
-                  }
-                  const command = replacementCommandRecordSchema.parse(
-                    commandRequest.result,
+                  const next = releaseCompletedImportSpool(
+                    record,
+                    result,
+                    stores.records,
+                    budgetSchema.parse(budgetRequest.result),
                   )
-                  const previewRequest = stores.records.get([
-                    'backup-preview',
-                    record.confirmationToken!,
-                  ])
-                  previewRequest.onsuccess = () => {
-                    try {
-                      const preview = z
-                        .object({
-                          inputDigest: z.string(),
-                          kind: z.literal('restore'),
-                          sourceIdentity: z.string(),
-                        })
-                        .parse(previewRequest.result)
-                      if (
-                        command.kind !== 'restore' ||
-                        command.commandId !== record.confirmationToken ||
-                        command.requestFingerprint !==
-                          JSON.stringify(['restore', preview.inputDigest]) ||
-                        preview.sourceIdentity !==
-                          JSON.stringify([
-                            'dashboard-transfer',
-                            record.documentOwner,
-                            record.sessionId,
-                          ])
-                      )
-                        throw new Error(
-                          'Transfer recovery identity does not match its accepted restore.',
-                        )
-                      const completionResult =
-                        backupReplacementResultSchema.parse({
-                          status: 'durable',
-                          kind: 'restore',
-                          syncMetadataPending: false,
-                          summary: backupSummarySchema
-                            .strip()
-                            .parse(record.preview),
-                        })
-                      stores.records.put(
-                        { ...record, status: 'complete', completionResult },
-                        key,
-                      )
-                      completed++
-                      cursor.continue()
-                    } catch (error) {
-                      fail(error)
-                    }
-                  }
+                  stores.records.put(next.record, cursor.key)
+                  if (next.budget)
+                    stores.records.put(next.budget, transferBudgetKey)
+                  completed++
+                  cursor.continue()
                 } catch (error) {
                   fail(error)
                 }
               }
-            } catch (error) {
-              fail(error)
             }
+            if (
+              record.direction === 'import' &&
+              record.status === 'complete' &&
+              record.spoolCharged !== false
+            ) {
+              complete(record.completionResult)
+              return
+            }
+            if (
+              record.direction !== 'import' ||
+              record.status !== 'ready' ||
+              !record.confirmationToken
+            ) {
+              cursor.continue()
+              return
+            }
+            const commandRequest = stores.records.get(
+              replacementCommandKey(record.confirmationToken),
+            )
+            commandRequest.onsuccess = () => {
+              try {
+                if (commandRequest.result === undefined) {
+                  cursor.continue()
+                  return
+                }
+                const command = replacementCommandRecordSchema.parse(
+                  commandRequest.result,
+                )
+                const previewRequest = stores.records.get([
+                  'backup-preview',
+                  record.confirmationToken!,
+                ])
+                previewRequest.onsuccess = () => {
+                  try {
+                    const preview = z
+                      .object({
+                        inputDigest: z.string(),
+                        kind: z.literal('restore'),
+                        sourceIdentity: z.string(),
+                      })
+                      .parse(previewRequest.result)
+                    if (
+                      command.kind !== 'restore' ||
+                      command.commandId !== record.confirmationToken ||
+                      command.requestFingerprint !==
+                        JSON.stringify(['restore', preview.inputDigest]) ||
+                      preview.sourceIdentity !==
+                        JSON.stringify([
+                          'dashboard-transfer',
+                          record.documentOwner,
+                          record.sessionId,
+                        ])
+                    )
+                      throw new Error(
+                        'Transfer recovery identity does not match its accepted restore.',
+                      )
+                    const completionResult =
+                      backupReplacementResultSchema.parse({
+                        status: 'durable',
+                        kind: 'restore',
+                        syncMetadataPending: false,
+                        summary: backupSummarySchema
+                          .strip()
+                          .parse(record.preview),
+                      })
+                    complete(completionResult)
+                  } catch (error) {
+                    fail(error)
+                  }
+                }
+              } catch (error) {
+                fail(error)
+              }
+            }
+          } catch (error) {
+            fail(error)
           }
         }
       }

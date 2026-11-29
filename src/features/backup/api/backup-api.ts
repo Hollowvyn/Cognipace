@@ -1,9 +1,5 @@
 import { backupRestorePreviewSchema } from './backup-contracts'
-import {
-  splitUtf8Text,
-  transferDigest,
-  type TransferHandle,
-} from './backup-transfer-contracts'
+import { splitUtf8Text, type TransferHandle } from './backup-transfer-contracts'
 export interface SelectedBackupTransfer extends TransferHandle {
   chunks: number
   digest: string
@@ -15,6 +11,7 @@ export interface BackupDownload {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { sendMessage } from '@/extension/messaging'
+import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import {
   invalidateTaggedQueries,
   type CacheInvalidationTag,
@@ -128,7 +125,7 @@ async function beginExportTransfer() {
 }
 export async function exportFullBackupViaRuntime(): Promise<BackupDownload> {
   let session = await beginExportTransfer()
-  const chunks: string[] = []
+  const chunks: Blob[] = []
   let failed = false
   let failure: unknown
   let download: BackupDownload | undefined
@@ -148,6 +145,8 @@ export async function exportFullBackupViaRuntime(): Promise<BackupDownload> {
       })
       exportCapabilityNeedsRecovery = false
     }
+    const hash = createUtf8Sha256()
+    const encoder = new TextEncoder()
     for (let sequence = 0; sequence < session.nextSequence; sequence++) {
       const chunk = await sendMessage('backup.readTransferChunk', {
         surface: 'dashboard',
@@ -157,11 +156,13 @@ export async function exportFullBackupViaRuntime(): Promise<BackupDownload> {
       })
       if (chunk.sequence !== sequence)
         throw new Error('Backup chunk sequence does not match.')
-      chunks.push(chunk.text)
+      const bytes = encoder.encode(chunk.text)
+      hash.updateBytes(bytes)
+      chunks.push(new Blob([bytes]))
     }
-    const blob = new Blob(chunks, { type: 'application/json' })
-    if ((await transferDigest(await blob.text())) !== session.digest)
+    if (hash.digestHex() !== session.digest)
       throw new Error('Backup download digest does not match.')
+    const blob = new Blob(chunks, { type: 'application/json' })
     download = { blob, exportedAt: new Date().toISOString() }
   } catch (error) {
     failed = true
@@ -265,24 +266,19 @@ export async function validateFullBackupViaRuntime(file: File) {
   }
   try {
     reader = file.stream().getReader()
+    const hash = createUtf8Sha256()
     while (true) {
       const item = await reader.read()
       if (item.done) break
+      hash.updateBytes(item.value)
       await flush(decoder.decode(item.value, { stream: true }))
     }
     await flush(decoder.decode(), true)
-    // WebCrypto SHA256 still needs a whole-file buffer; Phase 4 measures this.
-    const digest = Array.from(
-      new Uint8Array(
-        await crypto.subtle.digest('SHA-256', await file.arrayBuffer()),
-      ),
-      (b) => b.toString(16).padStart(2, '0'),
-    ).join('')
     const transfer = {
       sessionId: session.sessionId,
       ownerToken: session.ownerToken,
       chunks: sequence,
-      digest,
+      digest: hash.digestHex(),
     }
     const preview = backupRestorePreviewSchema.parse(
       await sendMessage('backup.finishTransfer', {

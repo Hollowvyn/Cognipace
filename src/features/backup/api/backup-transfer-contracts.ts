@@ -62,8 +62,8 @@ export type TransferHandle = z.infer<typeof transferHandleSchema>
 export type TransferSession = z.infer<typeof transferSessionSchema>
 
 const encoder = new TextEncoder()
-// Standard whole-file SHA256. Hashing and JSON validation still allocate the
-// full input; bounded transfer does not claim constant-memory validation.
+// Reference SHA-256 for a complete UTF-8 value. Transfer services hash chunks
+// before whole-file JSON parsing.
 export async function transferDigest(text: string) {
   return Array.from(
     new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(text))),

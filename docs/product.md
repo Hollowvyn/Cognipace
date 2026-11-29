@@ -51,7 +51,7 @@ Implemented or meaningfully wired:
 - Settings
 - Backup, restore, and clear local data from Settings
 - Analytics dashboard route for local review-health reporting
-- Optional GitHub Gist pseudo-sync from Settings > Data Management
+- Optional Google Drive backup and legacy GitHub Gist recovery from Settings > Data Management
 - FSRS-backed practice scheduling
 - AI assessment settings and trusted local provider key storage for approved
   BYOK providers
@@ -88,12 +88,13 @@ Current behavior:
 - expanded submit, fail, update, restart, and rating controls
 - native FSRS next-study estimates for Again, Hard, Good, and Easy in the
   expanded rating controls, with a local study date and calendar-day count
-- focused Solve, AI, and reserved Notes tabs in expanded mode
+- focused Solve, AI, and Notes tabs in expanded mode
 - timer, assessment, submission dates, Help, review actions, feedback, and
   next-step guidance in Solve; the full review footer appears only in Solve
 - existing completed-submission analysis in AI, with loading, error, unavailable,
   and disabled explanations plus Settings and Retry where useful
-- a reserved Notes placeholder without editor or new submission/archive capture
+- a problem note with Markdown editing and preview, automatic saving, explicit
+  conflict actions, saved AI disclosures, and recent submissions
 - settings access from the overlay
 - compact expanded-mode Help access that opens a YouTube search for the current problem in a new tab
 - an explicit AI hints action beside YouTube in Solve's Help row, using the
@@ -119,9 +120,30 @@ Current behavior:
 - page metadata and problem context sync through content-script/runtime messages
 
 Hints exist only in the current overlay session. They never write review/log
-fields, rating, solve time, FSRS, Analytics, backup, or sync data. Notes remains
-a reserved, deferred editor tab. Phase 1 archive infrastructure is implemented;
-imported/restored archives persist locally, while new capture and editing remain off.
+fields, rating, solve time, FSRS, Analytics, backup, or sync data.
+
+Notes keeps one editable Markdown document per problem. Edits autosave after
+600 ms without typing or at 3 seconds of continuous typing, with a flush on
+blur and supported same-page navigation. The editor shows when a save succeeds
+and keeps a draft for retry when it cannot confirm the save. If another editor
+saved first, review the saved version and choose which text to keep.
+
+Completed submissions detected after activation enter the archive independently
+of automatic review and AI settings. This includes failed submissions. Runs
+and historical submissions are excluded. The archive records when complete
+submitted code is unavailable. It keeps reflections separate from the problem
+note. Archive writes leave review, FSRS, and track progress unchanged.
+
+Problem details in the Library opens the same note in the dashboard. Its
+Submission history shows recent attempts first and loads older results as
+requested. Select an attempt to see its available code, diagnostics, reflection
+and saved assessments. Overlay Notes links to details, history and individual
+attempts. When two archived records may describe one submission, review both
+reflections and confirm which text to keep before combining them.
+
+Active study records remain available regardless of age. Explicit problem reset,
+problem deletion, Clear local data and full backup restore can replace or remove
+affected active records. Export a v7 backup before replacing data you want to keep.
 
 Missing, ambiguous or oversized editor capture shows a retryable unavailable
 state rather than using visible lines or generating generic problem-only advice.
@@ -131,7 +153,7 @@ Earlier hints remain visible during a later request or error; failures do not
 consume a hint slot. Real provider quality and human installed-extension smoke
 remain pending until their proof is recorded.
 
-Submission notes stay in LeetCode. Existing saved CogniPace log fields remain
+LeetCode's own submission notes stay in LeetCode. Existing CogniPace log fields remain
 preserved in local practice history, backups, and sync; overlay review saves and
 rating updates do not edit those fields.
 
@@ -174,10 +196,15 @@ Suggested code is labeled AI-generated and Untested, with Copy feedback and
 complexity assumptions. CogniPace never executes or submits that code. A
 report may explain why no responsible implementation is available.
 
-New live analysis remains in overlay session state: it does not write the archive,
-query cache, export, sync payload, or Analytics. Imported/restored saved analysis
-is durable archive data and is included in full v7 exports and manual Gist uploads. Saving a review stays immediate
-while analysis is pending. AI never selects or changes recall rating,
+Feedback tied to a verified archived submission is saved to its history.
+Suggested code joins the same assessment when explicitly generated and saved.
+If archive saving fails, the generated result stays readable in the session.
+When an exact retry is available, retrying the save uses the existing report.
+Save to notes adds a reference to the retained assessment. Removing that
+reference keeps the assessment in history. Saved reports remain readable after
+AI is turned off or its key is removed.
+
+Saving a review stays immediate while analysis is pending. AI never selects or changes recall rating,
 correctness, solve time, FSRS scheduling, or track progress, and report arrival
 causes no review write. The former AI recall-rating override has been retired.
 
@@ -221,8 +248,9 @@ Current behavior:
   tracks are not automatically activated.
 - Settings manages persisted user preferences through a dirty-state form workflow.
 - Data Management in Settings exports full local backups, validates and restores
-  full backups, imports versioned content files, configures optional GitHub Gist
-  pseudo-sync, and performs explicit full local clear/reset. Content imports
+  full backups, imports versioned content files, configures optional Google Drive
+  backup and legacy GitHub Gist recovery, and performs explicit full local clear
+  or reset. Content imports
   accept questions (`problems`), tracks, companies, and topics independently
   or together. Preview shows planned additions and row-level diagnostics; valid
   entries can be applied when unrelated rows are invalid. Imports add missing
@@ -352,9 +380,8 @@ Retry review while that worker retains the command. Further edits receive
 "Local data still needs saving. Retry saving before editing." A restart before publication
 reopens the last durable snapshot. Replacement keeps one recovery copy of the
 previous active snapshot, and its pending state can be resumed after restart.
-Synthetic scaling workloads are measurement fixtures, not promised extension
-capacities. A future Drive backup and user-held encryption key remain planned,
-not part of current local storage or sync behavior.
+Synthetic scaling workloads measure local durability and memory. Optional Drive
+backup uses the same durable local data and complete v7 archive.
 
 ### Queue
 
@@ -935,7 +962,28 @@ the practice read model: an earlier time today remains due today, while a prior
 eligible local date is overdue. Historical Overdue Backlog retains its separate
 reporting-timezone snapshot definition.
 
-### Sync
+### Google Drive Backup
+
+Settings > Data Management offers optional Google Drive backup in builds
+configured with an OAuth client. Connect Google Drive starts Chrome consent for
+files created by CogniPace. A private CogniPace Backups folder in the selected
+account holds versioned full v7 backups, including Notes and submission history.
+
+Local edits continue to save in the extension. The background worker groups
+recent changes and marks only the exact uploaded revision as backed up after
+downloading and validating the file. Settings shows pending work, the last
+verified date and revision, and any account, access, quota, cleanup or conflict
+problem. Drive automatically uploads from the currently selected writer.
+
+A connected account with existing backups requires a direction before initial
+upload. Select a version to preview its date, size and contents before confirming
+local replacement. Restore keeps the previous local data in recovery and
+publishes the restored dataset as a new Drive version. Settings distinguishes a
+durable local restore from a pending Drive takeover. Disconnect stops this
+installation's Drive jobs and leaves the remote files available in Google Drive.
+Google Drive backups exclude GitHub tokens and AI-provider keys.
+
+### Legacy GitHub Gist Sync
 
 GitHub Gist sync is optional, BYOK, and pseudo-real-time rather than live
 collaborative editing. A user stores a GitHub token locally, creates or connects
@@ -960,7 +1008,10 @@ Gist adapter cannot verify a complete backup (`verifiedFullBackup: false`).
 Automatic uploads pause with action-needed guidance and do not run an upload
 retry loop. Explicit Push local is best effort and reports an unverified upload;
 it does not clear pending local changes or claim a verified complete remote backup.
-This complete-remote-backup capability remains unmet for Notes release.
+After an installation verifies its first Drive backup, automatic Gist writes
+and automatic Gist pulls stop for that installation. Explicit Gist recovery
+remains available. A legacy file truncated by GitHub may require a separate
+browser permission to read its raw contents.
 
 Safe remote checks retain dirty-local and changed-remote overwrite guards.
 Manual force pull/push requires confirmation. A v1–v6 remote backup previews its
@@ -1013,8 +1064,8 @@ The current product stage is successful when a user can:
 - manage tracks and active progression
 - adjust settings
 - export, restore, and clear local data from Settings
-- optionally keep extension installs aligned through GitHub Gist sync
-- keep all persisted state local unless explicitly using the optional Gist sync
+- optionally back up the active installation to Google Drive and recover data explicitly
+- keep study data local until the user connects optional backup or Gist sync
 
 ## Canonicality
 

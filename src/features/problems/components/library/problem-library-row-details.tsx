@@ -6,6 +6,7 @@ import {
   ProblemRowActionsBar,
   ProblemRowDeleteAction,
   ProblemRowPracticeActions,
+  type RenderProblemAction,
   type RenderProblemEditAction,
 } from '../problem-row/problem-row-actions'
 import { ProblemRowDetails } from '../problem-row/problem-row-details'
@@ -13,10 +14,12 @@ import { ProblemRowDetails } from '../problem-row/problem-row-details'
 export function ProblemLibraryRowDetails({
   confirmation,
   renderEditProblemAction,
+  renderViewProblemAction,
   row,
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
+  renderViewProblemAction?: RenderProblemAction | undefined
   row: ProblemLibraryRow
 }) {
   const [isPracticeActionPending, setIsPracticeActionPending] = useState(false)
@@ -31,6 +34,7 @@ export function ProblemLibraryRowDetails({
             onPendingChange={setIsPracticeActionPending}
             confirmation={confirmation}
             renderEditProblemAction={renderEditProblemAction}
+            renderViewProblemAction={renderViewProblemAction}
             row={row}
           />
           <ProblemRowDeleteAction

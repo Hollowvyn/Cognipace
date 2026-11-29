@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'wxt'
+import { driveManifestConfiguration } from './src/platform/google/drive-configuration'
 
 interface GeneratedManifestBranding {
   name: string
@@ -47,6 +48,10 @@ export default defineConfig({
         default_icon: icons,
       },
       permissions: ['storage', 'alarms', 'notifications', 'unlimitedStorage'],
+      ...driveManifestConfiguration(
+        process.env.COGNIPACE_GOOGLE_OAUTH_CLIENT_ID,
+        process.env.COGNIPACE_REQUIRE_DRIVE_BACKUP === '1',
+      ),
       host_permissions: [
         'https://leetcode.com/*',
         'https://www.leetcode.com/*',

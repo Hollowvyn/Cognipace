@@ -41,7 +41,72 @@ describe('registered Notes protocol schemas', () => {
           ].includes(key),
       ),
     )
+    const at = Date.parse(row.submittedAt)
+    const location = {
+      host: 'leetcode.com',
+      slug: 'two-sum',
+      url: 'https://leetcode.com/problems/two-sum/',
+    }
+    const code = {
+      code: null,
+      language: null,
+      source: 'none',
+      completeness: 'missing',
+      capturedAt: at,
+    }
+    const attempt = {
+      attemptId: 'attempt-1',
+      location,
+      submittedCodeSnapshot: code,
+      submitButtonText: 'Submit',
+      clickedAt: at,
+    }
+    const captureLeaseId = '230cc7ce-9f9d-492e-90bc-66d637d702f1'
     const samples = {
+      'notes.getSubmissionCaptureScope': {
+        request: { ...base, surface: 'content-script' },
+        result: { scope },
+      },
+      'notes.beginSubmissionCapture': {
+        request: { surface: 'content-script', expectedScope: scope, attempt },
+        result: { status: 'ready', captureLeaseId },
+      },
+      'notes.archiveSubmission': {
+        request: {
+          surface: 'content-script',
+          captureLeaseId,
+          attempt,
+          result: {
+            location,
+            submissionId: null,
+            source: 'dom',
+            status: 'wrong-answer',
+            statusText: 'Wrong Answer',
+            checkedAt: at,
+            runtime: null,
+            memory: null,
+            passedTestCount: null,
+            totalTestCount: null,
+            ...row.diagnostics,
+            resultCodeSnapshot: code,
+          },
+        },
+        result: { status: 'saved', submissionId: 'submission-1' },
+      },
+      'notes.retryAssessmentPublication': {
+        request: {
+          surface: 'content-script',
+          problemSlug: 'two-sum',
+          operationId: 'analysis-request-1',
+          receiptToken: captureLeaseId,
+          artifact: {
+            kind: 'assessment',
+            report: makeNotesFeedback(),
+            providerMetadata: archive.assessments[0]!.providerMetadata,
+          },
+        },
+        result: { status: 'saved', assessmentId: 'assessment-1' },
+      },
       'notes.getArchiveUsage': {
         request: { surface: 'dashboard' },
         result: {
@@ -62,6 +127,10 @@ describe('registered Notes protocol schemas', () => {
         request: { ...base, target: { kind: 'problem' } },
         result: { scope, editLeaseId: 'lease', document },
       },
+      'notes.readEditor': {
+        request: { ...base, target: { kind: 'problem' } },
+        result: { scope, document },
+      },
       'notes.saveDocument': {
         request: { surface: 'dashboard', editLeaseId: 'lease', command },
         result: { status: 'saved', commandId: 'command', document },
@@ -69,6 +138,10 @@ describe('registered Notes protocol schemas', () => {
       'notes.getProblemNotes': {
         request: base,
         result: { scope, document, collectionRevision: 0, savedAiNotes: [] },
+      },
+      'notes.listSavedAiNoteSummaries': {
+        request: base,
+        result: { collectionRevision: 0, items: [] },
       },
       'notes.listSubmissions': {
         request: { ...base, limit: 3 },
@@ -80,6 +153,30 @@ describe('registered Notes protocol schemas', () => {
             submittedAt: row.submittedAt,
             id: row.id,
           },
+        },
+      },
+      'notes.listSubmissionIdentityConflicts': {
+        request: base,
+        result: { scope, conflicts: [] },
+      },
+      'notes.resolveSubmissionIdentity': {
+        request: {
+          surface: 'dashboard',
+          command: {
+            commandId: 'review-identity',
+            problemSlug: 'two-sum',
+            scope,
+            provisionalSubmissionId: 'submission-a',
+            canonicalSubmissionId: 'submission-b',
+            expectedProvisionalReflectionRevision: 1,
+            expectedCanonicalReflectionRevision: 2,
+            markdown: 'Keep both ideas.',
+          },
+        },
+        result: {
+          status: 'resolved',
+          canonicalSubmissionId: 'submission-b',
+          document,
         },
       },
       'notes.getSubmission': {
@@ -107,6 +204,10 @@ describe('registered Notes protocol schemas', () => {
           collectionRevision: 1,
           saved: true,
         },
+      },
+      'notes.listSubmissionAssessments': {
+        request: { ...base, submissionId: 'submission-1' },
+        result: { items: [] },
       },
     }
     for (const method of Object.keys(notesRuntimeSchemas) as Array<

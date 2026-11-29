@@ -1,10 +1,16 @@
 import { z } from 'zod'
 
 import { problemSlugSchema } from '@/features/problems/api/problems-contracts'
-import { aiGenerationMetricsSchema } from '@/lib/ai/metrics'
-import { aiErrorCodes, aiProviderIds } from '@/lib/ai/types'
+import { aiErrorCodes } from '@/lib/ai/types'
 
 import { codeFeedbackSchema } from '../domain/code-feedback-schema'
+import {
+  assessmentArchiveProviderMetadataSchema as analysisProviderMetadataSchema,
+  assessmentArchivePublicationSchema,
+  assessmentArchiveSourceSchema,
+} from './assessment-archive-contracts'
+
+export { analysisProviderMetadataSchema }
 
 const nonBlankString = (maxLength: number) =>
   z.string().min(1).max(maxLength).regex(/\S/, 'A nonblank value is required.')
@@ -22,6 +28,7 @@ export const analyzeLeetCodeSubmissionRequestSchema = z
   .strictObject({
     surface: z.literal('content-script'),
     ...identityFields,
+    archiveSource: assessmentArchiveSourceSchema.optional(),
     problem: z.strictObject({
       slug: z.lazy(() => problemSlugSchema),
       title: nonBlankString(300),
@@ -82,13 +89,6 @@ export type AnalyzeLeetCodeSubmissionRequest = z.infer<
   typeof analyzeLeetCodeSubmissionRequestSchema
 >
 
-export const analysisProviderMetadataSchema = z.strictObject({
-  provider: z.enum(aiProviderIds),
-  model: z.string().max(120),
-  resolvedModel: nonBlankString(120).optional(),
-  durationMs: z.number().nonnegative(),
-  metrics: aiGenerationMetricsSchema.optional(),
-})
 export const codeAnalysisErrorCodeSchema = z.enum([
   ...aiErrorCodes,
   'stale-configuration',
@@ -103,6 +103,7 @@ export const analyzeLeetCodeSubmissionResponseSchema = z.discriminatedUnion(
       ...identityFields,
       report: codeFeedbackSchema,
       providerMetadata: analysisProviderMetadataSchema,
+      archive: assessmentArchivePublicationSchema.optional(),
     }),
     z.strictObject({
       status: z.literal('unavailable'),

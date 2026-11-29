@@ -7,6 +7,21 @@ import {
   githubGistBackupCapabilities,
 } from './github-client'
 
+const pinnedRawUrl = `https://gist.githubusercontent.com/octocat/gist_123/raw/${'a'.repeat(40)}/cognipace-sync.json`
+
+function rawFixture(rawUrl: string, rawSize: number) {
+  return {
+    id: 'gist_123',
+    htmlUrl: null,
+    updatedAt: '2026-05-26T12:00:00Z',
+    remoteVersion: null,
+    content: null,
+    contentTruncated: true,
+    rawUrl,
+    rawSize,
+  }
+}
+
 describe('GitHub Gist client', () => {
   it('validates a token through the authenticated user endpoint', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
@@ -201,6 +216,7 @@ describe('GitHub Gist client', () => {
           'cognipace-sync.json': {
             content: '{"partial"',
             truncated: true,
+            size: 1_100_000,
             raw_url:
               'https://gist.githubusercontent.com/octocat/gist_123/raw/cognipace-sync.json',
           },
@@ -216,8 +232,29 @@ describe('GitHub Gist client', () => {
       id: 'gist_123',
       content: null,
       contentTruncated: true,
+      rawSize: 1_100_000,
       rawUrl:
         'https://gist.githubusercontent.com/octocat/gist_123/raw/cognipace-sync.json',
+    })
+  })
+
+  it('does not interpret a truncated files list as a missing CogniPace file', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({
+        id: 'gist_123',
+        updated_at: '2026-05-26T12:00:00Z',
+        files: {},
+        truncated: true,
+      }),
+    )
+    const client = createGitHubGistClient({
+      token: 'fixture-token',
+      fetch: fetchMock,
+    })
+    await expect(client.getGist('gist_123')).resolves.toMatchObject({
+      content: null,
+      contentTruncated: true,
+      rawUrl: null,
     })
   })
 
@@ -245,6 +282,105 @@ describe('GitHub Gist client', () => {
     expect(String(error)).not.toContain('ghp_secret')
     expect(JSON.stringify(error)).not.toContain('ghp_secret')
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads the full pinned raw Gist file without forwarding OAuth or cookies', async () => {
+    const text = '😀'.repeat(263_000)
+    const bytes = new TextEncoder().encode(text)
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(bytes))
+    const client = createGitHubGistClient({
+      token: 'fixture-token',
+      fetch: fetchMock,
+    })
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, bytes.length)),
+    ).resolves.toBe(text)
+    const [url, init] = getFetchCall(fetchMock, 0)
+    expect(url).toBe(pinnedRawUrl)
+    expect(init).toMatchObject({
+      method: 'GET',
+      redirect: 'error',
+      credentials: 'omit',
+    })
+    expect(new Headers(init.headers).has('Authorization')).toBe(false)
+  })
+
+  it('pins an unversioned provider URL to the selected API revision before reading', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response('{}'))
+    const client = createGitHubGistClient({
+      token: 'fixture-token',
+      fetch: fetchMock,
+    })
+    await expect(
+      client.readRawSyncContent!({
+        ...rawFixture(pinnedRawUrl.replace(`${'a'.repeat(40)}/`, ''), 2),
+        remoteVersion: 'a'.repeat(40),
+      }),
+    ).resolves.toBe('{}')
+    expect(getFetchCall(fetchMock, 0)[0]).toBe(pinnedRawUrl)
+  })
+
+  it.each([
+    pinnedRawUrl.replace(
+      'gist.githubusercontent.com',
+      'gist.githubusercontent.com.evil.invalid',
+    ),
+    pinnedRawUrl.replace('https://', 'http://'),
+    pinnedRawUrl.replace('gist_123', 'other-gist'),
+    pinnedRawUrl.replace('cognipace-sync.json', 'other.json'),
+    pinnedRawUrl.replace(`${'a'.repeat(40)}/`, ''),
+    pinnedRawUrl + '?credential=fixture-secret',
+  ])(
+    'rejects untrusted raw file destinations before requesting them',
+    async (rawUrl) => {
+      const fetchMock = vi.fn<typeof fetch>()
+      const client = createGitHubGistClient({
+        token: 'fixture-token',
+        fetch: fetchMock,
+      })
+      await expect(
+        client.readRawSyncContent!(rawFixture(rawUrl, 10)),
+      ).rejects.toThrow(/raw sync file/i)
+      expect(fetchMock).not.toHaveBeenCalled()
+    },
+  )
+
+  it('rejects redirects, unsupported sizes, and truncated or invalid UTF-8 raw bodies', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+    const client = createGitHubGistClient({
+      token: 'fixture-token',
+      fetch: fetchMock,
+    })
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, 11 * 1024 * 1024)),
+    ).rejects.toThrow(/size/i)
+    expect(fetchMock).not.toHaveBeenCalled()
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 307,
+          headers: { Location: 'https://other.invalid/' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(new Uint8Array([0xff])))
+      .mockResolvedValueOnce(new Response('short'))
+      .mockResolvedValueOnce(new Response('longer'))
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, 1)),
+    ).rejects.toThrow(/raw sync file/i)
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, 1)),
+    ).rejects.toThrow(/utf-8/i)
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, 6)),
+    ).rejects.toThrow(/size/i)
+    await expect(
+      client.readRawSyncContent!(rawFixture(pinnedRawUrl, 5)),
+    ).rejects.toThrow(/size/i)
   })
 })
 

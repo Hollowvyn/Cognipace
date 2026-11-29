@@ -11,6 +11,7 @@ import {
 import { codeFeedbackSchema } from '../domain/code-feedback-schema'
 import { isCodeFeedbackConsistent } from '../domain/code-analysis-consistency'
 import { codeImplementationSchema } from '../domain/code-implementation-schema'
+import { assessmentArchivePublicationSchema } from './assessment-archive-contracts'
 
 const id = z.string().min(1).max(160).regex(/\S/)
 /** Self-contained: survives service-worker restarts without a completed-result cache. */
@@ -19,6 +20,7 @@ export const generateLeetCodeImplementationRequestSchema = z
     surface: z.literal('content-script'),
     requestId: id,
     assessmentRequestId: id,
+    archiveAssessmentId: id.optional(),
     host: hintProblemSchema.shape.host,
     assessment: analyzeLeetCodeSubmissionRequestSchema,
     feedback: codeFeedbackSchema,
@@ -66,6 +68,7 @@ export const generateLeetCodeImplementationResponseSchema =
       ...identity,
       report: codeImplementationSchema,
       providerMetadata: analysisProviderMetadataSchema,
+      archive: assessmentArchivePublicationSchema.optional(),
     }),
     z.strictObject({
       status: z.literal('unavailable'),

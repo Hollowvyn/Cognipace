@@ -8,12 +8,21 @@ import {
   type SuggestedImplementation,
 } from '@/features/leetcode-review-assistant'
 import { AiDeadlineError, withAiDeadline } from '@/lib/ai/operation'
+import {
+  retainArchiveRetry,
+  useLeetCodeAssessmentPublicationRetry,
+  type AiArchiveState,
+  type RetainedArchiveRetry,
+} from './use-leetcode-assessment-publication-retry'
 import type { CodeAnalysisState } from './use-leetcode-code-analysis'
 
 export type CodeImplementationState =
   | { status: 'idle' }
   | { status: 'pending' }
-  | { status: 'ready'; implementation: SuggestedImplementation }
+  | ({
+      status: 'ready'
+      implementation: SuggestedImplementation
+    } & AiArchiveState)
   | { status: 'unavailable' | 'error'; message: string }
 
 /** Owns only explicit code work; the assessment's immutable pin is the sole input. */
@@ -28,6 +37,7 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
   const [stored, setStored] = useState<{
     scope: string | null
     state: CodeImplementationState
+    archiveRetry?: RetainedArchiveRetry | null
   }>({ scope: null, state: { status: 'idle' } })
   if (stored.scope !== null && stored.scope !== scope)
     setStored({ scope: null, state: { status: 'idle' } })
@@ -73,6 +83,9 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
       host: owner.host,
       assessment: owner.assessment,
       feedback: owner.report,
+      ...(owner.archive?.status === 'saved'
+        ? { archiveAssessmentId: owner.archive.assessmentId }
+        : {}),
     })
     const operation = {
       requestId: request.requestId,
@@ -85,8 +98,11 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
       !operation.controller.signal.aborted &&
       latest.current?.requestId === operation.scope &&
       readRevision() === owner.assessment.configurationRevision
-    const publish = (state: CodeImplementationState) => {
-      if (current()) setStored({ scope: operation.scope, state })
+    const publish = (
+      state: CodeImplementationState,
+      archiveRetry: RetainedArchiveRetry | null = null,
+    ) => {
+      if (current()) setStored({ scope: operation.scope, state, archiveRetry })
     }
     publish({ status: 'pending' })
     void withAiDeadline(
@@ -106,16 +122,27 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
               'AI returned code for a different assessment. Retry suggested code.',
           })
         } else if (response.status === 'ready') {
-          if (response.report.status === 'ready')
+          if (response.report.status === 'ready') {
             completed.current = owner.requestId
-          publish(
-            response.report.status === 'ready'
-              ? {
-                  status: 'ready',
-                  implementation: response.report.implementation,
-                }
-              : { status: 'unavailable', message: response.report.reason },
-          )
+            publish(
+              {
+                status: 'ready',
+                implementation: response.report.implementation,
+                ...(response.archive ? { archive: response.archive } : {}),
+              },
+              retainArchiveRetry(
+                request.assessment.problemSlug,
+                response.archive,
+                {
+                  kind: 'implementation',
+                  report: response.report,
+                  providerMetadata: response.providerMetadata,
+                },
+              ),
+            )
+          } else {
+            publish({ status: 'unavailable', message: response.report.reason })
+          }
         } else publish({ status: response.status, message: response.message })
       },
     )
@@ -134,8 +161,20 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
         if (active.current === operation) active.current = null
       })
   }, [cancel, readRevision, stored])
+  const state =
+    stored.scope === scope ? stored.state : { status: 'idle' as const }
+  const { publicationView, retryArchive } =
+    useLeetCodeAssessmentPublicationRetry(
+      state.status === 'ready' ? (stored.archiveRetry ?? null) : null,
+      revision,
+      readRevision,
+    )
   return {
-    state: stored.scope === scope ? stored.state : { status: 'idle' as const },
+    state:
+      state.status === 'ready' && publicationView
+        ? { ...state, ...publicationView }
+        : state,
     generate,
+    retryArchive,
   }
 }
