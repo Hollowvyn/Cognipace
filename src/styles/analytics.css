@@ -216,6 +216,11 @@
     min-width: 0;
   }
 
+  .cp-analytics-card-hero > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   .cp-performance-hold-key {
     display: inline-flex;
     align-items: center;
@@ -812,6 +817,28 @@
     line-height: 1.5;
   }
 
+  .cp-retention-card-reservation {
+    --cp-retention-overview-min-height: 46rem;
+    min-block-size: var(--cp-retention-overview-min-height);
+  }
+
+  @container analytics-page (width < 736px) {
+    .cp-retention-card-reservation {
+      --cp-retention-overview-min-height: 56rem;
+    }
+  }
+
+  .cp-retention-card-reservation .cp-analytics-card[data-mode='overview'],
+  .cp-retention-card-reservation .cp-analytics-deferred-error {
+    height: auto;
+    min-block-size: var(--cp-retention-overview-min-height);
+  }
+
+  .cp-retention-card[data-mode='overview'] .cp-analytics-card-body,
+  .cp-retention-card[data-mode='overview'] .cp-retention-card-content {
+    height: auto;
+  }
+
   .cp-retention-hero {
     display: grid;
     gap: var(--cp-space-1);
@@ -829,7 +856,7 @@
   }
 
   .cp-retention-card-preview {
-    height: 56px;
+    min-block-size: 3.5rem;
     overflow-wrap: anywhere;
     color: var(--color-muted-foreground);
     font-size: var(--cp-copy-font-size);

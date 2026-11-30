@@ -172,7 +172,7 @@ describe('compact Retention card', () => {
       ).getAllByRole('listitem').length,
     ).toBeGreaterThan(3)
   })
-  it('fits the plot to wrapped reference text inside a 222px dashboard body', () => {
+  it('keeps a readable plot when wrapped copy crowds the body and ignores body-height feedback', () => {
     const resize = resizeFixture()
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
       function (this: HTMLElement) {
@@ -190,7 +190,11 @@ describe('compact Retention card', () => {
     resize(222, 240)
     expect(
       screen.getByRole('region', { name: 'Retention Map chart' }),
-    ).toHaveStyle({ height: '90px' })
+    ).toHaveStyle({ height: '240px' })
+    resize(222, 900)
+    expect(
+      screen.getByRole('region', { name: 'Retention Map chart' }),
+    ).toHaveStyle({ height: '240px' })
     expect(screen.getAllByText(/31 eligible/)[0]).toBeVisible()
   })
 
@@ -584,7 +588,7 @@ describe('compact Retention card', () => {
     )
     expect(inspector()).toBeDisabled()
     expect(inspector()).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
       'No reviewed problems are below',
     )
     expect(

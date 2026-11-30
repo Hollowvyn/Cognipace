@@ -283,7 +283,8 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
 
 ## CogniPace Analytics Historical Chart Rules
 
-- Four equal 148px selected-period headline cards lead the page: Review days,
+- Four equal-row selected-period headline cards, at least 9.25rem high, lead the
+  page: Review days,
   Questions solved, Observed correctness, and Recorded solve time. Reflow four
   to two to one column. Use deduplicated raw events, persisted true/false flags
   without rating fallback, unique successful questions, exact positive successful
@@ -298,6 +299,12 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   Details, Chart, Table, goals, selection, loading, no-data, sparse, and error
   states. There are no full-width exceptions. Use measured remaining definite
   plot height; aspect ratios and nested minima do not control the shell.
+  Retention Overview is the readable-space exception: reserve at least 46rem
+  in two columns or 56rem stacked for its lazy placeholder, overview and error.
+  Its body and preview grow naturally, retaining a 240px SVG/186px inner plot
+  without measuring the chart's own height back into its allocation. The outer
+  reservation stays through mode changes; details/selection retain their
+  existing bounded paging geometry. Long text can grow beyond the minimum.
 - Keep Terra Compact tokens, short 4–9-word descriptions, quiet grid lines,
   meaningful values/units and compact local controls in both themes. Analytics
   uses locally bundled Latin Nunito Sans UI and Literata page-title fonts with
@@ -517,7 +524,7 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   filters. Retain every filtered question and all eleven original fields in
   fitting paged exact values. Use a single native keyboard inspector and a
   bounded overlap chooser; complete pinned linked details replace the plot
-  inside the fixed shell. Selection pages retain rank, status, estimate, target,
+  inside the reserved card area. Selection pages retain rank, status, estimate, target,
   gap, durability, last review, due date, FSRS difficulty and lapses. Return to
   map preserves viewport/selection; Close clears selection and restores focus.
 - Primary drag draws a box and release magnifies the entire selected area.

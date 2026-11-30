@@ -283,6 +283,11 @@ function AnalyticsCards({ data }: { data: SerializedAnalyticsSummary }) {
     return (
       <DeferredAnalyticsCard
         key={item[0]}
+        className={
+          item[0] === 'retention-map'
+            ? 'cp-retention-card-reservation'
+            : undefined
+        }
         label={item[1]}
         placeholder={<AnalyticsCardPlaceholder item={item} />}
       >

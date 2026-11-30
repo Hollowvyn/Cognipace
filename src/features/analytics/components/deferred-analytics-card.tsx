@@ -5,11 +5,13 @@ import { Component, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 type DeferredCardProps = {
   children: ReactNode
   placeholder: ReactNode
   label: string
+  className?: string | undefined
 }
 
 /** Reserve the existing card geometry, and keep inspection state after activation. */
@@ -17,6 +19,7 @@ export function DeferredAnalyticsCard({
   children,
   placeholder,
   label,
+  className,
 }: DeferredCardProps) {
   const container = useRef<HTMLDivElement>(null)
   const [activated, setActivated] = useState(
@@ -40,7 +43,7 @@ export function DeferredAnalyticsCard({
   return (
     <div
       ref={container}
-      className="min-w-0"
+      className={cn('min-w-0', className)}
       data-analytics-card-state={activated ? 'active' : 'deferred'}
     >
       {activated ? (
