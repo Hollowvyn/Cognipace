@@ -242,7 +242,7 @@ describe('PerformanceCard', () => {
   })
 
   it('preserves pooled rates, raw difficulty evidence, mix fields and all four mapped persistent goal drafts', async () => {
-    const save = vi.fn().mockRejectedValue(new Error('Storage unavailable'))
+    const save = vi.fn().mockRejectedValue(new Error('synthetic-private-goals-storage-detail'))
     render(
       <PerformanceCard
         view={view([
@@ -355,14 +355,14 @@ describe('PerformanceCard', () => {
     })
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Storage unavailable',
+      'Could not save targets. Please try again.',
     )
     await userEvent.click(
       screen.getByRole('button', { name: 'Performance Overview' }),
     )
     await details('goals')
     expect(screen.getByRole('spinbutton')).toHaveValue(80)
-    expect(screen.getByRole('alert')).toHaveTextContent('Storage unavailable')
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
     expect(save).toHaveBeenCalledExactlyOnceWith({ targetRecall: 0.8 })
   })
 })

@@ -343,7 +343,7 @@ describe('AnalyticsScreen', () => {
     const snapshot = readyAnalyticsSummary()
     vi.mocked(sendMessage)
       .mockResolvedValueOnce(snapshot)
-      .mockRejectedValueOnce(new Error('Storage unavailable'))
+      .mockRejectedValueOnce(new Error('synthetic-private-goals-storage-detail'))
       .mockReturnValueOnce(refresh.promise)
       .mockReturnValueOnce(retry.promise)
     const harness = renderAnalyticsScreen()
@@ -353,7 +353,7 @@ describe('AnalyticsScreen', () => {
     const field = card.getByLabelText('Target Recall (%)')
     await user.clear(field)
     await user.type(field, '80{Enter}')
-    await card.findByText('Storage unavailable')
+    await card.findByText('Could not save targets. Please try again.')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(field.getAttribute('aria-describedby')).toContain(
       card.getByRole('alert').id,
@@ -382,7 +382,7 @@ describe('AnalyticsScreen', () => {
     ).toBe(snapshot.generatedAt)
     await user.click(card.getByRole('button', { name: 'Recall Details' }))
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
-    expect(card.getByRole('alert')).toHaveTextContent('Storage unavailable')
+    expect(card.getByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByText('Updating analytics...')
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
