@@ -75,6 +75,32 @@ describe('packaged overlay bootstrap recovery', () => {
     expect(load).toHaveBeenCalledOnce()
   })
 
+  it('contains recovery keyboard events and removes only its own host on pagehide', async () => {
+    const editor = document.createElement('input')
+    document.body.append(editor)
+    const hostShortcut = vi.fn()
+    document.addEventListener('keydown', hostShortcut)
+    try {
+      await start(reject)
+      recovery()
+        ?.shadowRoot?.querySelector('button')
+        ?.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Tab',
+            bubbles: true,
+            composed: true,
+          }),
+        )
+      expect(hostShortcut).not.toHaveBeenCalled()
+      window.dispatchEvent(new Event('pagehide'))
+      expect(recovery()).toBeNull()
+      expect(editor.isConnected).toBe(true)
+      expect(location.reload).not.toHaveBeenCalled()
+    } finally {
+      document.removeEventListener('keydown', hostShortcut)
+    }
+  })
+
   it('treats an asynchronous main failure or missing startup export as a controlled failure', async () => {
     await start(() =>
       Promise.resolve({ default: Promise.reject(new Error('internal main')) }),
