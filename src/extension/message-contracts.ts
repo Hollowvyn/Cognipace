@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { cacheInvalidationTags } from '@/platform/query/cache-invalidation'
+import { problemSlugSchema } from '@/features/problems/api/problem-identity-contracts'
 
 export const extensionSurfaceSchema = z.enum([
   'background',
@@ -23,9 +24,7 @@ export const cacheInvalidationReasonSchema = z.enum([
 ])
 export const cacheInvalidationEventSchema = z.object({
   emittedAt: utcIsoDatetimeSchema,
-  // This wire envelope needs the same trimmed, nonempty identity string; it
-  // does not need the problem feature's backup and practice read models.
-  problemSlug: z.string().trim().min(1).optional(),
+  problemSlug: problemSlugSchema.optional(),
   reason: cacheInvalidationReasonSchema,
   source: uiSurfaceSchema,
   tags: z.array(z.enum(cacheInvalidationTags)).min(1),

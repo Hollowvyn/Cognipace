@@ -4,11 +4,14 @@ import { z } from 'zod'
 import { backupReplacementResultSchema } from '@/features/backup/api/backup-contracts'
 
 import { normalizedPracticeStateSchema } from '@/features/practice/api/practice-contracts'
-import { problemDifficulties } from '../domain'
-
-export const problemDifficultySchema = z.enum(problemDifficulties)
-
-export const problemSlugSchema = z.string().trim().min(1)
+import {
+  problemDifficultySchema,
+  problemSlugSchema,
+} from './problem-identity-contracts'
+export {
+  problemDifficultySchema,
+  problemSlugSchema,
+} from './problem-identity-contracts'
 
 export const problemRuntimeSurfaceSchema = z.literal('dashboard')
 

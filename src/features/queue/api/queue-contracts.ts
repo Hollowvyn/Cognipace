@@ -3,7 +3,7 @@ import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import {
   problemSlugSchema,
   problemDifficultySchema,
-} from '@/features/problems/api/problems-contracts'
+} from '@/features/problems/api/problem-identity-contracts'
 
 export const queueItemSchema = z.strictObject({
   problemSlug: problemSlugSchema,
