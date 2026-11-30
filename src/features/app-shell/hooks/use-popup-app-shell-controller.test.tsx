@@ -143,7 +143,7 @@ describe('usePopupAppShellController', () => {
 
   it('exposes query failure and keeps study mode changes disabled', async () => {
     vi.mocked(sendMessage).mockRejectedValueOnce(
-      new Error('Background offline'),
+      new Error('synthetic-private-background-path'),
     )
     const { wrapper } = createQueryTestHarness()
 
@@ -154,7 +154,7 @@ describe('usePopupAppShellController', () => {
     await waitFor(() => {
       expect(result.current.status).toMatchObject({
         scope: 'surface',
-        message: 'Background offline',
+        message: 'Failed to load popup data.',
         isError: true,
       })
     })
@@ -305,13 +305,13 @@ describe('usePopupAppShellController', () => {
     expect(result.current.studyMode).toBe('studyPlan')
 
     act(() => {
-      updateDeferred.reject(new Error('Settings write failed'))
+      updateDeferred.reject(new Error('synthetic-private-settings-path'))
     })
 
     await waitFor(() => {
       expect(result.current.status).toMatchObject({
         scope: 'track',
-        message: 'Settings write failed',
+        message: 'Failed to update study mode.',
         isError: true,
       })
     })
