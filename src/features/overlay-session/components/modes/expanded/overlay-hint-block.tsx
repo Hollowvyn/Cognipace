@@ -1,3 +1,16 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIHints,
+  msgAISettings,
+  msgAll3HintsRequested,
+  msgBasedOnCodeWhenRequested,
+  msgGeneratingHint,
+  msgGetNextHint,
+  msgHintsOf3,
+  msgReadingCodeAndProblemDetails,
+  msgRetryHints,
+} from '@/lib/i18n/messages'
 import { Button } from '@/components/ui/button'
 
 import type { OverlayHintState } from '../../../hooks/use-leetcode-code-hints'
@@ -19,22 +32,22 @@ export function OverlayHintBlock({
 
   return (
     <section
-      aria-label="AI hints"
+      aria-label={uiMessage(msgAIHints)}
       aria-busy={state.status === 'pending'}
       className="mt-3 grid gap-3 rounded-lg border border-border p-3"
     >
-      <h3 id="overlay-ai-hints-heading" className="text-sm font-semibold">
-        {`Hints · ${state.history.length} of 3`}
-      </h3>
-      <p className="text-xs text-muted-foreground">
-        Based on code when requested
+      <h5 id="overlay-ai-hints-heading" className="text-base font-semibold">
+        {uiMessage(msgHintsOf3, { length: state.history.length })}
+      </h5>
+      <p className="text-base text-muted-foreground">
+        {uiMessage(msgBasedOnCodeWhenRequested)}
       </p>
       {state.history.length ? (
-        <ol className="list-decimal space-y-2 pl-5 text-sm">
+        <ol className="list-decimal space-y-2 ps-5 text-base">
           {state.history.map(({ hint }, index) => (
             <li key={index} className="break-words whitespace-pre-wrap">
               <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                {hint.strength[0]!.toUpperCase() + hint.strength.slice(1)}
+                {displayEnumLabel(hint.strength)}
               </span>
               {hint.text}
             </li>
@@ -43,41 +56,41 @@ export function OverlayHintBlock({
       ) : null}
       {state.status === 'pending' ? (
         <>
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-base text-muted-foreground">
             {state.phase === 'preparation'
-              ? 'Reading code and problem details…'
-              : 'Generating hint…'}
+              ? uiMessage(msgReadingCodeAndProblemDetails)
+              : uiMessage(msgGeneratingHint)}
           </p>
           {state.history.length ? (
             <Button variant="outline" size="sm" disabled>
-              Get next hint
+              {uiMessage(msgGetNextHint)}
             </Button>
           ) : null}
         </>
       ) : state.status === 'ready' ? (
         state.history.length < 3 ? (
           <Button variant="outline" size="sm" onClick={onRevealNext}>
-            Get next hint
+            {uiMessage(msgGetNextHint)}
           </Button>
         ) : (
-          <p role="status" className="text-xs text-muted-foreground">
-            All 3 hints requested
+          <p role="status" className="text-base text-muted-foreground">
+            {uiMessage(msgAll3HintsRequested)}
           </p>
         )
       ) : (
         <>
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-base text-muted-foreground">
             {state.message}
           </p>
           <div className="flex flex-wrap gap-2">
             {state.canRetry ? (
               <Button variant="outline" size="sm" onClick={onRetry}>
-                Retry hints
+                {uiMessage(msgRetryHints)}
               </Button>
             ) : null}
             {state.showSettings ? (
               <Button variant="ghost" size="sm" onClick={onSettings}>
-                AI settings
+                {uiMessage(msgAISettings)}
               </Button>
             ) : null}
           </div>

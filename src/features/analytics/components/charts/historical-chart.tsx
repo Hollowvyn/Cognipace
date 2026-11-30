@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgInspect,
+  msgLocalDate,
+  msgUseLeftAndRightArrowsToInspectEachPeriod,
+} from '@/lib/i18n/messages'
 import {
   useCallback,
   useEffect,
@@ -180,7 +186,10 @@ export function HistoricalChart<Row extends HistoricalChartRow>({
             key={axis.id ?? 'primary'}
             orientation={axis.orientation ?? 'left'}
             padding={axis.padding ?? { top: 8, bottom: 10 }}
-            tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
+            tick={{
+              fill: 'var(--color-muted-foreground)',
+              fontSize: '0.75rem',
+            }}
             tickFormatter={axis.format}
             tickLine={false}
             tickMargin={10}
@@ -243,10 +252,12 @@ function HistoricalXAxis<Row extends HistoricalChartRow>({
       {...(showGroupingLabel
         ? {
             label: {
-              value: `Local date · ${historicalGroupingLabel(timeFrame).toLowerCase()}`,
+              value: uiMessage(msgLocalDate, {
+                toLowerCase: historicalGroupingLabel(timeFrame).toLowerCase(),
+              }),
               position: 'insideBottom' as const,
               offset: -2,
-              fontSize: 11,
+              fontSize: '0.75rem',
               fill: 'var(--color-muted-foreground)',
             },
           }
@@ -255,7 +266,7 @@ function HistoricalXAxis<Row extends HistoricalChartRow>({
       tick={({ x, y, payload }) => (
         <text
           fill="var(--color-muted-foreground)"
-          fontSize={12}
+          fontSize="0.75rem"
           fontWeight={500}
           textAnchor={
             payload.value === model.ticks[0]
@@ -334,8 +345,9 @@ function HistoricalGrid({ axes }: { axes: readonly HistoricalYAxis[] }) {
       })}
       {axes.map((axis, index) => (
         <text
+          className="cp-historical-axis-label"
           fill="var(--color-muted-foreground)"
-          fontSize={12}
+          fontSize="0.75rem"
           fontWeight={600}
           key={axis.id ?? 'primary'}
           ref={(label) => {
@@ -420,12 +432,11 @@ function HistoricalInspection<Row extends HistoricalChartRow>({
       {createPortal(
         <>
           <span className="sr-only" id={instructionsId}>
-            Use Left and Right arrows to inspect each period. Press Escape to
-            hide details.
+            {uiMessage(msgUseLeftAndRightArrowsToInspectEachPeriod)}
           </span>
           <button
             aria-describedby={`${instructionsId}${visible ? ` ${tooltipId}` : ''}`}
-            aria-label={`Inspect ${name}`}
+            aria-label={uiMessage(msgInspect, { name: name })}
             className="z-10 m-0 cursor-crosshair rounded-sm border-0 p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onBlur={() => onSelect(index, false)}
             onFocus={() => {

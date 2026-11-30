@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgNotes, msgOverlaySections, msgSolve } from '@/lib/i18n/messages'
 import { useRef, type KeyboardEvent } from 'react'
 
 import { cn } from '@/utils/cn'
@@ -13,9 +15,9 @@ type OverlayTabsProps = {
 }
 
 const tabs = [
-  { id: 'solve', label: 'Solve' },
+  { id: 'solve', label: uiMessage(msgSolve) },
   { id: 'ai', label: 'AI' },
-  { id: 'notes', label: 'Notes' },
+  { id: 'notes', label: uiMessage(msgNotes) },
 ] as const
 
 export function OverlayTabs({
@@ -60,7 +62,7 @@ export function OverlayTabs({
   return (
     <div
       role="tablist"
-      aria-label="Overlay sections"
+      aria-label={uiMessage(msgOverlaySections)}
       className="grid shrink-0 grid-cols-3 border-b border-border"
     >
       {tabs.map(({ id, label }, index) => {
@@ -83,7 +85,7 @@ export function OverlayTabs({
             onClick={() => onSelectTab(id)}
             onKeyDown={(event) => moveFocus(event, index)}
             className={cn(
-              'min-w-0 border-b-2 px-2 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              'min-w-0 border-b-2 px-2 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
               selected
                 ? 'border-primary bg-primary/5 font-semibold text-primary'
                 : 'border-transparent text-muted-foreground hover:bg-muted',
@@ -91,7 +93,7 @@ export function OverlayTabs({
           >
             <span>{label}</span>
             {status ? (
-              <span className="ml-1 text-[0.62rem]">{status}</span>
+              <span className="ms-1 text-[0.75rem]">{status}</span>
             ) : null}
           </button>
         )

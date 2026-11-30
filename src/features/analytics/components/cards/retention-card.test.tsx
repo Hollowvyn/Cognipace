@@ -158,7 +158,21 @@ function clickPoint(control: HTMLElement, slug: string, detail = 0) {
 }
 
 describe('compact Retention card', () => {
-  it('fits the plot to wrapped reference text inside a 222px dashboard body', () => {
+  it('separates the measurement description from navigable controls and scope facts', () => {
+    render(<RetentionCard view={fixture()} timeFrame={timeFrame} />)
+    const control = inspector()
+    const description = document.getElementById(
+      control.getAttribute('aria-describedby')!,
+    )!
+    expect(description).toHaveTextContent('Model-estimated recall')
+    expect(description).not.toHaveTextContent('Drag')
+    expect(
+      within(
+        screen.getByRole('list', { name: 'Retention map scope and controls' }),
+      ).getAllByRole('listitem').length,
+    ).toBeGreaterThan(3)
+  })
+  it('keeps a readable plot when wrapped copy crowds the body and ignores body-height feedback', () => {
     const resize = resizeFixture()
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
       function (this: HTMLElement) {
@@ -176,7 +190,11 @@ describe('compact Retention card', () => {
     resize(222, 240)
     expect(
       screen.getByRole('region', { name: 'Retention Map chart' }),
-    ).toHaveStyle({ height: '90px' })
+    ).toHaveStyle({ height: '240px' })
+    resize(222, 900)
+    expect(
+      screen.getByRole('region', { name: 'Retention Map chart' }),
+    ).toHaveStyle({ height: '240px' })
     expect(screen.getAllByText(/31 eligible/)[0]).toBeVisible()
   })
 
@@ -235,6 +253,7 @@ describe('compact Retention card', () => {
     expect(dialog).toHaveTextContent('FSRS difficulty')
     expect(dialog).toHaveTextContent('4.2')
     await user.click(screen.getByRole('button', { name: 'Return to map' }))
+    expect(inspector()).toHaveFocus()
     expect(inspector()).toHaveAttribute('aria-expanded', 'true')
     fireEvent.keyDown(inspector(), { key: 'Enter' })
     fireEvent.keyDown(inspector(), { key: 'Enter' })
@@ -271,6 +290,22 @@ describe('compact Retention card', () => {
     expect(
       screen.getByRole('dialog', { name: 'Problem 17 memory details' }),
     ).toHaveTextContent('Rank 17')
+  })
+
+  it('returns from coincident candidates to the focused map and reopens the same chooser', async () => {
+    const user = userEvent.setup()
+    render(<RetentionCard view={fixture(17, true)} timeFrame={timeFrame} />)
+    clickPoint(inspector(), 'problem-1')
+    const chooser = screen.getByRole('dialog', { name: 'Nearby memories' })
+    await user.click(
+      within(chooser).getByRole('button', { name: 'Return to map' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(inspector()).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Open pinned memory' }))
+    expect(
+      screen.getByRole('dialog', { name: 'Nearby memories' }),
+    ).toHaveTextContent('Problem 1')
   })
 
   it('keeps the real mounted native target through slow click sequences and restores a previous pin', async () => {
@@ -443,7 +478,7 @@ describe('compact Retention card', () => {
     expect(screen.getByRole('table')).toHaveAttribute('data-value-columns', '1')
   })
 
-  it('binds native wheel to each remounted inspector and cleans gesture cancellation before the next pin', async () => {
+  it('preserves native wheel on each remounted inspector and cleans gesture cancellation before the next pin', async () => {
     pointerFixture()
     const user = userEvent.setup()
     render(<RetentionCard view={fixture(17, true)} timeFrame={timeFrame} />)
@@ -464,7 +499,7 @@ describe('compact Retention card', () => {
     act(() => {
       control.dispatchEvent(wheel)
     })
-    expect(wheel.defaultPrevented).toBe(true)
+    expect(wheel.defaultPrevented).toBe(false)
     fireEvent.keyDown(control, { key: 'Enter' })
     await user.click(screen.getByRole('button', { name: 'Return to map' }))
     const returned = inspector()
@@ -476,7 +511,7 @@ describe('compact Retention card', () => {
     act(() => {
       returned.dispatchEvent(nextWheel)
     })
-    expect(nextWheel.defaultPrevented).toBe(true)
+    expect(nextWheel.defaultPrevented).toBe(false)
     fireEvent.pointerDown(returned, { pointerId: 1, clientX: 55, clientY: 44 })
     fireEvent.pointerMove(returned, { pointerId: 1, clientX: 180, clientY: 95 })
     fireEvent.keyDown(returned, { key: 'Escape' })
@@ -570,7 +605,7 @@ describe('compact Retention card', () => {
     )
     expect(inspector()).toBeDisabled()
     expect(inspector()).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
       'No reviewed problems are below',
     )
     expect(
@@ -605,7 +640,7 @@ describe('compact Retention card', () => {
     ).toHaveFocus()
   })
 
-  it('suppresses thin drag clicks and preserves touch pinch/pan after Overview remount', async () => {
+  it('suppresses thin drag clicks and leaves touch gestures to the page after Overview remount', async () => {
     pointerFixture()
     const user = userEvent.setup()
     render(<RetentionCard view={fixture()} timeFrame={timeFrame} />)
@@ -645,9 +680,9 @@ describe('compact Retention card', () => {
       clientX: left + 400,
       clientY: top + 20,
     })
-    expect(
-      document.querySelectorAll('[data-retention-map-point]').length,
-    ).toBeLessThan(150)
+    expect(document.querySelectorAll('[data-retention-map-point]').length).toBe(
+      150,
+    )
     fireEvent.pointerUp(control, {
       pointerType: 'touch',
       pointerId: 2,

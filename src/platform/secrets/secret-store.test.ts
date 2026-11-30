@@ -7,6 +7,7 @@ import {
   restrictSecretStorageAccess,
   saveSecret,
 } from './secret-store'
+import { writeErasureMarker } from '@/platform/storage/installation-erasure-state'
 
 const storage = new Map<string, unknown>()
 const setAccessLevel = vi.fn()
@@ -43,6 +44,31 @@ beforeEach(() => {
 })
 
 describe('secret store', () => {
+  it('blocks a key save whose asynchronous fingerprint completes after erasure acceptance', async () => {
+    const redaction = await import('./secret-redaction')
+    let release!: (value: string) => void
+    const fingerprint = vi
+      .spyOn(redaction, 'createSecretFingerprint')
+      .mockImplementationOnce(
+        () =>
+          new Promise<string>((resolve) => {
+            release = resolve
+          }),
+      )
+    try {
+      const saving = saveSecret('genai:openai', 'synthetic-delayed-private-key')
+      await vi.waitFor(() => expect(fingerprint).toHaveBeenCalledTimes(1))
+      await writeErasureMarker(chrome.storage.local, {
+        phase: 'reset',
+        commandId: 'synthetic-erasure',
+      })
+      release('a'.repeat(64))
+      await expect(saving).rejects.toThrow(/erasure/i)
+      expect(storage.has('cognipace_secret_v1:genai:openai')).toBe(false)
+    } finally {
+      fingerprint.mockRestore()
+    }
+  })
   it('stores and reads provider secrets from chrome local storage', async () => {
     await saveSecret('github:gist', 'ghp_secret')
 

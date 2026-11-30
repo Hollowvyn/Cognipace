@@ -1,3 +1,13 @@
+import { msgTrackProgressComplete } from '@/lib/i18n/quantity-messages'
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+
+import {
+  msgActiveTrack,
+  msgContinueTrack,
+  msgFreestyleMode,
+  msgOpenTracksb18946,
+  msgUpNext,
+} from '@/lib/i18n/messages'
 import { Map } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -25,13 +35,7 @@ type StudyModeCardProps = {
   view: PopupStudyModeView
 }
 
-type FreePracticeStudyModeView = Extract<
-  PopupStudyModeView,
-  { kind: 'freePractice' }
->
-
 type StudyPlanStudyModeView = Extract<PopupStudyModeView, { kind: 'studyPlan' }>
-
 type StudyModeStatus = Exclude<PopupControllerStatus, null> | null
 
 export function StudyModeCard({
@@ -42,97 +46,43 @@ export function StudyModeCard({
   status,
   view,
 }: StudyModeCardProps) {
-  if (view.kind === 'freePractice') {
-    return (
-      <FreePracticeStudyModeCard
-        isModeActionDisabled={isModeActionDisabled}
-        onToggleStudyMode={onToggleStudyMode}
-        status={status}
-        view={view}
-      />
-    )
-  }
-
+  const titleId = 'popup-study-mode-title'
   return (
-    <StudyPlanModeCard
-      isModeActionDisabled={isModeActionDisabled}
-      onOpenProblem={onOpenProblem}
-      onOpenTracks={onOpenTracks}
-      onToggleStudyMode={onToggleStudyMode}
-      status={status}
-      view={view}
-    />
-  )
-}
-
-function FreePracticeStudyModeCard({
-  isModeActionDisabled,
-  onToggleStudyMode,
-  status,
-  view,
-}: {
-  isModeActionDisabled: boolean
-  onToggleStudyMode: () => void
-  status: StudyModeStatus
-  view: FreePracticeStudyModeView
-}) {
-  return (
-    <StudyModeSurface titleId="popup-study-mode-title">
-      <StudyModeTitleBlock
-        kicker="Freestyle Mode"
-        title={view.title}
-        titleId="popup-study-mode-title"
-      />
-      <StudyModeBody>{view.body}</StudyModeBody>
-      <StudyModeFooter
-        isModeActionDisabled={isModeActionDisabled}
-        label={view.modeActionLabel}
-        onToggleStudyMode={onToggleStudyMode}
-        status={status}
-      />
-    </StudyModeSurface>
-  )
-}
-
-function StudyPlanModeCard({
-  isModeActionDisabled,
-  onOpenProblem,
-  onOpenTracks,
-  onToggleStudyMode,
-  status,
-  view,
-}: {
-  isModeActionDisabled: boolean
-  onOpenProblem: (
-    problem: AppShellProblemSummary,
-    scope: 'recommendation' | 'track',
-  ) => void
-  onOpenTracks: () => void
-  onToggleStudyMode: () => void
-  status: StudyModeStatus
-  view: StudyPlanStudyModeView
-}) {
-  const nextProblem = view.nextProblem
-
-  return (
-    <StudyModeSurface titleId="popup-active-track-title">
-      <ActiveTrackHeader
-        onOpenTracks={onOpenTracks}
-        title={view.title}
-        titleId="popup-active-track-title"
-      />
-      <StudyModeBody variant="clamped">{view.body}</StudyModeBody>
-      <TrackProgressBadges
-        groupTitle={view.groupTitle}
-        progressPercent={view.progressPercent}
-        targetStatus={view.targetStatus}
-      />
-      {nextProblem ? (
-        <NextTrackProblem
-          nextProblem={nextProblem}
-          onOpenProblem={onOpenProblem}
-        />
-      ) : null}
+    <StudyModeSurface titleId={titleId}>
+      {view.kind === 'freePractice' ? (
+        <>
+          <StudyModeTitleBlock
+            kicker={uiMessage(msgFreestyleMode)}
+            title={view.title}
+            titleId={titleId}
+          />
+          <StudyModeBody>
+            <bdi>{view.body}</bdi>
+          </StudyModeBody>
+        </>
+      ) : (
+        <>
+          <ActiveTrackHeader
+            onOpenTracks={onOpenTracks}
+            title={view.title}
+            titleId={titleId}
+          />
+          <StudyModeBody>
+            <bdi>{view.body}</bdi>
+          </StudyModeBody>
+          <TrackProgressBadges
+            groupTitle={view.groupTitle}
+            progressPercent={view.progressPercent}
+            targetStatus={view.targetStatus}
+          />
+          {view.nextProblem ? (
+            <NextTrackProblem
+              nextProblem={view.nextProblem}
+              onOpenProblem={onOpenProblem}
+            />
+          ) : null}
+        </>
+      )}
       <StudyModeFooter
         isModeActionDisabled={isModeActionDisabled}
         label={view.modeActionLabel}
@@ -166,7 +116,7 @@ function StudyModeTitleBlock({
 }) {
   const titleClassName =
     titleVariant === 'clamped'
-      ? 'mt-1 line-clamp-2 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
+      ? 'mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
       : 'mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground'
 
   return (
@@ -175,7 +125,7 @@ function StudyModeTitleBlock({
         {kicker}
       </p>
       <h2 className={titleClassName} id={titleId}>
-        {title}
+        <bdi>{title}</bdi>
       </h2>
     </>
   )
@@ -191,10 +141,10 @@ function ActiveTrackHeader({
   titleId: string
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-      <div className="min-w-0 pr-1">
+    <div className="grid gap-3">
+      <div className="min-w-0 pe-1">
         <StudyModeTitleBlock
-          kicker="Active Track"
+          kicker={uiMessage(msgActiveTrack)}
           title={title}
           titleVariant="clamped"
           titleId={titleId}
@@ -202,10 +152,10 @@ function ActiveTrackHeader({
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <IconButton
-          label="Open Tracks"
+          label={uiMessage(msgOpenTracksb18946)}
           onClick={onOpenTracks}
           size="sm"
-          tooltip="Open Tracks"
+          tooltip={uiMessage(msgOpenTracksb18946)}
           variant="ghost"
         >
           <Map aria-hidden="true" />
@@ -224,7 +174,7 @@ function StudyModeBody({
 }) {
   const className =
     variant === 'clamped'
-      ? 'mt-2 line-clamp-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
+      ? 'mt-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
       : 'mt-2 text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground'
 
   return <p className={className}>{children}</p>
@@ -247,15 +197,20 @@ function TrackProgressBadges({
     <div className="mt-3 flex flex-wrap items-center gap-1.5">
       {groupTitle ? (
         <Badge tone="neutral" variant="outline">
-          {groupTitle}
+          <bdi>{groupTitle}</bdi>
         </Badge>
       ) : null}
-      <Badge
-        aria-label={`Track progress ${progressPercent} percent complete`}
-        tone="neutral"
-        variant="outline"
-      >
-        {progressPercent}%
+      <Badge tone="neutral" variant="outline">
+        <span className="sr-only">
+          {uiMessage(msgTrackProgressComplete, {
+            percent: displayPercent(progressPercent / 100, {
+              maximumFractionDigits: 2,
+            }),
+          })}
+        </span>
+        <span aria-hidden="true">
+          {displayPercent(progressPercent / 100, { maximumFractionDigits: 2 })}
+        </span>
       </Badge>
       {targetStatus ? (
         <Badge tone={targetStatus.tone}>{targetStatus.label}</Badge>
@@ -275,22 +230,22 @@ function NextTrackProblem({
   ) => void
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
-      <div className="min-w-0">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
-          Up Next
+          {uiMessage(msgUpNext)}
         </p>
-        <p className="mt-1 line-clamp-2 text-[0.875rem] font-semibold leading-tight text-foreground">
-          {nextProblem.title}
+        <p className="mt-1 text-base font-semibold leading-tight text-foreground">
+          <bdi>{nextProblem.title}</bdi>
         </p>
       </div>
       <Button
-        className="shrink-0"
+        className="min-w-0 max-w-full whitespace-normal break-words"
         onClick={() => onOpenProblem(nextProblem, 'track')}
         size="sm"
         variant="outline"
       >
-        Continue track
+        {uiMessage(msgContinueTrack)}
       </Button>
     </div>
   )
@@ -312,9 +267,11 @@ function StudyModeFooter({
       <ScopedStatus status={status} />
       <div className="mt-3 flex items-center gap-2">
         <Button
-          className="flex-1"
-          disabled={isModeActionDisabled}
-          onClick={onToggleStudyMode}
+          className="flex-1 aria-disabled:cursor-wait aria-disabled:opacity-50"
+          aria-disabled={isModeActionDisabled || undefined}
+          onClick={() => {
+            if (!isModeActionDisabled) onToggleStudyMode()
+          }}
           variant="outline"
         >
           {label}

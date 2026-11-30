@@ -15,6 +15,8 @@ export const queryKeys = {
   },
   backup: {
     all: ['backup'] as const,
+    installationErasure: () =>
+      [...queryKeys.backup.all, 'installation-erasure'] as const,
     pendingReplacement: () =>
       [...queryKeys.backup.all, 'pending-replacement'] as const,
   },
@@ -48,6 +50,7 @@ export const queryKeys = {
   },
   settings: {
     all: ['settings'] as const,
+    appearance: () => [...queryKeys.settings.all, 'appearance'] as const,
   },
   sync: {
     all: ['sync'] as const,

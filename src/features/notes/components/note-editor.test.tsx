@@ -9,6 +9,13 @@ import type {
 import { makeNoteDocument } from '../testing/notes-fixtures'
 import { NoteEditor } from './note-editor'
 import * as markdownPreview from './note-markdown-preview'
+import { parseNoteMarkdown } from '../server/note-markdown-parser'
+import type { NotesPreviewRequest } from '../api/notes-preview-contracts'
+
+vi.mock('../api/notes-preview-api', () => ({
+  parseNotesPreviewViaRuntime: ({ markdown }: NotesPreviewRequest) =>
+    Promise.resolve(parseNoteMarkdown(markdown)),
+}))
 
 const emptyView: NoteEditorView = {
   document: makeNoteDocument(),
@@ -71,6 +78,20 @@ function EditorHarness({
 }
 
 describe('Notes editor', () => {
+  it('keeps mixed-direction notes automatic in the editor and each preview paragraph', async () => {
+    const text = 'שלום notes — خطة A'
+    render(<EditorHarness commands={makeCommands()} initialDraft={text} />)
+    expect(
+      screen.getByRole('textbox', { name: 'Problem notes' }),
+    ).toHaveAttribute('dir', 'auto')
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Preview' }))
+    const paragraph = await screen.findByText(text, { selector: 'p' })
+    expect(paragraph).toHaveAttribute('dir', 'auto')
+    expect(screen.getByRole('button', { name: 'Write' })).toBeEnabled()
+  })
+
   it('labels a writable empty note, shows unsaved edits and flushes on blur', async () => {
     const user = userEvent.setup()
     const commands = makeCommands()
@@ -96,7 +117,9 @@ describe('Notes editor', () => {
     expect(preview).toHaveAttribute('aria-pressed', 'false')
     await user.click(preview)
     expect(preview).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('heading', { name: 'Approach' })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Approach' }),
+    ).toBeVisible()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Write' }))
     expect(screen.getByRole('textbox', { name: 'Problem notes' })).toHaveValue(

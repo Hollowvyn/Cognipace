@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { AiProviderSecretPresence } from '@/features/genai'
 import {
   clearAiProviderSecretRequestSchema,
@@ -21,7 +21,7 @@ import { useAiConnectionController } from './use-ai-connection-controller'
 import { useSettingsDraft } from './use-settings-draft'
 import { useSettingsOperationGate } from './use-settings-operation-gate'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 
 const testSuccess = {
   status: 'success' as const,

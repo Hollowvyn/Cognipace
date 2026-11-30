@@ -34,9 +34,12 @@ export function DashboardPageHeader({
     <header className="min-w-0">
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
+          <h1
+            tabIndex={-1}
+            className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground"
+          >
             {title}
-          </h2>
+          </h1>
           {children ? (
             <div className="mt-2 max-w-2xl text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground">
               {children}

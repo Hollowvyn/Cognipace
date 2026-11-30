@@ -1,3 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgChooseATrackInTheDashboardToRestoreGuided,
+  msgExtraPractice,
+  msgNoDueReviewsOrNewProblemsAreQueuedRight,
+  msgNoMoreProblemsInTrack,
+  msgNoReviewPressureRightNowYourReviewQueueIs,
+  msgQueueClear,
+  msgQueueFirstPracticeWithoutTrackGuidance,
+  msgQueueIsClear,
+  msgReview,
+  msgStart,
+  msgStartFreestyleMode,
+  msgStartStudyMode,
+  msgUnknownDifficulty,
+} from '@/lib/i18n/messages'
 import type {
   AppShellProblemSummary,
   AppShellQueueItem,
@@ -56,9 +72,11 @@ export function buildAppShellRecommendation(
 ): PopupAppShellData['recommendation'] {
   if (!item) {
     return {
-      title: 'Queue is clear',
-      detail: 'No due reviews or new problems are queued right now.',
+      title: uiMessage(msgQueueIsClear),
+      detail: uiMessage(msgNoDueReviewsOrNewProblemsAreQueuedRight),
       category: null,
+      reason: null,
+      isOverdue: false,
       problem: null,
       dueAt: null,
     }
@@ -68,6 +86,8 @@ export function buildAppShellRecommendation(
     title: item.problem.title,
     detail: `${formatQueueCategory(item.category)} ${formatDifficulty(item.problem.difficulty)}.`,
     category: item.category,
+    reason: item.reason,
+    isOverdue: item.state.isOverdue,
     problem: item.problem,
     dueAt: item.state.dueAt,
   }
@@ -108,21 +128,13 @@ function createPopupRecommendationView(
   data: PopupAppShellData,
 ): PopupRecommendationView {
   const problem = data.recommendation.problem
-  const queueItem = problem
-    ? (data.queue.items.find(
-        (item) => item.problem.problemSlug === problem.problemSlug,
-      ) ??
-      data.popup.queuePreview.find(
-        (item) => item.problem.problemSlug === problem.problemSlug,
-      ) ??
-      null)
-    : null
-
   return {
-    title: problem ? problem.title : 'Queue Clear',
+    title: problem ? problem.title : uiMessage(msgQueueClear),
     emptyCopy: problem ? null : readEmptyRecommendationCopy(),
     problem,
-    reason: queueItem ? getQueueItemStatusPresentation(queueItem.reason) : null,
+    reason: data.recommendation.reason
+      ? getQueueItemStatusPresentation(data.recommendation.reason)
+      : null,
     difficulty: problem?.difficulty ?? null,
   }
 }
@@ -135,7 +147,7 @@ function createPopupStudyModeView(data: PopupAppShellData): PopupStudyModeView {
       kind: 'freePractice',
       title: readActiveTrackTitle(data),
       body: readActiveTrackBody(data),
-      modeActionLabel: 'Start study mode',
+      modeActionLabel: uiMessage(msgStartStudyMode),
     }
   }
 
@@ -160,12 +172,12 @@ function createPopupStudyModeView(data: PopupAppShellData): PopupStudyModeView {
           }
         : null,
     nextProblem: activeTrack.nextProblem,
-    modeActionLabel: 'Start freestyle mode',
+    modeActionLabel: uiMessage(msgStartFreestyleMode),
   }
 }
 
 function readEmptyRecommendationCopy() {
-  return 'No review pressure right now. Your review queue is clear.'
+  return uiMessage(msgNoReviewPressureRightNowYourReviewQueueIs)
 }
 
 function readActiveTrackTitle(data: PopupAppShellData) {
@@ -176,31 +188,31 @@ function readActiveTrackBody(data: PopupAppShellData) {
   const activeTrack = data.activeTrack
 
   if (activeTrack.state === 'disabled-free-practice') {
-    return 'Queue-first practice without track guidance.'
+    return uiMessage(msgQueueFirstPracticeWithoutTrackGuidance)
   }
 
   if (!activeTrack.trackId) {
-    return 'Choose a track in the dashboard to restore guided progression.'
+    return uiMessage(msgChooseATrackInTheDashboardToRestoreGuided)
   }
 
   if (activeTrack.state === 'exhausted') {
-    return 'No more problems in track.'
+    return uiMessage(msgNoMoreProblemsInTrack)
   }
 
   return activeTrack.description ?? activeTrack.detail
 }
 
 const queueCategoryLabelByCategory = {
-  due: 'Review',
-  new: 'Start',
-  reinforcement: 'Extra Practice',
+  due: uiMessage(msgReview),
+  new: uiMessage(msgStart),
+  reinforcement: uiMessage(msgExtraPractice),
 } as const satisfies Record<AppShellQueueItem['category'], string>
 
 const difficultyLabelByDifficulty = {
   easy: 'easy',
   medium: 'medium',
   hard: 'hard',
-  unknown: 'unknown difficulty',
+  unknown: uiMessage(msgUnknownDifficulty),
 } as const satisfies Record<AppShellProblemSummary['difficulty'], string>
 
 function formatQueueCategory(category: AppShellQueueItem['category']) {

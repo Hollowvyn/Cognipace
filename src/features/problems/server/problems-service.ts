@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCurrentPageIsNotACanonicalLeetCodeProblemURL,
+  msgProblemWasNotFoundc64293,
+} from '@/lib/i18n/messages'
 import {
   parseLeetCodeProblemInput,
   parseLeetCodeProblemLocation,
@@ -43,7 +48,7 @@ export async function upsertProblemFromPage(
   const slug = input.slug ?? location?.slug
 
   if (!slug) {
-    throw new Error('Current page is not a canonical LeetCode problem URL.')
+    throw new Error(uiMessage(msgCurrentPageIsNotACanonicalLeetCodeProblemURL))
   }
 
   return serializeProblem(
@@ -99,7 +104,14 @@ export async function getProblemForEdit(
   )
 
   if (!problemForEdit) {
-    throw new Error(`Problem "${request.problemSlug}" was not found.`)
+    throw Object.assign(
+      new Error(
+        uiMessage(msgProblemWasNotFoundc64293, {
+          problemSlug: request.problemSlug,
+        }),
+      ),
+      { code: 'CP_PROBLEM_NOT_FOUND' },
+    )
   }
 
   return serializeProblemForEdit(problemForEdit)
@@ -122,7 +134,14 @@ export async function updateProblem(
     await createProblemsRepository(db).updateProblem(request)
 
   if (!problemForEdit) {
-    throw new Error(`Problem "${request.problemSlug}" was not found.`)
+    throw Object.assign(
+      new Error(
+        uiMessage(msgProblemWasNotFoundc64293, {
+          problemSlug: request.problemSlug,
+        }),
+      ),
+      { code: 'CP_PROBLEM_NOT_FOUND' },
+    )
   }
 
   return serializeProblemForEdit(problemForEdit)

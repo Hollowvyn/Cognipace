@@ -1,3 +1,37 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAReflectionChangedReviewBothCurrentReflectionsBeforeCombining,
+  msgBothReflectionsAreUnavailableInThisArchive,
+  msgBothReflectionsCouldNotBeLoaded,
+  msgCapture,
+  msgChooseCombineOrEditEitherReflectionLeaveThisField,
+  msgCloseReview,
+  msgCombineSubmissions,
+  msgCombiningSubmissions,
+  msgCopy,
+  msgCopyFinalReflection,
+  msgCopyReflection,
+  msgCouldNotCopyTheReflection,
+  msgEmptyReflection,
+  msgFinalReflection,
+  msgFirstCapture,
+  msgIReviewedBothReflectionsAndChoseTheFinalMarkdown,
+  msgLoadingBothReflections,
+  msgMatchingSubmissions,
+  msgMatchingSubmissionsCouldNotBeChecked,
+  msgReflectionCopied,
+  msgRetryMatchingSubmissions,
+  msgRetryReflections,
+  msgRetryResolution,
+  msgReviewMatchingSubmissions,
+  msgSomeArchiveRecordsMayReferToTheSameSubmission,
+  msgTheArchiveChangedCopyYourFinalReflectionBeforeClosing,
+  msgTheSaveCouldNotBeConfirmedRetryTheSame,
+  msgTheseSubmissionsAreNoLongerAvailableToCombineYou,
+  msgUseReflection,
+  msgUseReflectionead23c,
+  msgVerifiedCapture,
+} from '@/lib/i18n/messages'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -38,7 +72,7 @@ function describeSource(source: Match['provisional']) {
     formatSubmissionDate(source.submittedAt),
     source.statusText || formatSubmissionStatus(source.status),
     source.language,
-    `${source.completeness} capture`,
+    uiMessage(msgCapture, { completeness: source.completeness }),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -82,14 +116,17 @@ function ScopedReview({
   return (
     <>
       {query.isError && enabled ? (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
-          <span>Matching submissions could not be checked.</span>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 text-base"
+        >
+          <span>{uiMessage(msgMatchingSubmissionsCouldNotBeChecked)}</span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => void query.refetch()}
           >
-            Retry matching submissions
+            {uiMessage(msgRetryMatchingSubmissions)}
           </Button>
         </div>
       ) : null}
@@ -104,13 +141,10 @@ function ScopedReview({
         />
       ) : conflicts.length ? (
         <section
-          aria-label="Matching submissions"
-          className="grid min-w-0 gap-2 rounded-lg border border-border p-3 text-sm"
+          aria-label={uiMessage(msgMatchingSubmissions)}
+          className="grid min-w-0 gap-2 rounded-lg border border-border p-3 text-base"
         >
-          <p>
-            Some archive records may refer to the same submission. Review both
-            reflections before combining them.
-          </p>
+          <p>{uiMessage(msgSomeArchiveRecordsMayReferToTheSameSubmission)}</p>
           {conflicts.map((match) => (
             <div
               key={`${match.provisionalSubmissionId}:${match.canonicalSubmissionId}`}
@@ -124,7 +158,7 @@ function ScopedReview({
                 size="sm"
                 onClick={() => setSelected(match)}
               >
-                Review matching submissions
+                {uiMessage(msgReviewMatchingSubmissions)}
               </Button>
             </div>
           ))}
@@ -223,9 +257,9 @@ function ResolutionForm({
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value)
-      setCopyMessage('Reflection copied.')
+      setCopyMessage(uiMessage(msgReflectionCopied))
     } catch {
-      setCopyMessage('Could not copy the reflection.')
+      setCopyMessage(uiMessage(msgCouldNotCopyTheReflection))
     }
   }
 
@@ -255,8 +289,10 @@ function ResolutionForm({
           status: 'blocked',
           message:
             result.status === 'stale-scope'
-              ? 'The archive changed. Copy your final reflection before closing this review.'
-              : 'These submissions are no longer available to combine. You can copy your final reflection.',
+              ? uiMessage(
+                  msgTheArchiveChangedCopyYourFinalReflectionBeforeClosing,
+                )
+              : uiMessage(msgTheseSubmissionsAreNoLongerAvailableToCombineYou),
         })
         void client.invalidateQueries({ queryKey: queryKeys.submissions.all })
       }
@@ -291,31 +327,35 @@ function ResolutionForm({
 
   return (
     <section
-      aria-label="Review matching submissions"
-      className="grid min-w-0 gap-3 break-words rounded-lg border border-border p-3 text-sm sm:p-4"
+      aria-label={uiMessage(msgReviewMatchingSubmissions)}
+      className="grid min-w-0 gap-3 break-words rounded-lg border border-border p-3 text-base sm:p-4"
     >
-      <h2 className="font-semibold">Review matching submissions</h2>
+      <h2 className="font-semibold">
+        {uiMessage(msgReviewMatchingSubmissions)}
+      </h2>
       {reflections.isPending && enabled ? (
-        <p role="status">Loading both reflections…</p>
+        <p role="status">{uiMessage(msgLoadingBothReflections)}</p>
       ) : null}
       {reflections.isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-2">
-          <span>Both reflections could not be loaded.</span>
+          <span>{uiMessage(msgBothReflectionsCouldNotBeLoaded)}</span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => void reflections.refetch()}
           >
-            Retry reflections
+            {uiMessage(msgRetryReflections)}
           </Button>
         </div>
       ) : reflections.data === null ? (
-        <p role="status">Both reflections are unavailable in this archive.</p>
+        <p role="status">
+          {uiMessage(msgBothReflectionsAreUnavailableInThisArchive)}
+        </p>
       ) : null}
       {documents ? (
         <div className="grid min-w-0 gap-3 md:grid-cols-2">
           <SourceReflection
-            label="First capture"
+            label={uiMessage(msgFirstCapture)}
             source={match.provisional}
             document={documents.provisional}
             locked={locked}
@@ -323,7 +363,7 @@ function ResolutionForm({
             onUse={changeMarkdown}
           />
           <SourceReflection
-            label="Verified capture"
+            label={uiMessage(msgVerifiedCapture)}
             source={match.canonical}
             document={documents.canonical}
             locked={locked}
@@ -333,20 +373,20 @@ function ResolutionForm({
         </div>
       ) : null}
       <label htmlFor={labelId} className="font-medium">
-        Final reflection
+        {uiMessage(msgFinalReflection)}
       </label>
       <p id={`${labelId}-hint`} className="text-muted-foreground">
-        Choose, combine, or edit either reflection. Leave this field empty to
-        keep an empty reflection.
+        {uiMessage(msgChooseCombineOrEditEitherReflectionLeaveThisField)}
       </p>
       <textarea
+        dir="auto"
         id={labelId}
         aria-describedby={`${labelId}-hint`}
         value={markdown}
         readOnly={locked}
         onChange={(event) => changeMarkdown(event.currentTarget.value)}
         rows={5}
-        className="min-w-0 w-full resize-y rounded-md border border-input bg-background p-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-w-0 w-full resize-y rounded-md border border-input bg-background p-2 font-mono text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <label className="flex items-start gap-2">
         <input
@@ -365,21 +405,22 @@ function ResolutionForm({
           className="mt-1"
         />
         <span>
-          I reviewed both reflections and chose the final Markdown above.
+          {uiMessage(msgIReviewedBothReflectionsAndChoseTheFinalMarkdown)}
         </span>
       </label>
       {attempt.status === 'sending' ? (
-        <p role="status">Combining submissions…</p>
+        <p role="status">{uiMessage(msgCombiningSubmissions)}</p>
       ) : null}
       {attempt.status === 'uncertain' ? (
         <p role="alert">
-          The save could not be confirmed. Retry the same resolution.
+          {uiMessage(msgTheSaveCouldNotBeConfirmedRetryTheSame)}
         </p>
       ) : null}
       {attempt.status === 'recheck' ? (
         <p role="alert">
-          A reflection changed. Review both current reflections before
-          combining.
+          {uiMessage(
+            msgAReflectionChangedReviewBothCurrentReflectionsBeforeCombining,
+          )}
         </p>
       ) : null}
       {attempt.status === 'blocked' ? (
@@ -388,7 +429,7 @@ function ResolutionForm({
       <div className="flex flex-wrap items-center gap-2">
         {attempt.status === 'uncertain' ? (
           <Button size="sm" onClick={() => void resolve(attempt.command)}>
-            Retry resolution
+            {uiMessage(msgRetryResolution)}
           </Button>
         ) : (
           <Button
@@ -402,14 +443,14 @@ function ResolutionForm({
             }
             onClick={combine}
           >
-            Combine submissions
+            {uiMessage(msgCombineSubmissions)}
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={() => void copy(markdown)}>
-          Copy final reflection
+          {uiMessage(msgCopyFinalReflection)}
         </Button>
         <Button variant="ghost" size="sm" disabled={locked} onClick={onClose}>
-          Close review
+          {uiMessage(msgCloseReview)}
         </Button>
       </div>
       {copyMessage ? <p role="status">{copyMessage}</p> : null}
@@ -441,25 +482,29 @@ function SourceReflection({
           {document.markdown}
         </pre>
       ) : (
-        <p className="text-muted-foreground">Empty reflection</p>
+        <p className="text-muted-foreground">{uiMessage(msgEmptyReflection)}</p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           size="sm"
           disabled={locked}
-          aria-label={`Use ${label.toLowerCase()} reflection`}
+          aria-label={uiMessage(msgUseReflection, {
+            toLowerCase: label.toLowerCase(),
+          })}
           onClick={() => onUse(document.markdown)}
         >
-          Use reflection
+          {uiMessage(msgUseReflectionead23c)}
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          aria-label={`Copy ${label.toLowerCase()} reflection`}
+          aria-label={uiMessage(msgCopyReflection, {
+            toLowerCase: label.toLowerCase(),
+          })}
           onClick={() => void onCopy(document.markdown)}
         >
-          Copy
+          {uiMessage(msgCopy)}
         </Button>
       </div>
     </section>

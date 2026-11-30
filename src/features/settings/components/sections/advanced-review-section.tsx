@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgEasy,
+  msgEnableRequireSolveTimeBeforeUsingStrictTiming,
+  msgHard,
+  msgMedium,
+  msgRequiresSolveTimeOverTimeAcceptedSolutionsAreSaved,
+  msgReviewTiming,
+  msgSetTargetMinutesByDifficultyKeepEasyBelowMedium,
+  msgStrictTiming,
+  msgTargetRetention,
+  msgThisIsAnFSRSModelTargetNotAGuarantee,
+  msgTimingTargets,
+} from '@/lib/i18n/messages'
 import type { UserSettings } from '../../domain'
 import type {
   SettingsDraftActions,
@@ -29,20 +43,24 @@ export function AdvancedReviewSection({
   numberInputs,
 }: AdvancedReviewSectionProps) {
   const isStrictTimingDisabled = !draft.assessment.requireSolveTime
-  const targetRetentionHint =
-    'This is an FSRS model target, not a guarantee of coding success or interview readiness. It applies to your next review; existing due dates stay unchanged. The configured 180-day maximum can yield native 181–183-day intervals after rating ordering.'
-  const strictTimingHint =
-    'Requires solve time; over-time accepted solutions are saved as Again.'
-  const timingTargetsHint =
-    'Set target minutes by difficulty; keep easy below medium below hard.'
+  const targetRetentionHint = uiMessage(msgThisIsAnFSRSModelTargetNotAGuarantee)
+  const strictTimingHint = uiMessage(
+    msgRequiresSolveTimeOverTimeAcceptedSolutionsAreSaved,
+  )
+  const timingTargetsHint = uiMessage(
+    msgSetTargetMinutesByDifficultyKeepEasyBelowMedium,
+  )
 
   return (
-    <SettingsSection id="advanced-review-settings" title="Review & Timing">
+    <SettingsSection
+      id="advanced-review-settings"
+      title={uiMessage(msgReviewTiming)}
+    >
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
         hint={targetRetentionHint}
         id="target-retention-row"
-        label="Target retention"
+        label={uiMessage(msgTargetRetention)}
         labelFor="target-retention"
       >
         <RetentionSlider
@@ -55,14 +73,16 @@ export function AdvancedReviewSection({
         controlClassName="w-full md:max-w-28"
         hint={strictTimingHint}
         id="strict-timing-row"
-        label="Strict timing"
+        label={uiMessage(msgStrictTiming)}
         labelFor="strict-timing"
       >
         <SwitchControl
           ariaLabelledBy={readSettingsRowLabelId('strict-timing-row')}
           checked={draft.assessment.strictTiming}
           disabled={isStrictTimingDisabled}
-          disabledReason="Enable Require solve time before using strict timing."
+          disabledReason={uiMessage(
+            msgEnableRequireSolveTimeBeforeUsingStrictTiming,
+          )}
           id="strict-timing"
           onChange={actions.setStrictTiming}
         />
@@ -71,7 +91,7 @@ export function AdvancedReviewSection({
         controlClassName="w-fit max-w-full"
         hint={timingTargetsHint}
         id="timing-targets-row"
-        label="Timing targets"
+        label={uiMessage(msgTimingTargets)}
       >
         <TimingTargetsControl
           actions={actions}
@@ -87,17 +107,17 @@ const timingTargetFields = [
   {
     errorKey: 'easyTargetMinutes',
     id: 'easy-target-minutes',
-    label: 'Easy',
+    label: uiMessage(msgEasy),
   },
   {
     errorKey: 'mediumTargetMinutes',
     id: 'medium-target-minutes',
-    label: 'Medium',
+    label: uiMessage(msgMedium),
   },
   {
     errorKey: 'hardTargetMinutes',
     id: 'hard-target-minutes',
-    label: 'Hard',
+    label: uiMessage(msgHard),
   },
 ] as const
 
@@ -113,14 +133,14 @@ function TimingTargetsControl({
   numberInputs,
 }: TimingTargetsControlProps) {
   return (
-    <div className="grid w-fit max-w-full grid-cols-3 gap-2 sm:gap-3">
+    <div className="flex min-w-0 w-fit max-w-full flex-wrap gap-2 sm:gap-3">
       {timingTargetFields.map((field) => {
         const error = fieldErrors[field.errorKey]
         const errorId = `${field.id}-error`
 
         return (
           <NumberControl
-            className="w-20 md:w-20"
+            className="w-20 max-w-full md:w-20"
             error={error}
             errorMessageId={errorId}
             id={field.id}

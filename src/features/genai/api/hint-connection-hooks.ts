@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { withAiDeadline } from '@/lib/ai/operation'
 import { queryKeys } from '@/platform/query/query-keys'
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { settingsKv } from '@/platform/db/schema'
 import { createTestDb } from '@/platform/db/test-db'
 import { updateSettings } from '@/features/settings/server/settings-service'
-import { saveSecret } from '@/platform/secrets'
+import { readSecret, saveSecret } from '@/platform/secrets'
 
 import * as secretStorage from './genai-secret-storage'
 import {
@@ -328,10 +328,13 @@ describe('active AI configuration entrypoints', () => {
 })
 
 it('publishes a durable key write before a failed presence refresh', async () => {
-  const published = vi.fn(() => Promise.resolve())
-  vi.spyOn(chrome.storage.local, 'get').mockRejectedValueOnce(
-    new Error('readback failed'),
-  )
+  const published = vi.fn(async () => {
+    expect(await readSecret('genai:openai')).toContain('fake-private-key')
+  })
+  vi.spyOn(
+    secretStorage,
+    'getAiProviderSecretPresenceFromTrustedStorage',
+  ).mockRejectedValueOnce(new Error('readback failed'))
   await expect(
     setAiProviderSecret('openai', { apiKey: 'fake-private-key' }, published),
   ).rejects.toThrow()

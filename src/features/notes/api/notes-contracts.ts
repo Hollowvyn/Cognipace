@@ -1,4 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgTheProblemArchiveChanged } from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { notesArchiveUsageSchema } from '../domain/notes-usage'
+import {
+  notesPreviewRequestSchema,
+  notesPreviewResultSchema,
+} from './notes-preview-contracts'
 import {
   savedAiNoteSummarySchema,
   submissionAssessmentSummarySchema,
@@ -43,7 +50,7 @@ const base = {
   problemSlug: problemSlugSchema,
 }
 const archiveReadScope = { expectedScope: notesScopeSchema.optional() }
-export const staleNotesReadMessage = 'The problem archive changed.'
+export const staleNotesReadMessage = uiMessage(msgTheProblemArchiveChanged)
 
 export function isStaleNotesRead(error: unknown) {
   return error instanceof Error && error.message === staleNotesReadMessage
@@ -62,7 +69,7 @@ export function matchesNotesReadScope(
 export const notesCursorSchema = z.strictObject({
   problemSlug: problemSlugSchema,
   scope: notesScopeSchema,
-  submittedAt: z.iso.datetime(),
+  submittedAt: utcIsoDatetimeSchema,
   id,
 })
 export const submissionMetadataSchema = submissionRecordSchema.omit({
@@ -72,6 +79,10 @@ export const submissionMetadataSchema = submissionRecordSchema.omit({
   codePayloadId: true,
 })
 export const notesRuntimeSchemas = {
+  'notes.parsePreview': {
+    request: notesPreviewRequestSchema,
+    result: notesPreviewResultSchema,
+  },
   'notes.getSubmissionCaptureScope': {
     request: z.strictObject({
       surface: z.literal('content-script'),

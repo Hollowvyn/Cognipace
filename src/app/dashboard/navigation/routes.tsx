@@ -1,5 +1,26 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalyticsPage,
+  msgCouldNotOpenThisPageReloadTheDashboardTo,
+  msgDevSmokePage,
+  msgEditProblemFromTracksModalPage,
+  msgEditProblemModalPage,
+  msgEditTrackModalPage,
+  msgImportTracksModalPage,
+  msgLibraryPage,
+  msgLoadingPage,
+  msgNewLibrarySelectionTrackModalPage,
+  msgNewProblemModalPage,
+  msgNewSlugProblemDetailsPage,
+  msgNewTrackModalPage,
+  msgProblemDetailsPage,
+  msgReloadDashboard,
+  msgSettingsPage,
+  msgTracksPage,
+} from '@/lib/i18n/messages'
 import {
   RouterProvider,
+  lazyRouteComponent,
   createHashHistory,
   createRootRoute,
   createRoute,
@@ -18,33 +39,74 @@ import {
   dashboardProblemDetailsStaticData,
   dashboardRouteMeta,
 } from './route-manifest'
-import { AnalyticsPage } from '../screens/analytics-page'
+
 import { parseAnalyticsHistorySelection } from '@/features/analytics/domain/analytics-history-window'
-import { DevSmokePage } from '../screens/dev-smoke-page'
-import { LibraryPage } from '../screens/library-page'
+
 import { OverviewPage } from '../screens/overview-page'
-import {
-  NewSlugProblemDetailsPage,
-  ProblemDetailsPage,
-} from '../screens/problem-details-page'
+
 import {
   dashboardProblemViewSchema,
   dashboardSubmissionIdSchema,
 } from '@/platform/chrome/extension-pages'
-import {
-  EditProblemFromTracksModalPage,
-  EditProblemModalPage,
-  NewProblemModalPage,
-} from '../screens/problem-modal-pages'
-import { SettingsPage } from '../screens/settings-page'
-import {
-  EditTrackModalPage,
-  ImportTracksModalPage,
-  NewLibrarySelectionTrackModalPage,
-  NewTrackModalPage,
-} from '../screens/track-modal-pages'
-import { TracksPage } from '../screens/tracks-page'
+
 export { dashboardPaths } from './route-manifest'
+
+const AnalyticsPage = lazyRouteComponent(
+  () => import('../screens/analytics-page'),
+  uiMessage(msgAnalyticsPage),
+)
+const DevSmokePage = lazyRouteComponent(
+  () => import('../screens/dev-smoke-page'),
+  uiMessage(msgDevSmokePage),
+)
+const LibraryPage = lazyRouteComponent(
+  () => import('../screens/library-page'),
+  uiMessage(msgLibraryPage),
+)
+const SettingsPage = lazyRouteComponent(
+  () => import('../screens/settings-page'),
+  uiMessage(msgSettingsPage),
+)
+const TracksPage = lazyRouteComponent(
+  () => import('../screens/tracks-page'),
+  uiMessage(msgTracksPage),
+)
+const ProblemDetailsPage = lazyRouteComponent(
+  () => import('../screens/problem-details-page'),
+  uiMessage(msgProblemDetailsPage),
+)
+const NewSlugProblemDetailsPage = lazyRouteComponent(
+  () => import('../screens/problem-details-page'),
+  uiMessage(msgNewSlugProblemDetailsPage),
+)
+const EditProblemFromTracksModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  uiMessage(msgEditProblemFromTracksModalPage),
+)
+const EditProblemModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  uiMessage(msgEditProblemModalPage),
+)
+const NewProblemModalPage = lazyRouteComponent(
+  () => import('../screens/problem-modal-pages'),
+  uiMessage(msgNewProblemModalPage),
+)
+const EditTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  uiMessage(msgEditTrackModalPage),
+)
+const ImportTracksModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  uiMessage(msgImportTracksModalPage),
+)
+const NewLibrarySelectionTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  uiMessage(msgNewLibrarySelectionTrackModalPage),
+)
+const NewTrackModalPage = lazyRouteComponent(
+  () => import('../screens/track-modal-pages'),
+  uiMessage(msgNewTrackModalPage),
+)
 
 const rootRoute = createRootRoute({
   component: DashboardShell,
@@ -227,6 +289,19 @@ export function createDashboardRouter(
   return createRouter({
     history: options.history ?? createHashHistory(),
     routeTree,
+    defaultPendingMs: 100,
+    defaultPendingMinMs: 0,
+    defaultPendingComponent: () => (
+      <p role="status">{uiMessage(msgLoadingPage)}</p>
+    ),
+    defaultErrorComponent: () => (
+      <section role="alert">
+        <p>{uiMessage(msgCouldNotOpenThisPageReloadTheDashboardTo)}</p>
+        <button type="button" onClick={() => window.location.reload()}>
+          {uiMessage(msgReloadDashboard)}
+        </button>
+      </section>
+    ),
     parseSearch: parseDashboardSearch,
     stringifySearch: stringifyDashboardSearch,
   })

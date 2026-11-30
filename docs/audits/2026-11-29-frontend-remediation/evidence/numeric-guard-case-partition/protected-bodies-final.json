@@ -1,0 +1,47 @@
+{
+  "sourceSha256": "e95611ee5452a62def78f062cf07badf5065f2783fc1dd3e4b19add689879cc1",
+  "protectedBodies": [
+    {
+      "name": "visit",
+      "byteIdentical": true,
+      "sha256": "a02d70ab71631af59bd372e019ad44b772c6ca8110745728af585f76ebaac285"
+    },
+    {
+      "name": "hasNumber",
+      "byteIdentical": true,
+      "sha256": "ea3988c370a09d09f1669f784f9c205da9de191a88db85883a8304a336dec027"
+    },
+    {
+      "name": "definitelyNonNumericExpression",
+      "byteIdentical": true,
+      "sha256": "2f9eb85b0bf0794af4e5659460b85b00c3aa01687598ad0a782c839e18e9fca5"
+    },
+    {
+      "name": "definiteNonNumber",
+      "byteIdentical": true,
+      "sha256": "a780eb178512c104c63336244ce70d6cf887c7c3c0bb39c34f3af62835c6708f"
+    },
+    {
+      "name": "canonicalContext",
+      "byteIdentical": true,
+      "sha256": "797e702e33374f95847fb9ff80fb755ce8dbe862e5827c0afdfec6c44e3c6839"
+    },
+    {
+      "name": "keeps visible numeric units guarded while allowing canonical ids and CSS",
+      "byteIdentical": true,
+      "sha256": "d6199a7cb6013571285db5bf5fdbf20ff834b43fe6bb80c1a4b7e6351b7b7104"
+    },
+    {
+      "name": "proves only nonnumeric callable contracts and retains uncertain generic and overload queries",
+      "byteIdentical": true,
+      "sha256": "8ed5b9090391f6e37f04844fa7912a1238d3fb8132ca3aad8b892d1bac7c8cb9"
+    }
+  ],
+  "sourceSelectionConditionsIdentical": true,
+  "sourceSelectionConditions": [
+    "!file.startsWith('src/') || /\\.(?:test|spec)\\.|\\/testing\\//.test(file)",
+    "file === 'src/components/ui/timer-display.tsx' && !legacyTimerIsActive",
+    "!/\\/components\\/|^src\\/app\\/|\\/app-shell\\/(?:domain|server)\\//.test(file)"
+  ],
+  "programInitializationByteIdentical": true
+}

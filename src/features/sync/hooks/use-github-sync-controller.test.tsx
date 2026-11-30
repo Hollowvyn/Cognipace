@@ -1,13 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { queryKeys } from '@/platform/query/query-keys'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { useGithubSyncController } from './use-github-sync-controller'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

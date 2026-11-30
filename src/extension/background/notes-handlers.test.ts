@@ -13,6 +13,7 @@ import { createNotesService } from '@/features/notes/server/notes-service'
 import { createNotesEditScopes } from './notes-edit-scopes'
 import { createSubmissionCaptureLeases } from './submission-capture-leases'
 import { makeNotesArchive } from '@/features/notes/testing/notes-fixtures'
+import { notesPreviewResultSchema } from '@/features/notes/api/notes-preview-contracts'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 
 const handlers = vi.hoisted(
@@ -27,6 +28,53 @@ vi.mock('@/extension/messaging', () => ({
 }))
 describe('notes handler authorization before database access', () => {
   beforeEach(() => handlers.clear())
+  it('parses an authorized preview without touching storage, queues or edit leases', () => {
+    const getService = vi.fn()
+    const getLeases = vi.fn()
+    const runRead = vi.fn()
+    const runMutation = vi.fn()
+    const emit = vi.fn()
+    registerNotesHandlers({
+      getService,
+      getLeases,
+      runRead,
+      runMutation,
+      canMutate: () => false,
+      emit,
+    })
+    const preview = handlers.get('notes.parsePreview')!
+    const result = preview({
+      data: { surface: 'dashboard', markdown: '**Safe** preview' },
+      sender: { url: 'chrome-extension://extension-id/dashboard.html' },
+    })
+    expect(notesPreviewResultSchema.parse(result).tokens).toContainEqual({
+      kind: 'text',
+      value: 'Safe',
+    })
+    expect(() =>
+      preview({
+        data: { surface: 'dashboard', markdown: 'spoof' },
+        sender: {
+          tab: { id: 7 },
+          url: 'https://leetcode.com/problems/two-sum/',
+        },
+      }),
+    ).toThrow()
+    expect(() =>
+      preview({
+        data: { surface: 'dashboard', markdown: 'x', unexpected: true },
+        sender: { url: 'chrome-extension://extension-id/dashboard.html' },
+      }),
+    ).toThrow()
+    for (const dependency of [
+      getService,
+      getLeases,
+      runRead,
+      runMutation,
+      emit,
+    ])
+      expect(dependency).not.toHaveBeenCalled()
+  })
   it('rejects spoofed surfaces, popup, arbitrary slug, unknown fields and missing scopes before access', async () => {
     const getService = vi.fn()
     registerNotesHandlers({

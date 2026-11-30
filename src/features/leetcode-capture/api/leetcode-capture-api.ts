@@ -2,7 +2,7 @@ import {
   sendMessage,
   type LeetCodeProblemRemoteRuntimeRequest,
   type LeetCodeSubmissionResultRemoteRuntimeRequest,
-} from '@/extension/messaging'
+} from '@/extension/runtime-client'
 import type {
   LeetCodeMetadataResult,
   LeetCodeProblemContentResult,

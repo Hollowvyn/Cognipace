@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { dashboardPaths } from '@/app/dashboard/navigation/route-manifest'
+import type { dashboardPaths } from '@/app/dashboard/navigation/route-manifest'
 
 import {
   DashboardPage,

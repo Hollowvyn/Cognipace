@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const { sendMessageMock } = vi.hoisted(() => ({
   sendMessageMock: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }))
-vi.mock('@/extension/messaging', () => ({ sendMessage: sendMessageMock }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: sendMessageMock }))
 
 import {
   generateLeetCodeHintsViaRuntime,

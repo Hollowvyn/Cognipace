@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgClose,
+  msgNexta3270f,
+  msgNextbc9819,
+  msgOf5ba42a,
+  msgPrevious,
+  msgPreviousc841d9,
+  msgText,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import type { RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -19,7 +32,10 @@ export function AnalyticsCardControls<Value extends string>({
     <div aria-label={label} className="cp-analytics-card-controls" role="group">
       {options.map((option) => (
         <Button
-          aria-label={`${label}: ${option.label}`}
+          aria-label={uiMessage(msgText, {
+            label: label,
+            label2: option.label,
+          })}
           aria-pressed={option.value === value}
           className="cp-analytics-card-control"
           disabled={option.disabled}
@@ -65,27 +81,31 @@ export function AnalyticsCardPager({
   return (
     <nav aria-label={label} className="cp-analytics-card-pager">
       <Button
-        aria-label={`Previous ${label}`}
+        aria-label={uiMessage(msgPreviousc841d9, { label: label })}
         className="cp-analytics-card-control"
         disabled={currentPage === 0}
         onClick={() => onPageChange(currentPage - 1)}
         size="sm"
         variant="ghost"
       >
-        Previous
+        {uiMessage(msgPrevious)}
       </Button>
       <span aria-live="polite">
-        {start}–{end} of {rowCount}
+        {uiMessageParts(msgOf5ba42a, {
+          start: start,
+          end: end,
+          rowCount: rowCount,
+        })}
       </span>
       <Button
-        aria-label={`Next ${label}`}
+        aria-label={uiMessage(msgNexta3270f, { label: label })}
         className="cp-analytics-card-control"
         disabled={end >= rowCount}
         onClick={() => onPageChange(currentPage + 1)}
         size="sm"
         variant="ghost"
       >
-        Next
+        {uiMessage(msgNextbc9819)}
       </Button>
     </nav>
   )
@@ -114,7 +134,7 @@ export function AnalyticsCardCloseButton({
       size="sm"
       variant="ghost"
     >
-      Close
+      {uiMessage(msgClose)}
     </Button>
   )
 }

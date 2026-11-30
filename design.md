@@ -67,7 +67,7 @@ typography:
     lineHeight: '1.4'
   body-md:
     fontFamily: Nunito Sans
-    fontSize: 14px
+    fontSize: 16px
     fontWeight: '400'
     lineHeight: '1.5'
   body-sm:
@@ -77,7 +77,7 @@ typography:
     lineHeight: '1.4'
   label-caps:
     fontFamily: Nunito Sans
-    fontSize: 11px
+    fontSize: 12px
     fontWeight: '800'
     lineHeight: '1'
     letterSpacing: 0.05em
@@ -125,7 +125,7 @@ The typography strategy balances editorial authority with functional utility.
 - **Brand/Titles**: Literata is used sparingly for page titles and high-level section headers to provide a grounded, authoritative voice.
 - **UI/Body**: Nunito Sans handles all interface elements, navigation, and body copy. It is selected for its high legibility at small sizes.
 - **Data/Metrics**: For all numerical values, timers, and coordinates, `tabular-nums` must be enabled to ensure alignment in dashboards and lists.
-- **Mobile Scaling**: Headlines scale down by 15% on mobile devices, while body text remains consistent at 14px to ensure readability.
+- **Mobile Scaling**: Headlines scale down by 15% on mobile devices. Reading copy remains at least 1rem, while meaningful small labels and captions remain at least .75rem. Both scale with browser text preferences; compact controls reflow to keep their text and actions reachable.
 
 ## Layout & Spacing
 
@@ -283,7 +283,8 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
 
 ## CogniPace Analytics Historical Chart Rules
 
-- Four equal 148px selected-period headline cards lead the page: Review days,
+- Four equal-row selected-period headline cards, at least 9.25rem high, lead the
+  page: Review days,
   Questions solved, Observed correctness, and Recorded solve time. Reflow four
   to two to one column. Use deduplicated raw events, persisted true/false flags
   without rating fallback, unique successful questions, exact positive successful
@@ -294,10 +295,22 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   Topic performance, Recall / Memory strength, Retention map / Memory signals,
   Overdue backlog / Upcoming reviews. At actual content width 736px or greater,
   use two equal cards at least 360px wide with a 16px gap; below it, stack.
-  Every card is 464px in two columns and 512px stacked in Overview, Breakdown/
+  Card shells use 29rem in two columns and 32rem stacked in Overview, Breakdown/
   Details, Chart, Table, goals, selection, loading, no-data, sparse, and error
-  states. There are no full-width exceptions. Use measured remaining definite
-  plot height; aspect ratios and nested minima do not control the shell.
+  states, with the Retention height reservation below. At a 16px root these
+  are 464px and 512px; they scale with browser text preferences. There are no
+  full-width exceptions. Use measured remaining definite plot height;
+  aspect ratios and nested minima do not control the shell.
+  Retention is the readable-space exception: reserve at least 46rem in two
+  columns or 56rem stacked for its lazy placeholder, every mode and error. Below
+  12rem of content width, reserve 80rem to accommodate enlarged text and wrapped
+  pan/zoom controls.
+  Its body and preview grow naturally, retaining a 240px SVG/186px inner plot
+  without measuring the chart's own height back into its allocation. The outer
+  reservation stays through mode changes; details/selection retain their
+  existing bounded paging rules and caps. Measure axis labels rather than fixing
+  their width so enlarged percent labels remain inside the SVG. Long text can
+  grow beyond the minimum.
 - Keep Terra Compact tokens, short 4–9-word descriptions, quiet grid lines,
   meaningful values/units and compact local controls in both themes. Analytics
   uses locally bundled Latin Nunito Sans UI and Literata page-title fonts with
@@ -517,13 +530,15 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   filters. Retain every filtered question and all eleven original fields in
   fitting paged exact values. Use a single native keyboard inspector and a
   bounded overlap chooser; complete pinned linked details replace the plot
-  inside the fixed shell. Selection pages retain rank, status, estimate, target,
+  inside the reserved card area. Selection pages retain rank, status, estimate, target,
   gap, durability, last review, due date, FSRS difficulty and lapses. Return to
   map preserves viewport/selection; Close clears selection and restores focus.
 - Primary drag draws a box and release magnifies the entire selected area.
   Double-click/Reset restores the full landscape without replacing a pin.
-  Preserve anchored wheel/pinch zoom, Shift-drag/touch pan and accessible
-  plus/minus controls. Keep true axes and screen-sized marks. Escape cancels a
+  Keep ordinary wheel and pinch gestures available for page scrolling and
+  browser zoom. Use explicit plus/minus controls for chart zoom, Shift-drag or
+  named pan buttons to move the chart viewport, and announce the resulting
+  view. Keep true axes and screen-sized marks. Escape cancels a
   box before dismissing details; canceled/tiny drags must not pin a question.
 - Reflow controls and details at 320px; reduce ticks rather than shrinking text.
   Use product tokens in both themes, subtle status bands and clear native focus.

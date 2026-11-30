@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { onMessage, sendMessage } from '@/extension/messaging'
+import { onMessage, sendMessage } from '@/extension/runtime-client'
 import { ProblemLibraryScreen } from '@/features/problems'
 import { TracksScreen } from '@/features/tracks'
 import {
@@ -11,8 +11,8 @@ import {
 import { createTrackWorkspaceResponse } from '@/testing/track-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 import { CacheInvalidationListener } from './cache-invalidation-listener'
-vi.mock('@/extension/messaging', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/extension/messaging')>()),
+vi.mock('@/extension/runtime-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/extension/runtime-client')>()),
   sendMessage: vi.fn(),
   onMessage: vi.fn(() => () => undefined),
 }))

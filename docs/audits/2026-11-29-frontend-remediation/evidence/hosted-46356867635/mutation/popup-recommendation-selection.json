@@ -1,0 +1,133 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 2,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 10,
+  "numPassedTests": 0,
+  "numFailedTests": 1,
+  "numPendingTests": 9,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796015693851,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController retries a failed shell read and exposes success only after data returns",
+          "status": "skipped",
+          "title": "retries a failed shell read and exposes success only after data returns",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController exposes an explicit loading state before popup data resolves",
+          "status": "skipped",
+          "title": "exposes an explicit loading state before popup data resolves",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController exposes query failure and keeps study mode changes disabled",
+          "status": "skipped",
+          "title": "exposes query failure and keeps study mode changes disabled",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController opens dashboard and problem actions",
+          "status": "skipped",
+          "title": "opens dashboard and problem actions",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps study mode derived from app-shell data while toggling",
+          "status": "skipped",
+          "title": "keeps study mode derived from app-shell data while toggling",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps saved study mode when toggling fails",
+          "status": "skipped",
+          "title": "keeps saved study mode when toggling fails",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController rotates recommendations across queue preview candidates",
+          "status": "failed",
+          "title": "rotates recommendations across queue preview candidates",
+          "duration": 82.11102100000016,
+          "failureMessages": [
+            "AssertionError: expected 'two-sum' to be 'valid-parentheses' // Object.is equality\n    at /home/runner/work/Cognipace/Cognipace/src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx:341:69\n    at async file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController loads future extra practice only after an explicit action",
+          "status": "skipped",
+          "title": "loads future extra practice only after an explicit action",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController refreshes an opened extra-practice card after queue invalidation",
+          "status": "skipped",
+          "title": "refreshes an opened extra-practice card after queue invalidation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps cached extra practice hidden until this popup requests it",
+          "status": "skipped",
+          "title": "keeps cached extra practice hidden until this popup requests it",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015695637,
+      "endTime": 1796015695719.111,
+      "status": "failed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx"
+    }
+  ]
+}

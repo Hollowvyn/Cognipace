@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDocumentRevisionLimitReached,
+  msgTheProvisionalAttemptAliasChanged,
+  msgTheProvisionalAttemptAliasNoLongerExists,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
 import {
@@ -69,7 +76,7 @@ type Proof = z.infer<typeof proofSchema>
 const receiptSchema = z.strictObject({
   commandDigest: z.string().regex(/^[a-f0-9]{64}$/),
   documentRevision: noteDocumentSchema.shape.revision,
-  updatedAt: z.iso.datetime(),
+  updatedAt: utcIsoDatetimeSchema,
 })
 type Pair = { provisional: SubmissionRecord; canonical: SubmissionRecord }
 type Code = Extract<NotesPayload, { kind: 'submitted-code' }>
@@ -353,14 +360,16 @@ function moveAttemptAliases(
       (value) => {
         const cursor = value as IDBCursorWithValue | null
         if (!cursor)
-          throw new Error('The provisional attempt alias no longer exists.')
+          throw new Error(
+            uiMessage(msgTheProvisionalAttemptAliasNoLongerExists),
+          )
         const alias = attemptAliasRowSchema.parse(cursor.value)
         if (
           alias.submissionId !== pair.provisional.id ||
           (alias.problemSlug !== undefined &&
             alias.problemSlug !== pair.provisional.problemSlug)
         )
-          throw new Error('The provisional attempt alias changed.')
+          throw new Error(uiMessage(msgTheProvisionalAttemptAliasChanged))
         cursor.delete()
         putSubmissionAttemptAlias(s.submissions, generation, next, attemptId)
         if (--remaining === 0) done()
@@ -722,7 +731,7 @@ export function createNotesSubmissionIdentityResolution(
               provisionalRef.revision,
             )
             if (oldReflectionRevision >= Number.MAX_SAFE_INTEGER)
-              throw new Error('Document revision limit reached.')
+              throw new Error(uiMessage(msgDocumentRevisionLimitReached))
             const document = {
               formatVersion: 1 as const,
               revision: oldReflectionRevision + 1,

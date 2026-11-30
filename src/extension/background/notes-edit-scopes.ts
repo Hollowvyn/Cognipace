@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgNotesEditLeaseDoesNotMatchTheCommand,
+  msgNotesEditOwnerDoesNotMatch,
+  msgNotesRequiresAnActualHTTPSLeetCodeSender,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import {
   notesScopeSchema,
@@ -37,7 +43,7 @@ export function notesEditOwner(
       url.protocol !== 'https:' ||
       !['leetcode.com', 'www.leetcode.com'].includes(url.hostname))
   )
-    throw new Error('Notes requires an actual HTTPS LeetCode sender.')
+    throw new Error(uiMessage(msgNotesRequiresAnActualHTTPSLeetCodeSender))
   return { tabId: s.tab?.id ?? null, documentId: s.documentId, host: url.host }
 }
 export function assertNotesEditOwner(
@@ -49,7 +55,7 @@ export function assertNotesEditOwner(
     expected.documentId !== actual.documentId ||
     expected.host !== actual.host
   )
-    throw new Error('Notes edit owner does not match.')
+    throw new Error(uiMessage(msgNotesEditOwnerDoesNotMatch))
 }
 export function createNotesEditScopes(local: LocalIdbStore) {
   return {
@@ -82,7 +88,7 @@ export function createNotesEditScopes(local: LocalIdbStore) {
         (command.target &&
           JSON.stringify(command.target) !== JSON.stringify(lease.target))
       )
-        throw new Error('Notes edit lease does not match the command.')
+        throw new Error(uiMessage(msgNotesEditLeaseDoesNotMatchTheCommand))
     },
   }
 }

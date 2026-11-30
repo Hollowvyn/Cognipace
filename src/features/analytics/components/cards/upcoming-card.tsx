@@ -1,3 +1,56 @@
+import { message as uiMessage, displayList, displayNumber } from '@/lib/i18n'
+import {
+  msg14DayTotal,
+  msgAsOf,
+  msgDate,
+  msgDaysf6bb0f,
+  msgDetails,
+  msgDue,
+  msgDueEarlierTodayRemainsDueTodayOnlyCardsDue,
+  msgDueOverdue,
+  msgDueSolidGreen,
+  msgEveryDateIncludingZeroIsAvailableToPointerTap,
+  msgFallback,
+  msgFixedActiveNonSuspendedFSRSScheduleSnapshotTodayPlus,
+  msgForwardPeriod,
+  msgForwardScheduleContextIsIndependentOfHistoricalPageSelection,
+  msgLocalDates,
+  msgMethod,
+  msgNext14LocalDates,
+  msgNoReviewsAreCurrentlyScheduledInTheNext14,
+  msgOverdue,
+  msgOverdueHatchedPink,
+  msgOverview,
+  msgReportAsOf,
+  msgReviewsb18563,
+  msgScheduledReviewsNext14Days,
+  msgSummary,
+  msgSummaryField,
+  msgThisSnapshotDoesNotSimulateFutureReviewsOrRescheduling,
+  msgThrough,
+  msgTimezone,
+  msgTimezone354aba,
+  msgTimezoneFallback,
+  msgTo,
+  msgToday,
+  msgTodayDue,
+  msgTodayOverdue,
+  msgTodayTotal,
+  msgUnavailable,
+  msgUpcomingDetailSection,
+  msgUpcomingDetails,
+  msgUpcomingExactValues,
+  msgUpcomingMethodPages,
+  msgUpcomingOverview,
+  msgUpcomingReviewLoadLegend,
+  msgUpcomingReviews,
+  msgUpcomingRows,
+  msgYDomain,
+  msgYTicks,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -59,64 +112,79 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
     if (messageRef.current) observer.observe(messageRef.current)
     return () => observer.disconnect()
   }, [mode, due, overdue])
-  const horizon = `${first?.date ?? 'Unavailable'} through ${last?.date ?? 'Unavailable'}`
+  const horizon = uiMessage(msgThrough, {
+    value: first?.date ?? uiMessage(msgUnavailable),
+    value2: last?.date ?? uiMessage(msgUnavailable),
+  })
   const methodPages = [
     <div key="snapshot" className="cp-workload-copy">
       <p>
-        Fixed active, non-suspended FSRS schedule snapshot: Today plus the next
-        13 local dates. Zero dates keep their real slots.
+        {uiMessage(msgFixedActiveNonSuspendedFSRSScheduleSnapshotTodayPlus)}
       </p>
-      <p>
-        Due earlier today remains Due today. Only cards due before today's local
-        date are Overdue, and only Today's column includes them.
-      </p>
+      <p>{uiMessage(msgDueEarlierTodayRemainsDueTodayOnlyCardsDue)}</p>
     </div>,
     <div key="model" className="cp-workload-copy">
       <p>
-        This snapshot does not simulate future reviews or rescheduling. Due and
-        Overdue use actual separate counts; Total is their sum.
+        {uiMessage(msgThisSnapshotDoesNotSimulateFutureReviewsOrRescheduling)}
       </p>
-      <p>
-        Every date, including zero, is available to pointer, tap and keyboard
-        inspection and exact Days.
-      </p>
+      <p>{uiMessage(msgEveryDateIncludingZeroIsAvailableToPointerTap)}</p>
     </div>,
     <div key="context" className="cp-workload-copy">
-      <p>Next 14 local dates: {horizon}.</p>
-      <p>As of {reportContext.asOf}</p>
+      <p>{uiMessageParts(msgNext14LocalDates, { horizon: horizon })}</p>
+      <p>{uiMessageParts(msgAsOf, { asOf: reportContext.asOf })}</p>
       <p>
-        Timezone: {reportContext.timeZone}
-        {reportContext.timeZoneFallback ? ' (fallback)' : ''}.
+        {uiMessageParts(msgTimezone354aba, {
+          timeZone: reportContext.timeZone,
+          value: reportContext.timeZoneFallback ? uiMessage(msgFallback) : '',
+        })}
       </p>
       <p>
-        Forward schedule context is independent of historical page selection.
+        {uiMessage(
+          msgForwardScheduleContextIsIndependentOfHistoricalPageSelection,
+        )}
       </p>
     </div>,
   ]
   const rows: ExactRow[] =
     section === 'summary'
       ? [
-          ['14-day total', due + overdue],
-          ['Due', due],
-          ['Overdue', overdue],
-          ['Today total', first ? first.dueCount + first.overdueCount : 0],
-          ['Today due', first?.dueCount ?? 0],
-          ['Today overdue', first?.overdueCount ?? 0],
-          ['Local dates', view.rows.length],
-          ['Forward period', horizon],
-          ['Report as of', reportContext.asOf],
-          ['Timezone', reportContext.timeZone],
-          ['Timezone fallback', String(reportContext.timeZoneFallback)],
-          ['Y domain', view.scale.domain.join(' to ')],
-          ['Y ticks', view.scale.ticks.join(', ')],
+          [uiMessage(msg14DayTotal), due + overdue],
+          [uiMessage(msgDue), due],
+          [uiMessage(msgOverdue), overdue],
+          [
+            uiMessage(msgTodayTotal),
+            first ? first.dueCount + first.overdueCount : 0,
+          ],
+          [uiMessage(msgTodayDue), first?.dueCount ?? 0],
+          [uiMessage(msgTodayOverdue), first?.overdueCount ?? 0],
+          [uiMessage(msgLocalDates), view.rows.length],
+          [uiMessage(msgForwardPeriod), horizon],
+          [uiMessage(msgReportAsOf), reportContext.asOf],
+          [uiMessage(msgTimezone), reportContext.timeZone],
+          [
+            uiMessage(msgTimezoneFallback),
+            String(reportContext.timeZoneFallback),
+          ],
+          [
+            uiMessage(msgYDomain),
+            uiMessage(msgTo, {
+              minimum: view.scale.domain[0],
+              maximum: view.scale.domain[1],
+            }),
+          ],
+          [
+            uiMessage(msgYTicks),
+            displayList(view.scale.ticks.map((value) => displayNumber(value))),
+          ],
         ].map(([label, value]) => ({
           id: String(label),
-          label: String(label),
+          label:
+            typeof label === 'number' ? displayNumber(label) : String(label),
           values: { Value: value! },
         }))
       : view.rows.map((row) => ({
           id: row.date,
-          label: row.today ? `Today · ${row.date}` : row.date,
+          label: row.today ? uiMessage(msgToday, { date: row.date }) : row.date,
           values: {
             Due: row.dueCount,
             Overdue: row.overdueCount,
@@ -128,7 +196,10 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
             'Forward period': horizon,
           },
         }))
-  const label = `Upcoming ${section === 'days' ? 'Days' : 'Summary'} exact values`
+  const label = uiMessage(msgUpcomingExactValues, {
+    value:
+      section === 'days' ? uiMessage(msgDaysf6bb0f) : uiMessage(msgSummary),
+  })
   const fields = Object.keys(rows[0]?.values ?? {}).map((key) => ({
     key,
     label: key,
@@ -139,8 +210,8 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
       compact
       className="cp-upcoming-card"
       id="analytics-upcoming"
-      title="Upcoming reviews"
-      description="Scheduled reviews · next 14 days"
+      title={uiMessage(msgUpcomingReviews)}
+      description={uiMessage(msgScheduledReviewsNext14Days)}
       mode={mode}
       headerAction={
         <Button
@@ -148,18 +219,22 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
           size="sm"
           variant="ghost"
           aria-label={
-            mode === 'overview' ? 'Upcoming Details' : 'Upcoming Overview'
+            mode === 'overview'
+              ? uiMessage(msgUpcomingDetails)
+              : uiMessage(msgUpcomingOverview)
           }
           onClick={() => setMode(mode === 'overview' ? 'details' : 'overview')}
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-workload-hero">
-          <strong>{due + overdue} reviews</strong>
+          <strong>
+            {uiMessageParts(msgReviewsb18563, { value: due + overdue })}
+          </strong>
           <span>
-            {due} Due · {overdue} Overdue
+            {uiMessageParts(msgDueOverdue, { due: due, overdue: overdue })}
           </span>
         </div>
       }
@@ -169,7 +244,9 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
         ) : (
           <AnalyticsCardPager
             label={
-              section === 'method' ? 'Upcoming method pages' : 'Upcoming rows'
+              section === 'method'
+                ? uiMessage(msgUpcomingMethodPages)
+                : uiMessage(msgUpcomingRows)
             }
             page={page}
             pageSize={1}
@@ -184,7 +261,7 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
           {mode === 'overview' ? (
             <>
               {due + overdue === 0 ? (
-                <p>No reviews are currently scheduled in the next 14 days.</p>
+                <p>{uiMessage(msgNoReviewsAreCurrentlyScheduledInTheNext14)}</p>
               ) : null}
               <UpcomingLoadChart
                 key={key}
@@ -207,26 +284,26 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
               <ul
                 ref={legendRef}
                 className="cp-workload-legend"
-                aria-label="Upcoming Review Load legend"
+                aria-label={uiMessage(msgUpcomingReviewLoadLegend)}
               >
-                <li>Due — solid green</li>
-                <li>Overdue — hatched pink</li>
+                <li>{uiMessage(msgDueSolidGreen)}</li>
+                <li>{uiMessage(msgOverdueHatchedPink)}</li>
               </ul>
             </>
           ) : (
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Upcoming detail section"
+                aria-label={uiMessage(msgUpcomingDetailSection)}
                 value={section}
                 onChange={(event) => {
                   setSection(event.target.value as Section)
                   setPage(0)
                 }}
               >
-                <option value="days">Days</option>
-                <option value="summary">Summary</option>
-                <option value="method">Method</option>
+                <option value="days">{uiMessage(msgDaysf6bb0f)}</option>
+                <option value="summary">{uiMessage(msgSummary)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {section === 'method' ? (
                 methodPages[Math.min(page, methodPages.length - 1)]
@@ -238,7 +315,9 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
                   rowKey={(row) => row.id}
                   rowLabel={(row) => row.label}
                   rowLabelHeading={
-                    section === 'days' ? 'Date' : 'Summary field'
+                    section === 'days'
+                      ? uiMessage(msgDate)
+                      : uiMessage(msgSummaryField)
                   }
                   fields={fields}
                   width={geometry.width}

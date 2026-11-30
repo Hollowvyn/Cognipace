@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgGo,
+  msgGoToPage,
+  msgNextPage1b10b6,
+  msgPageNumber,
+  msgPagination,
+  msgPreviousPagebfcd9e,
+  msgResults,
+  msgShowingOf,
+} from '@/lib/i18n/messages'
 import { useId, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -5,6 +16,7 @@ import { Button } from '@/components/ui/button'
 interface ImportPaginationProps {
   currentPage: number
   label: string
+  titleLabel: string
   onGoToPage: (pageIndex: number) => void
   total: number
 }
@@ -14,6 +26,7 @@ const pageSize = 25
 export function ImportPagination({
   currentPage,
   label,
+  titleLabel,
   onGoToPage,
   total,
 }: ImportPaginationProps) {
@@ -24,7 +37,6 @@ export function ImportPagination({
   const first = currentPage * pageSize + 1
   const last = Math.min(first + pageSize - 1, total)
   const pageCount = Math.ceil(total / pageSize)
-  const titleLabel = label[0]?.toUpperCase() + label.slice(1)
 
   function handlePageSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,7 +48,7 @@ export function ImportPagination({
 
   return (
     <nav
-      aria-label={`${titleLabel} pagination`}
+      aria-label={uiMessage(msgPagination, { titleLabel: titleLabel })}
       className="flex flex-wrap items-center justify-between gap-2"
     >
       <p
@@ -44,9 +56,9 @@ export function ImportPagination({
         aria-live="polite"
         className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground tabular-nums"
         role="status"
-        aria-label={`${titleLabel} results`}
+        aria-label={uiMessage(msgResults, { titleLabel: titleLabel })}
       >
-        {`Showing ${first}–${last} of ${total}`}
+        {uiMessage(msgShowingOf, { first: first, last: last, total: total })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -55,7 +67,7 @@ export function ImportPagination({
           size="sm"
           variant="outline"
         >
-          {`Previous ${label} page`}
+          {uiMessage(msgPreviousPagebfcd9e, { label: label })}
         </Button>
         <Button
           disabled={currentPage + 1 >= pageCount}
@@ -63,14 +75,14 @@ export function ImportPagination({
           size="sm"
           variant="outline"
         >
-          {`Next ${label} page`}
+          {uiMessage(msgNextPage1b10b6, { label: label })}
         </Button>
         <form className="flex items-center gap-1" onSubmit={handlePageSubmit}>
           <label
             className="flex items-center gap-1 text-[length:var(--cp-copy-font-size)]"
             htmlFor={pageInputId}
           >
-            {`${titleLabel} page number`}
+            {uiMessage(msgPageNumber, { titleLabel: titleLabel })}
           </label>
           <input
             className="h-[var(--cp-control-height-sm)] w-20 rounded-[var(--cp-control-radius)] border border-border bg-background px-2 text-[length:var(--cp-copy-font-size)] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -85,12 +97,12 @@ export function ImportPagination({
             type="number"
           />
           <Button
-            aria-label={`Go to ${label} page`}
+            aria-label={uiMessage(msgGoToPage, { label: label })}
             size="sm"
             type="submit"
             variant="outline"
           >
-            Go
+            {uiMessage(msgGo)}
           </Button>
         </form>
       </div>

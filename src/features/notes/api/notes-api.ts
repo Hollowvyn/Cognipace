@@ -1,4 +1,4 @@
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { queryKeys } from '@/platform/query/query-keys'
 import type { NoteTarget } from '../domain/notes-records'
 import type { NotesRequest } from './notes-contracts'

@@ -49,6 +49,17 @@ const upcomingReviewLoad: AnalyticsViews['upcomingReviewLoad'] = {
 }
 
 describe('workload analytics views', () => {
+  it('separates each workload measure from its individually navigable scope facts', () => {
+    render(<RecentOverdueBacklogView view={overdueBacklog} />)
+    expect(
+      within(
+        screen.getByRole('list', { name: 'Backlog chart scope' }),
+      ).getAllByRole('listitem'),
+    ).toHaveLength(4)
+    expect(
+      screen.getByRole('region', { name: 'Recent Overdue Backlog chart' }),
+    ).toHaveAccessibleDescription(/Daily overdue problems/)
+  })
   it.each([
     [[5, 5], [{ d: 'M0,10L10,0', status: 'above-watch' }]],
     [

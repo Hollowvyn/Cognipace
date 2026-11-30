@@ -62,6 +62,23 @@ Entrypoints in `src/entrypoints` are thin boot files:
 
 Entrypoints should not own product logic. They connect WXT to the app layer.
 
+The production isolated LeetCode entry uses one ES module graph so the expanded
+panel and its styles load on interaction. WXT's typed build hook emits the
+classic manifest bootstrap at `content-scripts/leetcode.js`, the initial module
+at `content-scripts/leetcode-module.js`, and shared/deferred JavaScript beneath
+`content-scripts/overlay-modules/`. The bootstrap awaits WXT's existing startup
+promise; a failed load shows owned, generic reload guidance without taking host
+focus. Context invalidation prevents a late asynchronous mount. The MAIN-world
+editor bridge and development entry formats retain WXT's normal behavior.
+
+Only those JavaScript module resources and the existing startup stylesheet are
+public on the existing LeetCode hosts. JavaScript uses static resource URLs for
+Chrome's relative module imports; the stylesheet retains dynamic URLs. The build and
+store gates reject deferred UI/style modules in the initial static closure or a
+broader public-resource declaration. Notes runtime hooks have a lightweight
+`features/notes/client` entry so importing a controller does not pull the preview
+renderer into startup.
+
 ### App Layer
 
 The app layer owns surface composition:
@@ -234,10 +251,48 @@ its persisted value remains only as a temporary schema-v1 compatibility field.
 Runtime messaging is the extension boundary between UI surfaces and trusted
 background work.
 
+App-shell responses project the fields consumed by their surface. Popup receives
+theme and study mode, displayed metrics, track/recommendation guidance, and at
+most three queue preview rows. Overview receives its progress summary and at
+most five preview rows. Neither receives provider/model or unused review and
+assessment configuration. Queue rows contain display identity and timing only.
+Shared dashboard chrome reads only `settings.getAppearance` through a small
+appearance contract and query under the Settings invalidation prefix. The full
+Settings query mounts with the Settings screen. Theme cycling invalidates both
+active query variants.
+The explicit extra-practice RPC returns one candidate without internal practice
+state or historical logs; internal Queue selection still uses the full model.
+Overlay shell and Practice command replies use a Practice-owned display summary
+and latest attempt, excluding history arrays, free-text logs and card internals.
+The full `practice.getDetails` read remains available to visible detail/history
+views; all stored scheduling evidence, receipts and logs remain in Practice.
+
 - Feature API contracts live in `src/features/*/api/*-contracts.ts`.
-- Shared protocol types and message helpers live in `src/extension/messaging.ts`.
+- Shared protocol types and trusted worker schema exports live in
+  `src/extension/messaging.ts`. UI transports import
+  `src/extension/runtime-client.ts`, which erases the protocol type import;
+  small shared event envelopes live in `src/extension/message-contracts.ts`.
+- Features may expose a root `client.ts` entrypoint for their UI hooks and pure
+  runtime request helpers. These entrypoints must not export components,
+  repositories, services or worker implementations. Common providers and compact
+  surfaces use these entries to preserve deferred feature loading.
+- `features/problems/badges` is a public presentation-only entrypoint for the
+  existing difficulty badge and helpers. Popup and Overview use it without
+  initializing Library, forms or their runtime contracts through the root barrel.
+- `features/notes/drafts` exposes only the existing dashboard draft provider.
+  Dashboard shell retains its document-scoped draft lifetime without importing
+  Notes preview, detail or history UI. These provider/presentation entries remain
+  separate from the hooks-only `client.ts` entrypoints.
+- `features/sync/header` exposes only DashboardSyncActions. Header UI keeps the
+  existing confirmation/write safeguards without evaluating the Sync root
+  barrel's full transfer schemas during Overview startup.
 - Sender and method authorization lives in
   `src/extension/background/runtime-policy.ts`.
+- Public runtime errors preserve only explicit controlled codes and messages.
+  `CP_RECOVERY_REQUIRED` directs the user to Settings while detailed replacement
+  causes remain local; `CP_PROBLEM_NOT_FOUND` drives the missing-problem route
+  without parsing display text. Transfer-owner capability denials return the
+  controlled invalid-request response.
 - Background handler registration lives in
   `src/extension/background/register-handlers.ts`.
 - Feature service functions live in `src/features/*/server`.
@@ -279,6 +334,18 @@ UI hook or surface action
 - After database writes, flush the database snapshot before broadcasting cache
   invalidation.
 - Broadcast invalidation tags for every query family affected by a write.
+
+The trusted worker's `onMessage` export contains both synchronous throws and
+rejected handlers before the messaging library serializes them. Failure replies
+contain only an allowlisted `code` and its controlled `message`; stacks, causes,
+request values and custom error properties never enter that reply. Known Notes
+archive-change and preview-limit guidance remains stable for client recovery.
+Worker diagnostics retain only the method, fixed failure category, bounded
+background bundle coordinates and allowlisted cause categories. They omit raw
+messages, URLs, paths and payloads. UI event listeners keep the lightweight raw
+transport; surface error helpers accept only declared public codes and otherwise
+use controlled local fallback copy. The common render boundary provides a
+surface-sized retry view without retaining or displaying the thrown exception.
 
 ### Content Import
 
@@ -521,8 +588,13 @@ The owners in that flow are:
   clamps/reflows with width, row, range, and report changes even while hidden.
   Equivalent report rerenders preserve a current page. Overview/Details and goal/
   selection surfaces keep the same shell and restore controls/selections/focus.
-  Scoped `src/styles/analytics.css` owns 464px two-column cards at 736px actual
-  content width and 512px stacked cards below it, plus four equal 148px headlines.
+  Scoped `src/styles/analytics.css` owns 29rem two-column cards at 736px actual
+  content width and 32rem stacked cards below it. The four summary headlines
+  share aligned tracks with a 9.25rem minimum and grow/wrap with their content.
+  Retention reserves 46rem in two columns, 56rem stacked and 80rem below 12rem
+  of owned content width for every loading, mode and error state. Its natural
+  body keeps an independent 240px SVG/186px plot without height feedback;
+  measured axis labels and wrapping controls preserve enlarged-text reading.
   Local Latin Nunito Sans UI and Literata page-title fonts are scoped to Analytics
   with system glyph fallbacks; no runtime font-service request is needed.
 - Shared historical chart/date/report helpers retain immutable supplied rows,
@@ -1053,6 +1125,29 @@ share their contents in an issue; use the scoped local export procedure in
 failure without printing snapshot bytes, topic values, tokens, or settings.
 
 ### Notes Archive
+
+Explicit installation erasure is separate from recoverable Clear local data.
+Its accepted phase marker lives in Chrome local storage and fences ordinary
+mutations, IndexedDB writes and late Chrome writes across worker restart. A
+privileged worker-only store runs the existing durable reset, with VACUUM before
+serializing the detached fresh SQLite core. Once that exact pair is adopted, a
+single strict transaction removes every prior archive, core, recovery, transfer,
+outbox, lease and receipt. Only fresh active roots and seed problem scopes remain.
+Chrome cleanup retains a random nonpersonal epoch before removing credentials
+and metadata, then disposes surface state and reloads the extension. The epoch
+clears restored extension tabs' session drafts before their app mounts; content
+scripts never clear LeetCode's Web Storage. No migration or remote deletion is
+introduced. Interrupted stages use explicit Retry erasure and the same accepted
+command; routine cleanup and recoverable replacement keep their existing rules.
+
+The overlay also owns a local WXT context-validity check every 250ms and checks
+visibility, focus and page presentation. Extension invalidation removes the
+shadow UI even if the erasure notification was missed. This reads no restricted
+Chrome local storage and sends no periodic worker messages. Hidden timers can
+throttle; local presentation events recheck validity. Provider teardown cancels
+reads and clears its query/mutation caches; it does not clear host editor or
+Web Storage contents. Pending-erasure write fences and explicit recovery remain
+separate from this completion/reload disposal.
 
 The database name remains `cognipace-local-v1`, now at IndexedDB version 3.
 `records` stores the versioned local head and technical state; `coreSnapshots`

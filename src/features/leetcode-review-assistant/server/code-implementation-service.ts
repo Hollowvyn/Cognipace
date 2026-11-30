@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgAIReturnedAnInconsistentImplementationRetrySuggestedCode } from '@/lib/i18n/messages'
 import { generateJson } from '@/lib/ai'
 import type { AiProviderConfig } from '@/lib/ai/types'
 import type { GenerateLeetCodeImplementationRequest } from '../api/code-implementation-contracts'
@@ -39,8 +41,9 @@ export async function generateCodeImplementation(
     return {
       status: 'error' as const,
       code: 'invalid-output' as const,
-      message:
-        'AI returned an inconsistent implementation. Retry suggested code.',
+      message: uiMessage(
+        msgAIReturnedAnInconsistentImplementationRetrySuggestedCode,
+      ),
       providerMetadata: result.providerMetadata,
     }
   return result

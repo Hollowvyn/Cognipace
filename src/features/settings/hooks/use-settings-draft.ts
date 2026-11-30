@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFailedToLoadSettings,
+  msgFailedToResetSettings,
+  msgFailedToSaveSettings,
+  msgSettingsResetToDefaults,
+  msgSettingsSaved,
+} from '@/lib/i18n/messages'
+
 import { useEffect, useReducer, useRef } from 'react'
 
 import { readErrorMessage } from '@/utils/errors'
@@ -149,7 +158,7 @@ export function useSettingsDraft(
         hasNumberInputChanges(state)),
     ) && !gate.activeOperation
   const loadError = settingsQuery.isError
-    ? readErrorMessage(settingsQuery.error, 'Failed to load settings.')
+    ? readErrorMessage(settingsQuery.error, uiMessage(msgFailedToLoadSettings))
     : null
 
   async function save() {
@@ -177,14 +186,14 @@ export function useSettingsDraft(
       dispatch({ type: 'saved', settings: savedSettings })
       dispatch({
         type: 'set-status',
-        status: { tone: 'success', message: 'Settings saved.' },
+        status: { tone: 'success', message: uiMessage(msgSettingsSaved) },
       })
     } catch (error) {
       dispatch({
         type: 'set-status',
         status: {
           tone: 'danger',
-          message: readErrorMessage(error, 'Failed to save settings.'),
+          message: readErrorMessage(error, uiMessage(msgFailedToSaveSettings)),
         },
       })
     } finally {
@@ -221,14 +230,17 @@ export function useSettingsDraft(
 
       dispatch({
         type: 'set-status',
-        status: { tone: 'success', message: 'Settings reset to defaults.' },
+        status: {
+          tone: 'success',
+          message: uiMessage(msgSettingsResetToDefaults),
+        },
       })
     } catch (error) {
       dispatch({
         type: 'set-status',
         status: {
           tone: 'danger',
-          message: readErrorMessage(error, 'Failed to reset settings.'),
+          message: readErrorMessage(error, uiMessage(msgFailedToResetSettings)),
         },
       })
     } finally {
@@ -411,7 +423,7 @@ function createStateFromSettings(
     saved: settings,
     status:
       reason === 'saved'
-        ? { tone: 'success', message: 'Settings saved.' }
+        ? { tone: 'success', message: uiMessage(msgSettingsSaved) }
         : null,
   }
 }

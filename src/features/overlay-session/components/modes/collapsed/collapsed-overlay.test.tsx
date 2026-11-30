@@ -19,6 +19,9 @@ describe('CollapsedOverlay', () => {
       '00:00',
     )
     expect(
+      screen.getByRole('timer', { name: 'Elapsed solve time' }),
+    ).toHaveAttribute('aria-live', 'off')
+    expect(
       screen.getByRole('button', { name: 'Submit Review' }),
     ).toBeInTheDocument()
   })

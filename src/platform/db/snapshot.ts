@@ -1,4 +1,8 @@
 import type { DbHandle } from './client'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 
 export const SNAPSHOT_KEY = 'cognipace_db_snapshot_v1'
 export const FINGERPRINT_KEY = 'cognipace_db_snapshot_fingerprint_v1'
@@ -64,6 +68,8 @@ export interface StoredSnapshot {
 }
 
 export async function writeSnapshotToStorage(snapshot: StoredSnapshot) {
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await chrome.storage.local.set({
     [SNAPSHOT_KEY]: bytesToBase64(snapshot.bytes),
     [FINGERPRINT_KEY]: snapshot.fingerprint,

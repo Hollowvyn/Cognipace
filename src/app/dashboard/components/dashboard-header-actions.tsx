@@ -1,4 +1,4 @@
-import { DashboardSyncActions } from '@/features/sync'
+import { DashboardSyncActions } from '@/features/sync/header'
 import type { ThemeMode } from '@/features/settings'
 
 import { ThemeModeButton } from './theme-mode-button'

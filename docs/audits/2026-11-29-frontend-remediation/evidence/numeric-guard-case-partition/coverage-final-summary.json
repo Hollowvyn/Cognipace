@@ -1,0 +1,38 @@
+{
+  "sourceSha256": "e95611ee5452a62def78f062cf07badf5065f2783fc1dd3e4b19add689879cc1",
+  "totalCases": 199,
+  "productionCases": 197,
+  "passed": 199,
+  "failed": 0,
+  "productionDurationMs": 3385.2476279999937,
+  "allCaseDurationMs": 4057.282086999994,
+  "longestProductionCase": {
+    "ancestorTitles": [],
+    "fullName": "formats typed numbers before constructing presentation strings: src/features/problems/components/library/problem-bulk-action-bar.tsx",
+    "status": "passed",
+    "title": "formats typed numbers before constructing presentation strings: src/features/problems/components/library/problem-bulk-action-bar.tsx",
+    "duration": 281.71299999999974,
+    "failureMessages": [],
+    "meta": {},
+    "tags": []
+  },
+  "longestAnyCase": {
+    "ancestorTitles": [],
+    "fullName": "proves only nonnumeric callable contracts and retains uncertain generic and overload queries",
+    "status": "passed",
+    "title": "proves only nonnumeric callable contracts and retains uncertain generic and overload queries",
+    "duration": 671.3274170000004,
+    "failureMessages": [],
+    "meta": {},
+    "tags": []
+  },
+  "allCaseNamesFullAndUnique": true,
+  "perCaseLimitMs": 5000,
+  "formerAggregateInventoryLimitMs": 5000,
+  "currentTheoreticalInventoryAllowanceMs": 985000,
+  "notAClaimOfAggregateCostReduction": true,
+  "productionCoverageFloors": "Focused guard run does not certify whole-project production coverage; full hosted Check remains required.",
+  "reportedTestFileSpanMs": 4061.327392578125,
+  "runStartToLastCaseEndMs": 13951.327392578125,
+  "timingScope": "Case totals exclude the unchanged Program construction and runner collection, as the original case did. The JSON run-start to last-case-end interval is also recorded; no aggregate cost reduction is claimed."
+}

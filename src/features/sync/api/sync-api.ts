@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { sendMessage, type UiSurface } from '@/extension/messaging'
+import { sendMessage, type UiSurface } from '@/extension/runtime-client'
 import {
   invalidateTaggedQueries,
   type CacheInvalidationTag,
@@ -74,11 +74,17 @@ export function pullLatestViaRuntime(options: PullLatestOptions = {}) {
 }
 
 export function pushLocalViaRuntime(
-  options: { confirmRemoteOverwrite?: boolean } = {},
+  options: {
+    confirmRemoteOverwrite?: boolean
+    confirmInitialUploadTo?: string
+  } = {},
 ) {
   return sendMessage('sync.pushLocal', {
     surface: 'dashboard',
     confirmRemoteOverwrite: options.confirmRemoteOverwrite ?? false,
+    ...(options.confirmInitialUploadTo
+      ? { confirmInitialUploadTo: options.confirmInitialUploadTo }
+      : {}),
   })
 }
 
@@ -86,9 +92,7 @@ export function checkRemoteOnOpenViaRuntime(surface: UiSurface) {
   return sendMessage('sync.checkRemoteOnOpen', { surface })
 }
 
-export function requestOpenCheckViaRuntime(surface: UiSurface) {
-  return sendMessage('sync.requestOpenCheck', { surface })
-}
+export { requestOpenCheckViaRuntime } from './open-check-api'
 
 export function useSyncStatus(surface: UiSurface = 'dashboard') {
   return useQuery({

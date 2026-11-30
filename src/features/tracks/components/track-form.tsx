@@ -1,3 +1,64 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import {
+  msgProblemCount,
+  msgSelectedQuestionsCanCountEarlier,
+} from '@/lib/i18n/quantity-messages'
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAdd,
+  msgAllowExternalProgress,
+  msgCANCEL,
+  msgClearTargetDate,
+  msgCountSuccessfulSolvesFromAnywhereInCogniPaceIncludingEarlier,
+  msgDescription,
+  msgFailedToLoadTrackForm,
+  msgFailedToSaveTrack,
+  msgGroup6c748e,
+  msgGroupBy,
+  msgGroupTitle438de6,
+  msgGroups,
+  msgLibraryProblemResults,
+  msgLibraryProblemSuggestions,
+  msgLoadingTrackForm,
+  msgMoveDown,
+  msgMoveDown260ff8,
+  msgMoveDown8c9f6a,
+  msgMoveUp,
+  msgMoveUpb4f57c,
+  msgMoveUpfde0d7,
+  msgNewGroup,
+  msgNoMatchingLibraryProblems,
+  msgNoProblemsInThisGroup,
+  msgOptionalFinishTargetForThisTrack,
+  msgPreviouslySolved,
+  msgQuestions,
+  msgRemove261e69,
+  msgRemove846aee,
+  msgRemoveEmptyGroup,
+  msgRemovee96390,
+  msgRename,
+  msgRenameGroup,
+  msgSAVE,
+  msgSearchLibraryProblems,
+  msgSelect,
+  msgTrackGroupSummary,
+  msgSelected,
+  msgSelectedGroupProblems,
+  msgSelectedLibraryProblems,
+  msgSelectedProblemRows,
+  msgSelectedProblems,
+  msgSetAsActiveTrack,
+  msgTargetDate,
+  msgTitle,
+  msgTrackCompositionEditor,
+  msgTrackFormActions,
+  msgTrackGroups,
+  msgTrackMetadata,
+  msgTrackNotFound,
+  msgTrackProblemSearch,
+  msgOrdinalProblemTitle,
+} from '@/lib/i18n/messages'
 import {
   Loader2,
   Plus,
@@ -86,17 +147,20 @@ export function TrackForm(props: TrackFormProps) {
 
   if (editQuery.isPending) {
     return (
-      <InlineStatus>
-        <Loader2 aria-hidden="true" className="animate-spin" />
-        Loading track form…
-      </InlineStatus>
+      <div aria-busy="true" className="min-h-[max(0px,calc(100dvh-10rem))]">
+        <InlineStatus>
+          {uiMessageParts(msgLoadingTrackForm, {
+            loader2: <Loader2 aria-hidden="true" className="animate-spin" />,
+          })}
+        </InlineStatus>
+      </div>
     )
   }
 
   if (editQuery.isError || !editQuery.data) {
     return (
       <InlineStatus role="alert" tone="danger">
-        Failed to load track form.
+        {uiMessage(msgFailedToLoadTrackForm)}
       </InlineStatus>
     )
   }
@@ -104,7 +168,7 @@ export function TrackForm(props: TrackFormProps) {
   if (props.mode === 'edit' && !editQuery.data.track) {
     return (
       <InlineStatus role="alert" tone="danger">
-        Track not found.
+        {uiMessage(msgTrackNotFound)}
       </InlineStatus>
     )
   }
@@ -226,7 +290,7 @@ function TrackFormFields({
       setSubmitError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Failed to save track.',
+          : uiMessage(msgFailedToSaveTrack),
       )
     }
   }
@@ -247,10 +311,12 @@ function TrackFormFields({
         </InlineStatus>
       ) : null}
 
-      <section className="grid gap-4" aria-label="Track metadata">
+      <section className="grid gap-4" aria-label={uiMessage(msgTrackMetadata)}>
         {initialDraft ? (
           <InlineStatus>
-            {initialDraft.selectedCount} selected Library problems
+            {uiMessageParts(msgSelectedLibraryProblems, {
+              selectedCount: initialDraft.selectedCount,
+            })}
           </InlineStatus>
         ) : null}
         <TrackTextField
@@ -258,14 +324,14 @@ function TrackFormFields({
             submitAttempted && fieldErrors.title ? errorId : undefined
           }
           invalid={submitAttempted && Boolean(fieldErrors.title)}
-          label="Title"
+          label={uiMessage(msgTitle)}
           name="track-title"
           onChange={(title) => dispatch({ type: 'set-title', title })}
           required
           value={state.title}
         />
         <TrackTextareaField
-          label="Description"
+          label={uiMessage(msgDescription)}
           name="track-description"
           onChange={(description) =>
             dispatch({ type: 'set-description', description })
@@ -290,7 +356,7 @@ function TrackFormFields({
           />
           {shouldShowGroupBy && initialDraft ? (
             <TrackSelectField
-              label="Group by"
+              label={uiMessage(msgGroupBy)}
               name="track-group-by"
               onChange={(groupBy) =>
                 dispatch({
@@ -318,7 +384,7 @@ function TrackFormFields({
               }
               type="checkbox"
             />
-            <span>Set as active track</span>
+            <span>{uiMessage(msgSetAsActiveTrack)}</span>
           </label>
         ) : null}
         <div className="grid gap-1">
@@ -336,30 +402,31 @@ function TrackFormFields({
               }
               type="checkbox"
             />
-            <span>Allow external progress</span>
+            <span>{uiMessage(msgAllowExternalProgress)}</span>
           </label>
           <p
             id="track-external-progress-help"
-            className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground"
+            className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
           >
-            Count successful solves from anywhere in CogniPace, including
-            earlier solves.
+            {uiMessage(
+              msgCountSuccessfulSolvesFromAnywhereInCogniPaceIncludingEarlier,
+            )}
           </p>
           {state.allowExternalProgress ? (
             <p
               aria-live="polite"
-              className="m-0 text-[length:var(--cp-badge-font-size)] font-semibold text-primary"
+              className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold text-primary"
             >
-              {eligibleSelectedCount} selected{' '}
-              {eligibleSelectedCount === 1 ? 'question' : 'questions'} can count
-              earlier progress.
+              {uiMessage(msgSelectedQuestionsCanCountEarlier, {
+                count: eligibleSelectedCount,
+              })}
             </p>
           ) : null}
         </div>
       </section>
 
       <div
-        aria-label="Track composition editor"
+        aria-label={uiMessage(msgTrackCompositionEditor)}
         className="grid min-w-0 gap-3"
         role="group"
       >
@@ -405,18 +472,19 @@ function TrackFormFields({
       </div>
 
       <div
-        aria-label="Track form actions"
-        className="-mx-[var(--cp-panel-padding)] sticky bottom-0 z-10 mt-1 flex justify-end gap-3 border-t border-border bg-card px-[var(--cp-panel-padding)] py-4"
+        aria-label={uiMessage(msgTrackFormActions)}
+        className="-mx-[var(--cp-panel-padding)] mt-1 flex flex-wrap justify-end gap-3 border-t border-border bg-card px-[var(--cp-panel-padding)] py-4"
         role="group"
       >
         <Button onClick={onCancel} type="button" variant="ghost">
-          CANCEL
+          {uiMessage(msgCANCEL)}
         </Button>
         <Button disabled={pending} type="submit">
-          {pending ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : null}
-          SAVE
+          {uiMessageParts(msgSAVE, {
+            value: pending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : null,
+          })}
         </Button>
       </div>
     </form>
@@ -478,14 +546,15 @@ function TrackProblemSearch({
 
   return (
     <section
-      aria-label="Track problem search"
+      aria-label={uiMessage(msgTrackProblemSearch)}
       className="relative z-20"
       onBlur={handleBlur}
+      role="search"
     >
       <TrackTextField
         inputRef={inputRef}
         icon={<Search aria-hidden="true" />}
-        label="Search Library problems"
+        label={uiMessage(msgSearchLibraryProblems)}
         name="track-problem-search"
         onChange={setSearchQuery}
         onClick={() => setSearchFocused(true)}
@@ -495,13 +564,13 @@ function TrackProblemSearch({
       />
       {showSuggestionPanel ? (
         <div
-          aria-label="Library problem suggestions"
+          aria-label={uiMessage(msgLibraryProblemSuggestions)}
           className="absolute left-0 right-0 top-full z-30 mt-2 max-h-56 overflow-y-auto rounded-[var(--cp-control-radius)] border border-border bg-popover p-2 text-popover-foreground shadow-lg"
           role="region"
         >
           {filteredProblemRows.length > 0 ? (
             <div
-              aria-label="Library problem results"
+              aria-label={uiMessage(msgLibraryProblemResults)}
               className="grid gap-2"
               role="list"
             >
@@ -523,7 +592,9 @@ function TrackProblemSearch({
               ))}
             </div>
           ) : (
-            <InlineStatus>No matching Library problems.</InlineStatus>
+            <InlineStatus>
+              {uiMessage(msgNoMatchingLibraryProblems)}
+            </InlineStatus>
           )}
         </div>
       ) : null}
@@ -553,13 +624,15 @@ function TrackGroupList({
   showErrors: boolean
 }) {
   return (
-    <section className="grid min-w-0 content-start gap-3" aria-label="Groups">
+    <section
+      className="grid min-w-0 content-start gap-3"
+      aria-label={uiMessage(msgGroups)}
+    >
       <div
-        aria-label="Track groups header"
         className={cn(editorPaneHeaderClassName, 'flex-wrap justify-between')}
       >
         <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
-          Groups
+          {uiMessage(msgGroups)}
         </h3>
         <Button
           onClick={() => {
@@ -570,18 +643,26 @@ function TrackGroupList({
           type="button"
           variant="outline"
         >
-          <Plus aria-hidden="true" />
-          New Group
+          {uiMessageParts(msgNewGroup, { plus: <Plus aria-hidden="true" /> })}
         </Button>
       </div>
-      <div aria-label="Track groups" className="grid min-w-0 gap-3" role="list">
+      <div
+        aria-label={uiMessage(msgTrackGroups)}
+        className="grid min-w-0 gap-3"
+        role="list"
+      >
         {groups.map((group, index) => {
           const displayTitle = getGroupDisplayTitle(group, index)
+          const problemCount = formatProblemCount(group.problemSlugs.length)
+          const groupSummary = uiMessage(msgTrackGroupSummary, {
+            title: displayTitle,
+            problemCount,
+          })
           const isSelected = group.key === selectedGroupKey
           const groupTitleError = fieldErrors.groupTitles[group.key]
           return (
             <div
-              aria-label={`${displayTitle}, ${formatProblemCount(group.problemSlugs.length)}`}
+              aria-label={groupSummary}
               className={cn(
                 'grid min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background/30',
                 isSelected && 'border-primary',
@@ -597,10 +678,12 @@ function TrackGroupList({
                 )}
               >
                 <button
-                  aria-label={`Select ${displayTitle}`}
-                  aria-controls={`track-group-panel-${group.key}`}
+                  aria-label={uiMessage(msgSelect, { title: groupSummary })}
+                  aria-controls={
+                    isSelected ? `track-group-panel-${group.key}` : undefined
+                  }
                   aria-expanded={isSelected}
-                  className="flex min-w-0 items-start gap-2 rounded-[var(--cp-control-radius)] px-1 py-1 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-w-0 items-start gap-2 rounded-[var(--cp-control-radius)] px-1 py-1 text-start transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => {
                     dispatch({ groupKey: group.key, type: 'toggle-group' })
                     setRenamingGroupKey(null)
@@ -615,18 +698,24 @@ function TrackGroupList({
                     )}
                   />
                   <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
-                    <span className="min-w-0 max-w-full break-words text-base font-bold text-foreground">
-                      {displayTitle}
-                    </span>
-                    <span className="whitespace-nowrap text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                      {formatProblemCount(group.problemSlugs.length)}
-                    </span>
+                    {uiMessageParts(msgTrackGroupSummary, {
+                      title: (
+                        <span className="min-w-0 max-w-full break-words text-base font-bold text-foreground">
+                          <bdi>{displayTitle}</bdi>
+                        </span>
+                      ),
+                      problemCount: (
+                        <span className="whitespace-nowrap text-[length:var(--cp-badge-font-size)] text-muted-foreground">
+                          <bdi>{problemCount}</bdi>
+                        </span>
+                      ),
+                    })}
                   </span>
                 </button>
                 <div className="flex flex-wrap justify-end gap-1">
                   <IconButton
                     className="w-8 px-0"
-                    label={`Rename ${displayTitle}`}
+                    label={uiMessage(msgRename, { displayTitle: displayTitle })}
                     onClick={() => {
                       dispatch({ groupKey: group.key, type: 'select-group' })
                       setRenamingGroupKey(
@@ -634,7 +723,7 @@ function TrackGroupList({
                       )
                     }}
                     size="sm"
-                    tooltip="Rename group"
+                    tooltip={uiMessage(msgRenameGroup)}
                     type="button"
                     variant="ghost"
                   >
@@ -643,7 +732,7 @@ function TrackGroupList({
                   <IconButton
                     className="w-8 px-0"
                     disabled={index === 0}
-                    label={`Move ${displayTitle} up`}
+                    label={uiMessage(msgMoveUp, { displayTitle: displayTitle })}
                     onClick={() =>
                       dispatch({
                         direction: 'up',
@@ -652,7 +741,7 @@ function TrackGroupList({
                       })
                     }
                     size="sm"
-                    tooltip="Move up"
+                    tooltip={uiMessage(msgMoveUpb4f57c)}
                     type="button"
                     variant="ghost"
                   >
@@ -661,7 +750,9 @@ function TrackGroupList({
                   <IconButton
                     className="w-8 px-0"
                     disabled={index === groups.length - 1}
-                    label={`Move ${displayTitle} down`}
+                    label={uiMessage(msgMoveDown, {
+                      displayTitle: displayTitle,
+                    })}
                     onClick={() =>
                       dispatch({
                         direction: 'down',
@@ -670,7 +761,7 @@ function TrackGroupList({
                       })
                     }
                     size="sm"
-                    tooltip="Move down"
+                    tooltip={uiMessage(msgMoveDown260ff8)}
                     type="button"
                     variant="ghost"
                   >
@@ -681,12 +772,14 @@ function TrackGroupList({
                     disabled={
                       groups.length <= 1 || group.problemSlugs.length > 0
                     }
-                    label={`Remove ${displayTitle}`}
+                    label={uiMessage(msgRemove261e69, {
+                      displayTitle: displayTitle,
+                    })}
                     onClick={() =>
                       dispatch({ groupKey: group.key, type: 'remove-group' })
                     }
                     size="sm"
-                    tooltip="Remove empty group"
+                    tooltip={uiMessage(msgRemoveEmptyGroup)}
                     type="button"
                     variant="ghost"
                   >
@@ -708,7 +801,7 @@ function TrackGroupList({
                           : undefined
                       }
                       invalid={showErrors && Boolean(groupTitleError)}
-                      label="Group title"
+                      label={uiMessage(msgGroupTitle438de6)}
                       name={`track-group-${index + 1}-title`}
                       onChange={(title) =>
                         dispatch({
@@ -782,31 +875,30 @@ function SelectedGroupProblems({
 
   return (
     <section
-      aria-label="Selected group problems"
+      aria-label={uiMessage(msgSelectedGroupProblems)}
       className="grid min-w-0 gap-3"
     >
-      <div
-        aria-label="Selected group problems header"
-        className={cn(editorPaneHeaderClassName, 'flex-wrap gap-y-1')}
-      >
+      <div className={cn(editorPaneHeaderClassName, 'flex-wrap gap-y-1')}>
         <h3 className="m-0 break-words text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
-          Questions
+          {uiMessage(msgQuestions)}
         </h3>
-        <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-          {selectedGroup.problemSlugs.length} selected
+        <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+          {uiMessageParts(msgSelected, {
+            length: selectedGroup.problemSlugs.length,
+          })}
         </p>
       </div>
       <div
-        aria-label="Selected problem rows"
+        aria-label={uiMessage(msgSelectedProblemRows)}
         className="min-w-0"
         ref={rowsRef}
         role="region"
       >
         {selectedGroup.problemSlugs.length === 0 ? (
-          <InlineStatus>No problems in this group.</InlineStatus>
+          <InlineStatus>{uiMessage(msgNoProblemsInThisGroup)}</InlineStatus>
         ) : (
           <ol
-            aria-label="Selected problems"
+            aria-label={uiMessage(msgSelectedProblems)}
             className="m-0 grid list-none divide-y divide-border p-0"
           >
             {selectedGroup.problemSlugs.map((problemSlug, index) => {
@@ -814,13 +906,16 @@ function SelectedGroupProblems({
               const title = row?.problem.title ?? problemSlug
               return (
                 <li
-                  aria-label={`${index + 1}. ${title}`}
+                  aria-label={uiMessage(msgOrdinalProblemTitle, {
+                    position: index + 1,
+                    title,
+                  })}
                   className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
                   data-problem-slug={problemSlug}
                   key={problemSlug}
                 >
                   <span className="pt-1 text-[length:var(--cp-badge-font-size)] text-muted-foreground tabular-nums">
-                    {index + 1}
+                    {displayNumber(index + 1)}
                   </span>
                   <div className="min-w-0">
                     <ProblemSummary
@@ -829,14 +924,11 @@ function SelectedGroupProblems({
                     />
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
                       {row && row.problem.difficulty !== 'unknown' ? (
-                        <span>
-                          {row.problem.difficulty.charAt(0).toUpperCase() +
-                            row.problem.difficulty.slice(1)}
-                        </span>
+                        <span>{displayEnumLabel(row.problem.difficulty)}</span>
                       ) : null}
                       {eligibleProblemSlugs.has(problemSlug) ? (
                         <span className="font-semibold text-primary">
-                          Previously solved
+                          {uiMessage(msgPreviouslySolved)}
                         </span>
                       ) : null}
                     </div>
@@ -860,7 +952,7 @@ function SelectedGroupProblems({
                     <IconButton
                       className="w-8 px-0"
                       disabled={index === 0}
-                      label={`Move ${title} up`}
+                      label={uiMessage(msgMoveUpfde0d7, { title: title })}
                       onClick={() =>
                         dispatch({
                           direction: 'up',
@@ -870,7 +962,7 @@ function SelectedGroupProblems({
                         })
                       }
                       size="sm"
-                      tooltip="Move up"
+                      tooltip={uiMessage(msgMoveUpb4f57c)}
                       type="button"
                       variant="ghost"
                     >
@@ -879,7 +971,7 @@ function SelectedGroupProblems({
                     <IconButton
                       className="w-8 px-0"
                       disabled={index === selectedGroup.problemSlugs.length - 1}
-                      label={`Move ${title} down`}
+                      label={uiMessage(msgMoveDown8c9f6a, { title: title })}
                       onClick={() =>
                         dispatch({
                           direction: 'down',
@@ -889,7 +981,7 @@ function SelectedGroupProblems({
                         })
                       }
                       size="sm"
-                      tooltip="Move down"
+                      tooltip={uiMessage(msgMoveDown260ff8)}
                       type="button"
                       variant="ghost"
                     >
@@ -897,7 +989,7 @@ function SelectedGroupProblems({
                     </IconButton>
                     <IconButton
                       className="w-8 px-0"
-                      label={`Remove ${title}`}
+                      label={uiMessage(msgRemove846aee, { title: title })}
                       onClick={() =>
                         dispatch({
                           groupKey: selectedGroup.key,
@@ -906,7 +998,7 @@ function SelectedGroupProblems({
                         })
                       }
                       size="sm"
-                      tooltip="Remove"
+                      tooltip={uiMessage(msgRemovee96390)}
                       type="button"
                       variant="ghost"
                     >
@@ -933,8 +1025,8 @@ function ProblemSearchResult({
   return (
     <div aria-label={row.problem.title} className="min-w-0" role="listitem">
       <button
-        aria-label={`Add ${row.problem.title}`}
-        className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[var(--cp-control-radius)] border border-border px-3 py-2 text-left transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover"
+        aria-label={uiMessage(msgAdd, { title: row.problem.title })}
+        className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-[var(--cp-control-radius)] border border-border px-3 py-2 text-start transition-colors hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover"
         onClick={onAdd}
         type="button"
       >
@@ -961,7 +1053,7 @@ function ProblemSummary({
             titleClassName,
           )}
         >
-          {title}
+          <bdi>{title}</bdi>
         </span>
       </div>
     </div>
@@ -1006,12 +1098,13 @@ function TrackTextField({
         </span>
       ) : null}
       <input
+        dir="auto"
         autoFocus={autoFocus}
         ref={inputRef}
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         autoComplete="off"
-        className={cn(fieldClassName, icon && 'pl-9')}
+        className={cn(fieldClassName, icon && 'ps-9')}
         name={name}
         onChange={(event) => onChange(event.target.value)}
         onClick={onClick}
@@ -1045,7 +1138,9 @@ function TargetDateField({
     <div className="grid gap-1">
       <div className="flex min-w-0 items-start gap-2">
         <label className="relative block min-w-0 flex-1 pt-2">
-          <span className={floatingLabelClassName}>Target date</span>
+          <span className={floatingLabelClassName}>
+            {uiMessage(msgTargetDate)}
+          </span>
           <input
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
@@ -1061,10 +1156,10 @@ function TargetDateField({
         {value ? (
           <IconButton
             className="mt-3 shrink-0"
-            label="Clear target date"
+            label={uiMessage(msgClearTargetDate)}
             onClick={onClear}
             size="sm"
-            tooltip="Clear target date"
+            tooltip={uiMessage(msgClearTargetDate)}
             type="button"
             variant="ghost"
           >
@@ -1073,10 +1168,10 @@ function TargetDateField({
         ) : null}
       </div>
       <p
-        className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground"
+        className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
         id={helperId}
       >
-        Optional finish target for this track.
+        {uiMessage(msgOptionalFinishTargetForThisTrack)}
       </p>
     </div>
   )
@@ -1105,7 +1200,7 @@ function TrackSelectField<TValue extends string>({
         value={value}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option dir="auto" key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
@@ -1129,6 +1224,7 @@ function TrackTextareaField({
     <label className="relative block pt-2">
       <span className={floatingLabelClassName}>{label}</span>
       <textarea
+        dir="auto"
         autoComplete="off"
         className={cn(fieldClassName, 'min-h-24 resize-y py-3')}
         name={name}
@@ -1175,11 +1271,11 @@ function handleFormKeyDown(event: KeyboardEvent<HTMLFormElement>) {
 }
 
 function getGroupDisplayTitle(group: TrackFormGroupState, index: number) {
-  return group.title.trim() || `Group ${index + 1}`
+  return group.title.trim() || uiMessage(msgGroup6c748e, { value: index + 1 })
 }
 
 function formatProblemCount(count: number) {
-  return `${count} ${count === 1 ? 'problem' : 'problems'}`
+  return uiMessage(msgProblemCount, { count })
 }
 
 function matchesProblemSearch(row: ProblemLibraryRow, searchQuery: string) {
@@ -1208,7 +1304,7 @@ function mergeProblemRows(
 }
 
 const floatingLabelClassName =
-  'absolute left-3 top-0 z-10 max-w-[calc(100%-1.5rem)] truncate bg-card px-1 text-[length:var(--cp-badge-font-size)] font-semibold leading-none text-muted-foreground'
+  'absolute start-3 top-0 z-10 max-w-[calc(100%-1.5rem)] truncate bg-card px-1 text-[length:var(--cp-badge-font-size)] font-semibold leading-none text-muted-foreground'
 
 const fieldClassName =
   'h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-background px-3 pt-1 text-[length:var(--cp-control-font-size)] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-70'

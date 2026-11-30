@@ -8,11 +8,14 @@ export default defineConfig([
   globalIgnores([
     '.claude',
     '.output',
+    '.private-source-maps',
     '.worktrees',
     '.wxt',
     'dist',
     'dist-ssr',
     'node_modules',
+    // Generated proof may contain immutable source archives, not maintained code.
+    'test-results',
   ]),
   {
     files: ['**/*.{ts,tsx}'],
@@ -37,6 +40,15 @@ export default defineConfig([
       '@typescript-eslint/no-unsafe-call': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'error',
       '@typescript-eslint/no-unsafe-return': 'error',
+    },
+  },
+  {
+    files: ['src/app/dashboard/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', disallowTypeAnnotations: false },
+      ],
     },
   },
   {

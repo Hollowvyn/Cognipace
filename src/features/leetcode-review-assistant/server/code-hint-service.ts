@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgHintInputIsIncompleteOrInconsistentRetryThisProblem,
+  msgTheProviderReturnedAnInconsistentHintRetryThisProblem,
+} from '@/lib/i18n/messages'
 import {
   generateJson,
   type AiProviderConfig,
@@ -43,7 +48,9 @@ export async function generateCodeHints(
     return {
       status: 'error',
       code: 'bad-request',
-      message: 'Hint input is incomplete or inconsistent. Retry this problem.',
+      message: uiMessage(
+        msgHintInputIsIncompleteOrInconsistentRetryThisProblem,
+      ),
       providerMetadata: {
         provider: config.provider,
         model: config.model,
@@ -83,8 +90,9 @@ export async function generateCodeHints(
     return {
       status: 'error',
       code: 'invalid-output',
-      message:
-        'The provider returned an inconsistent hint. Retry this problem.',
+      message: uiMessage(
+        msgTheProviderReturnedAnInconsistentHintRetryThisProblem,
+      ),
       providerMetadata: result.providerMetadata,
     }
   return { ...result, data: parsedHint.data }

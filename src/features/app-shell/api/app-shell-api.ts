@@ -1,11 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgExpectedAppShellData } from '@/lib/i18n/messages'
 import { useQuery } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { DashboardRoute } from '@/platform/chrome/extension-pages'
 import { queryKeys } from '@/platform/query/query-keys'
 import { timeOverlayStartup } from '@/lib/performance/overlay-startup-timing'
 
-import { type AppShellData, type AppShellRequest } from './app-shell-contracts'
+import type { AppShellData, AppShellRequest } from './app-shell-contracts'
 
 export const appShellQueryKeys = queryKeys.appShell
 
@@ -75,7 +77,7 @@ function readAppShellSurface<TSurface extends AppShellData['surface']>(
   surface: TSurface,
 ): Extract<AppShellData, { surface: TSurface }> {
   if (!hasAppShellSurface(data, surface)) {
-    throw new Error(`Expected ${surface} app-shell data.`)
+    throw new Error(uiMessage(msgExpectedAppShellData, { surface: surface }))
   }
 
   return data

@@ -69,7 +69,10 @@ import { analyticsSummarySchema } from '@/features/analytics/api/analytics-contr
 import { defaultUserSettings } from '@/features/settings/domain'
 import { practiceReviewCommandResultSchema } from '@/features/practice/api/practice-contracts'
 import type { ActiveTrack } from '@/features/tracks/domain'
-import { createSerializedPracticeDetails } from '@/testing/practice-fixtures'
+import {
+  createSerializedPracticeDetails,
+  createSerializedPracticeDisplaySummary,
+} from '@/testing/practice-fixtures'
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
 import { buildAnalyticsTimeFrame } from '@/features/analytics/domain/analytics-time'
 import {
@@ -221,6 +224,7 @@ const backgroundMocks = vi.hoisted(() => {
     writeSyncMetadata: vi.fn(),
     readLeetCodeProblemContentInBackground: vi.fn(),
     readLeetCodeSubmissionResultInBackground: vi.fn(),
+    releaseLeetCodeSubmissionAttemptCache: vi.fn(),
     alarmScheduler,
     syncAutoSync,
     syncService: {
@@ -467,6 +471,8 @@ vi.mock('@/features/leetcode-capture/server/leetcode-capture-service', () => ({
     backgroundMocks.readLeetCodeProblemContentInBackground,
   readLeetCodeSubmissionResultInBackground:
     backgroundMocks.readLeetCodeSubmissionResultInBackground,
+  releaseLeetCodeSubmissionAttemptCache:
+    backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
 }))
 
 vi.mock(
@@ -518,6 +524,25 @@ vi.mock('./due-notification', () => ({
 }))
 
 describe('background handler registration', () => {
+  it('returns only dashboard appearance while keeping unused preference markers in the worker', async () => {
+    backgroundMocks.getSettings.mockResolvedValueOnce({
+      ...defaultUserSettings,
+      appearance: { themeMode: 'dark' },
+      aiAssessment: {
+        ...defaultUserSettings.aiAssessment,
+        model: 'unused-appearance-ai-model-marker',
+      },
+    })
+    const response = await sendRuntimeMessage('settings.getAppearance', {
+      surface: 'dashboard',
+    })
+    expectRuntimePolicy('settings.getAppearance', 'dashboard')
+    expect(response).toEqual({ themeMode: 'dark' })
+    expect(JSON.stringify(response)).not.toContain(
+      'unused-appearance-ai-model-marker',
+    )
+  })
+
   beforeEach(() => {
     transferLocalOverride = undefined
     vi.useFakeTimers()
@@ -1332,7 +1357,10 @@ describe('background handler registration', () => {
       registerBackgroundHandlers()
       expect([...backgroundMocks.handlers.keys()].sort()).toEqual(
         extensionMethodNames
-          .filter((method) => method !== 'cache.invalidate')
+          .filter(
+            (method) =>
+              method !== 'cache.invalidate' && method !== 'installation.erased',
+          )
           .sort(),
       )
     })
@@ -1690,7 +1718,14 @@ describe('background handler registration', () => {
     )
     const set = vi.fn()
     vi.stubGlobal('chrome', {
-      storage: { local: { QUOTA_BYTES: 1000, getBytesInUse, set } },
+      storage: {
+        local: {
+          QUOTA_BYTES: 1000,
+          get: () => Promise.resolve({}),
+          getBytesInUse,
+          set,
+        },
+      },
     })
 
     const response = await sendRuntimeMessage('devSmoke.run', {
@@ -1726,7 +1761,13 @@ describe('background handler registration', () => {
       key === null ? pendingStorageRead : Promise.resolve(0),
     )
     vi.stubGlobal('chrome', {
-      storage: { local: { QUOTA_BYTES: 1000, getBytesInUse } },
+      storage: {
+        local: {
+          QUOTA_BYTES: 1000,
+          get: () => Promise.resolve({}),
+          getBytesInUse,
+        },
+      },
     })
 
     const smoke = sendRuntimeMessage('devSmoke.run', {
@@ -2125,6 +2166,56 @@ describe('background handler registration', () => {
       confirmRemoteOverwrite: false,
     })
     expect(response).toEqual(syncActionResultSchema.parse(syncActionResult))
+  })
+
+  it('requires explicit dashboard confirmation before invoking installation erasure', async () => {
+    const owner = await import('./installation-erasure')
+    const commandId = crypto.randomUUID()
+    const erase = vi.fn().mockResolvedValue({ status: 'erased' })
+    const factory = vi
+      .spyOn(owner, 'createBackgroundInstallationErasure')
+      .mockReturnValue({
+        erase,
+        pending: () => Promise.resolve({ pending: false }),
+      })
+    try {
+      for (const request of [
+        { surface: 'dashboard', commandId },
+        {
+          surface: 'popup',
+          commandId,
+          confirmation: 'erase-installation',
+        },
+      ])
+        expect(() =>
+          sendRuntimeMessage('backup.eraseInstallation', request),
+        ).toThrow()
+      expect(factory).not.toHaveBeenCalled()
+      await expect(
+        sendRuntimeMessage('backup.eraseInstallation', {
+          surface: 'dashboard',
+          commandId,
+          confirmation: 'erase-installation',
+        }),
+      ).resolves.toEqual({ status: 'erased' })
+      expectRuntimePolicy('backup.eraseInstallation', 'dashboard')
+      expect(erase).toHaveBeenCalledExactlyOnceWith(commandId)
+      expect(backgroundMocks.getAppDb).not.toHaveBeenCalled()
+    } finally {
+      factory.mockRestore()
+    }
+  })
+
+  it('passes parsed first-upload destination confirmation through the authorized dashboard handler', async () => {
+    await sendRuntimeMessage('sync.pushLocal', {
+      surface: 'dashboard',
+      confirmInitialUploadTo: 'chosen-gist',
+    })
+    expectRuntimePolicy('sync.pushLocal', 'dashboard')
+    expect(backgroundMocks.syncService.pushLocal).toHaveBeenCalledWith({
+      confirmRemoteOverwrite: false,
+      confirmInitialUploadTo: 'chosen-gist',
+    })
   })
 
   it('defaults sync.pullLatest local overwrite confirmation to false', async () => {
@@ -4569,7 +4660,7 @@ describe('background handler registration', () => {
       status: 'conflict',
       reason,
       message: 'Refresh context',
-      current: practiceDetails,
+      current: practiceDisplaySummary,
     }
     backgroundMocks.executePracticeReviewCommand.mockResolvedValueOnce(conflict)
     expect(
@@ -4669,7 +4760,7 @@ describe('background handler registration', () => {
     ).rejects.toThrow('storage unavailable')
     backgroundMocks.executePracticeReviewCommand.mockResolvedValueOnce({
       status: 'saved',
-      current: practiceDetails,
+      current: practiceDisplaySummary,
     })
     await expect(
       sendRuntimeMessage('practice.saveReviewResult', saveCommandRequest),
@@ -4718,7 +4809,138 @@ describe('background handler registration', () => {
       backgroundMocks.readLeetCodeSubmissionResultInBackground,
     ).toHaveBeenCalledWith(submissionRequest)
   })
-  it('authorizes and forwards explicit extra practice without changing the response contract', async () => {
+
+  it.each(['saved', 'unsaved'] as const)(
+    'releases an attempt cache alias only after %s archive acknowledgement',
+    async (status) => {
+      const notesOwner = await import('./notes-handlers')
+      const archivePoll = vi.fn().mockResolvedValue({
+        archive:
+          status === 'saved'
+            ? { status, submissionId: 'archived-submission' }
+            : { status },
+      })
+      const register = vi
+        .spyOn(notesOwner, 'registerNotesHandlers')
+        .mockReturnValue({
+          archivePoll,
+          drainPendingForContentScript: () => Promise.resolve(),
+        })
+      try {
+        registerBackgroundHandlers()
+        const location = {
+          slug: 'two-sum',
+          host: 'leetcode.com',
+          url: 'https://leetcode.com/problems/two-sum/',
+        }
+        const request = {
+          surface: 'content-script',
+          location,
+          attemptId: 'attempt-for-cache-release',
+          captureLeaseId: crypto.randomUUID(),
+          click: { location, clickedAt: 5000, buttonText: 'Submit' },
+          submittedCodeSnapshot: {
+            code: 'synthetic code',
+            language: 'Python3',
+            source: 'monaco',
+            completeness: 'complete',
+            capturedAt: 5000,
+          },
+        }
+        const response: unknown = await backgroundMocks.handlers.get(
+          'leetcode.readSubmissionResult',
+        )!({
+          data: request,
+          sender: {
+            documentId: 'test-capture-document',
+            tab: { id: 1 },
+            frameId: 0,
+            url: location.url,
+          },
+        })
+        expect(response).toEqual({
+          archive:
+            status === 'saved'
+              ? { status, submissionId: 'archived-submission' }
+              : { status },
+        })
+        if (status === 'saved')
+          expect(
+            backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
+          ).toHaveBeenCalledExactlyOnceWith(request)
+        else
+          expect(
+            backgroundMocks.releaseLeetCodeSubmissionAttemptCache,
+          ).not.toHaveBeenCalled()
+      } finally {
+        register.mockRestore()
+      }
+    },
+  )
+  it.each([
+    ['popup', 'automatic', 3],
+    ['dashboard', 'automatic', 5],
+    ['popup', 'extra-practice', 1],
+    ['dashboard', 'extra-practice', 1],
+  ] as const)(
+    'projects %s %s queue replies to %i displayed rows without practice logs',
+    async (surface, intent, limit) => {
+      const marker = 'private-queued-history-marker'
+      const rows = Array.from({ length: 8 }, (_, index) => {
+        const problemSlug = `queued-${index}`
+        const attempt = {
+          id: `attempt-${index}`,
+          problemSlug,
+          cardId: `${problemSlug}:default`,
+          rating: 'good',
+          reviewMode: 'manual',
+          reviewedAt: new Date('2026-01-01T00:00:00Z'),
+          elapsedSeconds: 10,
+          isCorrect: true,
+          log: {
+            interviewPattern: null,
+            timeComplexity: null,
+            spaceComplexity: null,
+            languages: null,
+            notes: marker,
+          },
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+          updatedAt: new Date('2026-01-01T00:00:00Z'),
+        }
+        return {
+          category: 'due',
+          problemSlug,
+          title: `Queued ${index}`,
+          difficulty: 'easy',
+          isPremium: false,
+          reason: 'due-today',
+          state: {
+            ...practiceDetails,
+            problemSlug,
+            reviewHistory: [attempt],
+            recentAttempts: [attempt],
+            latestAttempt: attempt,
+          },
+        }
+      })
+      backgroundMocks.getTodayQueue.mockResolvedValueOnce({
+        ...todayQueue,
+        generatedAt: new Date(todayQueue.generatedAt),
+        items: rows,
+        topRecommendation: rows[0],
+      })
+      const response = todayQueueSchema.parse(
+        await sendRuntimeMessage('queue.getTodayQueue', { surface, intent }),
+      )
+      expect(response.items).toHaveLength(limit)
+      expect(response.items[0]?.problemSlug).toBe('queued-0')
+      expect(JSON.stringify(response)).not.toContain(marker)
+      expect(JSON.stringify(response)).not.toContain('reviewHistory')
+      expect(response.items[0]).not.toHaveProperty('state')
+    },
+  )
+
+  it('authorizes and forwards explicit extra practice with its projected response contract', async () => {
     backgroundMocks.getTodayQueue.mockResolvedValueOnce({
       ...todayQueue,
       generatedAt: new Date(todayQueue.generatedAt),
@@ -5097,20 +5319,7 @@ function createDeferred<T>() {
 }
 
 async function waitUntil(assertion: () => void) {
-  let lastError: unknown
-
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    try {
-      assertion()
-      return
-    } catch (error) {
-      lastError = error
-      if (vi.isFakeTimers()) await Promise.resolve()
-      else await new Promise((resolve) => setTimeout(resolve, 0))
-    }
-  }
-
-  throw lastError
+  await vi.waitFor(assertion, { timeout: 1000, interval: 1 })
 }
 
 function expectFlushBeforeBroadcast() {
@@ -5143,23 +5352,15 @@ function createPopupShellData(): PopupAppShellData {
   return {
     surface: 'popup',
     generatedAt: '2026-01-01T00:00:00.000Z',
-    status: {
-      label: 'Practice ready',
-      detail: '0 due, 1 new, 0 reinforcement available.',
-    },
+
     metrics: [
       { label: 'Reviews Due', value: '0' },
       { label: 'Streak', value: '0 days' },
     ],
-    practiceProgress: {
-      completedToday: 0,
-      recordedSecondsToday: 0,
-      dailyGoal: 4,
-      currentStreak: 0,
-      goalMetToday: false,
-      todayDateKey: '2026-01-01',
-    },
+
     recommendation: {
+      reason: 'new-problem',
+      isOverdue: false,
       title: 'Two Sum',
       detail: 'Start easy.',
       category: 'new',
@@ -5191,18 +5392,10 @@ function createPopupShellData(): PopupAppShellData {
         isPremium: false,
       },
     },
-    queue: {
-      dueCount: 0,
-      newCount: 1,
-      reinforcementCount: 0,
-      items: [],
-    },
+
     settings: {
       appearance: defaultUserSettings.appearance,
-      practice: defaultUserSettings.practice,
-      review: defaultUserSettings.review,
-      assessment: defaultUserSettings.assessment,
-      aiAssessment: defaultUserSettings.aiAssessment,
+      practice: { mode: defaultUserSettings.practice.mode },
     },
     popup: {
       queuePreview: [],
@@ -5245,11 +5438,14 @@ function createActiveTrack(dueAt: Date | null): ActiveTrack {
 const problemForEditResponse = createProblemForEditResponse()
 const problemLibraryResponse = createProblemLibraryResponse()
 const practiceDetails = createSerializedPracticeDetails()
+const practiceDisplaySummary = createSerializedPracticeDisplaySummary()
 const trackForEditResponse = createTrackForEditResponse()
 const parsedTrackForEditResponse =
   trackForEditResponseSchema.parse(trackForEditResponse)
 const trackWorkspaceResponse = createTrackWorkspaceResponse()
-const todayQueue = todayQueueSchema.parse({
+// The background service still receives the complete internal queue. Only its
+// runtime serializer projects the display response.
+const todayQueue = {
   generatedAt: '2026-06-07T12:00:00.000Z',
   dueCount: 1,
   dueToday: 1,
@@ -5261,7 +5457,7 @@ const todayQueue = todayQueueSchema.parse({
   recommendationReason: 'due-today',
   items: [],
   topRecommendation: null,
-})
+}
 const backupTimestamp = '2026-05-25T12:00:00.000Z'
 const syncTimestamp = '2026-05-26T12:00:00.000Z'
 const syncStatus = syncStatusSchema.parse({
@@ -5494,7 +5690,7 @@ const saveCommandRequest = {
 } as const
 const commandResult = {
   status: 'saved',
-  current: practiceDetails,
+  current: practiceDisplaySummary,
   acknowledgement: {
     schemaVersion: 1,
     operation: 'save',

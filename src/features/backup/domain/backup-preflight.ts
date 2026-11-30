@@ -1,3 +1,35 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgActiveGroup,
+  msgActiveTrackd01ad9,
+  msgCompanyId,
+  msgCompanyLabel,
+  msgFSRSCardId,
+  msgFSRSCardProblemKind,
+  msgInvalidBackupDuplicate,
+  msgInvalidBackupExpectedAtMostOneActiveTrackSession,
+  msgInvalidBackupProgressReferencesReviewAttemptForProblem,
+  msgInvalidBackupReferencesMissing,
+  msgInvalidBackupReviewAttemptReferencesCardBelongsToProblemNot,
+  msgInvalidBackupSessionActiveGroupDoesNotBelongTo,
+  msgInvalidBackupSessionCannotHaveAnActiveGroupWithout,
+  msgInvalidBackupUnsupportedTrackSessionId,
+  msgProblemCompanyIdentity,
+  msgProblemPracticeIdentity,
+  msgProblemSlug,
+  msgProblemTopicIdentity,
+  msgReviewAttempt,
+  msgReviewAttemptId,
+  msgSettingsKey,
+  msgTopicId,
+  msgTrackGroupId,
+  msgTrackId,
+  msgTrackMembershipIdentity,
+  msgTrackProblemIdentity,
+  msgTrackProgressIdentity,
+  msgTrackSessionIdentity,
+  msgTrackSlug,
+} from '@/lib/i18n/messages'
 import { assertArchiveReferences } from '@/features/notes/domain/archive-validation'
 import type { NotesArchive } from '@/features/notes/domain/notes-records'
 import { legacyArchiveDisposition } from './backup-normalization'
@@ -144,13 +176,21 @@ function validateBackupReferences(data: BackupData) {
   const problemSlugs = uniqueValues(
     data.problems,
     (row) => row.slug,
-    'problem slug',
+    uiMessage(msgProblemSlug),
   )
-  const topicIds = uniqueValues(data.topics, (row) => row.id, 'topic id')
+  const topicIds = uniqueValues(
+    data.topics,
+    (row) => row.id,
+    uiMessage(msgTopicId),
+  )
   buildTopicLookup(data.topics, data.topicAliases)
   buildTopicGraph(data.topics, data.topicRelations)
-  const companyIds = uniqueValues(data.companies, (row) => row.id, 'company id')
-  uniqueValues(data.companies, (row) => row.label, 'company label')
+  const companyIds = uniqueValues(
+    data.companies,
+    (row) => row.id,
+    uiMessage(msgCompanyId),
+  )
+  uniqueValues(data.companies, (row) => row.label, uiMessage(msgCompanyLabel))
   const fsrsCardsById = new Map(
     data.practice.fsrsCards.map((card) => [card.id, card]),
   )
@@ -160,49 +200,53 @@ function validateBackupReferences(data: BackupData) {
   const fsrsCardIds = uniqueValues(
     data.practice.fsrsCards,
     (row) => row.id,
-    'FSRS card id',
+    uiMessage(msgFSRSCardId),
   )
   uniqueValues(
     data.practice.fsrsCards,
     (row) => `${row.problemSlug}:${row.cardKind}`,
-    'FSRS card problem/kind',
+    uiMessage(msgFSRSCardProblemKind),
   )
   const reviewAttemptIds = uniqueValues(
     data.practice.reviewAttempts,
     (row) => row.id,
-    'review attempt id',
+    uiMessage(msgReviewAttemptId),
   )
-  const trackIds = uniqueValues(data.tracks.tracks, (row) => row.id, 'track id')
-  uniqueValues(data.tracks.tracks, (row) => row.slug, 'track slug')
+  const trackIds = uniqueValues(
+    data.tracks.tracks,
+    (row) => row.id,
+    uiMessage(msgTrackId),
+  )
+  uniqueValues(data.tracks.tracks, (row) => row.slug, uiMessage(msgTrackSlug))
   const trackGroupsById = new Map(
     data.tracks.groups.map((group) => [group.id, group]),
   )
   const trackGroupIds = uniqueValues(
     data.tracks.groups,
     (row) => row.id,
-    'track group id',
+    uiMessage(msgTrackGroupId),
   )
-  uniqueValues(data.settings, (row) => row.key, 'settings key')
+  uniqueValues(data.settings, (row) => row.key, uiMessage(msgSettingsKey))
 
   uniqueValues(
     data.problemTopics,
     (row) => `${row.problemSlug}\u0000${row.topicId}`,
-    'problem-topic identity',
+    uiMessage(msgProblemTopicIdentity),
   )
   uniqueValues(
     data.problemCompanies,
     (row) => `${row.problemSlug}\u0000${row.companyId}`,
-    'problem-company identity',
+    uiMessage(msgProblemCompanyIdentity),
   )
   uniqueValues(
     data.practice.problemPractice,
     (row) => row.problemSlug,
-    'problem practice identity',
+    uiMessage(msgProblemPracticeIdentity),
   )
   uniqueValues(
     data.tracks.memberships,
     (row) => `${row.trackGroupId}\u0000${row.problemSlug}`,
-    'track membership identity',
+    uiMessage(msgTrackMembershipIdentity),
   )
   uniqueValues(
     data.tracks.memberships,
@@ -211,14 +255,18 @@ function validateBackupReferences(data: BackupData) {
 
       return `${group?.trackId ?? 'missing'}\u0000${row.problemSlug}`
     },
-    'track problem identity',
+    uiMessage(msgTrackProblemIdentity),
   )
   uniqueValues(
     data.tracks.progress,
     (row) => `${row.trackId}\u0000${row.problemSlug}`,
-    'track progress identity',
+    uiMessage(msgTrackProgressIdentity),
   )
-  uniqueValues(data.tracks.session, (row) => row.id, 'track session identity')
+  uniqueValues(
+    data.tracks.session,
+    (row) => row.id,
+    uiMessage(msgTrackSessionIdentity),
+  )
 
   const memberships = new Set(
     data.tracks.memberships.map((row) => {
@@ -259,7 +307,15 @@ function validateBackupReferences(data: BackupData) {
 
     if (card !== undefined && card.problemSlug !== row.problemSlug) {
       throw new Error(
-        `Invalid backup: reviewAttempt ${row.id} references card ${row.cardId} belongs to problem ${card.problemSlug}, not ${row.problemSlug}.`,
+        uiMessage(
+          msgInvalidBackupReviewAttemptReferencesCardBelongsToProblemNot,
+          {
+            id: row.id,
+            cardId: row.cardId,
+            problemSlug: card.problemSlug,
+            problemSlug2: row.problemSlug,
+          },
+        ),
       )
     }
   }
@@ -288,14 +344,18 @@ function validateBackupReferences(data: BackupData) {
         reviewAttemptIds,
         row.reviewAttemptId,
         'progress',
-        'review attempt',
+        uiMessage(msgReviewAttempt),
       )
 
       const attempt = reviewAttemptsById.get(row.reviewAttemptId)
 
       if (attempt !== undefined && attempt.problemSlug !== row.problemSlug) {
         throw new Error(
-          `Invalid backup: progress ${row.problemSlug} references review attempt ${row.reviewAttemptId} for problem ${attempt.problemSlug}.`,
+          uiMessage(msgInvalidBackupProgressReferencesReviewAttemptForProblem, {
+            problemSlug: row.problemSlug,
+            reviewAttemptId: row.reviewAttemptId,
+            problemSlug2: attempt.problemSlug,
+          }),
         )
       }
     }
@@ -303,22 +363,31 @@ function validateBackupReferences(data: BackupData) {
 
   if (data.tracks.session.length > 1) {
     throw new Error(
-      'Invalid backup: expected at most one active track session.',
+      uiMessage(msgInvalidBackupExpectedAtMostOneActiveTrackSession),
     )
   }
 
   for (const row of data.tracks.session) {
     if (row.id !== 'active') {
-      throw new Error(`Invalid backup: unsupported track session id ${row.id}.`)
+      throw new Error(
+        uiMessage(msgInvalidBackupUnsupportedTrackSessionId, { id: row.id }),
+      )
     }
 
     if (row.activeTrackId !== null) {
-      requireReference(trackIds, row.activeTrackId, 'session', 'active track')
+      requireReference(
+        trackIds,
+        row.activeTrackId,
+        'session',
+        uiMessage(msgActiveTrackd01ad9),
+      )
     }
 
     if (row.activeTrackId === null && row.activeGroupId !== null) {
       throw new Error(
-        `Invalid backup: session ${row.id} cannot have an active group without an active track.`,
+        uiMessage(msgInvalidBackupSessionCannotHaveAnActiveGroupWithout, {
+          id: row.id,
+        }),
       )
     }
 
@@ -327,7 +396,7 @@ function validateBackupReferences(data: BackupData) {
         trackGroupIds,
         row.activeGroupId,
         'session',
-        'active group',
+        uiMessage(msgActiveGroup),
       )
     }
 
@@ -336,7 +405,11 @@ function validateBackupReferences(data: BackupData) {
 
       if (activeGroup?.trackId !== row.activeTrackId) {
         throw new Error(
-          `Invalid backup: session ${row.id} active group ${row.activeGroupId} does not belong to active track ${row.activeTrackId}.`,
+          uiMessage(msgInvalidBackupSessionActiveGroupDoesNotBelongTo, {
+            id: row.id,
+            activeGroupId: row.activeGroupId,
+            activeTrackId: row.activeTrackId,
+          }),
         )
       }
     }
@@ -354,7 +427,9 @@ function uniqueValues<Row>(
     const value = getValue(row)
 
     if (values.has(value)) {
-      throw new Error(`Invalid backup: duplicate ${label} ${value}.`)
+      throw new Error(
+        uiMessage(msgInvalidBackupDuplicate, { label: label, value: value }),
+      )
     }
 
     values.add(value)
@@ -371,7 +446,11 @@ function requireReference(
 ) {
   if (!values.has(value)) {
     throw new Error(
-      `Invalid backup: ${rowLabel} references missing ${referenceLabel} ${value}.`,
+      uiMessage(msgInvalidBackupReferencesMissing, {
+        rowLabel: rowLabel,
+        referenceLabel: referenceLabel,
+        value: value,
+      }),
     )
   }
 }

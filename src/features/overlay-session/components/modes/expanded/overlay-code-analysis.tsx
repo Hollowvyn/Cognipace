@@ -1,3 +1,28 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIAssessmente109e5,
+  msgAnalyzingSubmission,
+  msgAssessment1de9d5,
+  msgAutomaticAIAssessmentIsOff,
+  msgGenerateACompleteSuggestionFromThisAssessedSubmission,
+  msgGenerateSuggestedCode,
+  msgGeneratingSuggestedCode,
+  msgPreparingFullSubmissionContext,
+  msgProblemNotesWereResetDuringGeneration,
+  msgRetry,
+  msgRetrySaveToNotes,
+  msgRetrySavinge1a596,
+  msgRetrySuggestedCode,
+  msgSaveToNotes,
+  msgSavedToNotes,
+  msgSaving,
+  msgSavingToNotes,
+  msgSettings,
+  msgSubmitOnLeetCodeToGetAnAIAssessment,
+  msgSuggestedCode,
+  msgTheIsAvailableInThisSessionAndStillUnsaved,
+  msgViewInNotes,
+} from '@/lib/i18n/messages'
 import { useId } from 'react'
 
 import {
@@ -55,15 +80,15 @@ export function OverlayCodeAnalysis({
       className="min-w-0 break-words border-y border-border py-3 text-[0.78rem] leading-snug"
     >
       <h3
-        className="mb-2 min-w-0 break-words font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+        className="mb-2 min-w-0 break-words font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         id={headingId}
       >
-        AI assessment
+        {uiMessage(msgAIAssessmente109e5)}
       </h3>
       {state.status === 'disabled' ? (
         <div className="grid min-w-0 gap-2">
           <p className={cn(text, 'text-muted-foreground')}>
-            Automatic AI assessment is off.
+            {uiMessage(msgAutomaticAIAssessmentIsOff)}
           </p>
           <div>
             <button
@@ -71,21 +96,21 @@ export function OverlayCodeAnalysis({
               onClick={onSettings}
               type="button"
             >
-              Settings
+              {uiMessage(msgSettings)}
             </button>
           </div>
         </div>
       ) : null}
       {state.status === 'idle' ? (
         <p className={cn(text, 'text-muted-foreground')}>
-          Submit on LeetCode to get an AI assessment.
+          {uiMessage(msgSubmitOnLeetCodeToGetAnAIAssessment)}
         </p>
       ) : null}
       {state.status === 'pending' ? (
         <p className={cn(text, 'text-muted-foreground')} role="status">
           {state.phase === 'capture'
-            ? 'Preparing full submission context…'
-            : 'Analyzing submission…'}
+            ? uiMessage(msgPreparingFullSubmissionContext)
+            : uiMessage(msgAnalyzingSubmission)}
         </p>
       ) : null}
       {state.status === 'ready' ? (
@@ -104,19 +129,19 @@ export function OverlayCodeAnalysis({
             publication={state.archive}
             pending={state.archiveRetryPending}
             retry={onRetryArchive}
-            label="assessment"
+            label={uiMessage(msgAssessment1de9d5)}
           />
           {notesActions ? (
             <div className="flex flex-wrap items-center gap-2">
               {notesActions.saved ? (
                 <>
-                  <span role="status">Saved to notes</span>
+                  <span role="status">{uiMessage(msgSavedToNotes)}</span>
                   <button
                     type="button"
                     className={cn(button, focus)}
                     onClick={notesActions.onView}
                   >
-                    View in Notes
+                    {uiMessage(msgViewInNotes)}
                   </button>
                 </>
               ) : notesActions.onRetry ? (
@@ -125,7 +150,7 @@ export function OverlayCodeAnalysis({
                   className={cn(button, focus)}
                   onClick={notesActions.onRetry}
                 >
-                  Retry Save to notes
+                  {uiMessage(msgRetrySaveToNotes)}
                 </button>
               ) : (
                 <button
@@ -134,7 +159,9 @@ export function OverlayCodeAnalysis({
                   disabled={!notesActions.canSave}
                   onClick={notesActions.onSave}
                 >
-                  {notesActions.saving ? 'Saving to notes…' : 'Save to notes'}
+                  {notesActions.saving
+                    ? uiMessage(msgSavingToNotes)
+                    : uiMessage(msgSaveToNotes)}
                 </button>
               )}
             </div>
@@ -154,7 +181,7 @@ export function OverlayCodeAnalysis({
                   onClick={onRetry}
                   type="button"
                 >
-                  Retry
+                  {uiMessage(msgRetry)}
                 </button>
               ) : null}
               {state.showSettings ? (
@@ -163,7 +190,7 @@ export function OverlayCodeAnalysis({
                   onClick={onSettings}
                   type="button"
                 >
-                  Settings
+                  {uiMessage(msgSettings)}
                 </button>
               ) : null}
             </div>
@@ -194,7 +221,7 @@ function LiveSuggestedImplementation({
           publication={implementationState.archive}
           pending={implementationState.archiveRetryPending}
           retry={onRetryImplementationArchive}
-          label="suggested code"
+          label={uiMessage(msgSuggestedCode)}
         />
       </>
     )
@@ -206,12 +233,12 @@ function LiveSuggestedImplementation({
     >
       {implementationState.status === 'idle' ? (
         <p className={cn(text, 'text-muted-foreground')}>
-          Generate a complete suggestion from this assessed submission.
+          {uiMessage(msgGenerateACompleteSuggestionFromThisAssessedSubmission)}
         </p>
       ) : (
         <p className={cn(text, 'text-muted-foreground')} role="status">
           {implementationState.status === 'pending'
-            ? 'Generating suggested code…'
+            ? uiMessage(msgGeneratingSuggestedCode)
             : implementationState.message}
         </p>
       )}
@@ -224,8 +251,8 @@ function LiveSuggestedImplementation({
         >
           {implementationState.status === 'error' ||
           implementationState.status === 'unavailable'
-            ? 'Retry suggested code'
-            : 'Generate suggested code'}
+            ? uiMessage(msgRetrySuggestedCode)
+            : uiMessage(msgGenerateSuggestedCode)}
         </button>
       </div>
     </div>
@@ -249,9 +276,13 @@ function ArchiveFeedback({
   return (
     <div className="grid gap-2 text-muted-foreground" role="status">
       <p>
-        {publication.status === 'stale-scope'
-          ? 'Problem notes were reset during generation.'
-          : `The ${label} is available in this session and still unsaved.`}
+        <bdi>
+          {publication.status === 'stale-scope'
+            ? uiMessage(msgProblemNotesWereResetDuringGeneration)
+            : uiMessage(msgTheIsAvailableInThisSessionAndStillUnsaved, {
+                label: label,
+              })}
+        </bdi>
       </p>
       {canRetry ? (
         <div>
@@ -261,7 +292,11 @@ function ArchiveFeedback({
             disabled={pending}
             onClick={retry}
           >
-            {pending ? 'Saving…' : `Retry saving ${label}`}
+            <bdi>
+              {pending
+                ? uiMessage(msgSaving)
+                : uiMessage(msgRetrySavinge1a596, { label: label })}
+            </bdi>
           </button>
         </div>
       ) : null}

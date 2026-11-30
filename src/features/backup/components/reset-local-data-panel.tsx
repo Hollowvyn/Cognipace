@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgClearLocalData,
+  msgClearLocalData46c00f,
+  msgResetActiveStudyDataToDefaultsThisRecoverableReset,
+} from '@/lib/i18n/messages'
 import { Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -22,14 +29,14 @@ export function ResetLocalDataPanel({
   return (
     <Surface aria-labelledby="reset-local-data-title" className="grid gap-4">
       <header className="grid gap-1">
-        <h2
+        <h3
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="reset-local-data-title"
         >
-          Clear local data
-        </h2>
+          {uiMessage(msgClearLocalData)}
+        </h3>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Remove local CogniPace data from this extension install.
+          {uiMessage(msgResetActiveStudyDataToDefaultsThisRecoverableReset)}
         </p>
       </header>
 
@@ -47,8 +54,9 @@ export function ResetLocalDataPanel({
           size="sm"
           variant="destructive"
         >
-          <Trash2 aria-hidden="true" />
-          Clear local data
+          {uiMessageParts(msgClearLocalData46c00f, {
+            trash2: <Trash2 aria-hidden="true" />,
+          })}
         </Button>
       </div>
     </Surface>

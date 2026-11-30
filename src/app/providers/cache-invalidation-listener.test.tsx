@@ -2,7 +2,10 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 
-import { sendMessage, type CacheInvalidationEvent } from '@/extension/messaging'
+import {
+  sendMessage,
+  type CacheInvalidationEvent,
+} from '@/extension/runtime-client'
 import { BackupConfirmationDialog } from '@/features/backup'
 import { DriveBackupPanel } from '@/features/sync'
 import { driveOAuthScope } from '@/platform/google/drive-configuration'
@@ -27,8 +30,9 @@ const messagingMocks = vi.hoisted(() => ({
   onMessage: vi.fn<OnCacheInvalidationMessage>(),
 }))
 
-vi.mock('@/extension/messaging', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/extension/messaging')>()
+vi.mock('@/extension/runtime-client', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/extension/runtime-client')>()
 
   return {
     ...actual,

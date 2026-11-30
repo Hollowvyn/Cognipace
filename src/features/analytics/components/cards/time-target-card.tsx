@@ -1,3 +1,98 @@
+import { displayPercent, displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msgAllTimedAssessments,
+  msgBackupMetadata,
+  msgCompare,
+  msgCompareAllClassifications,
+  msgContext,
+  msgCurrentSettingsAllowancesAndCurrentCatalogDifficultyAreReferences,
+  msgCurrentTarget,
+  msgDetails,
+  msgDifferenceMinutes,
+  msgDifferencePercent,
+  msgDifficulty,
+  msgEligibleb8ccc3,
+  msgFirstAttemptscf0d16,
+  msgFollowUpAssessments,
+  msgFollowUpPractice,
+  msgHardGoodEasyTiming,
+  msgIntervalDifficulty,
+  msgIntervals,
+  msgIntervalsAllClassifications,
+  msgInvalid,
+  msgMedian,
+  msgMedianSeconds,
+  msgMedianTimeByDifficulty,
+  msgMethod,
+  msgMin,
+  msgMin06c5af,
+  msgMinAgainstMinOfTargetMinDifference,
+  msgMinNoTarget,
+  msgMinutes,
+  msgNewProblems,
+  msgNewProblemsUsesTheEarliestRetainedRawAssessmentPer788299,
+  msgNoPreviousPeriodForAllTime,
+  msgNoTarget,
+  msgOfCurrentTarget,
+  msgOnTarget,
+  msgOptions6bf5da,
+  msgOverTarget,
+  msgOverview,
+  msgPercentOfTarget,
+  msgPopulation4953b8,
+  msgPriorInvalid,
+  msgPriorMedianSeconds,
+  msgPriorPeriod,
+  msgPriorQ1Seconds,
+  msgPriorQ3Seconds,
+  msgPriorRawRecorded,
+  msgPriorRecordedSeconds,
+  msgPriorTimedEligible,
+  msgPriorValid,
+  msgRawRecorded,
+  msgRecordedAssessmentTimeExcludesPausedTimeCanIncludeRunning,
+  msgRecordedSeconds1d052a,
+  msgReportAsOf,
+  msgSelectedPeriod,
+  msgSelectedPeriodCoverage,
+  msgSettings,
+  msgSuccessfulRatingsOnly,
+  msgSuccessfulTimingMeansValidHardGoodOrEasyRatings,
+  msgText0b8263,
+  msgTextb5f18a,
+  msgTimeDetailSection,
+  msgTimeDetails,
+  msgTimeExactPopulation,
+  msgTimeIntervalsExactValues,
+  msgTimeMethodPages,
+  msgTimeOverview,
+  msgTimePopulation,
+  msgTimeRows,
+  msgTimeTrendDifficulties,
+  msgTimeUnits,
+  msgTimeUnits442e8c,
+  msgTimeVsTarget,
+  msgTimed,
+  msgTimedEligible,
+  msgTimedUnclassified,
+  msgTimezone,
+  msgTimingCoverageAcrossAllClassifications,
+  msgTimingPopulation,
+  msgTimingPopulationb86d97,
+  msgTrend,
+  msgTrendRetainsTheKnownDifficultyRawActivityWindowAnd,
+  msgUnavailable,
+  msgUnclassified,
+  msgUnclassifiedContributesTimingCoverageAndRecordedSecondsButHas,
+  msgUnclassifiedTimedNoTarget,
+  msgUnderTarget,
+  msgValid,
+  msgVisibilityChangesTrendOnlyCompareRetainsAllThreeGroups,
+  msgCompactCountRatio,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { buildTimeTargetPresentation } from '../../domain/time-target-presentation'
@@ -32,7 +127,8 @@ type Section = 'trend' | 'compare' | 'intervals' | 'settings' | 'method'
 type ExactRow = { id: string; label: string; values: Record<string, ReactNode> }
 const pageSizeFor = (geometry: AnalyticsCardGeometry) =>
   Math.min(geometry.tablePageSize, geometry.width >= 480 ? 2 : 1)
-const numberText = (value: number) => String(Number(value.toFixed(2)))
+const numberText = (value: number) =>
+  displayNumber(value, { maximumFractionDigits: 2 })
 const signed = (value: number) => `${value > 0 ? '+' : ''}${numberText(value)}`
 
 export interface TimeTargetCardProps {
@@ -89,35 +185,35 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
   }
   const priorPeriod = view.previousPeriod
     ? `${view.previousPeriod.start}–${view.previousPeriod.asOf}`
-    : 'No previous period for All time'
+    : uiMessage(msgNoPreviousPeriodForAllTime)
   const labels = [
-    'Raw recorded',
-    'Valid',
-    'Invalid',
-    'Timed / eligible',
-    'Median',
+    uiMessage(msgRawRecorded),
+    uiMessage(msgValid),
+    uiMessage(msgInvalid),
+    uiMessage(msgTimedEligible),
+    uiMessage(msgMedian),
     'Q1',
     'Q3',
-    'Current target',
-    'Recorded seconds',
-    'Context',
-    'Report as of',
-    'Timezone',
-    'Prior period',
-    'Median seconds',
+    uiMessage(msgCurrentTarget),
+    uiMessage(msgRecordedSeconds1d052a),
+    uiMessage(msgContext),
+    uiMessage(msgReportAsOf),
+    uiMessage(msgTimezone),
+    uiMessage(msgPriorPeriod),
+    uiMessage(msgMedianSeconds),
     'Q1 seconds',
     'Q3 seconds',
-    'Percent of target',
-    'Difference minutes',
-    'Difference percent',
-    'Prior timed / eligible',
-    'Prior median seconds',
-    'Prior Q1 seconds',
-    'Prior Q3 seconds',
-    'Prior recorded seconds',
-    'Prior raw recorded',
-    'Prior valid',
-    'Prior invalid',
+    uiMessage(msgPercentOfTarget),
+    uiMessage(msgDifferenceMinutes),
+    uiMessage(msgDifferencePercent),
+    uiMessage(msgPriorTimedEligible),
+    uiMessage(msgPriorMedianSeconds),
+    uiMessage(msgPriorQ1Seconds),
+    uiMessage(msgPriorQ3Seconds),
+    uiMessage(msgPriorRecordedSeconds),
+    uiMessage(msgPriorRawRecorded),
+    uiMessage(msgPriorValid),
+    uiMessage(msgPriorInvalid),
   ]
   const sourceRows =
     exactDisplay === 'intervals'
@@ -145,8 +241,8 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
       const value = (seconds: number | null) =>
         key === 'unknown'
           ? seconds === null
-            ? 'Unavailable'
-            : `${seconds / 60} min (no target)`
+            ? uiMessage(msgUnavailable)
+            : uiMessage(msgMinNoTarget, { value: seconds / 60 })
           : timeText(
               timeValue(seconds, key, units, view.timeTargetsMinutes),
               units,
@@ -157,50 +253,66 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           : (recorded.medianSeconds / (target * 60)) * 100
       return {
         id,
-        label: `${interval ? formatHistoricalBucket(interval, timeFrame) + ' · ' : ''}${key === 'unknown' ? 'Unclassified' : difficulty.label}`,
+        label: uiMessage(msgTextb5f18a, {
+          value: interval
+            ? formatHistoricalBucket(interval, timeFrame) + ' · '
+            : '',
+          value2:
+            key === 'unknown' ? uiMessage(msgUnclassified) : difficulty.label,
+        }),
         values: {
           'Raw recorded': stats.recordedAssessments,
           Valid: stats.validRatings,
           Invalid: stats.excludedInvalidRatings,
-          'Timed / eligible': `${recorded.timedAssessments}/${recorded.eligibleAssessments}`,
+          'Timed / eligible': uiMessage(msgCompactCountRatio, {
+            numerator: recorded.timedAssessments,
+            denominator: recorded.eligibleAssessments,
+          }),
           Median: value(recorded.medianSeconds),
           Q1: value(recorded.q1Seconds),
           Q3: value(recorded.q3Seconds),
           'Current target':
             target === null
-              ? 'No target'
+              ? uiMessage(msgNoTarget)
               : timeText(units === 'minutes' ? target : 100, units),
           'Recorded seconds': recorded.totalSeconds,
           Context: interval
             ? historicalIntervalContext(interval, timeFrame)
-            : 'Selected period',
-          'Report as of': timeFrame?.asOf ?? 'Unavailable',
-          Timezone: timeFrame?.timeZone ?? 'Unavailable',
+            : uiMessage(msgSelectedPeriod),
+          'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+          Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
           'Prior period': priorPeriod,
-          'Median seconds': recorded.medianSeconds ?? 'Unavailable',
-          'Q1 seconds': recorded.q1Seconds ?? 'Unavailable',
-          'Q3 seconds': recorded.q3Seconds ?? 'Unavailable',
-          'Percent of target': ratio === null ? 'Unavailable' : `${ratio}%`,
+          'Median seconds': recorded.medianSeconds ?? uiMessage(msgUnavailable),
+          'Q1 seconds': recorded.q1Seconds ?? uiMessage(msgUnavailable),
+          'Q3 seconds': recorded.q3Seconds ?? uiMessage(msgUnavailable),
+          'Percent of target':
+            ratio === null
+              ? uiMessage(msgUnavailable)
+              : displayPercent(ratio / 100),
           'Difference minutes':
             target === null || recorded.medianSeconds === null
-              ? 'Unavailable'
+              ? uiMessage(msgUnavailable)
               : recorded.medianSeconds / 60 - target,
-          'Difference percent': ratio === null ? 'Unavailable' : ratio - 100,
+          'Difference percent':
+            ratio === null ? uiMessage(msgUnavailable) : ratio - 100,
           'Prior timed / eligible': view.previousPeriod
-            ? `${prior.timedAssessments}/${prior.eligibleAssessments}`
-            : 'Unavailable',
+            ? uiMessage(msgCompactCountRatio, {
+                numerator: prior.timedAssessments,
+                denominator: prior.eligibleAssessments,
+              })
+            : uiMessage(msgUnavailable),
           'Prior median seconds': view.previousPeriod
-            ? (prior.medianSeconds ?? 'Unavailable')
-            : 'Unavailable',
+            ? (prior.medianSeconds ?? uiMessage(msgUnavailable))
+            : uiMessage(msgUnavailable),
           'Prior Q1 seconds': view.previousPeriod
-            ? (prior.q1Seconds ?? 'Unavailable')
-            : 'Unavailable',
+            ? (prior.q1Seconds ?? uiMessage(msgUnavailable))
+            : uiMessage(msgUnavailable),
           'Prior Q3 seconds': view.previousPeriod
-            ? (prior.q3Seconds ?? 'Unavailable')
-            : 'Unavailable',
+            ? (prior.q3Seconds ?? uiMessage(msgUnavailable))
+            : uiMessage(msgUnavailable),
           'Prior recorded seconds': view.previousPeriod
             ? prior.totalSeconds
-            : 'Unavailable',
+            : uiMessage(msgUnavailable),
           'Prior raw recorded': view.previousPeriod
             ? priorStats.recordedAssessments
             : null,
@@ -215,40 +327,32 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
   const methodPages = [
     <div className="cp-time-target-method" key="recorded">
       <p>
-        Recorded assessment time excludes paused time, can include running idle
-        time, and cannot recover earlier unsaved work. Only finite positive
-        saved seconds count as timed.
+        {uiMessage(
+          msgRecordedAssessmentTimeExcludesPausedTimeCanIncludeRunning,
+        )}
       </p>
-      <p>
-        Successful timing means valid Hard, Good or Easy ratings, rather than
-        persisted correctness. Medians need one timed observation; middle 50%
-        needs four. Isolate one difficulty in Trend to see quartiles.
-      </p>
+      <p>{uiMessage(msgSuccessfulTimingMeansValidHardGoodOrEasyRatings)}</p>
     </div>,
     <div className="cp-time-target-method" key="policy">
       <p>
-        Current Settings allowances and current catalog difficulty are
-        references, rather than historical policy snapshots or a speed score.
-        Strict Timing can rate an accepted overtime solution Again.
+        {uiMessage(
+          msgCurrentSettingsAllowancesAndCurrentCatalogDifficultyAreReferences,
+        )}
       </p>
       <p>
-        Unclassified contributes timing coverage and recorded seconds, but has
-        no difficulty target. Missing time is unavailable, not zero. Coverage is
-        summed across all classifications; separate difficulty medians are never
-        averaged.
+        {uiMessage(
+          msgUnclassifiedContributesTimingCoverageAndRecordedSecondsButHas,
+        )}
       </p>
     </div>,
     <div className="cp-time-target-method" key="cohort">
       <p>
-        New problems uses the earliest retained raw assessment per problem
-        before validity, period, difficulty or timing filters. Invalid first
-        ratings do not promote later records. Follow-up practice contains every
-        later raw assessment; hints, retries and earlier exposure are unknown.
+        {uiMessage(msgNewProblemsUsesTheEarliestRetainedRawAssessmentPer788299)}
       </p>
       <p>
-        Trend retains the known-difficulty raw activity window and every
-        internal gap, even for an untimed subset. Compare always shows all three
-        known difficulties. {context}
+        {uiMessageParts(msgTrendRetainsTheKnownDifficultyRawActivityWindowAnd, {
+          context: context,
+        })}
       </p>
     </div>,
   ]
@@ -258,32 +362,44 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
       className="cp-historical-view cp-historical-problem-solving"
       historical
       id="analytics-time-target"
-      title="Time vs target"
-      description="Median time by difficulty"
+      title={uiMessage(msgTimeVsTarget)}
+      description={uiMessage(msgMedianTimeByDifficulty)}
       mode={mode}
       headerAction={
         <Button
           className="cp-analytics-card-control"
-          aria-label={mode === 'overview' ? 'Time Details' : 'Time Overview'}
+          aria-label={
+            mode === 'overview'
+              ? uiMessage(msgTimeDetails)
+              : uiMessage(msgTimeOverview)
+          }
           size="sm"
           variant="ghost"
           onClick={() => setMode(mode === 'overview' ? 'details' : 'overview')}
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div
           className="cp-time-target-hero"
           data-testid="time-coverage"
-          aria-label="Timing coverage across all classifications"
+          role="group"
+          aria-label={uiMessage(msgTimingCoverageAcrossAllClassifications)}
         >
-          <strong>{presentation.coverage.timedAssessments} timed</strong>
+          <strong>
+            {uiMessageParts(msgTimed, {
+              timedAssessments: presentation.coverage.timedAssessments,
+            })}
+          </strong>
           <span>
-            {presentation.coverage.eligibleAssessments} eligible ·{' '}
-            {cohort === 'newProblems'
-              ? 'first attempts'
-              : 'follow-up assessments'}
+            {uiMessageParts(msgEligibleb8ccc3, {
+              eligibleAssessments: presentation.coverage.eligibleAssessments,
+              value:
+                cohort === 'newProblems'
+                  ? uiMessage(msgFirstAttemptscf0d16)
+                  : uiMessage(msgFollowUpAssessments),
+            })}
           </span>
         </div>
       }
@@ -292,8 +408,8 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           <>
             <span>
               {timing === 'all'
-                ? 'All timed assessments'
-                : 'Hard + Good + Easy timing'}
+                ? uiMessage(msgAllTimedAssessments)
+                : uiMessage(msgHardGoodEasyTiming)}
             </span>
             <Button
               className="cp-analytics-card-control"
@@ -304,12 +420,12 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                 setMode('details')
               }}
             >
-              Options
+              {uiMessage(msgOptions6bf5da)}
             </Button>
           </>
         ) : section === 'method' ? (
           <AnalyticsCardPager
-            label="Time method pages"
+            label={uiMessage(msgTimeMethodPages)}
             page={methodPage}
             pageSize={1}
             rowCount={methodPages.length}
@@ -317,7 +433,7 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           />
         ) : section === 'intervals' ? (
           <AnalyticsCardPager
-            label="Time rows"
+            label={uiMessage(msgTimeRows)}
             page={page}
             pageSize={pageSizeFor(geometry)}
             rowCount={exactRows.length}
@@ -325,10 +441,13 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           />
         ) : (
           <span>
-            {presentation.coverage.timedAssessments}/
-            {presentation.coverage.eligibleAssessments} timed · Unclassified{' '}
-            {presentation.unclassified.timedAssessments}/
-            {presentation.unclassified.eligibleAssessments}
+            {uiMessageParts(msgTimedUnclassified, {
+              timedAssessments: presentation.coverage.timedAssessments,
+              eligibleAssessments: presentation.coverage.eligibleAssessments,
+              timedAssessments2: presentation.unclassified.timedAssessments,
+              eligibleAssessments2:
+                presentation.unclassified.eligibleAssessments,
+            })}
           </span>
         )
       }
@@ -339,14 +458,16 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Time population"
+                aria-label={uiMessage(msgTimePopulation)}
                 value={cohort}
                 onChange={(event) =>
                   setCohort(event.target.value as ProblemCohort)
                 }
               >
-                <option value="newProblems">New problems</option>
-                <option value="followupPractice">Follow-up practice</option>
+                <option value="newProblems">{uiMessage(msgNewProblems)}</option>
+                <option value="followupPractice">
+                  {uiMessage(msgFollowUpPractice)}
+                </option>
               </select>
               <div className="cp-time-target-bars">
                 {presentation.rows.map((row) => {
@@ -359,12 +480,12 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                   const barHeight = geometry.bodyHeight < 240 ? 13 : 14
                   const status =
                     ratio === null
-                      ? 'Unavailable'
+                      ? uiMessage(msgUnavailable)
                       : ratio < 100
-                        ? 'Under target'
+                        ? uiMessage(msgUnderTarget)
                         : ratio > 100
-                          ? 'Over target'
-                          : 'On target'
+                          ? uiMessage(msgOverTarget)
+                          : uiMessage(msgOnTarget)
                   return (
                     <div
                       key={row.difficulty}
@@ -372,13 +493,41 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                       data-testid={`time-target-${row.difficulty}`}
                     >
                       <p>
-                        <strong>{difficulty.label}</strong> ·{' '}
-                        {row.medianSeconds === null
-                          ? 'Unavailable'
-                          : `${numberText(row.medianSeconds / 60)} / ${numberText(row.targetMinutes)} min`}
+                        {uiMessageParts(msgText0b8263, {
+                          strong: <strong>{difficulty.label}</strong>,
+                          value:
+                            row.medianSeconds === null
+                              ? uiMessage(msgUnavailable)
+                              : uiMessage(msgMin, {
+                                  numberText: numberText(
+                                    row.medianSeconds / 60,
+                                  ),
+                                  numberText2: numberText(row.targetMinutes),
+                                }),
+                        })}
                       </p>
                       <svg
-                        aria-label={`${difficulty.label}: ${row.medianSeconds === null ? 'Unavailable' : `${row.medianSeconds / 60} min against ${row.targetMinutes} min; ${ratio}% of target; ${row.differenceMinutes} min difference; ${status}`}`}
+                        aria-label={uiMessage(msgBackupMetadata, {
+                          label: difficulty.label,
+                          value:
+                            row.medianSeconds === null
+                              ? uiMessage(msgUnavailable)
+                              : uiMessage(
+                                  msgMinAgainstMinOfTargetMinDifference,
+                                  {
+                                    value: row.medianSeconds / 60,
+                                    targetMinutes: row.targetMinutes,
+                                    ratio:
+                                      ratio === null
+                                        ? uiMessage(msgUnavailable)
+                                        : displayPercent(ratio / 100, {
+                                            maximumFractionDigits: 2,
+                                          }),
+                                    differenceMinutes: row.differenceMinutes,
+                                    status: status,
+                                  },
+                                ),
+                        })}
                         role="img"
                         viewBox={`0 0 100 ${barHeight}`}
                         preserveAspectRatio="none"
@@ -418,24 +567,32 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                       </svg>
                       <p>
                         {ratio === null
-                          ? 'Unavailable'
-                          : `${numberText(ratio)}% · ${signed(row.differenceMinutes!)} min · ${status}`}
+                          ? uiMessage(msgUnavailable)
+                          : uiMessage(msgMin06c5af, {
+                              numberText: displayPercent(ratio / 100, {
+                                maximumFractionDigits: 2,
+                              }),
+                              signed: signed(row.differenceMinutes!),
+                              status: status,
+                            })}
                       </p>
                     </div>
                   )
                 })}
               </div>
               <p className="cp-time-target-unclassified">
-                Unclassified: {presentation.unclassified.timedAssessments}/
-                {presentation.unclassified.eligibleAssessments} timed; no
-                target.
+                {uiMessageParts(msgUnclassifiedTimedNoTarget, {
+                  timedAssessments: presentation.unclassified.timedAssessments,
+                  eligibleAssessments:
+                    presentation.unclassified.eligibleAssessments,
+                })}
               </p>
             </>
           ) : (
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Time detail section"
+                aria-label={uiMessage(msgTimeDetailSection)}
                 value={section}
                 onChange={(event) => {
                   setSection(event.target.value as Section)
@@ -443,11 +600,11 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                   setMethodPage(0)
                 }}
               >
-                <option value="trend">Trend</option>
-                <option value="compare">Compare</option>
-                <option value="intervals">Intervals</option>
-                <option value="settings">Settings</option>
-                <option value="method">Method</option>
+                <option value="trend">{uiMessage(msgTrend)}</option>
+                <option value="compare">{uiMessage(msgCompare)}</option>
+                <option value="intervals">{uiMessage(msgIntervals)}</option>
+                <option value="settings">{uiMessage(msgSettings)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {section === 'trend' ? (
                 <ProblemTrendChart
@@ -475,7 +632,7 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                 <>
                   <select
                     className="cp-analytics-adapter-select"
-                    aria-label="Time exact population"
+                    aria-label={uiMessage(msgTimeExactPopulation)}
                     value={exactDisplay}
                     onChange={(event) => {
                       setExactDisplay(event.target.value as typeof exactDisplay)
@@ -483,22 +640,24 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                     }}
                   >
                     <option value="intervals">
-                      Intervals · all classifications
+                      {uiMessage(msgIntervalsAllClassifications)}
                     </option>
                     <option value="compare">
-                      Compare · all classifications
+                      {uiMessage(msgCompareAllClassifications)}
                     </option>
-                    <option value="period">Selected-period coverage</option>
+                    <option value="period">
+                      {uiMessage(msgSelectedPeriodCoverage)}
+                    </option>
                   </select>
                   <AnalyticsExactTable
-                    label="Time Intervals exact values"
+                    label={uiMessage(msgTimeIntervalsExactValues)}
                     rows={exactRows}
                     rowKey={(row) => row.id}
                     rowLabel={(row) => row.label}
                     rowLabelHeading={
                       exactDisplay === 'intervals'
-                        ? 'Interval · difficulty'
-                        : 'Difficulty'
+                        ? uiMessage(msgIntervalDifficulty)
+                        : uiMessage(msgDifficulty)
                     }
                     fields={labels.map((label) => ({
                       key: label,
@@ -516,55 +675,72 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
               {section === 'settings' ? (
                 <div className="cp-time-target-settings">
                   <label>
-                    Population
-                    <select
-                      className="cp-analytics-adapter-select"
-                      aria-label="Time population"
-                      value={cohort}
-                      onChange={(event) =>
-                        setCohort(event.target.value as ProblemCohort)
-                      }
-                    >
-                      <option value="newProblems">New problems</option>
-                      <option value="followupPractice">
-                        Follow-up practice
-                      </option>
-                    </select>
+                    {uiMessageParts(msgPopulation4953b8, {
+                      select: (
+                        <select
+                          className="cp-analytics-adapter-select"
+                          aria-label={uiMessage(msgTimePopulation)}
+                          value={cohort}
+                          onChange={(event) =>
+                            setCohort(event.target.value as ProblemCohort)
+                          }
+                        >
+                          <option value="newProblems">
+                            {uiMessage(msgNewProblems)}
+                          </option>
+                          <option value="followupPractice">
+                            {uiMessage(msgFollowUpPractice)}
+                          </option>
+                        </select>
+                      ),
+                    })}
                   </label>
                   <label>
-                    Timing population
-                    <select
-                      className="cp-analytics-adapter-select"
-                      aria-label="Timing population"
-                      value={timing}
-                      onChange={(event) =>
-                        setTiming(event.target.value as TimingPopulation)
-                      }
-                    >
-                      <option value="all">All timed assessments</option>
-                      <option value="successful">
-                        Successful ratings only
-                      </option>
-                    </select>
+                    {uiMessageParts(msgTimingPopulationb86d97, {
+                      select: (
+                        <select
+                          className="cp-analytics-adapter-select"
+                          aria-label={uiMessage(msgTimingPopulation)}
+                          value={timing}
+                          onChange={(event) =>
+                            setTiming(event.target.value as TimingPopulation)
+                          }
+                        >
+                          <option value="all">
+                            {uiMessage(msgAllTimedAssessments)}
+                          </option>
+                          <option value="successful">
+                            {uiMessage(msgSuccessfulRatingsOnly)}
+                          </option>
+                        </select>
+                      ),
+                    })}
                   </label>
                   <label>
-                    Time units
-                    <select
-                      className="cp-analytics-adapter-select"
-                      aria-label="Time units"
-                      value={units}
-                      onChange={(event) =>
-                        setUnits(event.target.value as TimeUnits)
-                      }
-                    >
-                      <option value="targetPercent">% of current target</option>
-                      <option value="minutes">Minutes</option>
-                    </select>
+                    {uiMessageParts(msgTimeUnits442e8c, {
+                      select: (
+                        <select
+                          className="cp-analytics-adapter-select"
+                          aria-label={uiMessage(msgTimeUnits)}
+                          value={units}
+                          onChange={(event) =>
+                            setUnits(event.target.value as TimeUnits)
+                          }
+                        >
+                          <option value="targetPercent">
+                            {uiMessage(msgOfCurrentTarget)}
+                          </option>
+                          <option value="minutes">
+                            {uiMessage(msgMinutes)}
+                          </option>
+                        </select>
+                      ),
+                    })}
                   </label>
                   <div
                     className="cp-time-target-difficulties"
                     role="group"
-                    aria-label="Time Trend difficulties"
+                    aria-label={uiMessage(msgTimeTrendDifficulties)}
                   >
                     {difficulties.map(({ key, label }) => (
                       <button
@@ -583,8 +759,9 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
                     ))}
                   </div>
                   <p>
-                    Visibility changes Trend only. Compare retains all three
-                    groups; units and subset retain their full fitted scales.
+                    {uiMessage(
+                      msgVisibilityChangesTrendOnlyCompareRetainsAllThreeGroups,
+                    )}
                   </p>
                 </div>
               ) : null}

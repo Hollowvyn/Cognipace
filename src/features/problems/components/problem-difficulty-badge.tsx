@@ -1,3 +1,4 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
 import { Badge, type BadgeProps } from '@/components/ui/badge'
 import type { Tone } from '@/components/ui/types'
 
@@ -20,11 +21,7 @@ export function ProblemDifficultyBadge({
 }
 
 export function formatProblemDifficulty(difficulty: string | null | undefined) {
-  if (!difficulty) {
-    return 'Unknown'
-  }
-
-  return difficulty[0]?.toUpperCase() + difficulty.slice(1)
+  return displayEnumLabel(difficulty)
 }
 
 export function getProblemDifficultyTone(

@@ -1,3 +1,45 @@
+import { displayPresentationLabel } from '@/lib/i18n/presentation-labels'
+import { msgRatingCount, msgProblemCount } from '@/lib/i18n/quantity-messages'
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgBelowTarget,
+  msgBelowTargeta77016,
+  msgCalculationDetails,
+  msgDistinctProblems,
+  msgDistinctReviewedProblems,
+  msgEvidence,
+  msgEvidence7ec59c,
+  msgGoalStatus88393c,
+  msgGoodEasy,
+  msgGoodEasyValidRatings,
+  msgInspect578601,
+  msgLowEvidenceTopics,
+  msgMeetsTarget,
+  msgMeetsTargetcc2ca6,
+  msgMoreLowEvidenceTopicsNotListed,
+  msgNoTopicHasAtLeast10ValidRatingsAcross,
+  msgNoTopicMeetsThe10ValidRatingAnd3,
+  msgQualifyingTopicThe10ValidRatingAnd3Reviewed,
+  msgRankedVerticalBarChart,
+  msgReviewSuccess,
+  msgReviewSuccess0100,
+  msgReviewSuccess08a51b,
+  msgReviewSuccessIsGoodEasyDividedByValidRatings,
+  msgScrollToSeeAllTopics,
+  msgSelectedPeriod0f9596,
+  msgTargetReviewSuccess268b35,
+  msgTargetReviewSuccessa8c238,
+  msgTopic,
+  msgTopicGoalStatus,
+  msgTopicPerformanceChart,
+  msgTopicPerformanceExactValues,
+  msgTopicReviewSuccessRankedLowestToHighestScale0,
+  msgValidRatingsAcrossProblems,
+  msgValidRatingsc88943,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import {
   useEffect,
   useId,
@@ -43,10 +85,12 @@ export function TopicPerformanceView({
   return (
     <div className="grid min-w-0 gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>Review Success · 0%–100%</span>
+        <span>{uiMessage(msgReviewSuccess0100)}</span>
         {targetEditor ?? (
           <span>
-            Target Review Success {formatPercent(targetReviewSuccess)}
+            {uiMessageParts(msgTargetReviewSuccessa8c238, {
+              percent: formatPercent(targetReviewSuccess),
+            })}
           </span>
         )}
       </div>
@@ -59,7 +103,9 @@ export function TopicPerformanceView({
               target={targetReviewSuccess}
             />
           ) : (
-            <Empty message="No topic has at least 10 valid ratings across 3 reviewed problems in this period." />
+            <Empty
+              message={uiMessage(msgNoTopicHasAtLeast10ValidRatingsAcross)}
+            />
           )
         }
         table={
@@ -69,30 +115,35 @@ export function TopicPerformanceView({
           />
         }
       />
-      <p className="m-0 text-xs text-muted-foreground" role="status">
-        {formatTopicPerformanceStatus(view)}
+      <p className="m-0 text-base text-muted-foreground" role="status">
+        <bdi>{formatTopicPerformanceStatus(view)}</bdi>
       </p>
       <details className="text-xs text-muted-foreground">
-        <summary>Calculation details</summary>
-        <p>
-          Review Success is Good + Easy divided by valid ratings, including
-          initial and repeat reviews. Current direct topic assignments apply to
-          this history. Reviews can belong to multiple topics; topic counts
-          cannot be added into an overall rate.
-        </p>
+        <summary>{uiMessage(msgCalculationDetails)}</summary>
+        <p>{uiMessage(msgReviewSuccessIsGoodEasyDividedByValidRatings)}</p>
         {view.lowEvidenceTopics.length ? (
           <p>
-            Low-evidence topics:{' '}
-            {view.lowEvidenceTopics
-              .map(
-                (topic) =>
-                  `${topic.topic} (${formatCount(topic.validRatings)} valid ratings across ${formatCount(topic.distinctProblems)} problems)`,
-              )
-              .join(', ')}
-            .
-            {view.additionalLowEvidenceTopics > 0
-              ? ` ${formatCount(view.additionalLowEvidenceTopics)} more low-evidence topics not listed.`
-              : ''}
+            {uiMessageParts(msgLowEvidenceTopics, {
+              join: view.lowEvidenceTopics
+                .map((topic) =>
+                  uiMessage(msgValidRatingsAcrossProblems, {
+                    topic: topic.topic,
+                    ratings: uiMessage(msgRatingCount, {
+                      count: topic.validRatings,
+                    }),
+                    problems: uiMessage(msgProblemCount, {
+                      count: topic.distinctProblems,
+                    }),
+                  }),
+                )
+                .join(', '),
+              value:
+                view.additionalLowEvidenceTopics > 0
+                  ? uiMessage(msgMoreLowEvidenceTopicsNotListed, {
+                      count: view.additionalLowEvidenceTopics,
+                    })
+                  : '',
+            })}
           </p>
         ) : null}
       </details>
@@ -167,12 +218,12 @@ function TopicPerformanceChart({
         ref={setViewport}
       >
         <ChartContainer
-          accessibleName="Topic Performance chart"
-          aria-label="Topic Performance chart"
+          accessibleName={uiMessage(msgTopicPerformanceChart)}
+          aria-label={uiMessage(msgTopicPerformanceChart)}
           className="aspect-auto shrink-0"
           config={{
             reviewSuccess: {
-              label: 'Review Success',
+              label: uiMessage(msgReviewSuccess),
               color: 'var(--cp-analytics-healthy)',
             },
           }}
@@ -183,15 +234,19 @@ function TopicPerformanceChart({
           <ComposedChart
             accessibilityLayer={false}
             aria-describedby={descriptionId}
-            aria-label="Topic Performance chart"
-            aria-roledescription="ranked vertical bar chart"
+            aria-label={uiMessage(msgTopicPerformanceChart)}
+            aria-roledescription={uiMessage(msgRankedVerticalBarChart)}
             data={rows}
             margin={{ top: 8, right: 8, bottom: 82, left: 0 }}
             role="img"
           >
-            <desc
-              id={descriptionId}
-            >{`Topic Review Success, ranked lowest to highest. Scale: 0%–100%. All ${formatCount(rows.length)} qualifying topics are shown. Target Review Success: ${formatPercent(target)}. ${selectedPeriod}. Use arrows, Home and End to inspect topics; Escape closes inspection.`}</desc>
+            <desc id={descriptionId}>
+              {uiMessage(msgTopicReviewSuccessRankedLowestToHighestScale0, {
+                count: rows.length,
+                percent: formatPercent(target),
+                selectedPeriod: selectedPeriod,
+              })}
+            </desc>
             <XAxis dataKey="id" hide type="category" />
             <YAxis
               allowDataOverflow
@@ -218,26 +273,26 @@ function TopicPerformanceChart({
         </ChartContainer>
       </div>
       {minimumWidth > viewportWidth ? (
-        <p className="m-0 text-xs text-muted-foreground">
-          Scroll to see all topics
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessage(msgScrollToSeeAllTopics)}
         </p>
       ) : null}
       <div
         className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground"
-        aria-label="Topic goal status"
+        aria-label={uiMessage(msgTopicGoalStatus)}
         role="list"
       >
         <span
           className="text-[color:var(--cp-analytics-attention)]"
           role="listitem"
         >
-          ● Below target
+          {uiMessage(msgBelowTargeta77016)}
         </span>
         <span
           className="text-[color:var(--cp-analytics-healthy)]"
           role="listitem"
         >
-          ● Meets target
+          {uiMessage(msgMeetsTarget)}
         </span>
       </div>
       {visible ? (
@@ -356,7 +411,7 @@ function TopicColumns({
               ) : null}
               <text
                 fill="var(--color-foreground)"
-                fontSize={12}
+                fontSize="0.75rem"
                 fontWeight={600}
                 textAnchor="middle"
                 x={x}
@@ -371,7 +426,7 @@ function TopicColumns({
                 y={bottom + 12}
               >
                 <div className="break-words text-center text-xs leading-tight text-muted-foreground">
-                  {row.topic}
+                  <bdi>{row.topic}</bdi>
                 </div>
               </foreignObject>
             </g>
@@ -385,7 +440,7 @@ function TopicColumns({
                 aria-describedby={
                   selectedIndex === index ? tooltipId : undefined
                 }
-                aria-label={`Inspect ${row.topic}`}
+                aria-label={uiMessage(msgInspect578601, { topic: row.topic })}
                 className="absolute rounded focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
                 key={row.id}
                 onBlur={onDismiss}
@@ -436,10 +491,15 @@ function TopicColumns({
 }
 
 function topicStatus(row: TopicRow, target: number) {
-  return row.reviewSuccess < target ? 'Below target' : 'Meets target'
+  return row.reviewSuccess < target
+    ? uiMessage(msgBelowTarget)
+    : uiMessage(msgMeetsTargetcc2ca6)
 }
 function precisePercent(value: number) {
-  return `${(value * 100).toFixed(1)}%`
+  return displayPercent(value, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
 }
 
 function qualifyingTopicCount(view: AnalyticsViews['topicPerformance']) {
@@ -451,8 +511,10 @@ function formatTopicPerformanceStatus(
 ) {
   const qualifying = qualifyingTopicCount(view)
   return qualifying === 0
-    ? 'No topic meets the 10 valid-rating and 3 reviewed-problem gates in this period.'
-    : `${formatCount(qualifying)} qualifying topic${qualifying === 1 ? '' : 's'} ${qualifying === 1 ? 'meets' : 'meet'} the 10 valid-rating and 3 reviewed-problem gates.`
+    ? uiMessage(msgNoTopicMeetsThe10ValidRatingAnd3)
+    : uiMessage(msgQualifyingTopicThe10ValidRatingAnd3Reviewed, {
+        count: qualifying,
+      })
 }
 
 function TopicPerformanceTable({
@@ -463,25 +525,27 @@ function TopicPerformanceTable({
   target: number
 }) {
   return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">Topic Performance exact values</caption>
+    <table className="w-full text-base">
+      <caption className="sr-only">
+        {uiMessage(msgTopicPerformanceExactValues)}
+      </caption>
       <thead>
         <tr>
           {[
-            'Topic',
-            'Review Success',
-            'Goal status',
-            'Good + Easy',
-            'Valid ratings',
-            'Distinct problems',
-            'Evidence',
+            uiMessage(msgTopic),
+            uiMessage(msgReviewSuccess),
+            uiMessage(msgGoalStatus88393c),
+            uiMessage(msgGoodEasy),
+            uiMessage(msgValidRatingsc88943),
+            uiMessage(msgDistinctProblems),
+            uiMessage(msgEvidence),
           ].map((header) => (
             <th
-              className="px-2 py-2 text-left font-semibold"
+              className="px-2 py-2 text-start font-semibold"
               key={header}
               scope="col"
             >
-              {header}
+              {displayPresentationLabel(header)}
             </th>
           ))}
         </tr>
@@ -489,16 +553,18 @@ function TopicPerformanceTable({
       <tbody>
         {rows.map((row) => (
           <tr className="border-t border-border" key={row.id}>
-            <th className="px-2 py-2 text-left font-medium" scope="row">
-              {row.topic}
+            <th className="px-2 py-2 text-start font-medium" scope="row">
+              <bdi>{row.topic}</bdi>
             </th>
-            <td className="px-2 py-2 text-right tabular-nums">
+            <td className="px-2 py-2 text-end tabular-nums">
               {precisePercent(row.reviewSuccess)}
             </td>
-            <td className="px-2 py-2">{topicStatus(row, target)}</td>
+            <td className="px-2 py-2">
+              <bdi>{topicStatus(row, target)}</bdi>
+            </td>
             {[row.goodEasy, row.validRatings, row.distinctProblems].map(
               (value, index) => (
-                <td className="px-2 py-2 text-right tabular-nums" key={index}>
+                <td className="px-2 py-2 text-end tabular-nums" key={index}>
                   {formatCount(value)}
                 </td>
               ),
@@ -528,14 +594,26 @@ function TopicPerformanceTooltip({
       id={id}
       role="tooltip"
     >
-      <p className="m-0 font-semibold">{row.topic}</p>
+      <p className="m-0 font-semibold">
+        <bdi>{row.topic}</bdi>
+      </p>
       {[
-        `Review Success: ${precisePercent(row.reviewSuccess)}`,
-        `Good + Easy: ${formatCount(row.goodEasy)} / ${formatCount(row.validRatings)} valid ratings`,
-        `Distinct reviewed problems: ${formatCount(row.distinctProblems)}`,
-        `Target Review Success: ${formatPercent(target)} · ${topicStatus(row, target)}`,
-        `Selected period: ${selectedPeriod}`,
-        `Evidence: ${row.evidence}`,
+        uiMessage(msgReviewSuccess08a51b, {
+          precisePercent: precisePercent(row.reviewSuccess),
+        }),
+        uiMessage(msgGoodEasyValidRatings, {
+          count: formatCount(row.goodEasy),
+          count2: row.validRatings,
+        }),
+        uiMessage(msgDistinctReviewedProblems, {
+          count: formatCount(row.distinctProblems),
+        }),
+        uiMessage(msgTargetReviewSuccess268b35, {
+          percent: formatPercent(target),
+          topicStatus: topicStatus(row, target),
+        }),
+        uiMessage(msgSelectedPeriod0f9596, { selectedPeriod: selectedPeriod }),
+        uiMessage(msgEvidence7ec59c, { evidence: row.evidence }),
       ].map((value) => (
         <p className="m-0" key={value}>
           {value}
@@ -547,7 +625,7 @@ function TopicPerformanceTooltip({
 
 function Empty({ message }: { message: string }) {
   return (
-    <p className="m-0 grid min-h-48 place-items-center text-sm text-muted-foreground">
+    <p className="m-0 grid min-h-48 place-items-center text-base text-muted-foreground">
       {message}
     </p>
   )

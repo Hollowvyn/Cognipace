@@ -1,8 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompletedCountCannotExceedTotalCount,
+  msgPercentMustMatchCompletedCountAndTotalCount,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import {
   normalizedPracticeStateSchema,
-  practiceDetailsSchema,
+  practiceDisplaySummarySchema,
 } from '@/features/practice/api/practice-contracts'
 import {
   problemDifficultySchema,
@@ -37,15 +43,21 @@ const appShellQueueItemSchema = z.object({
   category: z.enum(['due', 'new', 'reinforcement']),
   reason: z.enum(['overdue', 'due-today', 'reinforcement', 'new-problem']),
   problem: appShellProblemSummarySchema,
-  state: normalizedPracticeStateSchema,
+  state: z.strictObject({
+    cardId: normalizedPracticeStateSchema.shape.cardId,
+    dueAt: normalizedPracticeStateSchema.shape.dueAt,
+    isOverdue: normalizedPracticeStateSchema.shape.isOverdue,
+  }),
 })
 
 const appShellRecommendationSchema = z.object({
   title: z.string(),
   detail: z.string(),
   category: z.enum(['due', 'new', 'reinforcement']).nullable(),
+  reason: appShellQueueItemSchema.shape.reason.nullable(),
+  isOverdue: z.boolean(),
   problem: appShellProblemSummarySchema.nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
 })
 
 const appShellTrackProgressSchema = z
@@ -58,7 +70,7 @@ const appShellTrackProgressSchema = z
     if (progress.completedCount > progress.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'completedCount cannot exceed totalCount',
+        message: uiMessage(msgCompletedCountCannotExceedTotalCount),
         path: ['completedCount'],
       })
     }
@@ -71,7 +83,7 @@ const appShellTrackProgressSchema = z
     if (progress.percent !== expectedPercent) {
       context.addIssue({
         code: 'custom',
-        message: 'percent must match completedCount and totalCount',
+        message: uiMessage(msgPercentMustMatchCompletedCountAndTotalCount),
         path: ['percent'],
       })
     }
@@ -90,7 +102,7 @@ const appShellActiveTrackSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   groupTitle: z.string().nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
   progress: appShellTrackProgressSchema,
   detail: z.string(),
   nextProblem: appShellProblemSummarySchema.nullable(),
@@ -102,7 +114,7 @@ const overlayNextStepSchema = z.object({
   detail: z.string(),
   problem: appShellProblemSummarySchema.nullable(),
   category: z.enum(['due', 'new', 'reinforcement']).nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
 })
 
 const appShellAssessmentSettingsSchema = userSettingsSchema.shape.assessment
@@ -110,14 +122,11 @@ const overlayAutomationSettingsSchema = z.object({
   autoDetectSolved: userSettingsSchema.shape.overlay.shape.autoDetectSolved,
 })
 
-const appShellAiAssessmentSettingsSchema = userSettingsSchema.shape.aiAssessment
-
-const appShellSettingsSummarySchema = z.object({
+const popupSettingsSummarySchema = z.strictObject({
   appearance: userSettingsSchema.shape.appearance,
-  practice: userSettingsSchema.shape.practice,
-  review: userSettingsSchema.shape.review,
-  assessment: appShellAssessmentSettingsSchema,
-  aiAssessment: appShellAiAssessmentSettingsSchema,
+  practice: z.strictObject({
+    mode: userSettingsSchema.shape.practice.shape.mode,
+  }),
 })
 
 const appShellPracticeProgressSchema = z.object({
@@ -125,57 +134,44 @@ const appShellPracticeProgressSchema = z.object({
   recordedSecondsToday: z.number().int().min(0),
   dailyGoal: z.number().int().min(0),
   currentStreak: z.number().int().min(0),
-  goalMetToday: z.boolean(),
-  todayDateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
-const appShellBaseDataSchema = z.object({
-  generatedAt: z.iso.datetime(),
-  status: z.object({
-    label: z.string(),
-    detail: z.string(),
-  }),
-  metrics: z.array(appShellMetricSchema),
-  practiceProgress: appShellPracticeProgressSchema,
+const appShellBaseDataSchema = z.strictObject({
+  generatedAt: utcIsoDatetimeSchema,
   recommendation: appShellRecommendationSchema,
   activeTrack: appShellActiveTrackSchema,
-  queue: z.object({
-    dueCount: z.number().int().min(0),
-    newCount: z.number().int().min(0),
-    reinforcementCount: z.number().int().min(0),
-    items: z.array(appShellQueueItemSchema),
-  }),
-  settings: appShellSettingsSummarySchema,
 })
 
 const dashboardOverviewSchema = z.object({
   practiceProgress: appShellPracticeProgressSchema,
-  queuePreview: z.array(appShellQueueItemSchema),
+  queuePreview: z.array(appShellQueueItemSchema).max(5),
 })
 
 export const popupAppShellDataSchema = appShellBaseDataSchema.extend({
   surface: z.literal('popup'),
+  metrics: z.array(appShellMetricSchema),
+  settings: popupSettingsSummarySchema,
   popup: z.object({
-    queuePreview: z.array(appShellQueueItemSchema),
+    queuePreview: z.array(appShellQueueItemSchema).max(3),
   }),
 })
 
 export const dashboardAppShellDataSchema = appShellBaseDataSchema.extend({
   surface: z.literal('dashboard'),
-  overview: dashboardOverviewSchema,
-  dashboard: z.object({
-    queuePreview: z.array(appShellQueueItemSchema),
+  queue: z.strictObject({
+    dueCount: z.number().int().min(0),
   }),
+  overview: dashboardOverviewSchema,
 })
 
 export const overlayAppShellDataSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   surface: z.literal('overlay'),
   overlay: z.object({
     appearance: userSettingsSchema.shape.appearance,
     automation: overlayAutomationSettingsSchema,
     problem: appShellProblemSummarySchema.nullable(),
-    practice: practiceDetailsSchema.nullable(),
+    practice: practiceDisplaySummarySchema.nullable(),
     timing: appShellAssessmentSettingsSchema,
     nextStep: overlayNextStepSchema.nullable(),
     aiAssessmentEnabled: z.boolean(),

@@ -1,3 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnotherAttemptAlreadyOwnsThisVerifiedSubmission,
+  msgOverlappingAttemptsCouldNotBeMatchedToDistinctSubmissions,
+  msgTheDOMResultDiffersFromTheVerifiedSubmission,
+  msgThePollLocationDiffersFromTheOriginalClick,
+  msgThePollSubmissionIDIsNotVerifiedForThis,
+  msgTheResultFallsOutsideTheSubmissionCaptureWindow,
+  msgTheSubmissionCaptureAttemptWasReusedWithDifferentContent,
+  msgTheSubmissionCaptureLeaseExpired,
+  msgTheSubmissionCaptureScopeIsStale,
+  msgTheSubmissionClickIsInTheFuture,
+  msgTheSubmissionObservationBelongsToADifferentProblem,
+  msgTheSubmittedObservationDiffersFromTheOriginalCapture,
+  msgThisAttemptIsAlreadyPinnedToADifferentSubmission,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import {
   beginSubmissionCaptureInputSchema,
@@ -148,7 +164,7 @@ function assertProblemLocation(
   ) {
     throw new SubmissionCaptureLeaseError(
       'invalid-observation',
-      'The submission observation belongs to a different problem.',
+      uiMessage(msgTheSubmissionObservationBelongsToADifferentProblem),
     )
   }
 }
@@ -221,7 +237,7 @@ function assertUnambiguous(
     ) {
       throw new SubmissionCaptureLeaseError(
         'identity-conflict',
-        'Overlapping attempts could not be matched to distinct submissions.',
+        uiMessage(msgOverlappingAttemptsCouldNotBeMatchedToDistinctSubmissions),
       )
     }
     done()
@@ -248,7 +264,7 @@ export function createSubmissionCaptureLeases(
     if (lease.expiresAt <= now())
       throw new SubmissionCaptureLeaseError(
         'expired',
-        'The submission capture lease expired.',
+        uiMessage(msgTheSubmissionCaptureLeaseExpired),
       )
   }
 
@@ -257,7 +273,7 @@ export function createSubmissionCaptureLeases(
     if (raw === undefined)
       throw new SubmissionCaptureLeaseError(
         'expired',
-        'The submission capture lease expired.',
+        uiMessage(msgTheSubmissionCaptureLeaseExpired),
       )
     const lease = leaseSchema.parse(raw)
     assertNotesEditOwner(lease.owner, owner)
@@ -265,7 +281,7 @@ export function createSubmissionCaptureLeases(
     if (!sameScope(await readScope(lease.problemSlug), lease.scope))
       throw new SubmissionCaptureLeaseError(
         'stale-scope',
-        'The submission capture scope is stale.',
+        uiMessage(msgTheSubmissionCaptureScopeIsStale),
       )
     return lease
   }
@@ -285,7 +301,7 @@ export function createSubmissionCaptureLeases(
     if ((await observationDigest(attempt)) !== lease.observationDigest)
       throw new SubmissionCaptureLeaseError(
         'invalid-observation',
-        'The submitted observation differs from the original capture.',
+        uiMessage(msgTheSubmittedObservationDiffersFromTheOriginalCapture),
       )
     return lease
   }
@@ -297,7 +313,7 @@ export function createSubmissionCaptureLeases(
     )
       throw new SubmissionCaptureLeaseError(
         'invalid-observation',
-        'The result falls outside the submission capture window.',
+        uiMessage(msgTheResultFallsOutsideTheSubmissionCaptureWindow),
       )
   }
 
@@ -357,7 +373,7 @@ export function createSubmissionCaptureLeases(
       if (attempt.clickedAt > now() + futureClockToleranceMs)
         throw new SubmissionCaptureLeaseError(
           'invalid-observation',
-          'The submission click is in the future.',
+          uiMessage(msgTheSubmissionClickIsInTheFuture),
         )
       const lease = leaseSchema.parse({
         captureLeaseId: crypto.randomUUID(),
@@ -411,7 +427,9 @@ export function createSubmissionCaptureLeases(
                   if (existing.observationDigest !== lease.observationDigest)
                     throw new SubmissionCaptureLeaseError(
                       'invalid-observation',
-                      'The submission capture attempt was reused with different content.',
+                      uiMessage(
+                        msgTheSubmissionCaptureAttemptWasReusedWithDifferentContent,
+                      ),
                     )
                   done({
                     status: 'ready',
@@ -432,7 +450,7 @@ export function createSubmissionCaptureLeases(
       if (!sameLocation(request.location, request.click.location))
         throw new SubmissionCaptureLeaseError(
           'invalid-observation',
-          'The poll location differs from the original click.',
+          uiMessage(msgThePollLocationDiffersFromTheOriginalClick),
         )
       const lease = await validateAttempt(owner, id, {
         attemptId: request.attemptId,
@@ -447,7 +465,7 @@ export function createSubmissionCaptureLeases(
       )
         throw new SubmissionCaptureLeaseError(
           'identity-conflict',
-          'The poll submission ID is not verified for this attempt.',
+          uiMessage(msgThePollSubmissionIDIsNotVerifiedForThis),
         )
       return lease
     },
@@ -472,7 +490,7 @@ export function createSubmissionCaptureLeases(
       )
         throw new SubmissionCaptureLeaseError(
           'identity-conflict',
-          'The DOM result differs from the verified submission.',
+          uiMessage(msgTheDOMResultDiffersFromTheVerifiedSubmission),
         )
       return local.transact<CaptureLease, 'records'>(
         ['records'],
@@ -512,7 +530,7 @@ export function createSubmissionCaptureLeases(
             if (latest.verifiedExternalSubmissionId !== null)
               throw new SubmissionCaptureLeaseError(
                 'identity-conflict',
-                'This attempt is already pinned to a different submission.',
+                uiMessage(msgThisAttemptIsAlreadyPinnedToADifferentSubmission),
               )
             assertUnambiguous(records, latest, fail, () => {
               const key = claimKey(latest, result.submissionId)
@@ -520,7 +538,9 @@ export function createSubmissionCaptureLeases(
                 if (claim !== undefined)
                   throw new SubmissionCaptureLeaseError(
                     'identity-conflict',
-                    'Another attempt already owns this verified submission.',
+                    uiMessage(
+                      msgAnotherAttemptAlreadyOwnsThisVerifiedSubmission,
+                    ),
                   )
                 const pinned = {
                   ...latest,

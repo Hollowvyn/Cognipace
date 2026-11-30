@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgActiveCoreSnapshotIsUnavailable,
+  msgActiveLocalDataIsUnavailable,
+  msgBackupPreviewCommandIdentityConflictsSelectTheFileAgain,
+  msgBackupPreviewNoLongerMatchesTheSelectedFileSelect,
+  msgLocalDataChangedDuringBackupExportTryAgain,
+  msgLocalDataChangedSelectTheBackupAgainAndReview,
+  msgPublishedReplacementIsUnavailable,
+  msgRecoveryRequiredAcceptedBackupSourceDigestChanged,
+  msgRecoveryRequiredPreparedFullReplacementScopesAreIncomplete,
+  msgRefreshRequiredSelectTheBackupAgainForANew,
+  msgThisBackupRestoreWasAlreadyCommittedRefreshToSee,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import {
   abortDbReplacement,
@@ -44,7 +58,7 @@ export async function exportDurableFullBackup(local: LocalIdbStore) {
   await getBackgroundDb()
   await flushDbSnapshot()
   const head = await local.readHead()
-  if (!head) throw new Error('Active local data is unavailable.')
+  if (!head) throw new Error(uiMessage(msgActiveLocalDataIsUnavailable))
   const { db } = await getBackgroundDb()
   const notesArchive = await createArchiveGenerationRepository(
     local,
@@ -56,7 +70,7 @@ export async function exportDurableFullBackup(local: LocalIdbStore) {
     after.coreSnapshotId !== head.coreSnapshotId ||
     after.archiveGeneration !== head.archiveGeneration
   )
-    throw new Error('Local data changed during backup export. Try again.')
+    throw new Error(uiMessage(msgLocalDataChangedDuringBackupExportTryAgain))
   return { backup, revision: head.revision, datasetToken: head.datasetToken }
 }
 
@@ -76,7 +90,7 @@ export async function createFullBackupPreview(
   await getBackgroundDb()
   await flushDbSnapshot()
   const head = await local.readHead()
-  if (!head) throw new Error('Active local data is unavailable.')
+  if (!head) throw new Error(uiMessage(msgActiveLocalDataIsUnavailable))
   const currentArchiveHasData = await createArchiveGenerationRepository(
     local,
   ).hasArchiveData(head.archiveGeneration)
@@ -135,9 +149,7 @@ function requireConfirmationToken(
   value: string | undefined,
 ): asserts value is string {
   if (!value)
-    throw new Error(
-      'Refresh required: select the backup again for a new preview before restoring.',
-    )
+    throw new Error(uiMessage(msgRefreshRequiredSelectTheBackupAgainForANew))
 }
 
 export async function validatePreparedFullBackupConfirmation(
@@ -158,7 +170,7 @@ export async function validatePreparedFullBackupConfirmation(
     preview.data.sourceIdentity !== (options.sourceIdentity ?? null)
   )
     throw new Error(
-      'Backup preview no longer matches the selected file. Select it again.',
+      uiMessage(msgBackupPreviewNoLongerMatchesTheSelectedFileSelect),
     )
   const completed = await local.readRecord(
     replacementCommandKey(confirmationToken),
@@ -170,15 +182,13 @@ export async function validatePreparedFullBackupConfirmation(
       command.requestFingerprint !== fullBackupRequestFingerprint(prepared)
     )
       throw new Error(
-        'Backup preview command identity conflicts. Select the file again.',
+        uiMessage(msgBackupPreviewCommandIdentityConflictsSelectTheFileAgain),
       )
     return preview.data.revision
   }
   await flushDbSnapshot()
   if ((await local.readHead())?.revision !== preview.data.revision)
-    throw new Error(
-      'Local data changed. Select the backup again and review a fresh preview before restoring.',
-    )
+    throw new Error(uiMessage(msgLocalDataChangedSelectTheBackupAgainAndReview))
   return preview.data.revision
 }
 
@@ -208,7 +218,7 @@ export async function prepareFullBackupReplacement(
   )
   if (completed !== undefined)
     throw new Error(
-      'This backup restore was already committed. Refresh to see current data.',
+      uiMessage(msgThisBackupRestoreWasAlreadyCommittedRefreshToSee),
     )
   await getBackgroundDb()
   await prepareDbReplacement()
@@ -217,7 +227,7 @@ export async function prepareFullBackupReplacement(
     | undefined
   try {
     const head = await local.readHead()
-    if (!head) throw new Error('Active local data is unavailable.')
+    if (!head) throw new Error(uiMessage(msgActiveLocalDataIsUnavailable))
     // Store-dependent permanent collisions reject before candidate admission.
     await createArchiveGenerationRepository(local).validateImportedArchive(
       input.prepared.notesArchive,
@@ -227,12 +237,12 @@ export async function prepareFullBackupReplacement(
       input.prepared.inputDigest
     )
       throw new Error(
-        'Recovery required: accepted backup source digest changed.',
+        uiMessage(msgRecoveryRequiredAcceptedBackupSourceDigestChanged),
       )
     const publication = createCompositePublication(local, head.fingerprint)
     const stored = await publication.loadPrepared(input.commandId, fingerprint)
     const bytes = stored?.bytes ?? (await local.readCore(head.coreSnapshotId))
-    if (!bytes) throw new Error('Active core snapshot is unavailable.')
+    if (!bytes) throw new Error(uiMessage(msgActiveCoreSnapshotIsUnavailable))
     handle = await createDetachedCoreCandidate(
       new Uint8Array(bytes),
       stored
@@ -272,7 +282,9 @@ export async function prepareFullBackupReplacement(
       ) !== JSON.stringify(problemSlugs)
     )
       throw new Error(
-        'Recovery required: prepared full replacement scopes are incomplete.',
+        uiMessage(
+          msgRecoveryRequiredPreparedFullReplacementScopesAreIncomplete,
+        ),
       )
     const candidate = { handle, descriptor }
     const archive = createArchiveGenerationRepository(local)
@@ -332,7 +344,8 @@ export async function prepareFullBackupReplacement(
       },
       adopt: async () => {
         published ??= (await local.readHead()) ?? undefined
-        if (!published) throw new Error('Published replacement is unavailable.')
+        if (!published)
+          throw new Error(uiMessage(msgPublishedReplacementIsUnavailable))
         await adoptPublishedCoreCandidate(candidate, published, local)
       },
     }
@@ -354,7 +367,7 @@ export async function prepareGistFullBackupReplacement(
   await getBackgroundDb()
   await flushDbSnapshot()
   const head = await local.readHead()
-  if (!head) throw new Error('Active local data is unavailable.')
+  if (!head) throw new Error(uiMessage(msgActiveLocalDataIsUnavailable))
   return prepareFullBackupReplacement(local, {
     prepared,
     commandId: `gist-${prepared.inputDigest}-${head.revision}`,

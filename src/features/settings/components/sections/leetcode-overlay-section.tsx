@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAutoDetectSolvedSubmissions,
+  msgDetectAcceptedLeetCodeSubmissionsWhenPossible,
+  msgOverlaySubmissionsRequireARecordedTimerValue,
+  msgRequireSolveTime,
+  msgSolvingOverlay,
+} from '@/lib/i18n/messages'
 import type { UserSettings } from '../../domain'
 import type { SettingsDraftActions } from '../../hooks/use-settings-draft'
 import { SwitchControl } from '../settings-controls'
@@ -16,17 +24,23 @@ export function LeetCodeOverlaySection({
   actions,
   draft,
 }: LeetCodeOverlaySectionProps) {
-  const autoDetectHint = 'Detect accepted LeetCode submissions when possible.'
-  const requireSolveTimeDescription =
-    'Overlay submissions require a recorded timer value.'
+  const autoDetectHint = uiMessage(
+    msgDetectAcceptedLeetCodeSubmissionsWhenPossible,
+  )
+  const requireSolveTimeDescription = uiMessage(
+    msgOverlaySubmissionsRequireARecordedTimerValue,
+  )
 
   return (
-    <SettingsSection id="leetcode-overlay-settings" title="Solving Overlay">
+    <SettingsSection
+      id="leetcode-overlay-settings"
+      title={uiMessage(msgSolvingOverlay)}
+    >
       <SettingsRow
         controlClassName="w-full md:max-w-28"
         hint={autoDetectHint}
         id="auto-detect-solved-row"
-        label="Auto-detect solved submissions"
+        label={uiMessage(msgAutoDetectSolvedSubmissions)}
         labelFor="auto-detect-solved"
       >
         <SwitchControl
@@ -40,7 +54,7 @@ export function LeetCodeOverlaySection({
         controlClassName="w-full md:max-w-28"
         hint={requireSolveTimeDescription}
         id="require-solve-time-row"
-        label="Require solve time"
+        label={uiMessage(msgRequireSolveTime)}
         labelFor="require-solve-time"
       >
         <SwitchControl

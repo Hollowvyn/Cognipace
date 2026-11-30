@@ -92,6 +92,68 @@ function mockSubmissionFixture(
 }
 
 describe('recoverable submission caches', () => {
+  it('releases a consumed attempt alias while keeping bounded pinned-ID recovery', async () => {
+    const response = await completeResponse()
+    remote.readSubmissionResult.mockResolvedValue(response)
+    await readResult()
+    service.releaseLeetCodeSubmissionAttemptCache(request)
+    await readResult({ submissionId: '1234567890' })
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(1)
+    service.releaseLeetCodeSubmissionAttemptCache(request)
+    await readResult()
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(2)
+  })
+
+  it('bounds both submission-ID and attempt aliases over one worker lifetime', async () => {
+    const response = await completeResponse()
+    remote.readSubmissionResult.mockImplementation(
+      (input: typeof request & { submissionId?: string }) =>
+        Promise.resolve({
+          ...response,
+          result: {
+            ...response.result!,
+            submissionId: input.submissionId ?? '1234567890',
+          },
+        }),
+    )
+    for (let index = 0; index < 34; index += 1) {
+      await readResult({
+        attemptId: `bounded-${index}`,
+        submissionId: String(1000000 + index),
+      })
+    }
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(34)
+    await readResult({
+      attemptId: 'new-pinned-consumer',
+      submissionId: '1000033',
+    })
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(34)
+    await readResult({
+      attemptId: 'old-pinned-consumer',
+      submissionId: '1000000',
+    })
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(35)
+    await readResult({ attemptId: 'bounded-1' })
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(36)
+  })
+
+  it('does not retain an oversized submitted body', async () => {
+    const response = await completeResponse()
+    remote.readSubmissionResult.mockResolvedValue({
+      ...response,
+      result: {
+        ...response.result!,
+        resultCodeSnapshot: {
+          ...response.result!.resultCodeSnapshot,
+          code: 'x'.repeat(3_000_000),
+        },
+      },
+    })
+    await readResult({ submissionId: '1234567890' })
+    await readResult({ submissionId: '1234567890' })
+    expect(remote.readSubmissionResult).toHaveBeenCalledTimes(2)
+  })
+
   it('reaches transport after partial details, then reuses the complete result', async () => {
     const fixture = {
       ...leetcodeAcceptedSubmissionApiFixture,
@@ -281,6 +343,63 @@ describe('recoverable submission caches', () => {
 })
 
 describe('problem caches', () => {
+  it('bounds metadata and content entries while retaining recently used problems', async () => {
+    const { metadata } = makeCompleteCapture()
+    remote.readProblemMetadata.mockImplementation(
+      (input: { location: LeetCodeProblemLocation }) =>
+        Promise.resolve({
+          ok: true,
+          metadata: { ...metadata, location: input.location },
+        }),
+    )
+    remote.readProblemContent.mockImplementation(
+      (input: { location: LeetCodeProblemLocation }) =>
+        Promise.resolve(completeContent(input.location)),
+    )
+    for (let index = 0; index < 66; index += 1)
+      await readMetadata({ location: createLocation(`metadata-${index}`) })
+    await readMetadata({ location: createLocation('metadata-65') })
+    expect(remote.readProblemMetadata).toHaveBeenCalledTimes(66)
+    await readMetadata({ location: createLocation('metadata-0') })
+    expect(remote.readProblemMetadata).toHaveBeenCalledTimes(67)
+    for (let index = 0; index < 18; index += 1)
+      await readContent({ location: createLocation(`content-${index}`) })
+    await readContent({ location: createLocation('content-17') })
+    expect(remote.readProblemContent).toHaveBeenCalledTimes(18)
+    await readContent({ location: createLocation('content-0') })
+    expect(remote.readProblemContent).toHaveBeenCalledTimes(19)
+  })
+
+  it('does not cache an oversized problem body', async () => {
+    const complete = completeContent(location)
+    remote.readProblemContent.mockResolvedValue({
+      ok: true,
+      content: { ...complete.content, statement: 'x'.repeat(3_000_000) },
+    })
+    await readContent()
+    await readContent()
+    expect(remote.readProblemContent).toHaveBeenCalledTimes(2)
+  })
+
+  it('evicts older bodies when their combined size reaches the byte bound', async () => {
+    remote.readProblemContent.mockImplementation(
+      (input: { location: LeetCodeProblemLocation }) =>
+        Promise.resolve({
+          ok: true,
+          content: {
+            ...completeContent(input.location).content,
+            statement: 'x'.repeat(700_000),
+          },
+        }),
+    )
+    for (let index = 0; index < 4; index += 1)
+      await readContent({ location: createLocation(`large-${index}`) })
+    await readContent({ location: createLocation('large-3') })
+    expect(remote.readProblemContent).toHaveBeenCalledTimes(4)
+    await readContent({ location: createLocation('large-0') })
+    expect(remote.readProblemContent).toHaveBeenCalledTimes(5)
+  })
+
   it('bypasses cached metadata on explicit refresh', async () => {
     const { location, metadata } = makeCompleteCapture()
     remote.readProblemMetadata.mockResolvedValue({ ok: true, metadata })

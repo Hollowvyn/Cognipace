@@ -1,0 +1,547 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 2,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 56,
+  "numPassedTests": 0,
+  "numFailedTests": 1,
+  "numPendingTests": 55,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796015689655,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession loads only after a known slug and refetches through the production app-shell key",
+          "status": "failed",
+          "title": "loads only after a known slug and refetches through the production app-shell key",
+          "duration": 1051.075789,
+          "failureMessages": [
+            "AssertionError: expected 'syncing-problem' to be 'ready' // Object.is equality\n\nIgnored nodes: comments, script, style\n\u001b[36m<html>\u001b[39m\n  \u001b[36m<head />\u001b[39m\n  \u001b[36m<body>\u001b[39m\n    \u001b[36m<div />\u001b[39m\n  \u001b[36m</body>\u001b[39m\n\u001b[36m</html>\u001b[39m\n    at /home/runner/work/Cognipace/Cognipace/src/features/overlay-session/hooks/use-leetcode-overlay-session.test.tsx:290:55\n    at runWithExpensiveErrorDiagnosticsDisabled (/home/runner/work/Cognipace/Cognipace/node_modules/@testing-library/dom/dist/config.js:47:12)\n    at checkCallback (/home/runner/work/Cognipace/Cognipace/node_modules/@testing-library/dom/dist/wait-for.js:124:77)\n    at Timeout.checkRealTimersCallback (/home/runner/work/Cognipace/Cognipace/node_modules/@testing-library/dom/dist/wait-for.js:118:16)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI false and auto-detection false",
+          "status": "skipped",
+          "title": "archives raw terminals with AI false and auto-detection false",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI false and auto-detection true",
+          "status": "skipped",
+          "title": "archives raw terminals with AI false and auto-detection true",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI true and auto-detection false",
+          "status": "skipped",
+          "title": "archives raw terminals with AI true and auto-detection false",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI true and auto-detection true",
+          "status": "skipped",
+          "title": "archives raw terminals with AI true and auto-detection true",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession requests hints explicitly with assessment disabled and retains them through modes, refetch, save and update",
+          "status": "skipped",
+          "title": "requests hints explicitly with assessment disabled and retains them through modes, refetch, save and update",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession saves immediately while hints are pending and cancels on restart without generating on navigation",
+          "status": "skipped",
+          "title": "saves immediately while hints are pending and cancels on restart without generating on navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession discards a ready hint batch during full local data replacement when metadata recovery will hang",
+          "status": "skipped",
+          "title": "discards a ready hint batch during full local data replacement when metadata recovery will hang",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession discards a ready hint batch during full local data replacement when metadata recovery will fail",
+          "status": "skipped",
+          "title": "discards a ready hint batch during full local data replacement when metadata recovery will fail",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession preserves selected tab across mode changes without AI or review calls",
+          "status": "skipped",
+          "title": "preserves selected tab across mode changes without AI or review calls",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession preserves the tab selected while a review is saving",
+          "status": "skipped",
+          "title": "preserves the tab selected while a review is saving",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick submit persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "quick submit persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession untimed manual persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "untimed manual persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession timed manual persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "timed manual persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession strict overtime persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "strict overtime persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession explicit failure persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "explicit failure persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession accepted autosave persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "accepted autosave persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession failed autosave persists before analysis finishes and retains its rating, timing and lock",
+          "status": "skipped",
+          "title": "failed autosave persists before analysis finishes and retains its rating, timing and lock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick-submit Easy gate with prior solve 1800 selects easy",
+          "status": "skipped",
+          "title": "quick-submit Easy gate with prior solve 1800 selects easy",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick-submit Easy gate with prior solve null selects good",
+          "status": "skipped",
+          "title": "quick-submit Easy gate with prior solve null selects good",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps a saved review submitted when the next-step refresh fails",
+          "status": "skipped",
+          "title": "keeps a saved review submitted when the next-step refresh fails",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores LeetCode submission results when auto-detect is disabled",
+          "status": "skipped",
+          "title": "ignores LeetCode submission results when auto-detect is disabled",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession starts the timer once the current problem is ready when auto-detect is enabled",
+          "status": "skipped",
+          "title": "starts the timer once the current problem is ready when auto-detect is enabled",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not append a duplicate auto-detected terminal result",
+          "status": "skipped",
+          "title": "does not append a duplicate auto-detected terminal result",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession can retry the same terminal result after an auto-save failure",
+          "status": "skipped",
+          "title": "can retry the same terminal result after an auto-save failure",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores stale LeetCode submission results after SPA navigation",
+          "status": "skipped",
+          "title": "ignores stale LeetCode submission results after SPA navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession updates the latest submitted review while analysis is pending instead of appending another attempt",
+          "status": "skipped",
+          "title": "updates the latest submitted review while analysis is pending instead of appending another attempt",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not write historical logs when using collapse",
+          "status": "skipped",
+          "title": "does not write historical logs when using collapse",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not write historical logs when using dock",
+          "status": "skipped",
+          "title": "does not write historical logs when using dock",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession asks the background service worker to open dashboard settings",
+          "status": "skipped",
+          "title": "asks the background service worker to open dashboard settings",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession opens the selected submission in Dashboard and reports navigation failures in Notes",
+          "status": "skipped",
+          "title": "opens the selected submission in Dashboard and reports navigation failures in Notes",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession refreshes live overlay context after cross-surface cache invalidation",
+          "status": "skipped",
+          "title": "refreshes live overlay context after cross-surface cache invalidation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession sends captured topic labels when syncing the LeetCode page",
+          "status": "skipped",
+          "title": "sends captured topic labels when syncing the LeetCode page",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession finishes page upsert timing before a valid context becomes ready",
+          "status": "skipped",
+          "title": "finishes page upsert timing before a valid context becomes ready",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores an in-flight submit 'result' after page navigation",
+          "status": "skipped",
+          "title": "ignores an in-flight submit 'result' after page navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores an in-flight submit 'error' after page navigation",
+          "status": "skipped",
+          "title": "ignores an in-flight submit 'error' after page navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession runs one scored report for a full matching attempt without preselecting a rating",
+          "status": "skipped",
+          "title": "runs one scored report for a full matching attempt without preselecting a rating",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession exposes Retry for the same pinned attempt with a new request identity",
+          "status": "skipped",
+          "title": "exposes Retry for the same pinned attempt with a new request identity",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps disabled analysis separate from provider availability",
+          "status": "skipped",
+          "title": "keeps disabled analysis separate from provider availability",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession clears ready analysis on restart",
+          "status": "skipped",
+          "title": "clears ready analysis on restart",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession clears ready analysis on navigation",
+          "status": "skipped",
+          "title": "clears ready analysis on navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries a frozen network command after Settings refetch without success feedback",
+          "status": "skipped",
+          "title": "retries a frozen network command after Settings refetch without success feedback",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries a frozen persistence-pending command after Settings refetch without success feedback",
+          "status": "skipped",
+          "title": "retries a frozen persistence-pending command after Settings refetch without success feedback",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession guards same-tick double click and watcher overlap before the first await",
+          "status": "skipped",
+          "title": "guards same-tick double click and watcher overlap before the first await",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession pins acknowledged target and rating across later two-tab reviews and refuses stale Update without losing the draft",
+          "status": "skipped",
+          "title": "pins acknowledged target and rating across later two-tab reviews and refuses stale Update without losing the draft",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession uses post-bootstrap generation for Update while retaining acknowledged event identity",
+          "status": "skipped",
+          "title": "uses post-bootstrap generation for Update while retaining acknowledged event identity",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps the acknowledged generation when restore refetch retains the same target identity and revision",
+          "status": "skipped",
+          "title": "keeps the acknowledged generation when restore refetch retains the same target identity and revision",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries an Update with its original target, revision, time and manual evidence",
+          "status": "skipped",
+          "title": "retries an Update with its original target, revision, time and manual evidence",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession uses original acknowledgement and frozen timing when pending retry returns a later current review",
+          "status": "skipped",
+          "title": "uses original acknowledgement and frozen timing when pending retry returns a later current review",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ends a stale local generation retry after reset without applying saved feedback or discarding the draft",
+          "status": "skipped",
+          "title": "ends a stale local generation retry after reset without applying saved feedback or discarding the draft",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ends a stale problem generation retry after reset without applying saved feedback or discarding the draft",
+          "status": "skipped",
+          "title": "ends a stale problem generation retry after reset without applying saved feedback or discarding the draft",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not let an old request response or finally clobber a newer problem command",
+          "status": "skipped",
+          "title": "does not let an old request response or finally clobber a newer problem command",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps explicit Restart as a new draft after unrelated refetch of the previous review",
+          "status": "skipped",
+          "title": "keeps explicit Restart as a new draft after unrelated refetch of the previous review",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession allows a new review after durable acknowledgement while ignoring the restarted session old next-step request",
+          "status": "skipped",
+          "title": "allows a new review after durable acknowledgement while ignoring the restarted session old next-step request",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession generates code explicitly from the assessed pin, reuses it through local save and update, and keeps writes manual",
+          "status": "skipped",
+          "title": "generates code explicitly from the assessed pin, reuses it through local save and update, and keeps writes manual",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession excludes a ready AI report from both save and update payloads",
+          "status": "skipped",
+          "title": "excludes a ready AI report from both save and update payloads",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015691938,
+      "endTime": 1796015692989.0757,
+      "status": "failed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/overlay-session/hooks/use-leetcode-overlay-session.test.tsx"
+    }
+  ]
+}

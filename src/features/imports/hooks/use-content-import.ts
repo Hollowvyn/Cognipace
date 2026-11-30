@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgImportFile } from '@/lib/i18n/messages'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { maxImportBytes } from '@/features/imports/api/content-file-contracts'
@@ -288,7 +290,7 @@ export function useContentImport() {
       } else {
         const nextGeneration = ++selectionGeneration.current
         await previewText(
-          fileName ?? 'Import file',
+          fileName ?? uiMessage(msgImportFile),
           fileText,
           nextGeneration,
           'persistence-error',
@@ -319,7 +321,7 @@ export function useContentImport() {
 
     const generation = ++selectionGeneration.current
     await previewText(
-      state.fileName ?? 'Import file',
+      state.fileName ?? uiMessage(msgImportFile),
       state.fileText,
       generation,
     )

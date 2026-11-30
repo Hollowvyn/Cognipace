@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PracticeReviewCommandResult } from './practice-contracts'
 
-import { sendMessage } from '@/extension/messaging'
-import { createSerializedPracticeDetails } from '@/testing/practice-fixtures'
+import { sendMessage } from '@/extension/runtime-client'
+import {
+  createSerializedPracticeDetails,
+  createSerializedPracticeDisplaySummary,
+} from '@/testing/practice-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import {
@@ -15,7 +18,7 @@ import {
   useSetPracticeSuspended,
 } from './practice-api'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -68,7 +71,7 @@ describe('practice API hooks', () => {
       status: 'conflict' as const,
       reason: 'stale-review' as const,
       message: 'Refresh',
-      current: practiceDetails,
+      current: practiceSummary,
     }
     vi.mocked(sendMessage).mockResolvedValueOnce(conflict)
     expect(await saveReviewResultViaRuntime(commandRequest)).toEqual(conflict)
@@ -108,6 +111,7 @@ describe('practice API hooks', () => {
 const practiceDetails = createSerializedPracticeDetails({
   cardId: 'fsrs:two-sum',
 })
+const practiceSummary = createSerializedPracticeDisplaySummary()
 
 async function expectNoClientInvalidation<TRequest>(input: {
   method: string
@@ -143,7 +147,7 @@ const commandRequest = {
 } as const
 const commandResult = {
   status: 'saved',
-  current: practiceDetails,
+  current: practiceSummary,
   acknowledgement: {
     schemaVersion: 1,
     operation: 'save',

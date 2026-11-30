@@ -1,3 +1,18 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgArchivedSubmittedCodeIsAbsent,
+  msgAssessmentDoesNotBelongToThisProblem,
+  msgCollectionRevisionLimitReached,
+  msgCommandIdentityReusedWithDifferentContent,
+  msgCommittedNoteReceiptCouldNotBeVerifiedRetrySaving,
+  msgConflictingObservedSubmissionIdentity,
+  msgDocumentRevisionLimitReached,
+  msgDuplicateObservedSubmissionIdentity,
+  msgInvalidObservedSubmissionIdentity,
+  msgNotesScopeIsUnavailableUntilSavingFinishes,
+  msgSubmissionDoesNotBelongToThisProblem,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
 import { z } from 'zod'
@@ -62,7 +77,7 @@ const receiptSchema = z.strictObject({
   commandDigest: z.string().regex(/^[a-f0-9]{64}$/),
   target: noteTargetSchema,
   documentRevision: z.number().int().nonnegative(),
-  documentUpdatedAt: z.iso.datetime().nullable(),
+  documentUpdatedAt: utcIsoDatetimeSchema.nullable(),
   globalRevision: z.number().int().positive(),
 })
 export type NoteCommandReceipt = z.infer<typeof receiptSchema>
@@ -185,7 +200,7 @@ function ensureSubmissionAliases(
         return
       }
       if (new Set(row.observedAttemptIds).size !== remaining)
-        throw new Error('Duplicate observed submission identity.')
+        throw new Error(uiMessage(msgDuplicateObservedSubmissionIdentity))
       for (const attemptId of row.observedAttemptIds) {
         onRead(index.get([generation, attemptId]), fail, (value) => {
           if (value === undefined)
@@ -197,7 +212,9 @@ function ensureSubmissionAliases(
               (alias.problemSlug !== undefined &&
                 alias.problemSlug !== row.problemSlug)
             )
-              throw new Error('Conflicting observed submission identity.')
+              throw new Error(
+                uiMessage(msgConflictingObservedSubmissionIdentity),
+              )
           }
           if (--remaining === 0) cursor.continue()
         })
@@ -243,7 +260,7 @@ function findCapturedSubmission(
             (alias.problemSlug !== undefined &&
               alias.problemSlug !== row.problemSlug)
           )
-            throw new Error('Invalid observed submission identity.')
+            throw new Error(uiMessage(msgInvalidObservedSubmissionIdentity))
           found(row, true)
         })
       }
@@ -331,7 +348,9 @@ export function createNotesRepository(
         ? await repository.readScope(problemSlug)
         : await repository.acquireScope(problemSlug)
       if (!scope)
-        throw new Error('Notes scope is unavailable until saving finishes.')
+        throw new Error(
+          uiMessage(msgNotesScopeIsUnavailableUntilSavingFinishes),
+        )
       return local.transact<
         {
           document: NoteDocument
@@ -571,7 +590,9 @@ export function createNotesRepository(
                         .parse(value)
                       if (receipt.commandDigest !== commandDigest)
                         throw new Error(
-                          'Command identity reused with different content.',
+                          uiMessage(
+                            msgCommandIdentityReusedWithDifferentContent,
+                          ),
                         )
                       done({
                         status: 'saved',
@@ -601,14 +622,16 @@ export function createNotesRepository(
                             .problemSlug !== command.problemSlug
                         )
                           throw new Error(
-                            'Assessment does not belong to this problem.',
+                            uiMessage(msgAssessmentDoesNotBelongToThisProblem),
                           )
                         const changed = (member !== undefined) !== command.saved
                         if (
                           changed &&
                           collectionRevision >= Number.MAX_SAFE_INTEGER
                         )
-                          throw new Error('Collection revision limit reached.')
+                          throw new Error(
+                            uiMessage(msgCollectionRevisionLimitReached),
+                          )
                         const appliedRevision =
                           collectionRevision + (changed ? 1 : 0)
                         if (changed) {
@@ -752,7 +775,7 @@ export function createNotesRepository(
                         row.problemSlug !== problemSlug
                       )
                         throw new Error(
-                          'Submission does not belong to this problem.',
+                          uiMessage(msgSubmissionDoesNotBelongToThisProblem),
                         )
                       done(row.reflection)
                     },
@@ -848,7 +871,7 @@ export function createNotesRepository(
                     const receipt = receiptSchema.parse(value)
                     if (receipt.commandDigest !== commandDigest)
                       throw new Error(
-                        'Command identity reused with different content.',
+                        uiMessage(msgCommandIdentityReusedWithDifferentContent),
                       )
                     done({
                       status: 'saved',
@@ -892,7 +915,7 @@ export function createNotesRepository(
                           row.problemSlug !== command.problemSlug)
                       )
                         throw new Error(
-                          'Submission does not belong to this problem.',
+                          uiMessage(msgSubmissionDoesNotBelongToThisProblem),
                         )
                       const current =
                         note?.document ?? row?.reflection ?? emptyDocument()
@@ -905,7 +928,9 @@ export function createNotesRepository(
                         changed &&
                         current.revision >= Number.MAX_SAFE_INTEGER
                       )
-                        throw new Error('Document revision limit reached.')
+                        throw new Error(
+                          uiMessage(msgDocumentRevisionLimitReached),
+                        )
                       const timestamp = now()
                       const document: NoteDocument = changed
                         ? {
@@ -984,7 +1009,7 @@ export function createNotesRepository(
         const receipt = await repository.readCommandReceipt(command)
         if (!receipt || receipt.commandDigest !== commandDigest)
           throw new Error(
-            'Committed note receipt could not be verified. Retry saving.',
+            uiMessage(msgCommittedNoteReceiptCouldNotBeVerifiedRetrySaving),
           )
       }
       return result
@@ -1193,7 +1218,9 @@ export function createNotesRepository(
                     (value) => {
                       if (value === undefined) {
                         if (retainedCode)
-                          throw new Error('Archived submitted code is absent.')
+                          throw new Error(
+                            uiMessage(msgArchivedSubmittedCodeIsAbsent),
+                          )
                         s.payloads.add(payload, payload.id)
                       } else {
                         const stored = notesPayloadSchema.parse(value)
@@ -1236,7 +1263,7 @@ export function createNotesRepository(
       z.number().int().min(1).max(50).parse(limit)
       if (cursor)
         z.strictObject({
-          submittedAt: z.iso.datetime(),
+          submittedAt: utcIsoDatetimeSchema,
           id: z.string().min(1),
         }).parse(cursor)
       return local.transact(

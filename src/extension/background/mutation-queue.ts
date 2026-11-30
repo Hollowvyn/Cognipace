@@ -1,3 +1,5 @@
+import { installationWriteAdmission } from '@/platform/storage/installation-erasure-state'
+
 // This queue is the worker's single mutation owner. Callers may run provider
 // HTTP outside it, then enter again only to publish validated results.
 type MutationQueueDependencies = {
@@ -53,10 +55,24 @@ export function takeRecoveredMutationRetry<T>(
 }
 
 export function runInMutationQueue<T>(work: () => Promise<T>) {
+  return enqueue(work, false)
+}
+
+// Separate trusted worker entrypoint, never selected from runtime request flags.
+// It can resume the accepted erasure while every ordinary queue caller is fenced.
+export function runInstallationErasureQueue<T>(work: () => Promise<T>) {
+  return enqueue(work, true)
+}
+
+function enqueue<T>(work: () => Promise<T>, erasure: boolean) {
   queuedWork += 1
   const queued = dbMutationQueue.then(async () => {
     dbMutationDepth += 1
     try {
+      if (!erasure) {
+        const admission = installationWriteAdmission()
+        if (admission) await admission
+      }
       return await work()
     } finally {
       dbMutationDepth -= 1

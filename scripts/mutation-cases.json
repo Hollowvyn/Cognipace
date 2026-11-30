@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "minimumScore": 100,
+  "scope": "Six behavior-boundary mutations across dashboard, overlay and popup. Not a repository-wide mutation score.",
+  "cases": [
+    {
+      "id": "dashboard-five-item-cap",
+      "surface": "dashboard",
+      "source": "src/features/app-shell/server/app-shell-service.ts",
+      "find": "queuePreview: queue.items.slice(0, 5).map(serializeQueueItem)",
+      "replace": "queuePreview: queue.items.slice(0, 4).map(serializeQueueItem)",
+      "testFile": "src/features/app-shell/server/app-shell-service.test.ts",
+      "testName": "returns exactly five Overview items from six eligible queue candidates"
+    },
+    {
+      "id": "overlay-tab-selection",
+      "surface": "overlay",
+      "source": "src/features/overlay-session/domain/overlay-session-state.ts",
+      "find": "expandedTab: action.tab,",
+      "replace": "expandedTab: 'solve',",
+      "testFile": "src/features/overlay-session/domain/overlay-session-state.test.ts",
+      "testName": "preserves tab selection through modes and context refresh"
+    },
+    {
+      "id": "overlay-rating-lock",
+      "surface": "overlay",
+      "source": "src/features/overlay-session/domain/overlay-session-state.ts",
+      "find": "if (state.ratingLockReason || state.acceptedCommand) {",
+      "replace": "if (false) {",
+      "testFile": "src/features/overlay-session/domain/overlay-session-state.test.ts",
+      "testName": "retains the exact accepted command through persistence pending and error while blocking draft edits and restart"
+    },
+    {
+      "id": "overlay-context-enabled",
+      "surface": "overlay",
+      "source": "src/features/app-shell/api/app-shell-api.ts",
+      "find": "enabled: problemSlug !== null && problemSlug !== undefined,",
+      "replace": "enabled: false,",
+      "testFile": "src/features/overlay-session/hooks/use-leetcode-overlay-session.test.tsx",
+      "testName": "loads only after a known slug and refetches through the production app-shell key"
+    },
+    {
+      "id": "popup-recommendation-selection",
+      "surface": "popup",
+      "source": "src/features/app-shell/domain/popup-app-shell.ts",
+      "find": "data.popup.queuePreview[recommendationIndex % itemCount]",
+      "replace": "data.popup.queuePreview[0]",
+      "testFile": "src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx",
+      "testName": "rotates recommendations across queue preview candidates"
+    },
+    {
+      "id": "popup-extra-practice-limit",
+      "surface": "popup",
+      "source": "src/features/queue/domain/queue.ts",
+      "find": "reinforcementItems.slice(0, 1)",
+      "replace": "reinforcementItems.slice(0, 0)",
+      "testFile": "src/features/queue/domain/queue.test.ts",
+      "testName": "orders explicitly requested extra practice by lowest current retrievability"
+    }
+  ]
+}

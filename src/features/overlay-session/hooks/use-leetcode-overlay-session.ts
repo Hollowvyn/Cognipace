@@ -1,17 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgCouldNotOpenProblemDetailsTryAgain } from '@/lib/i18n/messages'
 import {
   useLeetCodeCodeImplementation,
   type CodeImplementationState,
 } from './use-leetcode-code-implementation'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
-import { openDashboardViaRuntime } from '@/features/app-shell'
+import { openDashboardViaRuntime } from '@/features/app-shell/client'
 import { useAiHintConnection } from '@/features/genai'
 import { getLeetCodeSolveTimeTargetSeconds } from '@/features/assessment'
 import {
   useProblemNotesController,
   useSavedAiNotes,
-  type ProblemNotesPanelProps,
-} from '@/features/notes'
+} from '@/features/notes/client'
+import type { ProblemNotesPanelProps } from '@/features/notes'
 import type {
   LeetCodeProblemLocation,
   LeetCodeProblemMetadata,
@@ -201,7 +203,7 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
     }).catch(() => {
       setNotesNavigationError({
         problemSlug: notesSlug,
-        message: 'Could not open problem details. Try again.',
+        message: uiMessage(msgCouldNotOpenProblemDetailsTryAgain),
       })
     })
   }

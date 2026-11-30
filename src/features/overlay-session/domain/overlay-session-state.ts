@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFindingNextProblem,
+  msgReviewPersistenceIsPendingRetryToConfirmItIs,
+  msgSavingReview,
+  msgUnhandledOverlaySessionAction,
+} from '@/lib/i18n/messages'
 import type { OverlayNextStep } from '@/features/app-shell'
 import type { AssessmentLockReason } from '@/features/assessment'
 import type {
@@ -195,7 +202,7 @@ export function overlaySessionReducer(
         acceptedCommand: action.command,
         commandStatus: 'in-flight',
         nextStep: createHiddenNextStepState(),
-        feedback: { tone: 'neutral', message: 'Saving review...' },
+        feedback: { tone: 'neutral', message: uiMessage(msgSavingReview) },
       }
     case 'command-pending':
       return {
@@ -204,8 +211,7 @@ export function overlaySessionReducer(
         commandStatus: 'persistence-pending',
         feedback: {
           tone: 'neutral',
-          message:
-            'Review persistence is pending. Retry to confirm it is saved.',
+          message: uiMessage(msgReviewPersistenceIsPendingRetryToConfirmItIs),
         },
       }
     case 'command-conflicted':
@@ -266,7 +272,7 @@ export function overlaySessionReducer(
         nextStep: {
           status: 'loading',
           value: null,
-          message: 'Finding next problem...',
+          message: uiMessage(msgFindingNextProblem),
         },
       }
     case 'next-step-loaded':
@@ -359,5 +365,5 @@ function createHiddenNextStepState(): OverlayNextStepState {
 
 function assertNever(value: never): never {
   void value
-  throw new Error('Unhandled overlay session action')
+  throw new Error(uiMessage(msgUnhandledOverlaySessionAction))
 }

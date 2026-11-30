@@ -1,3 +1,23 @@
+import { displayDate, displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msgBackToLibrary,
+  msgCouldNotLoadProblem,
+  msgCouldNotLoadProblemDetails,
+  msgDifficulty,
+  msgEditMetadata,
+  msgLastReviewed,
+  msgLoadingProblemDetails,
+  msgNever,
+  msgPractice,
+  msgPracticeDetailsAreUnavailable,
+  msgProblemDetails,
+  msgProblemNotFound,
+  msgResetProblem,
+  msgRetry,
+  msgReviews,
+  msgThisAddressDoesNotIdentifyALibraryProblem,
+  msgThisProblemIsNoLongerInYourLibrary,
+} from '@/lib/i18n/messages'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -18,6 +38,7 @@ import {
 } from '@/features/problems'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
 import { dashboardProblemSlugSchema } from '@/platform/chrome/extension-pages'
+import { readPublicRuntimeErrorCode } from '@/platform/errors/public-runtime-error'
 import { readErrorMessage } from '@/utils/errors'
 
 type ProblemDetailsSelection = {
@@ -32,8 +53,8 @@ export function ProblemDetailsPage() {
   return slug.success ? (
     <ProblemDetailsRoute problemSlug={slug.data} search={search} />
   ) : (
-    <ProblemDetailsStatus title="Problem not found">
-      This address does not identify a Library problem.
+    <ProblemDetailsStatus title={uiMessage(msgProblemNotFound)}>
+      {uiMessage(msgThisAddressDoesNotIdentifyALibraryProblem)}
     </ProblemDetailsStatus>
   )
 }
@@ -55,25 +76,25 @@ function ProblemDetailsRoute({
 
   if (problem.isPending) {
     return (
-      <ProblemDetailsStatus title="Problem details">
-        <p role="status">Loading problem details…</p>
+      <ProblemDetailsStatus title={uiMessage(msgProblemDetails)}>
+        <p role="status">{uiMessage(msgLoadingProblemDetails)}</p>
       </ProblemDetailsStatus>
     )
   }
   if (problem.isError) {
     const message = readErrorMessage(
       problem.error,
-      'Could not load problem details.',
+      uiMessage(msgCouldNotLoadProblemDetails),
     )
-    if (message.includes(`Problem "${problemSlug}" was not found`)) {
+    if (readPublicRuntimeErrorCode(problem.error) === 'CP_PROBLEM_NOT_FOUND') {
       return (
-        <ProblemDetailsStatus title="Problem not found">
-          This problem is no longer in your Library.
+        <ProblemDetailsStatus title={uiMessage(msgProblemNotFound)}>
+          {uiMessage(msgThisProblemIsNoLongerInYourLibrary)}
         </ProblemDetailsStatus>
       )
     }
     return (
-      <ProblemDetailsStatus title="Could not load problem">
+      <ProblemDetailsStatus title={uiMessage(msgCouldNotLoadProblem)}>
         <p role="alert">{message}</p>
         <Button
           type="button"
@@ -81,7 +102,7 @@ function ProblemDetailsRoute({
           variant="outline"
           onClick={() => void problem.refetch()}
         >
-          Retry
+          {uiMessage(msgRetry)}
         </Button>
       </ProblemDetailsStatus>
     )
@@ -128,10 +149,12 @@ function ProblemDetailsStatus({
     <DashboardPage className="mx-auto w-full max-w-[70rem]">
       <DashboardPageHeader title={title} />
       <DashboardPageBody>
-        <div className="text-sm text-muted-foreground">{children}</div>
+        <div className="text-base text-muted-foreground">{children}</div>
         <div>
           <Button asChild size="sm" variant="outline">
-            <Link to={dashboardPaths.library}>Back to Library</Link>
+            <Link to={dashboardPaths.library}>
+              {uiMessage(msgBackToLibrary)}
+            </Link>
           </Button>
         </div>
       </DashboardPageBody>
@@ -148,10 +171,10 @@ function ProblemDetailsPractice({ problem }: { problem: SerializedProblem }) {
   const lastReviewed = practice.data?.lastReviewedAt
   return (
     <section className="grid gap-3 rounded-[var(--cp-radius-md)] border border-border bg-card p-4">
-      <h2 className="text-base font-semibold">Practice</h2>
-      <dl className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+      <h2 className="text-base font-semibold">{uiMessage(msgPractice)}</h2>
+      <dl className="flex flex-wrap gap-x-6 gap-y-3 text-base">
         <div>
-          <dt className="text-muted-foreground">Difficulty</dt>
+          <dt className="text-muted-foreground">{uiMessage(msgDifficulty)}</dt>
           <dd>
             <ProblemDifficultyBadge difficulty={problem.difficulty} />
           </dd>
@@ -159,37 +182,37 @@ function ProblemDetailsPractice({ problem }: { problem: SerializedProblem }) {
         {practice.data ? (
           <>
             <div>
-              <dt className="text-muted-foreground">Reviews</dt>
-              <dd>{practice.data.reviewCount}</dd>
+              <dt className="text-muted-foreground">{uiMessage(msgReviews)}</dt>
+              <dd>{displayNumber(practice.data.reviewCount)}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Last reviewed</dt>
+              <dt className="text-muted-foreground">
+                {uiMessage(msgLastReviewed)}
+              </dt>
               <dd>
                 {lastReviewed
-                  ? new Date(lastReviewed).toLocaleDateString(undefined, {
-                      dateStyle: 'medium',
-                    })
-                  : 'Never'}
+                  ? displayDate(lastReviewed, { dateStyle: 'medium' })
+                  : uiMessage(msgNever)}
               </dd>
             </div>
           </>
         ) : null}
       </dl>
       {practice.isError ? (
-        <p className="text-sm text-muted-foreground">
-          Practice details are unavailable.
+        <p className="text-base text-muted-foreground">
+          {uiMessage(msgPracticeDetailsAreUnavailable)}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button asChild size="sm" variant="outline">
-          <Link to={dashboardPaths.library}>Back to Library</Link>
+          <Link to={dashboardPaths.library}>{uiMessage(msgBackToLibrary)}</Link>
         </Button>
         <Button asChild size="sm" variant="outline">
           <Link
             to={dashboardPaths.problemEdit}
             params={{ problemSlug: problem.slug }}
           >
-            Edit metadata
+            {uiMessage(msgEditMetadata)}
           </Link>
         </Button>
         <Button
@@ -201,7 +224,7 @@ function ProblemDetailsPractice({ problem }: { problem: SerializedProblem }) {
             confirmation.begin({ kind: 'reset', problemSlugs: [problem.slug] })
           }
         >
-          Reset problem
+          {uiMessage(msgResetProblem)}
         </Button>
       </div>
       {confirmation.dialog}

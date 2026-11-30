@@ -1,3 +1,44 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msg7d,
+  msgChooseANearbyMemory,
+  msgClose,
+  msgCloseMemoryDetails,
+  msgCloseNearbyMemories,
+  msgDifficulty,
+  msgDoubleClickResetsTheFullLandscapeEscapeCancelsA,
+  msgDragABoxToMagnifyDoubleClickToReset,
+  msgDragABoxToMagnifyShiftDragOrThefb262c,
+  msgDue,
+  msgDurabilityBenchmark,
+  msgEstimatedRecallDurabilityClickOrPressEnterForDetails,
+  msgEstimatedRecallNow,
+  msgEstimatedRecallNow313dd6,
+  msgFSRSSchedulingTarget,
+  msgFSRSSchedulingTargetc2ecd8,
+  msgInViewMatchingEligible,
+  msgInspectQuestions,
+  msgInspectRetentionMapArrowKeysHomeAndEndSelect,
+  msgInteractiveScatterPlot,
+  msgLapses,
+  msgLastReviewed,
+  msgMemoriesNearThisPoint,
+  msgMemoryDetails,
+  msgMemoryDurability,
+  msgMemoryDurabilityDaysLog,
+  msgModelEstimatedRecallNowAndTotalModeledDurabilityFrome84a82,
+  msgModelEvidence,
+  msgRetentionMapChart,
+  msgRetentionMapScopeAndControls,
+  msgScopeActiveNonSuspendedReviewedProblemsWithEligibleCurrent,
+  msgStatus,
+  msgTargetGap,
+  msgTexte8a7b5,
+  msgTheWatchBandSpans10PercentagePointsBelowTarget275b66,
+  msgUseArrowsHomeAndEndToInspectEveryFiltered,
+  msgUseZoomButtonsForTheMapWheelAndPinch,
+} from '@/lib/i18n/messages'
 import {
   useCallback,
   useEffect,
@@ -22,6 +63,7 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { ChartContainer } from '@/components/ui/chart'
+import { RetentionMapControls } from './retention-map-controls'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
 
 import type { AnalyticsViews } from '../api/analytics-contracts'
@@ -40,7 +82,6 @@ import {
   revealRow,
   statusColor,
   statusLabel,
-  zoomViewport,
   type PlotPoint,
   type RetentionRow,
   type RetentionViewport,
@@ -244,9 +285,10 @@ export function useRetentionMapController({
     setSelection(valid)
     setSelectionOpen(false)
   }
-  function returnToMap() {
+  function returnToMap(restoreFocus = false) {
     cancelHandoff()
     setSelectionOpen(false)
+    if (restoreFocus) setFocusRequested((value) => value + 1)
   }
   function choose(slug: string) {
     cancelHandoff()
@@ -323,81 +365,77 @@ export function RetentionMapChart({
     <div className="grid min-w-0 gap-3" ref={regionRef}>
       <div className="cp-retention-references">
         <span>
-          FSRS scheduling target{' '}
-          <strong>{formatPercent(view.targetRetention)}</strong>
+          {uiMessageParts(msgFSRSSchedulingTargetc2ecd8, {
+            strong: <strong>{formatPercent(view.targetRetention)}</strong>,
+          })}
         </span>
         <span>
-          Durability benchmark <strong>7d</strong>
+          {uiMessageParts(msgDurabilityBenchmark, {
+            strong: <strong>{uiMessage(msg7d)}</strong>,
+          })}
         </span>
       </div>
       <p className="sr-only" id={summaryId}>
-        Scope: active, non-suspended, reviewed problems with eligible current
-        FSRS data. Memory durability is the total modeled interval from the
-        latest review to crossing the scheduling target, not remaining time or a
-        due-date prediction. Estimated recall now is model-estimated, not
-        observed recall. The watch band spans 10 percentage points below target.
-        The vertical reference is 7 days. Use arrows, Home and End to inspect
-        every filtered question; Enter or Space pins details. Drag a box to
-        magnify; Shift-drag pans. Wheel or touch pinch zooms; double-click
-        resets the full landscape. Escape cancels a gesture or closes
-        inspection.
+        {uiMessage(
+          msgModelEstimatedRecallNowAndTotalModeledDurabilityFrome84a82,
+        )}
       </p>
+      <ul
+        className="sr-only"
+        aria-label={uiMessage(msgRetentionMapScopeAndControls)}
+      >
+        <li>
+          {uiMessage(
+            msgScopeActiveNonSuspendedReviewedProblemsWithEligibleCurrent,
+          )}
+        </li>
+        <li>
+          {uiMessage(msgTheWatchBandSpans10PercentagePointsBelowTarget275b66)}
+        </li>
+        <li>{uiMessage(msgUseArrowsHomeAndEndToInspectEveryFiltered)}</li>
+        <li>{uiMessage(msgDragABoxToMagnifyShiftDragOrThefb262c)}</li>
+        <li>{uiMessage(msgUseZoomButtonsForTheMapWheelAndPinch)}</li>
+        <li>{uiMessage(msgDoubleClickResetsTheFullLandscapeEscapeCancelsA)}</li>
+      </ul>
       <RetentionMapCanvas controller={controller} rows={rows} view={view} />
       <div className="cp-retention-view-controls">
-        <p className="m-0 text-xs text-muted-foreground">
-          {formatCount(visibleCount)} in view · {formatCount(rows.length)}{' '}
-          matching · {formatCount(view.totalEligible)} eligible
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(msgInViewMatchingEligible, {
+            count: formatCount(visibleCount),
+            count2: formatCount(rows.length),
+            count3: formatCount(view.totalEligible),
+          })}
         </p>
-        <div className="flex gap-1">
-          <Button
-            aria-label="Zoom in"
-            onClick={() => updateViewport(zoomViewport(viewport, full, 1.5))}
-            size="sm"
-            variant="outline"
-          >
-            +
-          </Button>
-          <Button
-            aria-label="Zoom out"
-            onClick={() =>
-              updateViewport(zoomViewport(viewport, full, 1 / 1.5))
-            }
-            size="sm"
-            variant="outline"
-          >
-            −
-          </Button>
-          <Button
-            onClick={() => updateViewport(full)}
-            size="sm"
-            variant="outline"
-          >
-            Reset view
-          </Button>
-        </div>
+        <RetentionMapControls
+          full={full}
+          viewport={viewport}
+          onViewport={updateViewport}
+        />
       </div>
-      <p className="m-0 text-xs text-muted-foreground">
-        Drag a box to magnify · Double-click to reset · Shift-drag to pan
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessage(msgDragABoxToMagnifyDoubleClickToReset)}
       </p>
       {candidates.length > 1 ? (
         <div
-          aria-label="Choose a nearby memory"
+          aria-label={uiMessage(msgChooseANearbyMemory)}
           className="cp-retention-details"
           id={detailsId}
           role="dialog"
         >
           <div className="flex items-start justify-between gap-2">
             <strong>
-              {formatCount(candidates.length)} memories near this point
+              {uiMessageParts(msgMemoriesNearThisPoint, {
+                count: formatCount(candidates.length),
+              })}
             </strong>
             <Button
-              aria-label="Close nearby memories"
+              aria-label={uiMessage(msgCloseNearbyMemories)}
               onClick={dismiss}
               ref={closeRef}
               size="sm"
               variant="ghost"
             >
-              Close
+              {uiMessage(msgClose)}
             </Button>
           </div>
           <div className="cp-retention-candidates">
@@ -407,12 +445,14 @@ export function RetentionMapChart({
                 onClick={() => controller.choose(row.slug)}
                 variant="outline"
               >
-                <span className="min-w-0 text-left">
-                  {row.title}
+                <span className="min-w-0 text-start">
+                  <bdi>{row.title}</bdi>
                   <span className="block text-xs text-muted-foreground">
-                    {statusLabel(row.status)} ·{' '}
-                    {formatPercent(row.retrievability)} ·{' '}
-                    {formatDuration(row.targetDurationDays)}
+                    {uiMessageParts(msgTexte8a7b5, {
+                      statusLabel: statusLabel(row.status),
+                      percent: formatPercent(row.retrievability),
+                      duration: formatDuration(row.targetDurationDays),
+                    })}
                   </span>
                 </span>
               </Button>
@@ -421,7 +461,7 @@ export function RetentionMapChart({
         </div>
       ) : pinned ? (
         <div
-          aria-label={`${pinned.title} memory details`}
+          aria-label={uiMessage(msgMemoryDetails, { title: pinned.title })}
           className="cp-retention-details"
           id={detailsId}
           role="dialog"
@@ -433,26 +473,37 @@ export function RetentionMapChart({
               rel="noopener noreferrer"
               target="_blank"
             >
-              {pinned.title}
+              <bdi>{pinned.title}</bdi>
             </a>
             <Button
-              aria-label={`Close ${pinned.title} memory details`}
+              aria-label={uiMessage(msgCloseMemoryDetails, {
+                title: pinned.title,
+              })}
               onClick={dismiss}
               ref={closeRef}
               size="sm"
               variant="ghost"
             >
-              Close
+              {uiMessage(msgClose)}
             </Button>
           </div>
           <RetentionDetails row={pinned} timeZone={timeZone} />
         </div>
       ) : preview ? (
         <div aria-live="polite" className="cp-retention-preview" role="status">
-          <strong>{preview.title}</strong> · {statusLabel(preview.status)} ·{' '}
-          {formatPercent(preview.retrievability)} estimated recall ·{' '}
-          {formatDuration(preview.targetDurationDays)} durability. Click or
-          press Enter for details.
+          {uiMessageParts(
+            msgEstimatedRecallDurabilityClickOrPressEnterForDetails,
+            {
+              strong: (
+                <strong>
+                  <bdi>{preview.title}</bdi>
+                </strong>
+              ),
+              statusLabel: statusLabel(preview.status),
+              percent: formatPercent(preview.retrievability),
+              duration: formatDuration(preview.targetDurationDays),
+            },
+          )}
         </div>
       ) : null}
     </div>
@@ -491,12 +542,14 @@ export function RetentionMapCanvas({
   } = controller
   return (
     <div className="cp-retention-plot-host" ref={setHost}>
-      <p className="cp-retention-y-title">Estimated recall now (%)</p>
+      <p className="cp-retention-y-title">
+        {uiMessage(msgEstimatedRecallNow313dd6)}
+      </p>
       <ChartContainer
-        accessibleName="Retention Map chart"
+        accessibleName={uiMessage(msgRetentionMapChart)}
         aria-describedby={summaryId}
-        aria-label="Retention Map chart"
-        aria-roledescription="interactive scatter plot"
+        aria-label={uiMessage(msgRetentionMapChart)}
+        aria-roledescription={uiMessage(msgInteractiveScatterPlot)}
         className="aspect-auto min-h-0 [&_.recharts-responsive-container]:min-h-0!"
         style={{ height }}
         config={{}}
@@ -534,7 +587,7 @@ export function RetentionMapCanvas({
             tickLine={false}
             ticks={recallTicks(viewport.recall)}
             type="number"
-            width={44}
+            width="auto"
           />
           <RetentionPlot
             activeSlug={activeSlug}
@@ -559,7 +612,9 @@ export function RetentionMapCanvas({
           />
         </ScatterChart>
       </ChartContainer>
-      <p className="cp-retention-x-title">Memory durability (days, log)</p>
+      <p className="cp-retention-x-title">
+        {uiMessage(msgMemoryDurabilityDaysLog)}
+      </p>
     </div>
   )
 }
@@ -613,13 +668,11 @@ function RetentionPlot({
   const inverseX = useXAxisInverseScale()
   const inverseY = useYAxisInverseScale()
   const clipId = useId()
-  const [controlNode, setControlNode] = useState<HTMLButtonElement | null>(null)
   const lastPointerType = useRef('mouse')
   const captured = useRef(new Set<number>())
   const mountedControl = useCallback(
     (node: HTMLButtonElement | null) => {
       controlRef.current = node
-      setControlNode(node)
       onControlMounted(node)
     },
     [controlRef, onControlMounted],
@@ -628,42 +681,19 @@ function RetentionPlot({
     null,
   )
   const gesture = useRef<{
-    mode: 'box' | 'pan' | 'touch'
+    mode: 'box' | 'pan'
     start: PlotPoint
     viewport: RetentionViewport
     moved: boolean
-    distance: number | undefined
-    anchor: PlotPoint | undefined
   } | null>(null)
-  const touches = useRef(new Map<number, PlotPoint>())
+  const touchStarts = useRef(new Map<number, PlotPoint>())
   const suppressClick = useRef(false)
   const pointerFocusRef = useRef(false)
-  const anchorAt = useCallback(
-    (point: PlotPoint, current: RetentionViewport): PlotPoint => ({
-      x: Math.max(
-        0,
-        Math.min(
-          1,
-          Math.log(Number(inverseX?.(point.x)) / current.duration[0]) /
-            Math.log(current.duration[1] / current.duration[0]),
-        ),
-      ),
-      y: Math.max(
-        0,
-        Math.min(
-          1,
-          (Number(inverseY?.(point.y)) - current.recall[0]) /
-            (current.recall[1] - current.recall[0]),
-        ),
-      ),
-    }),
-    [inverseX, inverseY],
-  )
   const cancel = useCallback(() => {
     onCancelGesture()
     const wasActive = gesture.current !== null
     gesture.current = null
-    touches.current.clear()
+    touchStarts.current.clear()
     for (const pointerId of captured.current) {
       if (controlRef.current?.hasPointerCapture?.(pointerId))
         controlRef.current.releasePointerCapture?.(pointerId)
@@ -698,42 +728,6 @@ function RetentionPlot({
       window.removeEventListener('resize', cancel)
     }
   }, [host, cancel])
-
-  useEffect(() => {
-    const control = controlNode
-    if (!control || !plot) return
-    const wheel = (event: WheelEvent) => {
-      event.preventDefault()
-      cancel()
-      const rect = control.getBoundingClientRect()
-      const x = Math.max(
-        0,
-        Math.min(1, (event.clientX - rect.left) / (rect.width || plot.width)),
-      )
-      const y =
-        1 -
-        Math.max(
-          0,
-          Math.min(
-            1,
-            (event.clientY - rect.top) / (rect.height || plot.height),
-          ),
-        )
-      onViewport(
-        zoomViewport(
-          viewport,
-          full,
-          Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.005),
-          anchorAt(
-            { x: plot.x + x * plot.width, y: plot.y + (1 - y) * plot.height },
-            viewport,
-          ),
-        ),
-      )
-    }
-    control.addEventListener('wheel', wheel, { passive: false })
-    return () => control.removeEventListener('wheel', wheel)
-  }, [controlNode, plot, viewport, full, onViewport, cancel, anchorAt])
 
   if (!plot || !xScale || !yScale || !inverseX || !inverseY) return null
   const dataWidth = Math.abs(
@@ -794,15 +788,6 @@ function RetentionPlot({
         distance: Math.hypot(item.x - point.x, item.y - point.y),
       }))
       .toSorted((a, b) => a.distance - b.distance || a.row.rank - b.row.rank)
-  const touchGeometry = () => {
-    const [a, b] = [...touches.current.values()]
-    return a && b
-      ? {
-          center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-          distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
-        }
-      : null
-  }
   const clampY = (value: number) =>
     Math.max(plot.y, Math.min(plot.y + plot.height, yScale(value) ?? plot.y))
   const bands = [
@@ -906,7 +891,9 @@ function RetentionPlot({
               aria-controls={detailsId}
               aria-describedby={summaryId}
               aria-expanded={pinned}
-              aria-label="Inspect Retention Map. Arrow keys, Home and End select questions; Enter pins details."
+              aria-label={uiMessage(
+                msgInspectRetentionMapArrowKeysHomeAndEndSelect,
+              )}
               className="cp-retention-inspection"
               disabled={rows.length === 0}
               onBlur={cancel}
@@ -950,84 +937,80 @@ function RetentionPlot({
                 event.preventDefault()
                 onSelect(index)
               }}
-              onLostPointerCapture={(event) => {
-                if (
-                  touches.current.has(event.pointerId) ||
-                  gesture.current?.mode !== 'touch'
-                )
-                  cancel()
-              }}
+              onLostPointerCapture={cancel}
               onPointerCancel={cancel}
               onPointerDown={(event) => {
-                if (event.pointerType !== 'touch' && event.button !== 0) return
+                lastPointerType.current = event.pointerType
+                if (event.pointerType === 'touch') {
+                  // Observe only enough to suppress a trailing click after a
+                  // page gesture. Never capture or cancel native touch input.
+                  touchStarts.current.set(event.pointerId, {
+                    x: event.clientX,
+                    y: event.clientY,
+                  })
+                  suppressClick.current = touchStarts.current.size > 1
+                  return
+                }
+                if (event.button !== 0) return
                 onCancelGesture()
                 pointerFocusRef.current = true
-                lastPointerType.current = event.pointerType
                 captured.current.add(event.pointerId)
                 const point = pointAt(event.clientX, event.clientY)
                 suppressClick.current = false
                 event.currentTarget.setPointerCapture?.(event.pointerId)
-                if (event.pointerType === 'touch') {
-                  touches.current.set(event.pointerId, point)
-                  const geometry = touchGeometry()
-                  gesture.current = {
-                    mode: 'touch',
-                    start: geometry?.center ?? point,
-                    viewport,
-                    moved: !!geometry,
-                    distance: geometry?.distance,
-                    anchor: geometry
-                      ? anchorAt(geometry.center, viewport)
-                      : undefined,
-                  }
-                } else
-                  gesture.current = {
-                    mode: event.shiftKey ? 'pan' : 'box',
-                    start: point,
-                    viewport,
-                    moved: false,
-                    distance: undefined,
-                    anchor: undefined,
-                  }
+                gesture.current = {
+                  mode: event.shiftKey ? 'pan' : 'box',
+                  start: point,
+                  viewport,
+                  moved: false,
+                }
                 onHover(null)
               }}
               onPointerLeave={() => {
                 if (!gesture.current) onHover(null)
               }}
               onPointerMove={(event) => {
+                if (event.pointerType === 'touch') {
+                  const start = touchStarts.current.get(event.pointerId)
+                  if (
+                    start &&
+                    Math.hypot(
+                      event.clientX - start.x,
+                      event.clientY - start.y,
+                    ) > 4
+                  )
+                    suppressClick.current = true
+                  return
+                }
                 const point = pointAt(event.clientX, event.clientY),
                   current = gesture.current
                 if (!current) {
                   onHover(nearby(point)[0]?.row.slug ?? null)
                   return
                 }
-                if (event.pointerType === 'touch')
-                  touches.current.set(event.pointerId, point)
-                const geometry = touchGeometry()
-                const endpoint = geometry?.center ?? point
-                const dx = endpoint.x - current.start.x,
-                  dy = endpoint.y - current.start.y
-                current.moved ||= Math.hypot(dx, dy) > 4 || !!geometry
+                const dx = point.x - current.start.x,
+                  dy = point.y - current.start.y
+                current.moved ||= Math.hypot(dx, dy) > 4
                 if (current.mode === 'box') {
                   if (current.moved)
                     setBox({ start: current.start, end: point })
                   return
                 }
                 if (!current.moved) return
-                const zoomed =
-                  geometry && current.distance
-                    ? zoomViewport(
-                        current.viewport,
-                        full,
-                        geometry.distance / current.distance,
-                        current.anchor,
-                      )
-                    : current.viewport
                 onViewport(
-                  panViewport(zoomed, full, -dx / dataWidth, dy / dataHeight),
+                  panViewport(
+                    current.viewport,
+                    full,
+                    -dx / dataWidth,
+                    dy / dataHeight,
+                  ),
                 )
               }}
               onPointerUp={(event) => {
+                if (event.pointerType === 'touch') {
+                  touchStarts.current.delete(event.pointerId)
+                  return
+                }
                 const current = gesture.current
                 if (!current) return
                 const point = pointAt(event.clientX, event.clientY)
@@ -1047,17 +1030,6 @@ function RetentionPlot({
                 suppressClick.current = current.moved
                 pointerFocusRef.current = false
                 gesture.current = null
-                touches.current.delete(event.pointerId)
-                const remaining = [...touches.current.values()][0]
-                if (remaining)
-                  gesture.current = {
-                    mode: 'touch',
-                    start: remaining,
-                    viewport,
-                    moved: true,
-                    distance: undefined,
-                    anchor: undefined,
-                  }
                 setBox(null)
                 captured.current.delete(event.pointerId)
                 event.currentTarget.releasePointerCapture?.(event.pointerId)
@@ -1071,7 +1043,7 @@ function RetentionPlot({
               }}
               type="button"
             >
-              <span className="sr-only">Inspect questions</span>
+              <span className="sr-only">{uiMessage(msgInspectQuestions)}</span>
             </button>,
             host,
           )
@@ -1105,16 +1077,22 @@ function RetentionDetails({
   timeZone: string
 }) {
   const details = [
-    ['Status', statusLabel(row.status)],
-    ['Estimated recall now', formatPercent(row.retrievability)],
-    ['Model evidence', retentionModelProvenance(row)],
-    ['FSRS scheduling target', formatPercent(row.targetRetention)],
-    ['Target gap', formatGap(row.targetGap)],
-    ['Memory durability', formatDuration(row.targetDurationDays)],
-    ['Last reviewed', formatDate(row.lastReviewedAt, timeZone)],
-    ['Due', formatDate(row.dueAt, timeZone)],
-    ['Difficulty', row.difficulty.toFixed(1)],
-    ['Lapses', formatCount(row.lapseCount)],
+    [uiMessage(msgStatus), statusLabel(row.status)],
+    [uiMessage(msgEstimatedRecallNow), formatPercent(row.retrievability)],
+    [uiMessage(msgModelEvidence), retentionModelProvenance(row)],
+    [uiMessage(msgFSRSSchedulingTarget), formatPercent(row.targetRetention)],
+    [uiMessage(msgTargetGap), formatGap(row.targetGap)],
+    [uiMessage(msgMemoryDurability), formatDuration(row.targetDurationDays)],
+    [uiMessage(msgLastReviewed), formatDate(row.lastReviewedAt, timeZone)],
+    [uiMessage(msgDue), formatDate(row.dueAt, timeZone)],
+    [
+      uiMessage(msgDifficulty),
+      displayNumber(row.difficulty, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    ],
+    [uiMessage(msgLapses), formatCount(row.lapseCount)],
   ]
   return (
     <dl className="cp-retention-detail-values">

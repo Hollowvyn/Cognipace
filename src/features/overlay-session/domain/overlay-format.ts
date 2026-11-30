@@ -1,3 +1,5 @@
+import { displayDate, displayNumber, message as uiMessage } from '@/lib/i18n'
+import { msgNone, msgUnknown } from '@/lib/i18n/messages'
 export function formatOverlayDuration(totalSeconds: number): string {
   const safeSeconds = Number.isFinite(totalSeconds)
     ? Math.max(0, Math.floor(totalSeconds))
@@ -7,35 +9,33 @@ export function formatOverlayDuration(totalSeconds: number): string {
   const seconds = safeSeconds % 60
 
   if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds
-      .toString()
-      .padStart(2, '0')}`
+    return `${displayNumber(hours, { useGrouping: false })}:${clockPart(minutes)}:${clockPart(seconds)}`
   }
 
-  return `${minutes.toString().padStart(2, '0')}:${seconds
-    .toString()
-    .padStart(2, '0')}`
+  return `${clockPart(minutes)}:${clockPart(seconds)}`
 }
 
-const overlayDateTimeFormatter = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
+function clockPart(value: number): string {
+  return displayNumber(value, { minimumIntegerDigits: 2, useGrouping: false })
+}
 
 export function formatOverlayDateTime(
   value: string | null | undefined,
 ): string {
   if (!value) {
-    return 'None'
+    return uiMessage(msgNone)
   }
 
   const date = new Date(value)
 
   if (Number.isNaN(date.getTime())) {
-    return 'Unknown'
+    return uiMessage(msgUnknown)
   }
 
-  return overlayDateTimeFormatter.format(date)
+  return displayDate(date, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }

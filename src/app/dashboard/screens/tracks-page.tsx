@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgEdit,
+  msgEdit790d37,
+  msgEditTrack,
+  msgImportTracks,
+  msgManageTheActiveCurriculumGroupsAndOrderedPracticePath,
+  msgNewTrack05c8d3,
+} from '@/lib/i18n/messages'
 import { Link, Outlet } from '@tanstack/react-router'
 import { Pencil, Plus, Upload } from 'lucide-react'
 
@@ -25,15 +35,15 @@ export function TracksPage() {
         actions={headerActions}
         title={dashboardRouteMeta.tracks.staticData.title}
       >
-        Manage the active curriculum, groups, and ordered practice path.
+        {uiMessage(msgManageTheActiveCurriculumGroupsAndOrderedPracticePath)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <TracksScreen
           importTrackAction={
             <IconButton
               asChild
-              label="Import tracks"
-              tooltip="Import tracks"
+              label={uiMessage(msgImportTracks)}
+              tooltip={uiMessage(msgImportTracks)}
               variant="outline"
             >
               <Link to={dashboardPaths.trackImport}>
@@ -44,19 +54,22 @@ export function TracksPage() {
           newTrackAction={
             <Button asChild size="sm">
               <Link to={dashboardPaths.trackNew}>
-                <Plus aria-hidden="true" />
-                New Track
+                {uiMessageParts(msgNewTrack05c8d3, {
+                  plus: <Plus aria-hidden="true" />,
+                })}
               </Link>
             </Button>
           }
           renderEditProblemAction={(problem) => (
             <Button asChild size="sm" variant="ghost">
               <Link
+                aria-label={uiMessage(msgEdit, { title: problem.title })}
                 params={{ problemSlug: problem.slug }}
                 to={dashboardPaths.trackProblemEdit}
               >
-                <Pencil aria-hidden="true" />
-                Edit
+                {uiMessageParts(msgEdit790d37, {
+                  pencil: <Pencil aria-hidden="true" />,
+                })}
               </Link>
             </Button>
           )}
@@ -69,8 +82,8 @@ export function TracksPage() {
           renderEditTrackAction={(track) => (
             <IconButton
               asChild
-              label="Edit Track"
-              tooltip="Edit Track"
+              label={uiMessage(msgEdit, { title: track.title })}
+              tooltip={uiMessage(msgEditTrack)}
               variant="ghost"
             >
               <Link

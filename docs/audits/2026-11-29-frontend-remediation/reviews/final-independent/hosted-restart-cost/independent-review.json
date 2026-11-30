@@ -1,0 +1,55 @@
+{
+  "sourceSha256": "99aa9c92212ea3e5a47f67cd10223bdfed2095a5d0528ecc75381cedd9df7005",
+  "matchesOwnerHash": true,
+  "pairedDiagnosticCoverageMapFiles": 626,
+  "pairedCoverageMapDifferences": [],
+  "actualFinalReportSha256": "2adaac5c3ae3cec887cba6e13c204ba716065bc92760b06d025488532c9bff7e",
+  "actualCounts": {
+    "success": true,
+    "numPassedTests": 24,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "genericCases": [
+    {
+      "fullName": "registered generic Retry restores original reset command and scopes after restart",
+      "status": "passed",
+      "duration": 761.0049579999995
+    },
+    {
+      "fullName": "registered generic Retry restores original problem-reset command and scopes after restart",
+      "status": "passed",
+      "duration": 772.6411250000001
+    },
+    {
+      "fullName": "registered generic Retry restores original problem-delete command and scopes after restart",
+      "status": "passed",
+      "duration": 730.0493340000012
+    },
+    {
+      "fullName": "publication abort retains the accepted source and scopes for registered generic Retry after restart",
+      "status": "passed",
+      "duration": 527.9486670000006
+    }
+  ],
+  "comparisonKeys": [
+    "base",
+    "timeoutMs",
+    "originalTestCount",
+    "comparisonScope",
+    "refined",
+    "native",
+    "productionCoverageDifferences"
+  ],
+  "spec": "accepted",
+  "quality": "accepted; final full required Check remains pending",
+  "reviewer": "/root/final_independent",
+  "author": "/root/gist_privacy",
+  "reviewedCommit": "1c0685c89419014d2fa827a189d234580e32f7cf",
+  "exactCommitScope": true,
+  "committedSourceMatchesInspected": true,
+  "pairedDiagnosticReportSHA256s": {
+    "profile-refined-results.json": "974f6a2bccf9efa44e1e5b1977b566c1997925e78243f7209740723affb0fbe6",
+    "profile-native-results.json": "5d679cee99041080eb558325ff1ede79eefecebfaa624c5e5e0da610a20ca5d6"
+  }
+}

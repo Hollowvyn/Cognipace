@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 const repoRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
 const srcRoot = join(repoRoot, 'src')
 const featureDeepImportPattern =
-  /(?:\bfrom\s+|\bimport\s+|\bimport\()\s*['"](@\/features\/([^/'"]+)\/(?!(?:domain|api\/[^'"]*(?:contracts|serializers)|server\/[^'"]*service)(?:['"]|\/))[^'"]+)['"]/g
+  /(?:\bfrom\s+|\bimport\s+|\bimport\()\s*['"](@\/features\/([^/'"]+)\/(?!(?:domain|client|api\/[^'"]*(?:contracts|serializers)|server\/[^'"]*service)(?:['"]|\/))[^'"]+)['"]/g
 const featureIndexRuntimeExportPattern =
   /export\s+(?:type\s+)?(?:\{[\s\S]*?\}|\*)\s+from\s+['"]\.\/(?:data|server)(?:\/|['"])/
 const reviewSchedulingWritePattern =
@@ -73,6 +73,17 @@ describe('architecture boundaries', () => {
     expect(offenders.map(toRepoPath)).toEqual([])
   })
 
+  it('keeps lightweight feature clients free of component and worker exports', () => {
+    const offenders = walk(join(srcRoot, 'features'))
+      .filter((file) => /[/\\]client\.ts$/.test(file))
+      .filter((file) =>
+        /from\s+['"]\.\/(?:components|data|server)(?:\/|['"])/.test(
+          readFileSync(file, 'utf8'),
+        ),
+      )
+    expect(offenders.map(toRepoPath)).toEqual([])
+  })
+
   it('does not introduce a custom runtime-rpc library', () => {
     const libEntries = readdirSync(join(srcRoot, 'lib'))
 
@@ -96,7 +107,10 @@ describe('architecture boundaries', () => {
 
   it('keeps global styles free of legacy product class selectors', () => {
     const styleFiles = [
-      join(srcRoot, 'app/styles.css'),
+      ...['dashboard', 'popup', 'overlay'].map((surface) =>
+        join(srcRoot, `app/${surface}.css`),
+      ),
+      join(srcRoot, 'features/overlay-session/styles/expanded.css'),
       join(srcRoot, 'styles/base.css'),
       join(srcRoot, 'styles/surfaces.css'),
       join(srcRoot, 'styles/tokens.css'),
@@ -303,7 +317,13 @@ function findNestedFeatureImports(file: string) {
     const importPath = match[1]
     const featureName = match[2]
 
-    if (importPath && featureName) {
+    if (
+      importPath &&
+      featureName &&
+      importPath !== '@/features/problems/badges' &&
+      importPath !== '@/features/notes/drafts' &&
+      importPath !== '@/features/sync/header'
+    ) {
       imports.push({ featureName, importPath })
     }
   }

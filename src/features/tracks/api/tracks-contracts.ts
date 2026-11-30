@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompletedCountCannotExceedTotalCount,
+  msgPercentMustMatchCompletedCountAndTotalCount,
+  msgProblemCanOnlyAppearOnceInATrack,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import {
@@ -26,7 +33,7 @@ const trackProblemCompletionSchema = z.discriminatedUnion('status', [
   }),
   z.strictObject({
     status: z.literal('completed'),
-    completedAt: z.iso.datetime(),
+    completedAt: utcIsoDatetimeSchema,
     completedRating: trackCompletedRatingSchema,
     reviewAttemptId: z.string().nullable(),
     source: z.enum(['track', 'external']).optional(),
@@ -43,7 +50,7 @@ export const serializedTrackProgressSchema = z
     if (progress.completedCount > progress.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'completedCount cannot exceed totalCount',
+        message: uiMessage(msgCompletedCountCannotExceedTotalCount),
         path: ['completedCount'],
       })
     }
@@ -56,7 +63,7 @@ export const serializedTrackProgressSchema = z
     if (progress.percent !== expectedPercent) {
       context.addIssue({
         code: 'custom',
-        message: 'percent must match completedCount and totalCount',
+        message: uiMessage(msgPercentMustMatchCompletedCountAndTotalCount),
         path: ['percent'],
       })
     }
@@ -71,7 +78,7 @@ export const serializedTrackSchema = z.object({
   slug: z.string().trim().min(1),
   title: z.string(),
   description: z.string().nullable(),
-  dueAt: z.iso.datetime().nullable(),
+  dueAt: utcIsoDatetimeSchema.nullable(),
   allowExternalProgress: z.boolean().default(false),
 })
 
@@ -122,7 +129,7 @@ export type SerializedTrackWorkspaceRow = z.infer<
 >
 
 export const trackWorkspaceResponseSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   activeTrack: serializedActiveTrackSchema,
   tracks: z.array(serializedTrackWorkspaceRowSchema),
   activeTrackGroups: z.array(serializedTrackGroupSchema),
@@ -165,7 +172,7 @@ export type TracksGetActiveTrackRequest = z.infer<
 
 export const tracksGetWorkspaceRequestSchema = z.object({
   surface: trackDashboardSurfaceSchema,
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
 })
 
 export type TracksGetWorkspaceRequest = z.infer<
@@ -193,7 +200,7 @@ const trackMutationInputBaseSchema = z.object({
   allowExternalProgress: z.boolean().default(false),
   title: z.string().trim().min(1),
   description: z.string().trim().nullable().default(null),
-  dueAt: z.iso.datetime().nullable().default(null),
+  dueAt: utcIsoDatetimeSchema.nullable().default(null),
   groups: z.array(trackGroupInputSchema).min(1),
 })
 
@@ -285,7 +292,9 @@ function addDuplicateProblemSlugIssues(
       if (seenProblemSlugs.has(normalizedSlug)) {
         context.addIssue({
           code: 'custom',
-          message: `Problem "${normalizedSlug}" can only appear once in a track.`,
+          message: uiMessage(msgProblemCanOnlyAppearOnceInATrack, {
+            normalizedSlug: normalizedSlug,
+          }),
           path: ['groups', groupIndex, 'problemSlugs', problemIndex],
         })
 

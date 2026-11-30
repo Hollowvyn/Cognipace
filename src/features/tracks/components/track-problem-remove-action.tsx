@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCouldNotRemoveProblemFromTrack,
+  msgRemoveFromTrack,
+} from '@/lib/i18n/messages'
 import { ListMinus } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -35,7 +41,7 @@ export function TrackProblemRemoveAction({
         <InlineStatus className="basis-full" role="alert" tone="danger">
           {removeProblem.error instanceof Error
             ? removeProblem.error.message
-            : 'Could not remove problem from track.'}
+            : uiMessage(msgCouldNotRemoveProblemFromTrack)}
         </InlineStatus>
       ) : null}
       <Button
@@ -47,8 +53,9 @@ export function TrackProblemRemoveAction({
         size="sm"
         variant="ghost"
       >
-        <ListMinus aria-hidden="true" />
-        Remove from track
+        {uiMessageParts(msgRemoveFromTrack, {
+          listMinus: <ListMinus aria-hidden="true" />,
+        })}
       </Button>
     </>
   )

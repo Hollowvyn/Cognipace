@@ -36,6 +36,7 @@ import {
 import { exportFullBackup } from '@/features/backup/server/backup-service'
 import { prepareProblemDataReplacement } from './problem-data-service'
 import { createBackupReplacementCoordinator } from './backup-replacement'
+import { purgePreviousInstallationData } from '@/platform/db/installation-erasure'
 
 afterEach(() => {
   resetAppDbForTesting()
@@ -209,6 +210,67 @@ it('clears to fresh-install core and an empty archive with fresh dataset scopes'
         (await f.local.readHead())!.archiveGeneration,
       )
     ).notes,
+  ).toEqual([])
+})
+
+it('vacuums erased SQLite text and rejects old Notes and Practice commands after purging recoveries', async () => {
+  const f = await fixture()
+  const db = (await getAppDb()).db
+  const sentinel = 'SYNTHETIC_PRIVATE_ERASURE_FREE_PAGE_TEXT'
+  const oldCommand = {
+    operation: 'save' as const,
+    commandId: 'accepted-before-erasure',
+    problemSlug: 'two-sum',
+    generation: (await getPracticeDetails(db, 'two-sum')).generation!,
+    rating: 'good' as const,
+    reviewedAt: '2026-11-29T12:00:00.000Z',
+    reviewMode: 'manual' as const,
+    log: { notes: sentinel.repeat(300) },
+  }
+  await executePracticeReviewCommand(db, oldCommand)
+  await flushDbSnapshot()
+  const before = (await f.local.readHead())!
+  expect(
+    new TextDecoder().decode((await f.local.readCore(before.coreSnapshotId))!),
+  ).toContain(sentinel)
+  const coordinator = createBackupReplacementCoordinator({
+    store: createSnapshotIdbStore(indexedDB),
+  })
+  await coordinator.run({
+    kind: 'reset',
+    prepare: () =>
+      prepareProblemDataReplacement(
+        f.local,
+        { kind: 'reset', problemSlugs: [], commandId: 'erase-installation' },
+        { eraseDeletedContent: true },
+      ),
+    onDurable: async () => {},
+    finishSyncMetadata: async () => {},
+  })
+  const fresh = (await f.local.readHead())!
+  await purgePreviousInstallationData(f.local, {
+    phase: 'purge',
+    commandId: 'erase-installation',
+    freshHead: fresh,
+  })
+  const bytes = (await f.local.readCore(fresh.coreSnapshotId))!
+  expect(new TextDecoder().decode(bytes)).not.toContain(sentinel)
+  expect(
+    await f.notes.saveDocument({
+      commandId: 'stale-note',
+      problemSlug: 'two-sum',
+      scope: f.scope,
+      target: { kind: 'problem' },
+      expectedRevision: 0,
+      markdown: sentinel,
+    }),
+  ).toMatchObject({ status: 'stale-scope' })
+  const current = (await getAppDb()).db
+  expect(await executePracticeReviewCommand(current, oldCommand)).toMatchObject(
+    { status: 'conflict', reason: 'stale-generation' },
+  )
+  expect(
+    (await exportFullBackup(current)).data.practice.reviewAttempts,
   ).toEqual([])
 })
 

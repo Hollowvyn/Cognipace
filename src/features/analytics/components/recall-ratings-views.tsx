@@ -1,3 +1,54 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgBothDataSeriesAreHidden,
+  msgBothDataSeriesAreHidden3a7cfb,
+  msgChartSeries,
+  msgCumulativePairedRepeatReviewsLongDashesHoldExistingEvidence,
+  msgCumulativeRecalledPairedReviews,
+  msgDifference,
+  msgEvidence,
+  msgFSRSEstimate,
+  msgFSRSEstimate064c04,
+  msgFSRSEstimateIsShownWithShortDashesAndDiamonds,
+  msgFSRSEstimateShortDashesAndDiamonds,
+  msgFieldProvenancedd35,
+  msgHistoricalModelEstimateFromRecordedInputs,
+  msgHistoricalBucketInProgress,
+  msgLastUpdateReconstructed,
+  msgLegacyCompatibilityEstimate,
+  msgLongDashBridgesSpanMissingBucketsWithoutAddingObservations,
+  msgLongDashesMissingBuckets6897d6,
+  msgMeasured,
+  msgMixedRecordedAndInsufficientModelEvidence,
+  msgModeledReviews,
+  msgNoNewPairedEvidencePriorValueHeld,
+  msgNoPairedEvidenceYet,
+  msgNoRepeatReviewsInThisPeriodFirstRecordedReviews,
+  msgNoUsablePairedEvidenceInThisBucket,
+  msgNone,
+  msgNotMeasured,
+  msgObservedEstimate,
+  msgObservedRecall,
+  msgObservedRecall6fbc0c,
+  msgObservedRecallIsShownAsASolidLineWith,
+  msgObservedRecallSolidCircles,
+  msgPairedRepeatReviewOutcomesAndReconstructedFSRSEstimatesInitial,
+  msgPp0b16bd,
+  msgRecallCumulativeChart,
+  msgRecallVsFSRSEstimateChart,
+  msgRecallVsFSRSEstimateExactValues,
+  msgRecalld23431,
+  msgTargetRecall,
+  msgTargetRecall74e8c8,
+  msgTargetRecallInterval,
+  msgText2b0429,
+  msgText43d610,
+  msgUnavailableInsufficientSchedulingEvidence,
+  msgUpdatedFromPairedEvidence,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -42,21 +93,39 @@ export function ObservedRecallVsFsrsView({
   const visibleDescription =
     [
       series.observed
-        ? 'Observed recall is shown as a solid line with circles'
+        ? uiMessage(msgObservedRecallIsShownAsASolidLineWith)
         : null,
       series.estimate
-        ? 'FSRS estimate is shown with short dashes and diamonds'
+        ? uiMessage(msgFSRSEstimateIsShownWithShortDashesAndDiamonds)
         : null,
     ]
       .filter(Boolean)
-      .join('; ') || 'Both data series are hidden'
-  const description = `${visibleDescription}. ${series.observed || series.estimate ? 'Long-dash bridges span missing buckets without adding observations. ' : ''}Paired repeat review outcomes and reconstructed FSRS estimates. Initial reviews build memory state but do not enter the paired comparison. Scale: ${percent(view.scale.domain[0])}–${percent(view.scale.domain[1])}. Target Recall: ${percent(view.targetRecall)}. ${historicalGroupingLabel(timeFrame)}. ${historicalReportContext(timeFrame)}`
+      .join('; ') || uiMessage(msgBothDataSeriesAreHidden)
+  const description = uiMessage(
+    msgPairedRepeatReviewOutcomesAndReconstructedFSRSEstimatesInitial,
+    {
+      visibleDescription: visibleDescription,
+      value:
+        series.observed || series.estimate
+          ? uiMessage(
+              msgLongDashBridgesSpanMissingBucketsWithoutAddingObservations,
+            )
+          : '',
+      percent: percent(view.scale.domain[0]),
+      percent2: percent(view.scale.domain[1]),
+      percent3: percent(view.targetRecall),
+      historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+      historicalReportContext: historicalReportContext(timeFrame),
+    },
+  )
 
   return (
     <div className="cp-historical-view cp-historical-recall grid min-w-0 gap-2">
       {targetControl ?? (
-        <p className="m-0 text-right text-xs text-muted-foreground">
-          Target Recall {percent(view.targetRecall)}
+        <p className="m-0 text-end text-base text-muted-foreground">
+          {uiMessageParts(msgTargetRecall74e8c8, {
+            percent: percent(view.targetRecall),
+          })}
         </p>
       )}
       <ChartTable
@@ -66,11 +135,11 @@ export function ObservedRecallVsFsrsView({
               <HistoricalChart
                 config={{
                   observedRecall: {
-                    label: 'Observed recall',
+                    label: uiMessage(msgObservedRecall),
                     color: 'var(--cp-analytics-observed)',
                   },
                   fsrsEstimate: {
-                    label: 'FSRS estimate',
+                    label: uiMessage(msgFSRSEstimate),
                     color: 'var(--cp-analytics-predicted)',
                   },
                 }}
@@ -78,7 +147,7 @@ export function ObservedRecallVsFsrsView({
                 height={310}
                 initialIndex={Math.max(0, Math.floor(rows.length / 2) - 1)}
                 inspectionResetKey={`${series.observed}:${series.estimate}`}
-                name="Recall vs FSRS Estimate chart"
+                name={uiMessage(msgRecallVsFSRSEstimateChart)}
                 rows={rows}
                 startAtFirstPoint
                 timeFrame={timeFrame}
@@ -92,7 +161,7 @@ export function ObservedRecallVsFsrsView({
                 )}
                 yAxes={[
                   {
-                    label: 'Recall (%)',
+                    label: uiMessage(msgRecalld23431),
                     scale: view.scale,
                     format: percent,
                     padding: { top: 8, bottom: 8 },
@@ -148,13 +217,13 @@ export function ObservedRecallVsFsrsView({
                 )}
               </HistoricalChart>
               <div
-                aria-label="Chart series"
+                aria-label={uiMessage(msgChartSeries)}
                 className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground"
                 role="list"
               >
                 <span role="listitem">
                   <SeriesSwitch
-                    label="Observed recall"
+                    label={uiMessage(msgObservedRecall)}
                     onClick={() =>
                       setSeries((current) => ({
                         ...current,
@@ -167,7 +236,7 @@ export function ObservedRecallVsFsrsView({
                 </span>
                 <span role="listitem">
                   <SeriesSwitch
-                    label="FSRS estimate"
+                    label={uiMessage(msgFSRSEstimate)}
                     onClick={() =>
                       setSeries((current) => ({
                         ...current,
@@ -183,17 +252,20 @@ export function ObservedRecallVsFsrsView({
                     className="inline-flex items-center gap-1.5"
                     role="listitem"
                   >
-                    <svg aria-hidden="true" height="12" width="22">
-                      <line
-                        stroke="currentColor"
-                        strokeDasharray="9 7"
-                        x1="0"
-                        x2="22"
-                        y1="6"
-                        y2="6"
-                      />
-                    </svg>
-                    Long dashes: missing buckets
+                    {uiMessageParts(msgLongDashesMissingBuckets6897d6, {
+                      svg: (
+                        <svg aria-hidden="true" height="12" width="22">
+                          <line
+                            stroke="currentColor"
+                            strokeDasharray="9 7"
+                            x1="0"
+                            x2="22"
+                            y1="6"
+                            y2="6"
+                          />
+                        </svg>
+                      ),
+                    })}
                   </span>
                 ) : null}
               </div>
@@ -208,12 +280,16 @@ export function ObservedRecallVsFsrsView({
               />
             </div>
           ) : (
-            <Empty message="No repeat reviews in this period. First recorded reviews build memory for later comparisons." />
+            <Empty
+              message={uiMessage(
+                msgNoRepeatReviewsInThisPeriodFirstRecordedReviews,
+              )}
+            />
           )
         }
         table={
           <HistoricalTable
-            caption="Recall vs FSRS Estimate exact values"
+            caption={uiMessage(msgRecallVsFSRSEstimateExactValues)}
             cells={(row) => [
               bucketText(row, timeFrame),
               formatCount(row.recalledCount),
@@ -336,14 +412,30 @@ export function CumulativeRecallPlot({
       cumulativeAsOf
       startAtFirstPoint
       config={{}}
-      name="Recall cumulative chart"
-      description={`${series.observed ? 'Observed recall: solid circles. ' : ''}${series.estimate ? 'FSRS estimate: short dashes and diamonds. ' : ''}${!series.observed && !series.estimate ? 'Both data series are hidden. ' : ''}Cumulative paired repeat reviews; long dashes hold existing evidence through as-of without adding observations. Target Recall: ${percent(view.targetRecall)}. ${historicalReportContext(timeFrame)}`}
+      name={uiMessage(msgRecallCumulativeChart)}
+      description={uiMessage(
+        msgCumulativePairedRepeatReviewsLongDashesHoldExistingEvidence,
+        {
+          value: series.observed
+            ? uiMessage(msgObservedRecallSolidCircles)
+            : '',
+          value2: series.estimate
+            ? uiMessage(msgFSRSEstimateShortDashesAndDiamonds)
+            : '',
+          value3:
+            !series.observed && !series.estimate
+              ? uiMessage(msgBothDataSeriesAreHidden3a7cfb)
+              : '',
+          percent: percent(view.targetRecall),
+          historicalReportContext: historicalReportContext(timeFrame),
+        },
+      )}
       rows={rows}
       timeFrame={timeFrame}
       inspectionResetKey={`${series.observed}:${series.estimate}`}
       yAxes={[
         {
-          label: 'Recall (%)',
+          label: uiMessage(msgRecalld23431),
           scale: { ...view.scale, domain },
           format: percent,
         },
@@ -351,43 +443,62 @@ export function CumulativeRecallPlot({
       tooltip={(row) => (
         <div className="rounded border border-border bg-popover p-2 text-xs shadow-md">
           <p className="m-0">
-            {formatHistoricalBucket(row, timeFrame)} · {row.state}
+            {uiMessageParts(msgText43d610, {
+              historicalBucket: formatHistoricalBucket(row, timeFrame),
+              state: row.state,
+            })}
           </p>
           <p className="m-0">
-            Cumulative {row.cumulativeRecalledCount} recalled /{' '}
-            {row.cumulativePairedReviews} paired reviews.
+            {uiMessageParts(msgCumulativeRecalledPairedReviews, {
+              cumulativeRecalledCount: row.cumulativeRecalledCount,
+              cumulativePairedReviews: row.cumulativePairedReviews,
+            })}
           </p>
           {series.observed ? (
             <p className="m-0">
-              Observed recall: {percent(row.cumulativeObservedRecall)}
+              {uiMessageParts(msgObservedRecall6fbc0c, {
+                percent: percent(row.cumulativeObservedRecall),
+              })}
             </p>
           ) : null}
           {series.estimate ? (
             <p className="m-0">
-              FSRS estimate: {percent(row.cumulativeFsrsEstimate)}
+              {uiMessageParts(msgFSRSEstimate064c04, {
+                percent: percent(row.cumulativeFsrsEstimate),
+              })}
             </p>
           ) : null}
           {series.observed && series.estimate ? (
             <p className="m-0">
-              Difference: {difference(row.cumulativeDifference)}
+              {uiMessageParts(msgDifference, {
+                difference: difference(row.cumulativeDifference),
+              })}
             </p>
           ) : null}
           <p className="m-0">
-            Target Recall: {percent(view.targetRecall)}. Interval{' '}
-            {row.recalledCount}/{row.pairedReviews};{' '}
-            {row.state === 'held'
-              ? 'No new paired evidence; prior value held.'
-              : row.state === 'unavailable'
-                ? 'No paired evidence yet.'
-                : 'Updated from paired evidence.'}
+            {uiMessageParts(msgTargetRecallInterval, {
+              percent: percent(view.targetRecall),
+              recalledCount: row.recalledCount,
+              pairedReviews: row.pairedReviews,
+              value:
+                row.state === 'held'
+                  ? uiMessage(msgNoNewPairedEvidencePriorValueHeld)
+                  : row.state === 'unavailable'
+                    ? uiMessage(msgNoPairedEvidenceYet)
+                    : uiMessage(msgUpdatedFromPairedEvidence),
+            })}
           </p>
           <p className="m-0">
-            Last update:{' '}
-            {row.lastUpdatedInterval
-              ? formatHistoricalBucket(row.lastUpdatedInterval, timeFrame)
-              : 'None'}
-            . Reconstructed. {historicalIntervalContext(row, timeFrame)} ·{' '}
-            {historicalReportContext(timeFrame)}
+            {uiMessageParts(msgLastUpdateReconstructed, {
+              value: row.lastUpdatedInterval
+                ? formatHistoricalBucket(row.lastUpdatedInterval, timeFrame)
+                : uiMessage(msgNone),
+              historicalIntervalContext: historicalIntervalContext(
+                row,
+                timeFrame,
+              ),
+              historicalReportContext: historicalReportContext(timeFrame),
+            })}
           </p>
         </div>
       )}
@@ -444,31 +555,47 @@ function RecallTooltip({
     <HistoricalTooltip
       context={periodContext(row, timeFrame)}
       sample={`${formatCount(row.recalledCount)} recalled / ${formatCount(row.pairedReviews)} paired reviews`}
-      title={`${formatHistoricalBucket(row, timeFrame)} · ${historicalGroupingLabel(timeFrame)}`}
+      title={uiMessage(msgText2b0429, {
+        historicalBucket: formatHistoricalBucket(row, timeFrame),
+        historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+      })}
       values={[
         ...(series.observed
-          ? [['Observed recall', percent(row.observedRecall)] as const]
+          ? [
+              [
+                uiMessage(msgObservedRecall),
+                percent(row.observedRecall),
+              ] as const,
+            ]
           : []),
         ...(series.estimate
-          ? [['FSRS estimate', percent(row.fsrsEstimate)] as const]
+          ? [[uiMessage(msgFSRSEstimate), percent(row.fsrsEstimate)] as const]
           : []),
         ...(series.observed && series.estimate
-          ? [['Observed − estimate', difference(row.difference)] as const]
+          ? [
+              [
+                uiMessage(msgObservedEstimate),
+                difference(row.difference),
+              ] as const,
+            ]
           : []),
-        ['Target Recall', percent(target)],
+        [uiMessage(msgTargetRecall), percent(target)],
         [
-          'Modeled reviews',
+          uiMessage(msgModeledReviews),
           row.modelSampleSize === undefined
             ? '—'
             : formatCount(row.modelSampleSize),
         ],
-        ['Provenance', modelProvenanceText(row.modelProvenance)],
-        ['Evidence', evidenceText(row.evidence)],
+        [
+          uiMessage(msgFieldProvenancedd35),
+          modelProvenanceText(row.modelProvenance),
+        ],
+        [uiMessage(msgEvidence), evidenceText(row.evidence)],
       ]}
     >
       {row.observedRecall === null && row.fsrsEstimate === null ? (
         <p className="m-0 mt-1 text-muted-foreground">
-          No usable paired evidence in this bucket
+          {uiMessage(msgNoUsablePairedEvidenceInThisBucket)}
         </p>
       ) : null}
     </HistoricalTooltip>
@@ -478,13 +605,13 @@ function RecallTooltip({
 function modelProvenanceText(provenance: RecallRow['modelProvenance']): string {
   switch (provenance) {
     case 'captured':
-      return 'Historical model estimate from recorded inputs'
+      return uiMessage(msgHistoricalModelEstimateFromRecordedInputs)
     case 'legacy-derived':
-      return 'Legacy compatibility estimate'
+      return uiMessage(msgLegacyCompatibilityEstimate)
     case 'mixed':
-      return 'Mixed recorded and insufficient model evidence'
+      return uiMessage(msgMixedRecordedAndInsufficientModelEvidence)
     default:
-      return 'Unavailable · insufficient scheduling evidence'
+      return uiMessage(msgUnavailableInsufficientSchedulingEvidence)
   }
 }
 
@@ -503,13 +630,15 @@ function HistoricalTooltip({
 }) {
   return (
     <div className="rounded border border-border bg-card px-3 py-2 text-xs text-card-foreground shadow-sm">
-      <p className="m-0 font-medium">{title}</p>
-      <p className="m-0 mt-1 text-sm font-medium tabular-nums">{sample}</p>
+      <p className="m-0 font-medium">
+        <bdi>{title}</bdi>
+      </p>
+      <p className="m-0 mt-1 text-base font-medium tabular-nums">{sample}</p>
       <dl className="m-0 mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
         {values.map(([label, value]) => (
           <Fragment key={label}>
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="m-0 text-right tabular-nums">{value}</dd>
+            <dd className="m-0 text-end tabular-nums">{value}</dd>
           </Fragment>
         ))}
       </dl>
@@ -520,7 +649,10 @@ function HistoricalTooltip({
 }
 
 function bucketText(row: RecallRow, timeFrame?: HistoricalChartTimeFrame) {
-  return `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? ' (in progress)' : ''}`
+  const bucket = formatHistoricalBucket(row, timeFrame)
+  return row.isPartial
+    ? uiMessage(msgHistoricalBucketInProgress, { bucket })
+    : bucket
 }
 function periodContext(
   row: { bucketStart: string; bucketEnd: string; isPartial: boolean },
@@ -535,20 +667,25 @@ function periodContext(
 }
 function percent(value: number | null) {
   return value === null
-    ? 'Not measured'
-    : `${Number((value * 100).toFixed(1))}%`
+    ? uiMessage(msgNotMeasured)
+    : displayPercent(value, { maximumFractionDigits: 1 })
 }
 function difference(value: number | null) {
   return value === null
-    ? 'Not measured'
-    : `${value < 0 ? '−' : '+'}${Number((Math.abs(value) * 100).toFixed(1))} pp`
+    ? uiMessage(msgNotMeasured)
+    : uiMessage(msgPp0b16bd, {
+        value: value < 0 ? '−' : '+',
+        number: Number((Math.abs(value) * 100).toFixed(1)),
+      })
 }
 function evidenceText(value: 'measured' | 'not-measured') {
-  return value === 'measured' ? 'Measured' : 'Not measured'
+  return value === 'measured'
+    ? uiMessage(msgMeasured)
+    : uiMessage(msgNotMeasured)
 }
 function Empty({ message }: { message: string }) {
   return (
-    <p className="m-0 grid min-h-48 place-items-center text-sm text-muted-foreground">
+    <p className="m-0 grid min-h-48 place-items-center text-base text-muted-foreground">
       {message}
     </p>
   )

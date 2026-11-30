@@ -1,0 +1,16 @@
+{
+  "positiveCases": 200,
+  "positivePassed": 200,
+  "negativeCases": 200,
+  "negativePassed": 199,
+  "negativeFailed": 1,
+  "exactNamedLateCase": "formats typed numbers before constructing presentation strings: src/features/problems/components/library/problem-row-actions.tsx",
+  "numericMarker": 123456,
+  "negativeFailureMessages": [
+    "AssertionError: src/features/problems/components/library/problem-row-actions.tsx:50: {123456}: expected [ Array(1) ] to deeply equal []\n    at ${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/evidence/numeric-guard-case-partition/late-source-negative-final.test.ts:137:47\n    at file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://${COGNIPACE_AUDIT_CHECKOUT}/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+  ],
+  "lateSourceDiagnosticsCasePassed": true,
+  "maintainedProductionSourceMutation": false,
+  "maintainedValidationConfigMutation": false,
+  "fixtureAddsOneValidityCaseBeyondMaintained199": true
+}

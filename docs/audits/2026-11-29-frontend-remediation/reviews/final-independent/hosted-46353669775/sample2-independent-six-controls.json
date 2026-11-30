@@ -1,0 +1,204 @@
+[
+  {
+    "name": "a11y",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "4df2fb2088865bfbe06dee547df52596337830e4a4326aab9c9f591a9b100dcb",
+      "stats": {
+        "startTime": "2026-11-30T04:32:25.614Z",
+        "duration": 6719.243,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "negative": {
+      "logSha256": "058b8573de2a977c2044d8ce54f8b11c1ceafd96e2bad16aac597c8a35bb9429",
+      "stats": {
+        "startTime": "2026-11-30T04:32:32.712Z",
+        "duration": 6783.004,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    "requiredMarker": "AXE_GATE:library",
+    "negativeHasExactMarker": true
+  },
+  {
+    "name": "persistence",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "6a7b1922df705e5371aded3d58d353f2a24abc5b566c2cf478179b0cc3a6da10",
+      "stats": {
+        "startTime": "2026-11-30T04:32:39.885Z",
+        "duration": 3832.2080000000005,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "negative": {
+      "logSha256": "6126b34a4a3c764ce0d27a30124b1bee1844419d65876c63378146bfac5f866e",
+      "stats": {
+        "startTime": "2026-11-30T04:32:44.101Z",
+        "duration": 15968.964,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    "requiredMarker": "PERSISTENCE_GATE: note must survive",
+    "negativeHasExactMarker": true
+  },
+  {
+    "name": "startup",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "3ac3296df13100b7909fc063313f4c5262317dc0055718317ee027b73d1fbb86",
+      "stats": {
+        "startTime": "2026-11-30T04:33:00.456Z",
+        "duration": 4392.7570000000005,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "limits": {
+        "maxStartupMs": 1000,
+        "maxInteractionMs": 100
+      },
+      "samples": [
+        {
+          "startupMs": 255.3161120000002,
+          "interactionMs": 43.5,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        },
+        {
+          "startupMs": 340.8691009999998,
+          "interactionMs": 41.29999999998836,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        },
+        {
+          "startupMs": 351.5933249999998,
+          "interactionMs": 41.59999999997672,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        }
+      ]
+    },
+    "negative": {
+      "logSha256": "adddd77f6f126a158a5ad0af79455c46ca5f0e2514db0e6293be2324ebdc833f",
+      "stats": {
+        "startTime": "2026-11-30T04:33:05.232Z",
+        "duration": 5554.045,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "limits": {
+        "maxStartupMs": 1000,
+        "maxInteractionMs": 100
+      },
+      "samples": [
+        {
+          "startupMs": 1373.746194,
+          "interactionMs": 41.20000000001164,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        },
+        {
+          "startupMs": 356.12935100000004,
+          "interactionMs": 40.60000000000582,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        },
+        {
+          "startupMs": 313.82020100000045,
+          "interactionMs": 39.5,
+          "sourceRevision": "acf78df6aa6df1067cd53e7765cb955b48bff6e7",
+          "packageSha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2"
+        }
+      ]
+    },
+    "requiredMarker": "STARTUP_BUDGET_GATE:dashboard",
+    "negativeHasExactMarker": true
+  },
+  {
+    "name": "visual",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "e38a5fec2bf22826a4916ff1195151aaab122eb803f47568b7337287dac1a29f",
+      "stats": {
+        "startTime": "2026-11-30T04:33:11.165Z",
+        "duration": 7019.8150000000005,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "negative": {
+      "logSha256": "6e6430b18fc22e7ebc758120bb3b5ff237d80cc9d0468ed91452f9b7f1f717a7",
+      "stats": {
+        "startTime": "2026-11-30T04:33:18.567Z",
+        "duration": 4216.367,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    "requiredMarker": "VISUAL_GATE:library-bulk-dialog",
+    "negativeHasExactMarker": true
+  },
+  {
+    "name": "bytes",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "d838246600e07430008c50cb4e04ba4bfecacda6122f5cb82e6e23770e27e6d1",
+      "actualCLI": "package-budget.mjs; reviewed gate marker in negative log"
+    },
+    "negative": {
+      "logSha256": "2ace72cab8844f65edda82bbd288d5f095c95144376ebef2396006c6f6f90664",
+      "actualCLI": "package-budget.mjs; reviewed gate marker in negative log"
+    },
+    "requiredMarker": "BYTE_BUDGET_GATE:",
+    "negativeHasExactMarker": true
+  },
+  {
+    "name": "asset",
+    "reportedRejected": true,
+    "positive": {
+      "logSha256": "af815ac9ed48a30b9fa55bce561ad6882ec7f3852787613005032adea2eeaf1e",
+      "stats": {
+        "startTime": "2026-11-30T04:33:24.545Z",
+        "duration": 3263.15,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "negative": {
+      "logSha256": "30e0562d629ca90ade15224c0cb6b7cf8592375733efd1b0ae341edc0af52d5f",
+      "stats": {
+        "startTime": "2026-11-30T04:33:28.220Z",
+        "duration": 3389.7580000000003,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    "requiredMarker": "REMINDER_ASSET_GATE: configured image must contain visible alpha",
+    "negativeHasExactMarker": true
+  }
+]

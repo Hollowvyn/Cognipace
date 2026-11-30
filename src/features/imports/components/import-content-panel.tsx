@@ -1,3 +1,34 @@
+import { msgImportAdditionCount } from '@/lib/i18n/quantity-messages'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msg2ChooseYourTrackFile,
+  msgAddQuestionsTracksCompaniesAndTopicsWhileKeepingYour,
+  msgCheckingContent,
+  msgChooseContentJSONFile,
+  msgChooseTrackJSONFile,
+  msgContentImportStatus,
+  msgContentImportedAndSaved,
+  msgContentWasAddedButSavingItToBrowserStorage,
+  msgDismissImport,
+  msgEverythingInThisFileIsAlreadyPresentNoChanges,
+  msgImportContent,
+  msgImportTracks,
+  msgImportingContent,
+  msgLocalContentChangedReviewTheUpdatedPreviewBeforeImporting,
+  msgNoUsableContentWasFoundCheckTheFormatAnd,
+  msgPreviewFileAgain,
+  msgPreviewTheAdditionsAndAnyErrorsBeforeImportingExisting,
+  msgReadingFile,
+  msgRetrySaving,
+  msgRetryingSave,
+  msgReviewTheAdditionsBelowBeforeImporting,
+  msgTheFileCouldNotBeImported,
+  msgTheImportResultCouldNotBeConfirmedPreviewThe,
+  msgThisFileCannotBeImportedReviewTheErrorsBelow,
+  msgThisFileCouldNotBePreviewedCheckYourConnection,
+  msgThisFileCouldNotBeReadChooseAnotherFile,
+  msgThisFileIsLargerThanThe5MiBLimit,
+} from '@/lib/i18n/messages'
 import { useEffect, useId, useRef, type ChangeEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -70,22 +101,21 @@ export function ImportContentPanel({
   return (
     <Surface
       aria-busy={isBusy || undefined}
-      aria-label={isTrackImport ? 'Import tracks' : undefined}
+      aria-label={isTrackImport ? uiMessage(msgImportTracks) : undefined}
       aria-labelledby={isTrackImport ? undefined : titleId}
       className="grid gap-3"
       variant={isTrackImport ? 'flat' : 'panel'}
     >
       {isTrackImport ? null : (
         <header className="grid gap-1">
-          <h2
+          <h3
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            Import content
-          </h2>
+            {uiMessage(msgImportContent)}
+          </h3>
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-            Add questions, tracks, companies, and topics while keeping your
-            existing data and progress.
+            {uiMessage(msgAddQuestionsTracksCompaniesAndTopicsWhileKeepingYour)}
           </p>
         </header>
       )}
@@ -95,7 +125,7 @@ export function ImportContentPanel({
       <div className="grid gap-1.5">
         {isTrackImport ? (
           <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
-            2. Choose your track file
+            {uiMessage(msg2ChooseYourTrackFile)}
           </h3>
         ) : null}
         <label
@@ -103,18 +133,20 @@ export function ImportContentPanel({
           htmlFor={inputId}
         >
           {isTrackImport
-            ? 'Choose track JSON file'
-            : 'Choose content JSON file'}
+            ? uiMessage(msgChooseTrackJSONFile)
+            : uiMessage(msgChooseContentJSONFile)}
         </label>
         {isTrackImport ? (
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-            Preview the additions and any errors before importing. Existing
-            tracks and progress are preserved.
+            {uiMessage(
+              msgPreviewTheAdditionsAndAnyErrorsBeforeImportingExisting,
+            )}
           </p>
         ) : null}
         <input
+          dir="auto"
           accept=".json,application/json"
-          className="min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2 text-[length:var(--cp-copy-font-size)] file:mr-3 file:rounded-[var(--cp-control-radius)] file:border-0 file:bg-primary file:px-3 file:py-2 file:font-semibold file:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2 text-[length:var(--cp-copy-font-size)] file:me-3 file:rounded-[var(--cp-control-radius)] file:border-0 file:bg-primary file:px-3 file:py-2 file:font-semibold file:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           disabled={isWriting || isPersistencePending}
           id={inputId}
           onChange={handleFileChange}
@@ -125,15 +157,20 @@ export function ImportContentPanel({
 
       {state.fileName ? (
         <p className="m-0 break-all text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          {state.fileName}
+          <bdi>{state.fileName}</bdi>
         </p>
       ) : null}
 
-      {preview ? <ImportPreviewView preview={preview} /> : null}
+      {preview ? (
+        <ImportPreviewView
+          preview={preview}
+          headingLevel={isTrackImport ? 3 : 4}
+        />
+      ) : null}
 
       {status ? (
         <InlineStatus
-          aria-label="Content import status"
+          aria-label={uiMessage(msgContentImportStatus)}
           className={
             isTrackImport
               ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -158,7 +195,7 @@ export function ImportContentPanel({
             }}
             size="sm"
           >
-            {`Import ${additionCount} ${additionCount === 1 ? 'addition' : 'additions'}`}
+            {uiMessage(msgImportAdditionCount, { count: additionCount })}
           </Button>
         ) : null}
         {state.step === 'persistence-error' ? (
@@ -171,7 +208,7 @@ export function ImportContentPanel({
             ref={retryRef}
             size="sm"
           >
-            Retry saving
+            {uiMessage(msgRetrySaving)}
           </Button>
         ) : null}
         {state.step === 'error' && state.fileText !== null ? (
@@ -184,7 +221,7 @@ export function ImportContentPanel({
             size="sm"
             variant="outline"
           >
-            Preview file again
+            {uiMessage(msgPreviewFileAgain)}
           </Button>
         ) : null}
         {state.step !== 'idle' ? (
@@ -200,7 +237,7 @@ export function ImportContentPanel({
             size="sm"
             variant="outline"
           >
-            Dismiss import
+            {uiMessage(msgDismissImport)}
           </Button>
         ) : null}
       </div>
@@ -213,85 +250,89 @@ function getStatus(state: ReturnType<typeof useContentImport>['state']) {
     case 'idle':
       return null
     case 'reading':
-      return { message: 'Reading file…', tone: 'neutral' as const }
+      return { message: uiMessage(msgReadingFile), tone: 'neutral' as const }
     case 'previewing':
-      return { message: 'Checking content…', tone: 'neutral' as const }
+      return {
+        message: uiMessage(msgCheckingContent),
+        tone: 'neutral' as const,
+      }
     case 'applying':
-      return { message: 'Importing content…', tone: 'neutral' as const }
+      return {
+        message: uiMessage(msgImportingContent),
+        tone: 'neutral' as const,
+      }
     case 'retrying':
-      return { message: 'Retrying save…', tone: 'neutral' as const }
+      return { message: uiMessage(msgRetryingSave), tone: 'neutral' as const }
     case 'saved':
       return {
-        message: 'Content imported and saved.',
+        message: uiMessage(msgContentImportedAndSaved),
         tone: 'success' as const,
       }
     case 'persistence-error':
       return {
-        message:
-          'Content was added, but saving it to browser storage failed. Retry saving before closing the extension.',
+        message: uiMessage(msgContentWasAddedButSavingItToBrowserStorage),
         tone: 'warning' as const,
       }
     case 'error':
       switch (state.issue) {
         case 'too-large':
           return {
-            message:
-              'This file is larger than the 5 MiB limit. Choose a file that is 5 MiB or smaller.',
+            message: uiMessage(msgThisFileIsLargerThanThe5MiBLimit),
             tone: 'danger' as const,
           }
         case 'read-failed':
           return {
-            message:
-              'This file could not be read. Choose another file and try again.',
+            message: uiMessage(msgThisFileCouldNotBeReadChooseAnotherFile),
             tone: 'danger' as const,
           }
         case 'preview-failed':
           return {
-            message:
-              'This file could not be previewed. Check your connection and preview it again.',
+            message: uiMessage(
+              msgThisFileCouldNotBePreviewedCheckYourConnection,
+            ),
             tone: 'danger' as const,
           }
         case 'apply-unconfirmed':
           return {
-            message:
-              'The import result could not be confirmed. Preview the file again before retrying.',
+            message: uiMessage(msgTheImportResultCouldNotBeConfirmedPreviewThe),
             tone: 'danger' as const,
           }
         default:
           return {
-            message: 'The file could not be imported.',
+            message: uiMessage(msgTheFileCouldNotBeImported),
             tone: 'danger' as const,
           }
       }
     case 'preview':
       if (state.issue === 'stale') {
         return {
-          message:
-            'Local content changed. Review the updated preview before importing.',
+          message: uiMessage(
+            msgLocalContentChangedReviewTheUpdatedPreviewBeforeImporting,
+          ),
           tone: 'warning' as const,
         }
       }
       switch (state.preview?.status) {
         case 'ready':
           return {
-            message: 'Review the additions below before importing.',
+            message: uiMessage(msgReviewTheAdditionsBelowBeforeImporting),
             tone: 'neutral' as const,
           }
         case 'unchanged':
           return {
-            message:
-              'Everything in this file is already present. No changes are needed.',
+            message: uiMessage(
+              msgEverythingInThisFileIsAlreadyPresentNoChanges,
+            ),
             tone: 'neutral' as const,
           }
         case 'empty':
           return {
-            message:
-              'No usable content was found. Check the format and reported entries.',
+            message: uiMessage(msgNoUsableContentWasFoundCheckTheFormatAnd),
             tone: 'neutral' as const,
           }
         case 'blocked':
           return {
-            message: 'This file cannot be imported. Review the errors below.',
+            message: uiMessage(msgThisFileCannotBeImportedReviewTheErrorsBelow),
             tone: 'danger' as const,
           }
         default:

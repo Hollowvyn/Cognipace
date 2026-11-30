@@ -33,6 +33,48 @@ const createActions = (
 })
 
 describe('GitHubSyncPanel', () => {
+  it('names the verified destination and archive before sending first-upload confirmation', async () => {
+    const user = userEvent.setup()
+    const onPushLocal = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...syncActionResult,
+        action: 'push-local',
+        direction: 'push',
+        outcome: 'confirmation-required',
+        reason: 'initial-upload-required',
+        message:
+          'Verified private Gist gist_1. Upload the full study archive including problem notes, submission code and saved AI assessments.',
+      })
+      .mockResolvedValueOnce({
+        ...syncActionResult,
+        action: 'push-local',
+        direction: 'push',
+        message: 'Uploaded.',
+      })
+    render(
+      <GitHubSyncPanel
+        actions={createActions({ onPushLocal })}
+        status={configuredStatus}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Push local' }))
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Confirm first Gist upload',
+    })
+    expect(dialog).toHaveTextContent('gist_1')
+    expect(dialog).toHaveTextContent('submission code')
+    expect(onPushLocal).toHaveBeenCalledExactlyOnceWith({
+      confirmRemoteOverwrite: false,
+    })
+    await user.click(
+      screen.getByRole('button', { name: 'Upload full archive' }),
+    )
+    expect(onPushLocal).toHaveBeenLastCalledWith({
+      confirmRemoteOverwrite: false,
+      confirmInitialUploadTo: 'gist_1',
+    })
+  })
   it('uses permission only to retry the original pull and still requires restore confirmation', async () => {
     const user = userEvent.setup()
     vi.mocked(requestRawGistAccess).mockReset().mockResolvedValue(true)
@@ -139,7 +181,7 @@ describe('GitHubSyncPanel', () => {
 
     expect(screen.getByText('Connected')).toBeInTheDocument()
     expect(screen.getByText('Auto-sync on')).toBeInTheDocument()
-    expect(screen.getByText(/Connected to private Gist/i)).toBeInTheDocument()
+    expect(screen.getByText(/Connected Gist/i)).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: /Manage connection/i }),
     ).toBeEnabled()
@@ -414,6 +456,7 @@ describe('GitHubSyncPanel', () => {
 
     expect(onPushLocal).toHaveBeenLastCalledWith({
       confirmRemoteOverwrite: true,
+      confirmInitialUploadTo: 'gist_1',
     })
     expect(
       await screen.findByRole('dialog', { name: /Push complete/i }),

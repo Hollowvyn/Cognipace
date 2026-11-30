@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { SerializedProblem } from '@/features/problems'
 import {
   createSerializedTrack,
@@ -27,13 +27,42 @@ import { tracksQueryKeys } from '../api/tracks-api'
 import { OtherTracksAccordion } from './other-tracks-accordion'
 import { TracksScreen } from './tracks-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
 describe('TracksScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+  })
+
+  it('keeps disclosure references valid in every collection state and exposes a track list', async () => {
+    const user = userEvent.setup()
+    mockWorkspaceAndTrackPreview()
+    renderTracksScreen()
+    await screen.findByRole('button', { name: 'Preview Grind 75' })
+    const list = screen.getByRole('list', { name: 'Track collection' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    function checkReferences() {
+      for (const control of document.querySelectorAll('[aria-controls]')) {
+        for (const id of control.getAttribute('aria-controls')!.split(/\s+/)) {
+          expect(document.getElementById(id)).not.toBeNull()
+        }
+      }
+      const ids = Array.from(
+        document.querySelectorAll('[id]'),
+        (element) => element.id,
+      )
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'Preview Grind 75' }))
+    await screen.findByRole('region', { name: 'Grind 75 preview' })
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'All tracks' }))
+    checkReferences()
+    await user.click(screen.getByRole('button', { name: 'All tracks' }))
+    checkReferences()
   })
 
   it('renders the loading state', () => {
@@ -560,6 +589,58 @@ describe('TracksScreen', () => {
     }
   })
 
+  it('uses instant group-strip scrolling when reduced motion is requested', async () => {
+    const user = userEvent.setup()
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(
+      window,
+      'matchMedia',
+    )
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockReturnValue({ matches: true }),
+    })
+    const previousScrollBy = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollBy',
+    )
+    const scrollBy = vi.fn()
+    Object.defineProperty(HTMLElement.prototype, 'scrollBy', {
+      configurable: true,
+      value: scrollBy,
+    })
+    const metrics = mockTrackGroupTabScrollMetrics({
+      clientWidth: 320,
+      scrollLeft: 0,
+      scrollWidth: 960,
+    })
+    try {
+      vi.mocked(sendMessage).mockResolvedValueOnce(
+        createFourGroupWorkspace('leetcode-75:arrays-hashing'),
+      )
+      renderTracksScreen()
+      await user.click(
+        await screen.findByRole('button', {
+          name: 'Scroll track groups right',
+        }),
+      )
+      expect(scrollBy).toHaveBeenCalledWith(
+        expect.objectContaining({ behavior: 'instant' }),
+      )
+    } finally {
+      metrics.restore()
+      if (previousMatchMedia)
+        Object.defineProperty(window, 'matchMedia', previousMatchMedia)
+      else Reflect.deleteProperty(window, 'matchMedia')
+      if (previousScrollBy)
+        Object.defineProperty(
+          HTMLElement.prototype,
+          'scrollBy',
+          previousScrollBy,
+        )
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollBy')
+    }
+  })
+
   it('hides group tabs for a single-group track', async () => {
     vi.mocked(sendMessage).mockResolvedValueOnce(createTrackWorkspaceResponse())
     renderTracksScreen()
@@ -849,7 +930,7 @@ describe('TracksScreen', () => {
       name: 'Grind 75',
     })
     expect(
-      within(otherRow).getByRole('button', { name: 'Set Grind 75 active' }),
+      within(otherRow).getByRole('button', { name: 'Set active: Grind 75' }),
     ).toHaveTextContent('Set active')
     expect(
       within(otherRow).getByRole('progressbar', {
@@ -1085,7 +1166,7 @@ describe('TracksScreen', () => {
     await within(preview).findByText('Arrays and Hashing')
     const actions = screen.getByLabelText('Grind 75 catalog actions')
     await user.click(
-      within(actions).getByRole('button', { name: 'Set Grind 75 active' }),
+      within(actions).getByRole('button', { name: 'Set active: Grind 75' }),
     )
     expect(sendMessage).toHaveBeenCalledWith('tracks.setActiveTrack', {
       surface: 'dashboard',
@@ -1204,14 +1285,14 @@ describe('TracksScreen', () => {
     ).toBeVisible()
     expect(
       within(activeRowActions).queryByRole('button', {
-        name: 'Set LeetCode 75 active',
+        name: 'Set active: LeetCode 75',
       }),
     ).not.toBeInTheDocument()
     expect(screen.getByText('Grind 75')).toBeVisible()
     expect(screen.getByText('10 of 75 completed')).toBeVisible()
     expect(screen.getByLabelText('Grind 75 progress: 10 of 75')).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Set Grind 75 active' }),
+      screen.getByRole('button', { name: 'Set active: Grind 75' }),
     ).toBeVisible()
     expect(
       queryTrackProblemRow('Container With Most Water'),
@@ -1232,7 +1313,7 @@ describe('TracksScreen', () => {
 
     await screen.findByRole('button', { name: 'All tracks' })
     await user.click(
-      screen.getByRole('button', { name: 'Set Grind 75 active' }),
+      screen.getByRole('button', { name: 'Set active: Grind 75' }),
     )
 
     expect(sendMessage).toHaveBeenCalledWith('tracks.setActiveTrack', {
@@ -1300,7 +1381,7 @@ describe('TracksScreen', () => {
     const actions = screen.getByLabelText('Grind 75 catalog actions')
 
     const setActiveButton = within(actions).getByRole('button', {
-      name: 'Set Grind 75 active',
+      name: 'Set active: Grind 75',
     })
     const editLink = within(actions).getByRole('link', { name: 'Edit Track' })
     const resetButton = within(actions).getByRole('button', {

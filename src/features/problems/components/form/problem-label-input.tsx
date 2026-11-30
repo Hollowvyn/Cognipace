@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgChoose,
+  msgClear,
+  msgClose,
+  msgCreate,
+  msgNoMatchingLabels,
+  msgOpencf9b77,
+  msgOptions,
+  msgOptions4cf3c3,
+  msgRemove,
+} from '@/lib/i18n/messages'
 import { ChevronDown, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
@@ -130,6 +143,10 @@ export function ProblemLabelInput({
   }
 
   function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Tab') {
+      setIsOpen(false)
+      return
+    }
     if (event.key === 'Enter') {
       event.preventDefault()
       commitDraft()
@@ -187,7 +204,18 @@ export function ProblemLabelInput({
       >
         {label}
       </label>
-      <div className="relative" ref={rootRef}>
+      <div
+        className="relative"
+        onBlur={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setIsOpen(false)
+          }
+        }}
+        ref={rootRef}
+      >
         <div
           className={cn(
             'flex min-h-[var(--cp-control-height-lg)] min-w-0 items-center gap-2 rounded-[var(--cp-control-radius)] border border-border bg-background px-2 py-1 text-[length:var(--cp-control-font-size)] text-foreground transition-[border-color,box-shadow]',
@@ -198,16 +226,19 @@ export function ProblemLabelInput({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {labels.map((currentLabel) => (
               <Badge
-                className="min-h-7 gap-1 rounded-full pr-1"
+                className="min-h-7 gap-1 rounded-full pe-1"
                 key={currentLabel}
                 tone={itemName === 'company' ? 'warning' : 'info'}
                 variant="outline"
               >
-                <span className="max-w-44 truncate text-left leading-tight">
-                  {currentLabel}
+                <span className="max-w-44 truncate text-start leading-tight">
+                  <bdi>{currentLabel}</bdi>
                 </span>
                 <IconButton
-                  label={`Remove ${itemName} ${currentLabel}`}
+                  label={uiMessage(msgRemove, {
+                    itemName: itemName,
+                    currentLabel: currentLabel,
+                  })}
                   className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-none bg-transparent hover:bg-transparent"
                   onClick={(event) => {
                     event.stopPropagation()
@@ -221,9 +252,10 @@ export function ProblemLabelInput({
               </Badge>
             ))}
             <input
+              dir="auto"
               aria-autocomplete="list"
               aria-activedescendant={activeOptionId}
-              aria-controls={listboxId}
+              aria-controls={isOpen ? listboxId : undefined}
               aria-expanded={isOpen}
               aria-labelledby={labelId}
               autoComplete="off"
@@ -241,16 +273,21 @@ export function ProblemLabelInput({
               onClick={() => setIsOpen(true)}
               onKeyDown={handleInputKeyDown}
               placeholder={
-                labels.length > 0 ? '' : `Choose ${label.toLowerCase()}...`
+                labels.length > 0
+                  ? ''
+                  : uiMessage(msgChoose, { toLowerCase: label.toLowerCase() })
               }
               ref={inputRef}
+              role="combobox"
               value={draft}
             />
           </div>
           {labels.length > 0 ? (
             <IconButton
-              label={`Clear ${label.toLowerCase()}`}
-              tooltip={`Clear ${label.toLowerCase()}`}
+              label={uiMessage(msgClear, { toLowerCase: label.toLowerCase() })}
+              tooltip={uiMessage(msgClear, {
+                toLowerCase: label.toLowerCase(),
+              })}
               className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-none bg-transparent hover:bg-transparent"
               onClick={(event) => {
                 event.stopPropagation()
@@ -264,13 +301,19 @@ export function ProblemLabelInput({
             </IconButton>
           ) : null}
           <IconButton
-            label={`${isOpen ? 'Close' : 'Open'} ${label.toLowerCase()} options`}
-            tooltip={`${isOpen ? 'Close' : 'Open'} ${label.toLowerCase()} options`}
+            label={uiMessage(msgOptions, {
+              value: isOpen ? uiMessage(msgClose) : uiMessage(msgOpencf9b77),
+              toLowerCase: label.toLowerCase(),
+            })}
+            tooltip={uiMessage(msgOptions, {
+              value: isOpen ? uiMessage(msgClose) : uiMessage(msgOpencf9b77),
+              toLowerCase: label.toLowerCase(),
+            })}
             className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring border-none bg-transparent hover:bg-transparent"
             onClick={(event) => {
               event.stopPropagation()
-              setIsOpen((current) => !current)
               inputRef.current?.focus()
+              setIsOpen(!isOpen)
             }}
             size="icon"
             type="button"
@@ -287,7 +330,7 @@ export function ProblemLabelInput({
 
         {isOpen ? (
           <div
-            aria-label={`${label} options`}
+            aria-label={uiMessage(msgOptions4cf3c3, { label: label })}
             className="absolute left-0 right-0 top-[calc(100%+0.375rem)] z-30 grid max-h-64 overflow-y-auto rounded-[var(--cp-control-radius)] border border-border bg-popover p-1 text-[length:var(--cp-control-font-size)] text-popover-foreground shadow-lg"
             id={listboxId}
             role="listbox"
@@ -302,8 +345,10 @@ export function ProblemLabelInput({
                   id={`${listboxId}-option-${index}`}
                   key={option.id}
                   onClick={() => addLabel(option.label)}
+                  onPointerDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
                   role="option"
+                  tabIndex={-1}
                   type="button"
                 >
                   <OptionCheck />
@@ -319,19 +364,23 @@ export function ProblemLabelInput({
                 )}
                 id={`${listboxId}-option-${visibleOptions.length}`}
                 onClick={() => commitCreatedLabel()}
+                onPointerDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(visibleOptions.length)}
                 role="option"
+                tabIndex={-1}
                 type="button"
               >
                 <OptionCheck />
                 <span className="min-w-0 truncate">
-                  Create "{normalizedDraft}"
+                  {uiMessageParts(msgCreate, {
+                    normalizedDraft: normalizedDraft,
+                  })}
                 </span>
               </button>
             ) : null}
             {visibleOptions.length === 0 && !canAddDraft ? (
               <p className="m-0 px-2 py-2 text-muted-foreground">
-                No matching labels.
+                {uiMessage(msgNoMatchingLabels)}
               </p>
             ) : null}
           </div>
@@ -356,7 +405,7 @@ function filterOptions(
 
 function optionClassName(active: boolean) {
   return cn(
-    'flex min-h-9 w-full min-w-0 items-center gap-2 rounded-[calc(var(--cp-control-radius)-2px)] px-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'flex min-h-9 w-full min-w-0 items-center gap-2 rounded-[calc(var(--cp-control-radius)-2px)] px-2 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     active && 'bg-muted text-foreground',
   )
 }

@@ -1,0 +1,69 @@
+[
+  {
+    "surface": "dashboard",
+    "sampleCount": 9,
+    "startupRange": [243.77369499999986, 352.3903070000015],
+    "interactionRange": [35.10000000000582, 41.89999999999418],
+    "limits": {
+      "html": "dashboard.html",
+      "additionalInitialJavaScript": [],
+      "forbiddenRetainedModules": [
+        "^src/features/analytics/components/",
+        "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+        "^src/features/tracks/components/track-form\\.",
+        "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+        "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+        "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+      ],
+      "maxJavaScriptBytes": 850000,
+      "maxCssBytes": 105000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 3000,
+      "maxInteractionMs": 200
+    },
+    "identitiesValid": true,
+    "nonEmulatedLinux": true
+  },
+  {
+    "surface": "popup",
+    "sampleCount": 9,
+    "startupRange": [329.98218199999974, 400.0540829999991],
+    "interactionRange": [4, 4.599999999991269],
+    "limits": {
+      "html": "popup.html",
+      "additionalInitialJavaScript": [],
+      "forbiddenRetainedModules": [
+        "^src/features/(?:analytics|notes)/components/",
+        "^src/features/problems/components/(?:form/|library/)",
+        "^src/features/tracks/components/",
+        "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+        "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+      ],
+      "maxJavaScriptBytes": 700000,
+      "maxCssBytes": 55000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 2000,
+      "maxInteractionMs": 200
+    },
+    "identitiesValid": true,
+    "nonEmulatedLinux": true
+  },
+  {
+    "surface": "overlay",
+    "sampleCount": 9,
+    "startupRange": [363.29253699999754, 433.39789799999926],
+    "interactionRange": [1.1999999999825377, 1.8999999999941792],
+    "limits": {
+      "manifestContentScripts": true,
+      "additionalInitialCss": ["content-scripts/leetcode.css"],
+      "additionalInitialJavaScript": ["^content-scripts/leetcode-module\\.js$"],
+      "maxJavaScriptBytes": 820000,
+      "maxCssBytes": 55000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 2000,
+      "maxInteractionMs": 200
+    },
+    "identitiesValid": true,
+    "nonEmulatedLinux": true
+  }
+]

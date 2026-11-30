@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgANonblankValueIsRequired,
+  msgProblemContextExceedsTheAnalysisLimit,
+  msgProblemIdentityDoesNotMatch,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { problemSlugSchema } from '@/features/problems/api/problems-contracts'
@@ -13,7 +19,11 @@ import {
 export { analysisProviderMetadataSchema }
 
 const nonBlankString = (maxLength: number) =>
-  z.string().min(1).max(maxLength).regex(/\S/, 'A nonblank value is required.')
+  z
+    .string()
+    .min(1)
+    .max(maxLength)
+    .regex(/\S/, uiMessage(msgANonblankValueIsRequired))
 const id = nonBlankString(160)
 const identityFields = {
   requestId: id,
@@ -74,13 +84,13 @@ export const analyzeLeetCodeSubmissionRequestSchema = z
     if (request.problemSlug !== request.problem.slug) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Problem identity does not match.',
+        message: uiMessage(msgProblemIdentityDoesNotMatch),
       })
     }
     if (JSON.stringify(request.problem).length > 24000) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Problem context exceeds the analysis limit.',
+        message: uiMessage(msgProblemContextExceedsTheAnalysisLimit),
       })
     }
   })

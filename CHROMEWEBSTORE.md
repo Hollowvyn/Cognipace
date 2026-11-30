@@ -96,13 +96,24 @@ Declare these categories, including data processed on the device.
 
 Core study data stays in the user's Chrome profile. Optional transfers go to
 the services the user selects. Drive backups are private files in the connected
-account. CogniPace creates new Gists as private. Existing Gists retain their
+account. CogniPace creates new Gists as private. Connecting creates only a
+nonpersonal marker; the first study-data upload requires a separate explicit
+confirmation bound to that Gist. Existing Gists must be verified private before
+any upload; public or unknown visibility blocks the write. Existing Gists retain their
 GitHub visibility. Explicit hint requests send current editor code, language,
 problem context, and up to two earlier hints and code snapshots. Enabled
 assessments send completed-submission code, problem context, and bounded
 diagnostics. OpenRouter forwards AI input to its serving provider. Explicit
 connection tests send a small verification request. CogniPace operates no
 hosted application backend, analytics, or advertising service.
+
+Settings distinguishes recoverable **Clear local data** from confirmed **Erase
+installation data**. Reset retains recovery and connection information. Erasure
+removes prior local generations, credentials, sync metadata and extension drafts,
+then restarts the extension with a fresh starter dataset. A nonpersonal completion
+epoch prevents stale pages and duplicate retries from restoring erased content.
+Remote Gists, Drive backups and downloaded files remain; users manage those
+copies separately. Local erasure does not promise physical disk overwriting.
 
 ### Data use certification
 
@@ -151,6 +162,12 @@ verify the public copy before submission.
    use Solve Help on the LeetCode overlay. Hint requests send the current editor
    code even while automatic assessment is disabled. Each request reads the
    editor again, up to three successful hints per overlay session.
+7. With disposable study data, follow the happy-path and edge-case
+   [installation erasure smoke checklist](docs/testing.md#installation-erasure-human-smoke).
+   Keep the dashboard, native toolbar popup and overlay open during erasure;
+   verify their old data disappears and restored pages cannot resave it. Attach
+   screenshots or a screen recording before review. Also refresh the affected
+   store screenshots for the first-upload confirmation and erasure controls.
 
 OpenRouter suggests `openrouter/free` and accepts a custom model. To check the
 saved model, save and test it while assessment is off, then reopen Settings

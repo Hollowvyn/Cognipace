@@ -1,0 +1,31 @@
+{
+  "baseline": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+  "resulting_tip": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "rules": 386,
+  "surface_rows": 1158,
+  "fix_ids": 98,
+  "fix_to_finding_links": 220,
+  "distinct_original_findings": 217,
+  "independently_verified_fix_ids": 98,
+  "independently_verified_distinct_findings": 217,
+  "baseline_unverified_rows_separate": 15,
+  "statuses": {
+    "independently-verified": 98
+  },
+  "severity": {
+    "high": 6,
+    "medium": 46,
+    "low": 46
+  },
+  "pending_fix_ids": [],
+  "baseline_file_sha256": {
+    "REPORT.md": "01629476e069f56de93b393cbbea7b3f1228d26fab2fb311a33efd905d3a2753",
+    "prioritized-fixes.csv": "c88893f4ab6c51c97900e455f501ecd60b71bdb168f057525768b4f9399bea4f",
+    "coverage.csv": "a45533a2300c528ad77aee47fd12aa58e37a67360301a31bc10e05ee7db4e03c",
+    "INVENTORY.md": "675f0a37799bfa8544f84fc1688fa143c899b7aba85c285fbd6a407c4d4e5127",
+    "EVIDENCE.md": "a196b702b3e60acdc8791f751290781b4fd4b94575cb2ccb3b3ab293dd74d129"
+  },
+  "ledger_sha256": "c75f529756c30e0b20bc2f4d31d3bdbd8bac3133e294201fb19d163b83d7d761",
+  "accounting_errors": [],
+  "scope": "Mechanical reconciliation of recorded independent evidence; human smoke is a separate review gate."
+}

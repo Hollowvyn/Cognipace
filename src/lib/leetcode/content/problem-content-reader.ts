@@ -261,8 +261,7 @@ function createContentDocumentOrNull(
   const contentDocument = hostDocument.implementation.createHTMLDocument('')
   const fragment = DOMPurify.sanitize(contentHtml, {
     RETURN_DOM_FRAGMENT: true,
-    RETURN_DOM: true,
-  }) as DocumentFragment
+  })
   contentDocument.body.appendChild(fragment)
 
   return contentDocument

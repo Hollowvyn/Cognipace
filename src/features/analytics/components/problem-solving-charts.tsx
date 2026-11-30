@@ -1,3 +1,45 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgAgainHardGoodEasy,
+  msgAllRawRecordedAssessments,
+  msgAllThreeCurrentCatalogDifficultiesIncludingUnavailableGroups,
+  msgAssessmentsRecordedSeconds,
+  msgChartfb7feb,
+  msgChosenGoal,
+  msgComparisone07661,
+  msgCurrentTargetb9a3ae,
+  msgDifficultyMixChart,
+  msgEasyCirclesMediumDiamondsHardTrianglesKnownDifficultyActivity,
+  msgInspectComparison,
+  msgMedianTimed,
+  msgMiddle504e1130,
+  msgN,
+  msgNoEligibleRecordedAssessmentTimeForTheSelectedDifficulties,
+  msgNoPositiveRecordedAssessmentTimeInThisPeriod,
+  msgNoPreviousPeriod,
+  msgNoRecordedAssessmentsInThisPeriod,
+  msgNoValidOutcomesForTheSelectedDifficultiesInThis,
+  msgOutcomeColumnsZeroBaseline,
+  msgPositiveSavedRecordedTime,
+  msgPriorN,
+  msgPriorValid57a1a1,
+  msgRecordedAssessmentTimeMediansAndAvailableMiddle50Ranges,
+  msgRecordedTimeByDifficulty,
+  msgRecordedTimeMin,
+  msgRecordedValidInvalidRatingsExcludedFromOutcomes,
+  msgSelectADifficulty,
+  msgShareOfByCurrentCatalogEasyMediumHardAnd,
+  msgSuccessByDifficulty,
+  msgText03adea,
+  msgText045c94,
+  msgText444dbe,
+  msgTimeTargetUsed,
+  msgTimed467009,
+  msgUnavailable,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -59,7 +101,9 @@ interface PlotOptions {
   compact?: { height: number; showGroupingLabel?: boolean } | undefined
 }
 const labelFor = (kind: 'outcome' | 'time') =>
-  kind === 'outcome' ? 'Success by Difficulty' : 'Recorded Time by Difficulty'
+  kind === 'outcome'
+    ? uiMessage(msgSuccessByDifficulty)
+    : uiMessage(msgRecordedTimeByDifficulty)
 
 export function ProblemTrendChart({
   kind,
@@ -93,7 +137,7 @@ export function ProblemTrendChart({
   if (shown.length === 0)
     return (
       <Empty
-        message="Select a difficulty."
+        message={uiMessage(msgSelectADifficulty)}
         compact={options.compact !== undefined}
       />
     )
@@ -110,12 +154,14 @@ export function ProblemTrendChart({
         compact={options.compact !== undefined}
         message={
           kind === 'outcome'
-            ? 'No valid outcomes for the selected difficulties in this period.'
-            : 'No eligible recorded assessment time for the selected difficulties in this period.'
+            ? uiMessage(msgNoValidOutcomesForTheSelectedDifficultiesInThis)
+            : uiMessage(
+                msgNoEligibleRecordedAssessmentTimeForTheSelectedDifficulties,
+              )
         }
       />
     )
-  const name = `${labelFor(kind)} chart`
+  const name = uiMessage(msgChartfb7feb, { labelFor: labelFor(kind) })
   const scale =
     kind === 'outcome'
       ? view.cohorts[cohort].outcomeScale
@@ -128,8 +174,8 @@ export function ProblemTrendChart({
     kind === 'outcome'
       ? `${outcomeLabel(measure)} (%)`
       : units === 'minutes'
-        ? 'Recorded time (min)'
-        : 'Time target used (%)'
+        ? uiMessage(msgRecordedTimeMin)
+        : uiMessage(msgTimeTargetUsed)
   const window = rows.length
     ? `${formatHistoricalBucket(rows[0]!, timeFrame)}–${formatHistoricalBucket(rows.at(-1)!, timeFrame)}`
     : ''
@@ -140,7 +186,16 @@ export function ProblemTrendChart({
         rows={seriesRows}
         config={{}}
         name={name}
-        description={`${label}. Easy circles, Medium diamonds, Hard triangles. Known-difficulty activity window ${window}. Scale ${format(scale.domain[0])}–${format(scale.domain[1])}; hiding a difficulty does not change dates or scale. Long-dash bridges add no observations. ${historicalReportContext(timeFrame)}`}
+        description={uiMessage(
+          msgEasyCirclesMediumDiamondsHardTrianglesKnownDifficultyActivity,
+          {
+            label: label,
+            window: window,
+            undefined: format(scale.domain[0]),
+            undefined2: format(scale.domain[1]),
+            historicalReportContext: historicalReportContext(timeFrame),
+          },
+        )}
         yAxes={[{ label, scale, format, padding: { top: 8, bottom: 8 } }]}
         height={288}
         startAtFirstPoint
@@ -296,8 +351,8 @@ export function DifficultyMixChart({
       <Empty
         message={
           measure === 'assessments'
-            ? 'No recorded assessments in this period.'
-            : 'No positive recorded assessment time in this period.'
+            ? uiMessage(msgNoRecordedAssessmentsInThisPeriod)
+            : uiMessage(msgNoPositiveRecordedAssessmentTimeInThisPeriod)
         }
       />
     )
@@ -306,8 +361,14 @@ export function DifficultyMixChart({
       compact={compact}
       rows={rows}
       config={{}}
-      name="Difficulty Mix chart"
-      description={`Share of ${measure === 'assessments' ? 'all raw recorded assessments' : 'positive saved recorded time'} by current catalog Easy, Medium, Hard and Unknown difficulty. Includes invalid ratings. Empty intervals are unavailable. ${historicalReportContext(timeFrame)}`}
+      name={uiMessage(msgDifficultyMixChart)}
+      description={uiMessage(msgShareOfByCurrentCatalogEasyMediumHardAnd, {
+        value:
+          measure === 'assessments'
+            ? uiMessage(msgAllRawRecordedAssessments)
+            : uiMessage(msgPositiveSavedRecordedTime),
+        historicalReportContext: historicalReportContext(timeFrame),
+      })}
       height={236}
       timeFrame={timeFrame}
       inspectionResetKey={resetKey}
@@ -328,15 +389,24 @@ export function DifficultyMixChart({
           </p>
           {mixDifficulties.map(({ key, label, color }, index) => (
             <p className="m-0" key={key}>
-              <span style={{ color }}>{label}</span>:{' '}
-              {outcomeText(mixShares(row, measure)[index] ?? null)} ·{' '}
-              {row.difficulties[key].recordedAssessments} assessments ·{' '}
-              {row.difficulties[key].time.all.totalSeconds} recorded seconds
+              {uiMessageParts(msgAssessmentsRecordedSeconds, {
+                span: <span style={{ color }}>{label}</span>,
+                outcomeText: outcomeText(
+                  mixShares(row, measure)[index] ?? null,
+                ),
+                recordedAssessments: row.difficulties[key].recordedAssessments,
+                totalSeconds: row.difficulties[key].time.all.totalSeconds,
+              })}
             </p>
           ))}
           <p className="m-0 text-muted-foreground">
-            {historicalIntervalContext(row, timeFrame)} ·{' '}
-            {historicalReportContext(timeFrame)}
+            {uiMessageParts(msgText03adea, {
+              historicalIntervalContext: historicalIntervalContext(
+                row,
+                timeFrame,
+              ),
+              historicalReportContext: historicalReportContext(timeFrame),
+            })}
           </p>
         </div>
       )}
@@ -391,10 +461,12 @@ function MixStacks({
                   y={(high + low) / 2 + 4}
                   textAnchor="middle"
                   fill="var(--cp-analytics-rating-label)"
-                  fontSize={11}
+                  fontSize="0.75rem"
                   fontWeight={600}
                 >
-                  {Math.round(share * 100)}%
+                  {uiMessageParts(msgText444dbe, {
+                    round: displayPercent(share, { maximumFractionDigits: 0 }),
+                  })}
                 </text>
               ) : null}
             </g>
@@ -440,8 +512,12 @@ export function ComparisonChart({
   return (
     <div className="relative grid gap-2">
       <ChartContainer
-        accessibleName={`${labelFor(kind)} comparison`}
-        aria-label={`${labelFor(kind)} comparison`}
+        accessibleName={uiMessage(msgComparisone07661, {
+          labelFor: labelFor(kind),
+        })}
+        aria-label={uiMessage(msgComparisone07661, {
+          labelFor: labelFor(kind),
+        })}
         className={
           options.compact
             ? 'aspect-auto min-h-0 [&_.recharts-responsive-container]:min-h-0!'
@@ -463,14 +539,25 @@ export function ComparisonChart({
           data={difficulties}
           margin={{ top: 20, left: 0, right: 8, bottom: 10 }}
           role="img"
-          aria-label={`${labelFor(kind)} comparison`}
+          aria-label={uiMessage(msgComparisone07661, {
+            labelFor: labelFor(kind),
+          })}
         >
           <desc>
-            {kind === 'outcome'
-              ? `${outcomeLabel(measure)} outcome columns, zero baseline.`
-              : 'Recorded assessment time medians and available middle 50% ranges.'}{' '}
-            All three current catalog difficulties, including unavailable
-            groups. {historicalReportContext(timeFrame)}.
+            {uiMessageParts(
+              msgAllThreeCurrentCatalogDifficultiesIncludingUnavailableGroups,
+              {
+                value:
+                  kind === 'outcome'
+                    ? uiMessage(msgOutcomeColumnsZeroBaseline, {
+                        outcomeLabel: outcomeLabel(measure),
+                      })
+                    : uiMessage(
+                        msgRecordedAssessmentTimeMediansAndAvailableMiddle50Ranges,
+                      ),
+                historicalReportContext: historicalReportContext(timeFrame),
+              },
+            )}
           </desc>
           <XAxis
             dataKey="label"
@@ -522,18 +609,24 @@ export function ComparisonChart({
               {kind === 'outcome' ? (
                 <>
                   <p className="m-0">
-                    {outcomeText(current.totals.difficulties[key][measure])} ·
-                    n=
-                    {current.totals.difficulties[key].validRatings}
+                    {uiMessageParts(msgN, {
+                      outcomeText: outcomeText(
+                        current.totals.difficulties[key][measure],
+                      ),
+                      validRatings:
+                        current.totals.difficulties[key].validRatings,
+                    })}
                   </p>
                   {view.previousPeriod ? (
                     <>
                       <p className="m-0">
-                        Prior{' '}
-                        {outcomeText(
-                          current.previous.difficulties[key][measure],
-                        )}{' '}
-                        · n={current.previous.difficulties[key].validRatings}
+                        {uiMessageParts(msgPriorN, {
+                          outcomeText: outcomeText(
+                            current.previous.difficulties[key][measure],
+                          ),
+                          validRatings:
+                            current.previous.difficulties[key].validRatings,
+                        })}
                       </p>
                       <p className="m-0">
                         {comparisonText(
@@ -544,21 +637,19 @@ export function ComparisonChart({
                       </p>
                     </>
                   ) : (
-                    <p className="m-0">No previous period</p>
+                    <p className="m-0">{uiMessage(msgNoPreviousPeriod)}</p>
                   )}
                 </>
               ) : (
                 <p className="m-0">
-                  {
-                    current.totals.difficulties[key].time[timing]
-                      .timedAssessments
-                  }
-                  /
-                  {
-                    current.totals.difficulties[key].time[timing]
-                      .eligibleAssessments
-                  }{' '}
-                  timed
+                  {uiMessageParts(msgTimed467009, {
+                    timedAssessments:
+                      current.totals.difficulties[key].time[timing]
+                        .timedAssessments,
+                    eligibleAssessments:
+                      current.totals.difficulties[key].time[timing]
+                        .eligibleAssessments,
+                  })}
                 </p>
               )}
             </div>
@@ -580,12 +671,13 @@ export function ComparisonChart({
           {kind === 'outcome' && view.previousPeriod ? (
             <>
               <p className="m-0">
-                Prior:{' '}
-                {outcomeText(
-                  current.previous.difficulties[selected.key][measure],
-                )}{' '}
-                · {current.previous.difficulties[selected.key].validRatings}{' '}
-                valid
+                {uiMessageParts(msgPriorValid57a1a1, {
+                  outcomeText: outcomeText(
+                    current.previous.difficulties[selected.key][measure],
+                  ),
+                  validRatings:
+                    current.previous.difficulties[selected.key].validRatings,
+                })}
               </p>
               <p className="m-0">
                 {comparisonText(
@@ -596,7 +688,7 @@ export function ComparisonChart({
               </p>
             </>
           ) : kind === 'outcome' ? (
-            <p className="m-0">No previous period</p>
+            <p className="m-0">{uiMessage(msgNoPreviousPeriod)}</p>
           ) : null}
           <p className="m-0 text-muted-foreground">
             {historicalReportContext(timeFrame)}
@@ -681,10 +773,10 @@ function CompareMarks({
                   x={x}
                   y={plot.y + plot.height / 2}
                   textAnchor="middle"
-                  fontSize={11}
+                  fontSize="0.75rem"
                   fill="var(--color-muted-foreground)"
                 >
-                  Unavailable
+                  {uiMessage(msgUnavailable)}
                 </text>
               ) : (
                 <>
@@ -749,7 +841,7 @@ function CompareMarks({
                     x={x}
                     y={y - 10}
                     textAnchor="middle"
-                    fontSize={12}
+                    fontSize="0.75rem"
                     fill="var(--color-foreground)"
                   >
                     {kind === 'outcome'
@@ -769,7 +861,10 @@ function CompareMarks({
               <button
                 type="button"
                 key={key}
-                aria-label={`Inspect ${label} ${kind} comparison`}
+                aria-label={uiMessage(msgInspectComparison, {
+                  label: label,
+                  kind: kind,
+                })}
                 className="absolute rounded border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                 tabIndex={
                   index === (selectedIndex < 0 ? 0 : selectedIndex) ? 0 : -1
@@ -863,38 +958,58 @@ function ProblemStats({
         {difficulty.symbol} {difficulty.label}
       </p>
       <p className="m-0">
-        {stats.recordedAssessments} recorded · {stats.validRatings} valid ·{' '}
-        {stats.excludedInvalidRatings} invalid ratings excluded from outcomes
+        {uiMessageParts(msgRecordedValidInvalidRatingsExcludedFromOutcomes, {
+          recordedAssessments: stats.recordedAssessments,
+          validRatings: stats.validRatings,
+          excludedInvalidRatings: stats.excludedInvalidRatings,
+        })}
       </p>
       {kind === 'outcome' ? (
         <>
           <p className="m-0">
-            {outcomeLabel(measure)}: {outcomeText(stats[measure])} (
-            {outcomeNumerator(stats, measure)}/{stats.validRatings})
+            {uiMessageParts(msgText045c94, {
+              outcomeLabel: outcomeLabel(measure),
+              outcomeText: outcomeText(stats[measure]),
+              outcomeNumerator: outcomeNumerator(stats, measure),
+              validRatings: stats.validRatings,
+            })}
           </p>
           <p className="m-0">
-            Again {stats.again} · Hard {stats.hard} · Good {stats.good} · Easy{' '}
-            {stats.easy}
+            {uiMessageParts(msgAgainHardGoodEasy, {
+              again: stats.again,
+              hard: stats.hard,
+              good: stats.good,
+              easy: stats.easy,
+            })}
           </p>
-          <p className="m-0">Chosen goal: {outcomeText(goal)}</p>
+          <p className="m-0">
+            {uiMessageParts(msgChosenGoal, { outcomeText: outcomeText(goal) })}
+          </p>
         </>
       ) : (
         <>
           <p className="m-0">
-            Median: {value(recorded.medianSeconds)} ·{' '}
-            {recorded.timedAssessments}/{recorded.eligibleAssessments} timed
+            {uiMessageParts(msgMedianTimed, {
+              value: value(recorded.medianSeconds),
+              timedAssessments: recorded.timedAssessments,
+              eligibleAssessments: recorded.eligibleAssessments,
+            })}
           </p>
           <p className="m-0">
-            Middle 50%: {value(recorded.q1Seconds)}–{value(recorded.q3Seconds)}
+            {uiMessageParts(msgMiddle504e1130, {
+              value: value(recorded.q1Seconds),
+              value2: value(recorded.q3Seconds),
+            })}
           </p>
           <p className="m-0">
-            Current target:{' '}
-            {timeText(
-              units === 'minutes'
-                ? view.timeTargetsMinutes[difficulty.key]
-                : 100,
-              units,
-            )}
+            {uiMessageParts(msgCurrentTargetb9a3ae, {
+              timeText: timeText(
+                units === 'minutes'
+                  ? view.timeTargetsMinutes[difficulty.key]
+                  : 100,
+                units,
+              ),
+            })}
           </p>
         </>
       )}
@@ -910,7 +1025,7 @@ function Empty({
 }) {
   return (
     <p
-      className={`m-0 grid ${compact ? 'min-h-0' : 'min-h-48'} place-items-center text-center text-sm text-muted-foreground`}
+      className={`m-0 grid ${compact ? 'min-h-0' : 'min-h-48'} place-items-center text-center text-base text-muted-foreground`}
     >
       {message}
     </p>

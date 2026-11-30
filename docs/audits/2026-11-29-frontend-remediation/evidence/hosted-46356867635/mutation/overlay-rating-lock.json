@@ -1,0 +1,151 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 2,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 12,
+  "numPassedTests": 0,
+  "numFailedTests": 1,
+  "numPendingTests": 11,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796015687672,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer preserves tab selection through modes and context refresh",
+          "status": "skipped",
+          "title": "preserves tab selection through modes and context refresh",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode collapsed for successful save selection",
+          "status": "skipped",
+          "title": "uses the completion-time visual mode collapsed for successful save selection",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode docked for successful save selection",
+          "status": "skipped",
+          "title": "uses the completion-time visual mode docked for successful save selection",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode expanded for successful save selection",
+          "status": "skipped",
+          "title": "uses the completion-time visual mode expanded for successful save selection",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer resets tab on restart, new problem and navigation",
+          "status": "skipped",
+          "title": "resets tab on restart, new problem and navigation",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+          "status": "failed",
+          "title": "retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+          "duration": 12.347991000000093,
+          "failureMessages": [
+            "AssertionError: expected { activeProblemSlug: null, …(12) } to be { activeProblemSlug: null, …(12) } // Object.is equality\n    at /home/runner/work/Cognipace/Cognipace/src/features/overlay-session/domain/overlay-session-state.test.ts:120:7\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer never replaces an attached acknowledged review or a selected draft with a later context",
+          "status": "skipped",
+          "title": "never replaces an attached acknowledged review or a selected draft with a later context",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer loads a problem with the selected rating",
+          "status": "skipped",
+          "title": "loads a problem with the selected rating",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer derives submitted dirty and clean status from rating changes",
+          "status": "skipped",
+          "title": "derives submitted dirty and clean status from rating changes",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer ignores rating changes when the submitted rating is locked",
+          "status": "skipped",
+          "title": "ignores rating changes when the submitted rating is locked",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer maps submit success into a locked submitted session with next step state",
+          "status": "skipped",
+          "title": "maps submit success into a locked submitted session with next step state",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer restarts local session without carrying submitted state",
+          "status": "skipped",
+          "title": "restarts local session without carrying submitted state",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015688789,
+      "endTime": 1796015688801.348,
+      "status": "failed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/overlay-session/domain/overlay-session-state.test.ts"
+    }
+  ]
+}

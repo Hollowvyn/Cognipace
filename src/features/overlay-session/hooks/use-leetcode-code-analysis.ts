@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIAnalysisCouldNotFinishRetryThisSubmission,
+  msgAIAnalysisTimedOutRetryThisSubmission,
+  msgAIReturnedAResponseForADifferentSubmissionRetry,
+  msgAnalysisWasClearedRetryThisSubmission,
+  msgCompleteSubmissionContextExceedsAnalysisLimitsOrIsInvalid,
+  msgConfigureAIAssessmentInSettingsThenRetryThisSubmission,
+  msgProblemMetadataIsMissingRetryThisSubmission,
+} from '@/lib/i18n/messages'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useGenAiConfigurationRevision } from '@/features/genai'
@@ -137,8 +147,9 @@ export function buildCodeAnalysisRequest(
 }
 
 const idle: CodeAnalysisState = { status: 'idle' }
-const settingsMessage =
-  'Configure AI assessment in Settings, then Retry this submission.'
+const settingsMessage = uiMessage(
+  msgConfigureAIAssessmentInSettingsThenRetryThisSubmission,
+)
 const settingsErrors: ReadonlySet<CodeAnalysisErrorCode> = new Set([
   'auth',
   'permission',
@@ -360,8 +371,9 @@ export function useLeetCodeCodeAnalysis(
           if (!request) {
             publish({
               status: 'unavailable',
-              message:
-                'Complete submission context exceeds analysis limits or is invalid. Retry after capturing the full submission.',
+              message: uiMessage(
+                msgCompleteSubmissionContextExceedsAnalysisLimitsOrIsInvalid,
+              ),
               canRetry: true,
               showSettings: false,
             })
@@ -384,8 +396,9 @@ export function useLeetCodeCodeAnalysis(
             publish({
               status: 'error',
               code: 'invalid-output',
-              message:
-                'AI returned a response for a different submission. Retry this submission.',
+              message: uiMessage(
+                msgAIReturnedAResponseForADifferentSubmissionRetry,
+              ),
               canRetry: true,
               showSettings: false,
             })
@@ -435,8 +448,8 @@ export function useLeetCodeCodeAnalysis(
             status: 'error',
             code: timeout ? 'timeout' : 'unknown',
             message: timeout
-              ? 'AI analysis timed out. Retry this submission.'
-              : 'AI analysis could not finish. Retry this submission.',
+              ? uiMessage(msgAIAnalysisTimedOutRetryThisSubmission)
+              : uiMessage(msgAIAnalysisCouldNotFinishRetryThisSubmission),
             canRetry: true,
             showSettings: false,
           })
@@ -516,15 +529,18 @@ export function useLeetCodeCodeAnalysis(
                   capture.metadata.location.slug !== activeSlug)
               ? {
                   status: 'unavailable',
-                  message:
-                    'Problem metadata is missing. Retry this submission.',
+                  message: uiMessage(
+                    msgProblemMetadataIsMissingRetryThisSubmission,
+                  ),
                   canRetry: true,
                   showSettings: false,
                 }
               : attemptKey && handledAttempts.has(attemptKey)
                 ? {
                     status: 'unavailable',
-                    message: 'Analysis was cleared. Retry this submission.',
+                    message: uiMessage(
+                      msgAnalysisWasClearedRetryThisSubmission,
+                    ),
                     canRetry: Boolean(terminal),
                     showSettings: false,
                   }

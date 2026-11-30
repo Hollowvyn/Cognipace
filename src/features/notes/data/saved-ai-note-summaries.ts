@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSavedAssessmentSourceDoesNotBelongToThisProblem,
+  msgSavedAssessmentSubmissionDoesNotBelongToThisProblem,
+} from '@/lib/i18n/messages'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
 import {
@@ -178,7 +183,9 @@ export function readSavedAiNoteSummaries(
                           membership.problemSlug !== problemSlug
                         ) {
                           throw new Error(
-                            'Saved assessment source does not belong to this problem.',
+                            uiMessage(
+                              msgSavedAssessmentSourceDoesNotBelongToThisProblem,
+                            ),
                           )
                         }
                         handle(
@@ -194,7 +201,9 @@ export function readSavedAiNoteSummaries(
                               source.id !== link.submissionId
                             ) {
                               throw new Error(
-                                'Saved assessment submission does not belong to this problem.',
+                                uiMessage(
+                                  msgSavedAssessmentSubmissionDoesNotBelongToThisProblem,
+                                ),
                               )
                             }
                             summaries.push({

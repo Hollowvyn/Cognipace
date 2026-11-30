@@ -1,3 +1,20 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgMaximum100,
+  msgMaximum120Characters,
+  msgMaximum60,
+  msgMinimum1,
+  msgMinimum10,
+  msgMustBeGreaterThanEasy,
+  msgMustBeGreaterThanMedium,
+  msgMustBeLessThanHard,
+  msgMustBeLessThanMedium,
+  msgRequireSolveTimeBeforeUsingStrictTiming,
+  msgReviewSuccessTargetMustBeAtLeastYourRecall,
+  msgUseAWholeNumber,
+  msgUseAWholePercentage,
+  msgUseHHMmTime,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { genAiProviderIds } from '@/features/genai/domain'
@@ -16,7 +33,7 @@ const firstAttemptTargetFractionSchema = analyticsTargetFractionSchema.refine(
   (fraction) =>
     Math.abs(fraction * 100 - Math.round(fraction * 100)) <=
     Number.EPSILON * 100,
-  'Use a whole percentage',
+  uiMessage(msgUseAWholePercentage),
 )
 const analyticsTargetsShape = {
   targetRecall: analyticsTargetFractionSchema,
@@ -33,7 +50,7 @@ export const analyticsTargetsSchema = z
   })
   .strict()
   .refine((targets) => targets.targetReviewSuccess >= targets.targetRecall, {
-    message: 'Review Success target must be at least your Recall target.',
+    message: uiMessage(msgReviewSuccessTargetMustBeAtLeastYourRecall),
     path: ['targetReviewSuccess'],
   })
 
@@ -48,19 +65,19 @@ export const defaultAnalyticsTargets: AnalyticsTargets = {
 
 export const timeOfDaySchema = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm time')
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, uiMessage(msgUseHHMmTime))
 
 export const dailyGoalSchema = z
   .number()
-  .int('Use a whole number')
-  .min(1, 'Minimum 1')
-  .max(100, 'Maximum 100')
+  .int(uiMessage(msgUseAWholeNumber))
+  .min(1, uiMessage(msgMinimum1))
+  .max(100, uiMessage(msgMaximum100))
 
 export const timingTargetMinutesSchema = z
   .number()
-  .int('Use a whole number')
-  .min(10, 'Minimum 10')
-  .max(60, 'Maximum 60')
+  .int(uiMessage(msgUseAWholeNumber))
+  .min(10, uiMessage(msgMinimum10))
+  .max(60, uiMessage(msgMaximum60))
 
 const timeTargetsMinutesShape = {
   easy: timingTargetMinutesSchema,
@@ -75,12 +92,12 @@ export const timeTargetsMinutesSchema = z
     if (targets.easy >= targets.medium) {
       context.addIssue({
         code: 'custom',
-        message: 'Must be less than medium',
+        message: uiMessage(msgMustBeLessThanMedium),
         path: ['easy'],
       })
       context.addIssue({
         code: 'custom',
-        message: 'Must be greater than easy',
+        message: uiMessage(msgMustBeGreaterThanEasy),
         path: ['medium'],
       })
     }
@@ -88,12 +105,12 @@ export const timeTargetsMinutesSchema = z
     if (targets.medium >= targets.hard) {
       context.addIssue({
         code: 'custom',
-        message: 'Must be less than hard',
+        message: uiMessage(msgMustBeLessThanHard),
         path: ['medium'],
       })
       context.addIssue({
         code: 'custom',
-        message: 'Must be greater than medium',
+        message: uiMessage(msgMustBeGreaterThanMedium),
         path: ['hard'],
       })
     }
@@ -141,7 +158,7 @@ const assessmentSettingsSchema = z
     if (assessment.strictTiming && !assessment.requireSolveTime) {
       context.addIssue({
         code: 'custom',
-        message: 'Require solve time before using strict timing',
+        message: uiMessage(msgRequireSolveTimeBeforeUsingStrictTiming),
         path: ['strictTiming'],
       })
     }
@@ -151,7 +168,7 @@ export const aiAssessmentProviderSchema = z.enum(genAiProviderIds)
 
 export const aiAssessmentModelSchema = z
   .string()
-  .max(120, 'Maximum 120 characters')
+  .max(120, uiMessage(msgMaximum120Characters))
 
 const aiAssessmentSettingsSchema = z
   .object({

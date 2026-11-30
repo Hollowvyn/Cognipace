@@ -1,3 +1,45 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgActionNeeded,
+  msgAddAGitHubTokenToEnableGistSync,
+  msgAddATokenAndConnectAPrivateGistTo,
+  msgAutoSyncOn,
+  msgAutoSyncPaused,
+  msgAutoSyncPaused451730,
+  msgAutoSyncResumed,
+  msgAutomaticChecksOn,
+  msgAutomaticUploadsAreUnavailableWithoutCompleteBackupVerificationPush,
+  msgConflict,
+  msgConnectGitHubSync3359ab,
+  msgConnected,
+  msgConnectedGist,
+  msgCreateOrConnectAPrivateCogniPaceGist,
+  msgError,
+  msgGitHubSync,
+  msgGitHubSyncIsReady,
+  msgLast,
+  msgLatestGistDataPulled,
+  msgLocalChangesAreWaitingToBePushedToGist,
+  msgLocalChangesNeedToBePushedBeforePullingLatest,
+  msgLocalDataPushedToGist,
+  msgManageConnection,
+  msgManualPullAndPushStillWorkWhileAutomaticSync,
+  msgNoGitHubConnection,
+  msgNotConnected,
+  msgPauseAutoSync,
+  msgPullLatestec6d92,
+  msgPushLocal98050f,
+  msgResumeAutoSync,
+  msgRetryNeeded,
+  msgSyncActionFailed,
+  msgSyncCheck,
+  msgSyncConflictDetectedChooseWhetherToPullRemoteData,
+  msgSyncLocalCogniPaceDataThroughAPrivateGitHubGist,
+  msgThisOlderBackupHasNoNotesArchiveUsePull,
+  msgTokenSavedAndVerifiedInTrustedExtensionStorageGist,
+  msgVisibilityIsCheckedBeforeEachUploadTheFirstFull,
+} from '@/lib/i18n/messages'
 import {
   CheckCircle2,
   CloudDownload,
@@ -42,6 +84,7 @@ export interface GitHubSyncPanelActions {
   }) => GitHubSyncActionResult
   onPushLocal: (input?: {
     confirmRemoteOverwrite?: boolean
+    confirmInitialUploadTo?: string
   }) => GitHubSyncActionResult
   onSaveToken: (token: string) => GitHubSyncActionResult
   onSetAutoSyncEnabled: (enabled: boolean) => GitHubSyncActionResult
@@ -89,7 +132,9 @@ export function GitHubSyncPanel({
         ),
       )
     } catch (error) {
-      setDialog(createSyncErrorDialogState(error, 'Sync action failed.'))
+      setDialog(
+        createSyncErrorDialogState(error, uiMessage(msgSyncActionFailed)),
+      )
     }
   }
 
@@ -104,7 +149,7 @@ export function GitHubSyncPanel({
           confirmLocalOverwrite,
           ...(confirmationToken ? { confirmationToken } : {}),
         }),
-      'Latest Gist data pulled.',
+      uiMessage(msgLatestGistDataPulled),
       {
         ...options,
         retryRawAccess: () =>
@@ -120,19 +165,28 @@ export function GitHubSyncPanel({
   async function runPushLocalAction(
     confirmRemoteOverwrite: boolean,
     options: { clearDialog?: boolean } = {},
+    confirmInitialUploadTo?: string,
   ) {
     if (options.clearDialog !== false) {
       setDialog(null)
     }
 
     try {
-      const result = await actions.onPushLocal({ confirmRemoteOverwrite })
+      const result = await actions.onPushLocal({
+        confirmRemoteOverwrite,
+        ...(confirmInitialUploadTo ? { confirmInitialUploadTo } : {}),
+      })
 
       setDialog(
-        createSyncActionDialogState(result, 'Local data pushed to Gist.'),
+        createSyncActionDialogState(
+          result,
+          uiMessage(msgLocalDataPushedToGist),
+        ),
       )
     } catch (error) {
-      setDialog(createSyncErrorDialogState(error, 'Sync action failed.'))
+      setDialog(
+        createSyncErrorDialogState(error, uiMessage(msgSyncActionFailed)),
+      )
     }
   }
 
@@ -148,19 +202,19 @@ export function GitHubSyncPanel({
     <Surface aria-labelledby="github-sync-title" className="grid gap-4">
       <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <h2
+          <h3
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id="github-sync-title"
           >
-            GitHub Sync
-          </h2>
+            {uiMessage(msgGitHubSync)}
+          </h3>
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-            Sync local CogniPace data through a private GitHub Gist.
+            {uiMessage(msgSyncLocalCogniPaceDataThroughAPrivateGitHubGist)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={readConnectionTone(status)} variant="outline">
-            {readConnectionLabel(status)}
+            <bdi>{readConnectionLabel(status)}</bdi>
           </Badge>
           {status.configured ? (
             <Badge
@@ -173,9 +227,9 @@ export function GitHubSyncPanel({
             >
               {status.enabled
                 ? needsSyncAction(status)
-                  ? 'Automatic checks on'
-                  : 'Auto-sync on'
-                : 'Auto-sync paused'}
+                  ? uiMessage(msgAutomaticChecksOn)
+                  : uiMessage(msgAutoSyncOn)
+                : uiMessage(msgAutoSyncPaused)}
             </Badge>
           ) : null}
         </div>
@@ -187,20 +241,27 @@ export function GitHubSyncPanel({
         <div className="grid gap-3 rounded-[var(--cp-radius-md)] border border-border bg-background/60 p-3">
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
             <div className="grid gap-1">
-              <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
-                Connected to private Gist
-              </h3>
-              <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                Token saved and verified in trusted extension storage. Gist{' '}
-                <span className="font-mono text-foreground">
-                  {status.gistId}
-                </span>
-                .
+              <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
+                {uiMessage(msgConnectedGist)}
+              </h4>
+              <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+                {uiMessageParts(
+                  msgTokenSavedAndVerifiedInTrustedExtensionStorageGist,
+                  {
+                    span: (
+                      <span className="font-mono text-foreground">
+                        {status.gistId}
+                      </span>
+                    ),
+                  },
+                )}
+              </p>
+              <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+                {uiMessage(msgVisibilityIsCheckedBeforeEachUploadTheFirstFull)}
               </p>
               {!status.enabled ? (
-                <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                  Manual pull and push still work while automatic sync is
-                  paused.
+                <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+                  {uiMessage(msgManualPullAndPushStillWorkWhileAutomaticSync)}
                 </p>
               ) : null}
             </div>
@@ -214,15 +275,18 @@ export function GitHubSyncPanel({
               size="sm"
               variant="outline"
             >
-              <Settings2 aria-hidden="true" />
-              Manage connection
+              {uiMessageParts(msgManageConnection, {
+                settings2: <Settings2 aria-hidden="true" />,
+              })}
             </Button>
             <Button
               disabled={isPending}
               onClick={() => {
                 void runPanelAction(
                   () => actions.onSetAutoSyncEnabled(!status.enabled),
-                  status.enabled ? 'Auto-sync paused.' : 'Auto-sync resumed.',
+                  status.enabled
+                    ? uiMessage(msgAutoSyncPaused451730)
+                    : uiMessage(msgAutoSyncResumed),
                 )
               }}
               size="sm"
@@ -233,7 +297,9 @@ export function GitHubSyncPanel({
               ) : (
                 <PlayCircle aria-hidden="true" />
               )}
-              {status.enabled ? 'Pause auto-sync' : 'Resume auto-sync'}
+              {status.enabled
+                ? uiMessage(msgPauseAutoSync)
+                : uiMessage(msgResumeAutoSync)}
             </Button>
             <Button
               disabled={isPending}
@@ -243,8 +309,9 @@ export function GitHubSyncPanel({
               size="sm"
               variant="outline"
             >
-              <CloudDownload aria-hidden="true" />
-              Pull latest
+              {uiMessageParts(msgPullLatestec6d92, {
+                cloudDownload: <CloudDownload aria-hidden="true" />,
+              })}
             </Button>
             <Button
               disabled={isPending}
@@ -254,19 +321,20 @@ export function GitHubSyncPanel({
               size="sm"
               variant="outline"
             >
-              <CloudUpload aria-hidden="true" />
-              Push local
+              {uiMessageParts(msgPushLocal98050f, {
+                cloudUpload: <CloudUpload aria-hidden="true" />,
+              })}
             </Button>
           </div>
         </div>
       ) : (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[var(--cp-radius-md)] border border-border bg-background/60 p-3">
           <div className="grid gap-1">
-            <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
-              No GitHub connection
-            </h3>
-            <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-              Add a token and connect a private Gist to start syncing.
+            <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold">
+              {uiMessage(msgNoGitHubConnection)}
+            </h4>
+            <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+              {uiMessage(msgAddATokenAndConnectAPrivateGistTo)}
             </p>
           </div>
           <Button
@@ -276,8 +344,9 @@ export function GitHubSyncPanel({
             }}
             size="sm"
           >
-            <Link2 aria-hidden="true" />
-            Connect GitHub Sync
+            {uiMessageParts(msgConnectGitHubSync3359ab, {
+              link2: <Link2 aria-hidden="true" />,
+            })}
           </Button>
         </div>
       )}
@@ -307,7 +376,16 @@ export function GitHubSyncPanel({
             )
           }}
           onForcePush={() => {
-            void runPushLocalAction(true, { clearDialog: false })
+            void runPushLocalAction(
+              true,
+              { clearDialog: false },
+              dialog.type === 'force-push'
+                ? (dialog.gistId ?? undefined)
+                : undefined,
+            )
+          }}
+          onInitialUpload={(gistId) => {
+            void runPushLocalAction(false, { clearDialog: false }, gistId)
           }}
         />
       ) : null}
@@ -319,8 +397,7 @@ function SyncStatusBlock({ status }: { status: SerializedSyncStatus }) {
   if (status.conflict) {
     return (
       <InlineStatus role="alert" tone="warning">
-        Sync conflict detected. Choose whether to pull remote data or push local
-        data.
+        {uiMessage(msgSyncConflictDetectedChooseWhetherToPullRemoteData)}
       </InlineStatus>
     )
   }
@@ -334,29 +411,34 @@ function SyncStatusBlock({ status }: { status: SerializedSyncStatus }) {
   }
 
   if (!status.tokenConfigured) {
-    return <InlineStatus>Add a GitHub token to enable Gist sync.</InlineStatus>
+    return (
+      <InlineStatus>
+        {uiMessage(msgAddAGitHubTokenToEnableGistSync)}
+      </InlineStatus>
+    )
   }
 
   if (!status.gistId) {
     return (
-      <InlineStatus>Create or connect a private CogniPace Gist.</InlineStatus>
+      <InlineStatus>
+        {uiMessage(msgCreateOrConnectAPrivateCogniPaceGist)}
+      </InlineStatus>
     )
   }
 
   if (status.lastBlockingReason === 'archive-review-required') {
     return (
       <InlineStatus tone="warning">
-        This older backup has no Notes archive. Use Pull latest to review a full
-        preview before replacing local data.
+        {uiMessage(msgThisOlderBackupHasNoNotesArchiveUsePull)}
       </InlineStatus>
     )
   }
   if (status.lastBlockingReason === 'backup-verification-unavailable') {
     return (
       <InlineStatus tone="warning">
-        Automatic uploads are unavailable without complete backup verification.
-        Push local makes an unverified manual upload; local changes remain
-        pending. Export a full local backup to keep a recovery copy.
+        {uiMessage(
+          msgAutomaticUploadsAreUnavailableWithoutCompleteBackupVerificationPush,
+        )}
       </InlineStatus>
     )
   }
@@ -364,7 +446,7 @@ function SyncStatusBlock({ status }: { status: SerializedSyncStatus }) {
   if (status.lastBlockingReason === 'local-dirty') {
     return (
       <InlineStatus tone="warning">
-        Local changes need to be pushed before pulling latest Gist data.
+        {uiMessage(msgLocalChangesNeedToBePushedBeforePullingLatest)}
       </InlineStatus>
     )
   }
@@ -372,7 +454,7 @@ function SyncStatusBlock({ status }: { status: SerializedSyncStatus }) {
   if (status.needsPush) {
     return (
       <InlineStatus tone="warning">
-        Local changes are waiting to be pushed to Gist.
+        {uiMessage(msgLocalChangesAreWaitingToBePushedToGist)}
       </InlineStatus>
     )
   }
@@ -382,7 +464,7 @@ function SyncStatusBlock({ status }: { status: SerializedSyncStatus }) {
   return (
     <InlineStatus tone="success">
       <CheckCircle2 aria-hidden="true" />
-      {lastSyncStatus ?? 'GitHub sync is ready.'}
+      {lastSyncStatus ?? uiMessage(msgGitHubSyncIsReady)}
     </InlineStatus>
   )
 }
@@ -396,20 +478,22 @@ function needsSyncAction(status: SerializedSyncStatus) {
 
 function readConnectionLabel(status: SerializedSyncStatus) {
   if (status.conflict) {
-    return 'Conflict'
+    return uiMessage(msgConflict)
   }
 
   if (status.lastError) {
-    return status.lastError.retryable ? 'Retry needed' : 'Error'
+    return status.lastError.retryable
+      ? uiMessage(msgRetryNeeded)
+      : uiMessage(msgError)
   }
 
-  if (needsSyncAction(status)) return 'Action needed'
+  if (needsSyncAction(status)) return uiMessage(msgActionNeeded)
 
   if (status.configured) {
-    return 'Connected'
+    return uiMessage(msgConnected)
   }
 
-  return 'Not connected'
+  return uiMessage(msgNotConnected)
 }
 
 function readConnectionTone(status: SerializedSyncStatus) {
@@ -432,18 +516,22 @@ function readLastSyncStatus(status: SerializedSyncStatus) {
   const latestDirectionalSync = readLatestDirectionalSync(status)
 
   if (latestDirectionalSync) {
-    return `Last ${latestDirectionalSync.label}: ${formatDateTime(
-      latestDirectionalSync.timestamp,
-    )}`
+    return uiMessage(msgLast, {
+      label: latestDirectionalSync.label,
+      dateTime: formatDateTime(latestDirectionalSync.timestamp),
+    })
   }
 
   if (status.lastSyncAt) {
     const label =
       status.lastSyncDirection === 'no-change'
-        ? 'sync check'
+        ? uiMessage(msgSyncCheck)
         : (status.lastSyncDirection ?? 'sync')
 
-    return `Last ${label}: ${formatDateTime(status.lastSyncAt)}`
+    return uiMessage(msgLast, {
+      label: label,
+      dateTime: formatDateTime(status.lastSyncAt),
+    })
   }
 
   return null

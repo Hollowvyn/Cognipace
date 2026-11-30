@@ -1,5 +1,15 @@
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { finalizeProductionArtifacts } from './scripts/build-artifact-hygiene'
+import { workerSafeAliases } from './scripts/worker-safe-resolution'
+import {
+  configureOverlayEsmBuild,
+  overlayChunkPattern,
+  overlayModulePath,
+  overlayResourceMatches,
+} from './scripts/overlay-esm-build'
 import { defineConfig } from 'wxt'
 import { driveManifestConfiguration } from './src/platform/google/drive-configuration'
 
@@ -61,13 +71,45 @@ export default defineConfig({
         'https://generativelanguage.googleapis.com/*',
         'https://openrouter.ai/*',
       ],
+      ...(isDevelopment
+        ? {}
+        : {
+            web_accessible_resources: [
+              {
+                resources: [overlayModulePath, overlayChunkPattern],
+                matches: [...overlayResourceMatches],
+                // Chrome redirects dynamic module URLs to its static origin;
+                // relative imports need static URLs. CSS remains dynamic.
+                use_dynamic_url: false,
+              },
+            ],
+          }),
       content_security_policy: {
         extension_pages:
-          "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+          "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'; form-action 'none';",
       },
     }
   },
   hooks: {
+    'vite:build:extendConfig': (entrypoints, config) => {
+      configureOverlayEsmBuild(entrypoints, config)
+    },
+    'build:done': async (wxt, output) => {
+      if (wxt.config.mode !== 'production') return
+      const revision =
+        process.env.GITHUB_SHA ??
+        execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+      await finalizeProductionArtifacts(
+        wxt.config.outDir,
+        join(wxt.config.root, '.private-source-maps'),
+        revision,
+      )
+      for (const step of output.steps) {
+        step.chunks = step.chunks.filter(
+          (chunk) => !chunk.fileName.endsWith('.map'),
+        )
+      }
+    },
     'build:manifestGenerated': (_, manifest: GeneratedManifestBranding) => {
       if (manifest.action) {
         manifest.action.default_title = manifest.name
@@ -75,6 +117,12 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    build: {
+      sourcemap: 'hidden',
+      rolldownOptions: {
+        treeshake: { manualPureFunctions: ['console.debug'] },
+      },
+    },
     plugins: [tailwindcss()],
     optimizeDeps: {
       // WXT recreates dist during startup; scan only source entrypoints.
@@ -82,6 +130,7 @@ export default defineConfig({
     },
     resolve: {
       alias: {
+        ...workerSafeAliases,
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },

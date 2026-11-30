@@ -1,3 +1,60 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgACurrentGistBackupPreviewIsRequiredPullLatest,
+  msgASelectedGistBackupPreviewIsRequiredBeforeReplacement,
+  msgAllowAccessToTheGitHubGistRawFileTo,
+  msgAutoSyncPaused451730,
+  msgAutoSyncResumed,
+  msgAutomaticCleanPullChecksResumedAutomaticUploadsAreUnavailable,
+  msgAutomaticUploadsAreUnavailableWithoutCompleteBackupVerificationUse,
+  msgBadCredentials,
+  msgChooseWhetherToPullRemoteDataOrPushLocal,
+  msgCompleteBackupVerificationIsUnavailable,
+  msgDetachedFullBackupReplacementIsUnavailable,
+  msgFailedToFetch,
+  msgGitHubGistConnectedUsePullLatestToUpdateThis,
+  msgGitHubGistDoesNotContainCogniPaceSyncData,
+  msgGitHubGistSyncFileContainsInvalidJSON,
+  msgGitHubGistSyncFileIsEmpty,
+  msgGitHubGistSyncFileIsTruncatedAndCannotBe,
+  msgGitHubGistSyncIsNotConfigured,
+  msgGitHubTokenDeleted,
+  msgGitHubTokenIsNotConfigured,
+  msgGitHubTokenSaved,
+  msgGitHubTokenValidated,
+  msgGoogleDriveNowHandlesAutomaticBackupsGitHubGistRemains,
+  msgInvalidBackup,
+  msgInvalidJson,
+  msgLatestGistDataPulled,
+  msgLatestGistDataPulledLocalChangesWereOverwritten,
+  msgLoadFailed,
+  msgLocalDataPushedToGist,
+  msgLocalDataUploadedToGistButTheBackupIs,
+  msgNoRemoteChanges,
+  msgNotACognipace,
+  msgNotFound,
+  msgPrivateGitHubGistCreatedAndVerifiedNoStudyData,
+  msgPrivateGitHubGistVerifiedAndConnectedNoStudyData,
+  msgPullBlockedLocalChangesHaveNotBeenPushed,
+  msgRateLimit,
+  msgRemoteChangedSinceThisBrowserLastSynced,
+  msgRemoteCheckFoundNoChanges,
+  msgRemoteCheckSkippedGitHubGistSyncIsNotConfigured,
+  msgRemoteCheckSkippedLocalChangesRemainPendingBackup,
+  msgReviewTheSelectedGistBackupBeforeReplacingLocalData,
+  msgSelectedGistRestoreWasAlreadyAccepted,
+  msgSyncData,
+  msgSyncFailed,
+  msgSyncFile,
+  msgTheGitHubGistRawSyncFileIsEmpty,
+  msgTheGitHubGistRawSyncFileMetadataIsIncomplete,
+  msgTheGitHubGistSyncFileDoesNotMatchThe,
+  msgThisOlderBackupHasNoNotesArchiveUsePull,
+  msgUploadingRequiresAVerifiedPrivateGitHubGistWithThe,
+  msgVerifiedPrivateGistTheFirstUploadSendsTheFull,
+  msgVerifiedRevisionAcknowledgementIsUnavailable,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import type { PreparedBackupRestore } from '@/features/backup/domain/backup-preflight'
 import {
@@ -19,7 +76,10 @@ import {
   type BackupCapabilities,
   type GitHubGistClient,
 } from '@/lib/github'
-import type { GitHubGistSummary } from '@/lib/github/api/gist-contracts'
+import {
+  pendingGistContent,
+  type GitHubGistSummary,
+} from '@/lib/github/api/gist-contracts'
 import { createUtf8Sha256 } from '@/lib/utf8-sha256'
 import type { Db } from '@/platform/db'
 import { flushDbSnapshot } from '@/platform/db'
@@ -62,6 +122,7 @@ type MaybePromise<T> = T | Promise<T>
 type PushLocalOptions = {
   automatic?: boolean
   confirmRemoteOverwrite?: boolean
+  confirmInitialUploadTo?: string
 }
 
 type PullLatestOptions = {
@@ -132,28 +193,28 @@ const sharedSyncOperationCoordinator = createSyncOperationCoordinator({
 
 const rawGistPermission = {
   reason: 'raw-gist-permission-required',
-  message:
-    'Allow access to the GitHub Gist raw file to recover this large backup.',
+  message: uiMessage(msgAllowAccessToTheGitHubGistRawFileTo),
 } as const
 
-const legacyGistOnlyMessage =
-  'Google Drive now handles automatic backups. GitHub Gist remains available for manual recovery.'
+const legacyGistOnlyMessage = uiMessage(
+  msgGoogleDriveNowHandlesAutomaticBackupsGitHubGistRemains,
+)
 
 export const remoteReplacementMetadataSchema = z.strictObject({
   enabled: z.boolean(),
   gistId: z.string().min(1),
-  lastSyncAt: z.iso.datetime(),
+  lastSyncAt: utcIsoDatetimeSchema,
   lastSyncDirection: z.literal('pull'),
-  lastPullAt: z.iso.datetime(),
+  lastPullAt: utcIsoDatetimeSchema,
   lastRemoteVersion: z.string().nullable(),
-  lastRemoteUpdatedAt: z.iso.datetime(),
-  localDataUpdatedAt: z.iso.datetime(),
+  lastRemoteUpdatedAt: utcIsoDatetimeSchema,
+  localDataUpdatedAt: utcIsoDatetimeSchema,
   dirtySinceLastSync: z.literal(false),
   lastBlockingReason: z.null(),
   conflict: z.null(),
   lastError: z.null(),
   autoSyncRetryAttempt: z.literal(0).optional(),
-  lastAutoSyncAt: z.iso.datetime().optional(),
+  lastAutoSyncAt: utcIsoDatetimeSchema.optional(),
 })
 
 export function createSyncOperationCoordinator(
@@ -211,7 +272,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
     return createActionResult({
       action: 'validate-token',
       direction: null,
-      message: 'GitHub token validated.',
+      message: uiMessage(msgGitHubTokenValidated),
     })
   }
 
@@ -222,7 +283,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         await client.validateToken()
         await deps.writeMetadata({ lastError: null })
 
-        return 'GitHub token validated.'
+        return uiMessage(msgGitHubTokenValidated)
       },
       { recordErrors: false },
     )
@@ -242,7 +303,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
       await deps.saveToken(token)
       await deps.writeMetadata({ lastError: null })
 
-      return 'GitHub token saved.'
+      return uiMessage(msgGitHubTokenSaved)
     })
 
     return createActionResult({
@@ -261,7 +322,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         conflict: null,
       })
 
-      return 'GitHub token deleted.'
+      return uiMessage(msgGitHubTokenDeleted)
     })
 
     return createActionResult({
@@ -272,24 +333,24 @@ export function createSyncService(deps: SyncServiceDependencies) {
   }
 
   async function createGithubGist(): Promise<SyncActionResult> {
-    const message = await runExclusive(async () => {
+    const result = await runExclusive(async () => {
       const client = await readConfiguredClient()
-      const local = await createLocalEnvelopeContent()
-      const gist = await client.createSyncGist(local.content)
-      await recordPush(gist, local, client)
-
-      return backupCapabilities.verifiedFullBackup
-        ? 'GitHub Gist created.'
-        : 'GitHub Gist created. Upload is unverified; local changes remain pending.'
+      const created = await client.createSyncGist()
+      if (created.public !== false) return blockedDestination()
+      const gist = await client.getGist(created.id)
+      if (!isPrivateDestination(gist, created.id)) return blockedDestination()
+      await connectEmptyDestination(gist)
+      return {
+        message: uiMessage(msgPrivateGitHubGistCreatedAndVerifiedNoStudyData, {
+          id: gist.id,
+        }),
+      }
     })
 
     return createActionResult({
       action: 'create-gist',
       direction: null,
-      reason: backupCapabilities.verifiedFullBackup
-        ? null
-        : 'backup-verification-unavailable',
-      message,
+      ...result,
     })
   }
 
@@ -297,28 +358,22 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const result = await runExclusive(async () => {
       const client = await readConfiguredClient()
       const metadata = await deps.readMetadata()
-      const gist = await readManualGist(
-        client,
-        await client.getGist(gistId),
-        gistId,
-      )
+      const selected = await client.getGist(gistId)
+      if (!isPrivateDestination(selected, gistId))
+        return { direction: null, ...blockedDestination() }
+      const gist = await readManualGist(client, selected, gistId)
       if (!gist) return { direction: null, ...rawGistPermission }
 
       assertReadableRemoteSyncContent(gist)
 
-      if (!gist.content) {
-        const local = await createLocalEnvelopeContent()
-        const updated = await client.updateSyncGist(gistId, local.content)
-        await recordPush(updated, local, client)
-
+      if (!gist.content || gist.content === pendingGistContent) {
+        await connectEmptyDestination(gist)
         return {
           direction: null,
-          reason: backupCapabilities.verifiedFullBackup
-            ? null
-            : 'backup-verification-unavailable',
-          message: backupCapabilities.verifiedFullBackup
-            ? 'GitHub Gist connected and initialized.'
-            : 'GitHub Gist connected and initialized. Upload is unverified; local changes remain pending.',
+          message: uiMessage(
+            msgPrivateGitHubGistVerifiedAndConnectedNoStudyData,
+            { id: gist.id },
+          ),
         } as const
       }
 
@@ -328,6 +383,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         await deps.writeMetadata({
           enabled: true,
           gistId,
+          lastPushAt: null,
           lastBlockingReason: null,
           conflict: null,
           lastError: null,
@@ -335,14 +391,14 @@ export function createSyncService(deps: SyncServiceDependencies) {
 
         return {
           direction: null,
-          message:
-            'GitHub Gist connected. Use Pull latest to update this browser.',
+          message: uiMessage(msgGitHubGistConnectedUsePullLatestToUpdateThis),
         } as const
       }
 
       await deps.writeMetadata({
         enabled: true,
         gistId,
+        lastPushAt: null,
         lastBlockingReason: 'remote-changed',
         conflict: createSyncConflict({
           detectedAt: deps.now(),
@@ -355,7 +411,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
 
       return {
         direction: null,
-        message: 'Choose whether to pull remote data or push local data.',
+        message: uiMessage(msgChooseWhetherToPullRemoteDataOrPushLocal),
       } as const
     })
 
@@ -384,8 +440,26 @@ export function createSyncService(deps: SyncServiceDependencies) {
     return createActionResult({
       action: 'connect-gist',
       direction: result.direction,
+      ...('outcome' in result ? { outcome: result.outcome } : {}),
       reason: 'reason' in result ? result.reason : null,
       message: result.message,
+    })
+  }
+
+  async function connectEmptyDestination(gist: GitHubGistSummary) {
+    await deps.writeMetadata({
+      enabled: false,
+      gistId: gist.id,
+      lastRemoteVersion: gist.remoteVersion,
+      lastRemoteUpdatedAt: gist.updatedAt,
+      lastSyncAt: null,
+      lastSyncDirection: null,
+      lastPushAt: null,
+      lastPullAt: null,
+      dirtySinceLastSync: true,
+      lastBlockingReason: 'initial-upload-required',
+      conflict: null,
+      lastError: null,
     })
   }
 
@@ -398,9 +472,11 @@ export function createSyncService(deps: SyncServiceDependencies) {
 
       return enabled
         ? backupCapabilities.verifiedFullBackup
-          ? 'Auto-sync resumed.'
-          : 'Automatic clean pull checks resumed. Automatic uploads are unavailable without complete backup verification.'
-        : 'Auto-sync paused.'
+          ? uiMessage(msgAutoSyncResumed)
+          : uiMessage(
+              msgAutomaticCleanPullChecksResumedAutomaticUploadsAreUnavailable,
+            )
+        : uiMessage(msgAutoSyncPaused451730)
     })
 
     return createActionResult({
@@ -426,7 +502,9 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: null,
           outcome: 'no-change',
           reason: 'not-configured',
-          message: 'Remote check skipped: GitHub Gist sync is not configured.',
+          message: uiMessage(
+            msgRemoteCheckSkippedGitHubGistSyncIsNotConfigured,
+          ),
         })
       }
 
@@ -436,7 +514,9 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: null,
           outcome: 'no-change',
           reason: 'local-dirty',
-          message: 'Remote check skipped: local changes remain pending backup.',
+          message: uiMessage(
+            msgRemoteCheckSkippedLocalChangesRemainPendingBackup,
+          ),
         })
       }
 
@@ -462,7 +542,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: null,
           outcome: 'no-change',
           reason: 'remote-unchanged',
-          message: 'Remote check found no changes.',
+          message: uiMessage(msgRemoteCheckFoundNoChanges),
         })
       }
 
@@ -470,7 +550,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
         enabled: metadata.enabled,
         automatic: true,
         action: 'check-remote-on-open',
-        message: 'Latest Gist data pulled.',
+        message: uiMessage(msgLatestGistDataPulled),
         metadata,
         tokenStatus,
       })
@@ -495,7 +575,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
             accepted,
             {
               action: 'pull-latest',
-              message: 'Selected Gist restore was already accepted.',
+              message: uiMessage(msgSelectedGistRestoreWasAlreadyAccepted),
               metadata,
               tokenStatus,
             },
@@ -504,7 +584,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
       }
       if (options.confirmLocalOverwrite === true && !options.confirmationToken)
         throw new Error(
-          'A current Gist backup preview is required. Pull latest again and review the selected backup before confirming.',
+          uiMessage(msgACurrentGistBackupPreviewIsRequiredPullLatest),
         )
 
       if (!metadata.gistId || !tokenStatus.configured) {
@@ -515,7 +595,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'pull',
           outcome: 'blocked',
           reason: 'not-configured',
-          message: 'GitHub Gist sync is not configured.',
+          message: uiMessage(msgGitHubGistSyncIsNotConfigured),
         })
       }
 
@@ -536,7 +616,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'pull',
           outcome: 'blocked',
           reason: 'local-dirty',
-          message: 'Pull blocked: local changes have not been pushed.',
+          message: uiMessage(msgPullBlockedLocalChangesHaveNotBeenPushed),
         })
       }
 
@@ -562,7 +642,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'pull',
           outcome: 'no-change',
           reason: 'remote-unchanged',
-          message: 'No remote changes.',
+          message: uiMessage(msgNoRemoteChanges),
         })
       }
 
@@ -579,7 +659,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
       if (!options.confirmationToken) {
         if (!deps.previewRemoteRestore)
           throw new Error(
-            'A selected Gist backup preview is required before replacement.',
+            uiMessage(msgASelectedGistBackupPreviewIsRequiredBeforeReplacement),
           )
         const envelope = parseRemoteSyncEnvelope(remote)
         const sourceInput = syncEnvelopeBackupInput(envelope)
@@ -592,8 +672,9 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'pull',
           outcome: 'confirmation-required',
           reason: null,
-          message:
-            'Review the selected Gist backup before replacing local data.',
+          message: uiMessage(
+            msgReviewTheSelectedGistBackupBeforeReplacingLocalData,
+          ),
           restorePreview,
         })
       }
@@ -608,8 +689,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
         metadata,
         tokenStatus,
         message: localIsDirty
-          ? 'Latest Gist data pulled. Local changes were overwritten.'
-          : 'Latest Gist data pulled.',
+          ? uiMessage(msgLatestGistDataPulledLocalChangesWereOverwritten)
+          : uiMessage(msgLatestGistDataPulled),
       })
     })
   }
@@ -633,7 +714,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'push',
           outcome: 'blocked',
           reason: 'not-configured',
-          message: 'GitHub Gist sync is not configured.',
+          message: uiMessage(msgGitHubGistSyncIsNotConfigured),
         })
       }
 
@@ -643,13 +724,21 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'push',
           outcome: 'blocked',
           reason: 'backup-verification-unavailable',
-          message:
-            'Automatic uploads are unavailable without complete backup verification. Use Push local for an unverified manual upload.',
+          message: uiMessage(
+            msgAutomaticUploadsAreUnavailableWithoutCompleteBackupVerificationUse,
+          ),
         })
       }
       const client = await readConfiguredClient()
       const remote = await client.getGist(metadata.gistId)
 
+      if (!isPrivateDestination(remote, metadata.gistId)) {
+        return createActionResult({
+          action: 'push-local',
+          direction: 'push',
+          ...blockedDestination(),
+        })
+      }
       if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
         return automaticGistCutover('push-local')
       if (
@@ -672,10 +761,24 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'push',
           outcome: 'confirmation-required',
           reason: 'remote-changed',
-          message: 'Remote changed since this browser last synced.',
+          message: uiMessage(msgRemoteChangedSinceThisBrowserLastSynced),
         })
       }
 
+      if (
+        metadata.lastPushAt === null &&
+        (options.automatic || options.confirmInitialUploadTo !== remote.id)
+      ) {
+        return createActionResult({
+          action: 'push-local',
+          direction: 'push',
+          outcome: 'confirmation-required',
+          reason: 'initial-upload-required',
+          message: uiMessage(msgVerifiedPrivateGistTheFirstUploadSendsTheFull, {
+            id: remote.id,
+          }),
+        })
+      }
       const local = await createLocalEnvelopeContent()
       if (options.automatic && (await deps.hasVerifiedDriveBackup?.()))
         return automaticGistCutover('push-local')
@@ -696,8 +799,8 @@ export function createSyncService(deps: SyncServiceDependencies) {
           ? null
           : 'backup-verification-unavailable',
         message: backupCapabilities.verifiedFullBackup
-          ? 'Local data pushed to Gist.'
-          : 'Local data uploaded to Gist, but the backup is unverified. Local changes remain pending.',
+          ? uiMessage(msgLocalDataPushedToGist)
+          : uiMessage(msgLocalDataUploadedToGistButTheBackupIs),
       })
     })
   }
@@ -709,16 +812,16 @@ export function createSyncService(deps: SyncServiceDependencies) {
   ) {
     if (!gist.contentTruncated) return gist
     if (gist.id !== gistId)
-      throw new Error(
-        'The GitHub Gist sync file does not match the selected Gist.',
-      )
+      throw new Error(uiMessage(msgTheGitHubGistSyncFileDoesNotMatchThe))
     if (!gist.rawUrl || gist.rawSize === undefined)
-      throw new Error('The GitHub Gist raw sync file metadata is incomplete.')
+      throw new Error(
+        uiMessage(msgTheGitHubGistRawSyncFileMetadataIsIncomplete),
+      )
     if (!(await deps.canReadRawGist?.()) || !client.readRawSyncContent)
       return null
     const content = await client.readRawSyncContent(gist)
     if (!content.trim())
-      throw new Error('The GitHub Gist raw sync file is empty.')
+      throw new Error(uiMessage(msgTheGitHubGistRawSyncFileIsEmpty))
     return { ...gist, content, contentTruncated: false }
   }
 
@@ -767,8 +870,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
           direction: 'pull',
           outcome: 'blocked',
           reason: 'archive-review-required',
-          message:
-            'This older backup has no Notes archive. Use Pull latest to review a full preview before replacing local data.',
+          message: uiMessage(msgThisOlderBackupHasNoNotesArchiveUsePull),
         })
       }
     }
@@ -793,7 +895,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
     }
     remoteReplacementMetadataSchema.parse(patch)
     if (!deps.runFullBackupReplacement)
-      throw new Error('Detached full backup replacement is unavailable.')
+      throw new Error(uiMessage(msgDetachedFullBackupReplacementIsUnavailable))
     const applyFullReplacement = deps.runFullBackupReplacement
     const result = await runRemoteRestore(
       async () => {
@@ -891,11 +993,13 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const { dataUpdatedAt } = local
     if (backupCapabilities.verifiedFullBackup) {
       if (!client.verifyCompleteBackup)
-        throw new Error('Complete backup verification is unavailable.')
+        throw new Error(uiMessage(msgCompleteBackupVerificationIsUnavailable))
       await client.verifyCompleteBackup(gist.id, local.content)
       if (local.revision !== undefined) {
         if (!deps.acknowledgeVerifiedRevision)
-          throw new Error('Verified revision acknowledgement is unavailable.')
+          throw new Error(
+            uiMessage(msgVerifiedRevisionAcknowledgementIsUnavailable),
+          )
         await deps.acknowledgeVerifiedRevision(local.revision)
       }
     }
@@ -962,7 +1066,7 @@ export function createSyncService(deps: SyncServiceDependencies) {
     const token = await deps.readToken()
 
     if (!token) {
-      throw new Error('GitHub token is not configured.')
+      throw new Error(uiMessage(msgGitHubTokenIsNotConfigured))
     }
 
     return deps.createGitHubClient(token)
@@ -1198,18 +1302,30 @@ function getRemoteIdentity(remote: GitHubGistSummary) {
   return remote.remoteVersion ?? remote.updatedAt
 }
 
+function isPrivateDestination(gist: GitHubGistSummary, gistId: string) {
+  return gist.id === gistId && gist.public === false
+}
+
+function blockedDestination() {
+  return {
+    outcome: 'blocked',
+    reason: 'permission',
+    message: uiMessage(msgUploadingRequiresAVerifiedPrivateGitHubGistWithThe),
+  } as const
+}
+
 function parseRemoteSyncEnvelope(gist: GitHubGistSummary) {
   assertReadableRemoteSyncContent(gist)
 
   if (!gist.content) {
-    throw new Error('GitHub Gist does not contain CogniPace sync data.')
+    throw new Error(uiMessage(msgGitHubGistDoesNotContainCogniPaceSyncData))
   }
 
   let remotePayload: unknown
   try {
     remotePayload = JSON.parse(gist.content)
   } catch (error) {
-    throw new Error('GitHub Gist sync file contains invalid JSON.', {
+    throw new Error(uiMessage(msgGitHubGistSyncFileContainsInvalidJSON), {
       cause: error,
     })
   }
@@ -1219,13 +1335,11 @@ function parseRemoteSyncEnvelope(gist: GitHubGistSummary) {
 
 function assertReadableRemoteSyncContent(gist: GitHubGistSummary) {
   if (gist.contentTruncated) {
-    throw new Error(
-      'GitHub Gist sync file is truncated and cannot be read through the GitHub API.',
-    )
+    throw new Error(uiMessage(msgGitHubGistSyncFileIsTruncatedAndCannotBe))
   }
 
   if (gist.content !== null && gist.content.trim().length === 0) {
-    throw new Error('GitHub Gist sync file is empty.')
+    throw new Error(uiMessage(msgGitHubGistSyncFileIsEmpty))
   }
 }
 
@@ -1235,7 +1349,7 @@ function classifySyncError(error: unknown): SyncErrorKind {
 
   if (
     status === 429 ||
-    message.includes('rate limit') ||
+    message.includes(uiMessage(msgRateLimit)) ||
     message.includes('rate-limit')
   ) {
     return 'rate-limit'
@@ -1243,7 +1357,7 @@ function classifySyncError(error: unknown): SyncErrorKind {
 
   if (
     status === 404 ||
-    message.includes('not found') ||
+    message.includes(uiMessage(msgNotFound)) ||
     message.includes('404')
   ) {
     return 'gist-missing'
@@ -1253,7 +1367,7 @@ function classifySyncError(error: unknown): SyncErrorKind {
     status === 401 ||
     status === 403 ||
     message.includes('credential') ||
-    message.includes('bad credentials') ||
+    message.includes(uiMessage(msgBadCredentials)) ||
     message.includes('token') ||
     message.includes('auth') ||
     message.includes('unauthorized')
@@ -1268,23 +1382,23 @@ function classifySyncError(error: unknown): SyncErrorKind {
   if (
     error instanceof SyntaxError ||
     getErrorName(error) === 'ZodError' ||
-    message.includes('invalid json') ||
-    message.includes('invalid backup') ||
-    message.includes('sync file') ||
-    message.includes('sync data') ||
-    message.includes('not a cognipace')
+    message.includes(uiMessage(msgInvalidJson)) ||
+    message.includes(uiMessage(msgInvalidBackup)) ||
+    message.includes(uiMessage(msgSyncFile)) ||
+    message.includes(uiMessage(msgSyncData)) ||
+    message.includes(uiMessage(msgNotACognipace))
   ) {
     return 'remote-invalid'
   }
 
   if (
     status === undefined &&
-    (message.includes('failed to fetch') ||
+    (message.includes(uiMessage(msgFailedToFetch)) ||
       message.includes('network') ||
       message.includes('offline') ||
       message.includes('timeout') ||
       message.includes('connection') ||
-      message.includes('load failed'))
+      message.includes(uiMessage(msgLoadFailed)))
   ) {
     return 'network'
   }
@@ -1334,7 +1448,7 @@ function createSafeSyncErrorMessage(error: unknown) {
     .replace(/\bsk-[A-Za-z0-9_-]+\b/g, '[redacted]')
     .trim()
 
-  return (cleaned || 'Sync failed.').slice(0, 300)
+  return (cleaned || uiMessage(msgSyncFailed)).slice(0, 300)
 }
 
 function getErrorName(error: unknown) {
@@ -1350,7 +1464,7 @@ function getUnknownErrorMessage(error: unknown) {
     return error
   }
 
-  return 'Sync failed.'
+  return uiMessage(msgSyncFailed)
 }
 
 function remotePreviewIdentity(gist: GitHubGistSummary) {

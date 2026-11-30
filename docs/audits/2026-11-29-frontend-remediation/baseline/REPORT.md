@@ -1,0 +1,34 @@
+# CogniPace front-end checklist audit
+
+November 29, 2026 · Production Chrome MV3 package 2.3.1 · [PR #223 revision `cd12f10f`](https://github.com/Hollowvyn/Cognipace/commit/cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3)
+
+**The highest-severity fixes address backup privacy and keyboard access.** The audit records 217 rule/surface findings grouped into 98 fixes. Of those, 6 are high severity, 46 medium and 46 low. The fixes table identifies the affected screens, rule slugs and evidence. [Full coverage CSV](./coverage.csv) · [Prioritized fixes CSV](./prioritized-fixes.csv) · [Evidence and commands](./EVIDENCE.md)
+
+## Coverage
+
+| Surface   |    Pass | Finding | Not applicable | Unverified |     Total |
+| --------- | ------: | ------: | -------------: | ---------: | --------: |
+| Dashboard |     118 |     101 |            161 |          6 |       386 |
+| Overlay   |     111 |      63 |            206 |          6 |       386 |
+| Popup     |     117 |      53 |            213 |          3 |       386 |
+| **Total** | **346** | **217** |        **580** |     **15** | **1,158** |
+
+The live service returned 386 rules across 11 categories. Eighty-nine rules appeared in multiple categories, producing 485 memberships and 1,455 independent category verdicts. Reconciliation left **zero missing, duplicate or unexpected rule/surface pairs**. The table gives a reason for every scope exclusion and a specific evidence request for every unverified result. The lead and all 11 category reviewers used GPT-6.2 Astra at maximum reasoning. [Live corpus](./corpus/retrieval.json) · [Reconciliation](./evidence/reconciliation.csv) · [Validation](./evidence/coverage-validation.json) · [Reviewer settings](./evidence/reviewers.json)
+
+## Fix first
+
+1. **Verify Gist privacy before writing a backup** (`data-minimisation`, high). Settings describes a connected Gist as private. The integration discards GitHub’s visibility flag and can write the full study archive during connection. Block writes to public or unknown destinations and confirm the first transfer. Source review established the risk. The Chrome check covered the dialog without connecting a Gist. [Sync service](https://github.com/Hollowvyn/Cognipace/blob/cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3/src/features/sync/server/sync-service.ts#L309) · [Privacy review](./reviews/privacy-notes.md)
+2. **Keep keyboard focus inside Library dialogs** (`modal-accessibility`, high). Tab from bulk-edit Cancel reached “Rows per page” behind the backdrop. Escape from bulk edit and delete returned focus to the document body. Trap focus, make the background inert and restore the launcher when the dialog closes. [Chrome evidence](./evidence/html-probe.json) · [Screenshot](./evidence/screenshots/html-bulk-dialog-focus.png)
+3. **Keep actions reachable at 400% zoom and through overlay mode changes** (`zoom-reflow` and `focus-management`, high). At 320 × 200 CSS px, Track editor fields were covered, and all three Clear local data confirmation buttons and the Solve action “I Couldn't Finish” sat beyond reach. Give short dialogs and the overlay a vertical scroll region that includes their actions. Opening, docking and restoring the overlay also dropped focus onto the host body. Move focus to the corresponding control after each transition. [Dashboard keyboard and pointer probes](./evidence/dashboard-zoom.json) · [Overlay zoom screenshot](./evidence/overlay-400-percent-solve.png) · [Focus trace](./evidence/accessibility-browser.json)
+4. **Restore visible keyboard focus in forced colors** (`focus-styles`, high). Chrome suppresses the box shadows used as focus indicators on dashboard, popup and overlay controls. Add a visible system-color outline to the shared keyboard focus style. [CSS measurements](./evidence/css-browser.json)
+5. **Make local erasure match the confirmation** (`right-to-erasure`, medium). Clear local data emptied the active archive. The previous IndexedDB generation retained the synthetic note, submission and code. A dummy provider key and sync metadata also survived. Offer an explicit full-erasure action and explain what the recoverable reset retains. [Storage observations](./evidence/privacy-browser.json)
+6. **Update the four flagged production dependencies** (`dependency-audit`, medium). npm rated the installed Seroval version critical and two other packages high. The defensive review confirmed the versions and dependency paths. Exploitability in CogniPace remains unverified. Update the affected packages and run a recurring full-lockfile check. [Registry response](./evidence/performance-production-advisories.json) · [Security review](./reviews/security-notes.md)
+7. **Reduce startup cost** (`page-weight` and `unused-css`, medium). Overview loaded 2,033,150 local package bytes. The overlay stylesheet included 93,668 characters of dashboard-only font data. Load heavy dashboard routes on navigation and give each extension surface its own entry stylesheet. [Package timings](./evidence/performance-routes.json) · [Asset inventory](./evidence/performance-package.json)
+
+## What the browser covered
+
+Chrome opened all five dashboard destinations, routed editors, track previews and imports, both problem detail paths, an archived submission with code and assessment, and a conflict between two live note editors. It exercised the real 360px toolbar popup with active-track, shuffled recommendation and freestyle states. It also covered collapsed, docked and expanded overlay modes, Solve/AI/Notes, timer, review save, note editing, keyboard navigation, forced colors, narrow layouts and zoom. Controlled cases supplied loading, empty and error states. [Surface inventory](./INVENTORY.md) · [Dashboard and overlay traces](./evidence/browser.json) · [Toolbar and archive traces](./evidence/additional-states.json) · [Detail flows](./evidence/detail-flows.json)
+
+The anonymous LeetCode problem URL returned an HTTP 403 challenge. A synthetic LeetCode problem page allowed the packaged overlay to complete its flows. Live editor/submission integration, real-provider responses and screen-reader speech remain unverified. AI pending, retry and ready states used synthetic component inputs. The optional Drive-enabled build received source review. The dashboard and popup are private extension pages. LeetCode owns the host's server, public head and search metadata. [Live-host result](./evidence/public-host.json) · [AI state fixtures](./evidence/overlay-ai-component-fixtures.json)
+
+`npm run build`, `npm run store:check`, `npm run format` and `npm run check` passed. The full suite reported 4,871 passing tests and 21 skips. The clean checkout matched PR #223's merge commit and the remote `main` tip. [Revision verification](./evidence/handoff-validation.json) · [Build](./evidence/build.log) · [Test log](./evidence/check.log) · [Other commands and skipped checks](./EVIDENCE.md)

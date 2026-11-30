@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgADifferentGroupHasAMatchingDisplayTitleAutomatic,
+  msgGroupIDIsAlreadyOwnedByADifferentTrack,
+  msgGroupTitle,
+  msgTheExistingGroupPlacementForThisProblemIsPreserved,
+  msgTheStoredIsPreservedImportedMetadataDoesNotUpdate,
+  msgTrackDescription,
+  msgTrackIDIsAlreadyUsedByADifferentTrack,
+  msgTrackTitle,
+} from '@/lib/i18n/messages'
 import { normalizeLeetCodeSlug } from '@/lib/leetcode'
 import { normalizeTopicSearchKey } from '@/features/problems/domain/topic-taxonomy'
 import { titleFromSlug } from '@/features/problems/domain/problem'
@@ -68,7 +79,9 @@ function preservedValue(
     diagnostics,
     'existing-value-preserved',
     path,
-    `The stored ${field} is preserved; imported metadata does not update existing content.`,
+    uiMessage(msgTheStoredIsPreservedImportedMetadataDoesNotUpdate, {
+      field: field,
+    }),
   )
 }
 
@@ -198,7 +211,7 @@ function planTrack(
       diagnostics,
       'identity-conflict',
       draft.path,
-      `Track ID "${draft.slug}" is already used by a different track.`,
+      uiMessage(msgTrackIDIsAlreadyUsedByADifferentTrack, { slug: draft.slug }),
     )
     return
   }
@@ -224,7 +237,9 @@ function planTrack(
           diagnostics,
           'identity-conflict',
           groupDraft.path,
-          `Group ID "${expectedId}" is already owned by a different track.`,
+          uiMessage(msgGroupIDIsAlreadyOwnedByADifferentTrack, {
+            expectedId: expectedId,
+          }),
         )
         continue
       }
@@ -232,7 +247,7 @@ function planTrack(
         groupDraft.title !== null &&
         groupDraft.title !== byExpectedId.title
       ) {
-        preservedValue(diagnostics, groupDraft.path, 'group title')
+        preservedValue(diagnostics, groupDraft.path, uiMessage(msgGroupTitle))
       }
       plannedGroups.push({ draft: groupDraft, row: byExpectedId, isNew: false })
       continue
@@ -254,7 +269,7 @@ function planTrack(
         diagnostics,
         'identity-conflict',
         groupDraft.path,
-        'A different group has a matching display title; automatic fallback matching is ambiguous.',
+        uiMessage(msgADifferentGroupHasAMatchingDisplayTitleAutomatic),
       )
       continue
     }
@@ -274,13 +289,13 @@ function planTrack(
   if (existingTrack) {
     items.push(trackItem(existingTrack, draft.path, 'retain'))
     if (draft.title !== null && draft.title !== existingTrack.title) {
-      preservedValue(diagnostics, draft.path, 'track title')
+      preservedValue(diagnostics, draft.path, uiMessage(msgTrackTitle))
     }
     if (
       draft.description !== null &&
       draft.description !== existingTrack.description
     ) {
-      preservedValue(diagnostics, draft.path, 'track description')
+      preservedValue(diagnostics, draft.path, uiMessage(msgTrackDescription))
     }
   } else {
     const newTrack: ImportedTrack = {
@@ -331,7 +346,7 @@ function planTrack(
             diagnostics,
             'placement-preserved',
             reference.path,
-            'The existing group placement for this problem is preserved.',
+            uiMessage(msgTheExistingGroupPlacementForThisProblemIsPreserved),
           )
         }
         continue

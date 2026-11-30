@@ -1,6 +1,26 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCANCEL,
+  msgCompanies,
+  msgCompany71b211,
+  msgDifficulty,
+  msgEnterALeetCodeURLOrSlug,
+  msgEnterASlugToPreviewTheLeetCodeURL,
+  msgFailedToSaveProblem,
+  msgLeetCodePremium,
+  msgLeetCodeURL,
+  msgLeetCodeURLOrSlug,
+  msgSAVE,
+  msgTitle,
+  msgTitleIsRequired,
+  msgTopicb415e1,
+  msgTopics,
+} from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -60,7 +80,17 @@ export function ProblemFormFields({
   const [error, setError] = useState<ProblemFormError | null>(null)
   const normalizedLocation = parseLeetCodeProblemInput(values.slugOrUrl)
   const isEdit = mode === 'edit'
-  const errorId = 'problem-form-error'
+  const errorId = useId()
+
+  function updateValidatedField(field: 'slugOrUrl' | 'title', value: string) {
+    setField(field, value)
+    if (error?.field !== field) return
+    const nextError = validateProblemForm(
+      normalizeProblemFormValues({ ...values, [field]: value }),
+      mode,
+    )
+    setError(nextError?.field === field ? nextError : null)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -69,6 +99,13 @@ export function ProblemFormFields({
 
     if (validationError) {
       setError(validationError)
+      const name =
+        validationError.field === 'slugOrUrl'
+          ? 'problem-slug-or-url'
+          : 'problem-title'
+      event.currentTarget
+        .querySelector<HTMLInputElement>(`[name="${name}"]`)
+        ?.focus()
       return
     }
 
@@ -83,7 +120,7 @@ export function ProblemFormFields({
         message:
           caughtError instanceof Error
             ? caughtError.message
-            : 'Failed to save problem.',
+            : uiMessage(msgFailedToSaveProblem),
       })
     }
   }
@@ -106,9 +143,9 @@ export function ProblemFormFields({
         <ProblemTextField
           describedBy={error?.field === 'slugOrUrl' ? errorId : undefined}
           invalid={error?.field === 'slugOrUrl'}
-          label="LeetCode URL or slug"
+          label={uiMessage(msgLeetCodeURLOrSlug)}
           name="problem-slug-or-url"
-          onChange={(slugOrUrl) => setField('slugOrUrl', slugOrUrl)}
+          onChange={(slugOrUrl) => updateValidatedField('slugOrUrl', slugOrUrl)}
           required
           value={values.slugOrUrl}
         />
@@ -117,16 +154,16 @@ export function ProblemFormFields({
       <ProblemTextField
         describedBy={error?.field === 'title' ? errorId : undefined}
         invalid={error?.field === 'title'}
-        label="Title"
+        label={uiMessage(msgTitle)}
         name="problem-title"
-        onChange={(title) => setField('title', title)}
+        onChange={(title) => updateValidatedField('title', title)}
         required
         value={values.title}
       />
 
       <label className="relative block pt-2">
         <span className="absolute left-3 top-0 z-10 max-w-[calc(100%-1.5rem)] truncate bg-card px-1 text-[length:var(--cp-badge-font-size)] font-semibold leading-none text-muted-foreground">
-          Difficulty
+          {uiMessage(msgDifficulty)}
         </span>
         <select
           className={fieldClassName}
@@ -145,9 +182,9 @@ export function ProblemFormFields({
       </label>
 
       <ProblemTextField
-        label="LeetCode URL"
+        label={uiMessage(msgLeetCodeURL)}
         name="problem-leetcode-url"
-        placeholder="Enter a slug to preview the LeetCode URL."
+        placeholder={uiMessage(msgEnterASlugToPreviewTheLeetCodeURL)}
         readOnly
         value={
           normalizedLocation
@@ -159,16 +196,16 @@ export function ProblemFormFields({
       />
 
       <ProblemLabelInput
-        itemName="topic"
-        label="Topics"
+        itemName={uiMessage(msgTopicb415e1)}
+        label={uiMessage(msgTopics)}
         labels={values.topicLabels}
         onChange={(topicLabels) => setField('topicLabels', topicLabels)}
         options={topicOptions}
       />
 
       <ProblemLabelInput
-        itemName="company"
-        label="Companies"
+        itemName={uiMessage(msgCompany71b211)}
+        label={uiMessage(msgCompanies)}
         labels={values.companyLabels}
         onChange={(companyLabels) => setField('companyLabels', companyLabels)}
         options={companyOptions}
@@ -196,7 +233,7 @@ export function ProblemFormFields({
             )}
           />
         </span>
-        <span>LeetCode Premium</span>
+        <span>{uiMessage(msgLeetCodePremium)}</span>
       </button>
 
       <div className="-mx-[var(--cp-panel-padding)] mt-2 flex justify-end gap-3 border-t border-border px-[var(--cp-panel-padding)] py-4">
@@ -206,13 +243,14 @@ export function ProblemFormFields({
           type="button"
           variant="ghost"
         >
-          CANCEL
+          {uiMessage(msgCANCEL)}
         </Button>
         <Button disabled={pending} type="submit">
-          {pending ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : null}
-          SAVE
+          {uiMessageParts(msgSAVE, {
+            value: pending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : null,
+          })}
         </Button>
       </div>
     </form>
@@ -248,6 +286,7 @@ function ProblemTextField({
         {label}
       </span>
       <input
+        dir="auto"
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         className={fieldClassName}
@@ -276,14 +315,14 @@ function validateProblemForm(values: ProblemFormValues, mode: ProblemFormMode) {
   if (mode === 'create' && !parseLeetCodeProblemInput(values.slugOrUrl)) {
     return {
       field: 'slugOrUrl',
-      message: 'Enter a LeetCode URL or slug.',
+      message: uiMessage(msgEnterALeetCodeURLOrSlug),
     } satisfies ProblemFormError
   }
 
   if (values.title.trim().length === 0) {
     return {
       field: 'title',
-      message: 'Title is required.',
+      message: uiMessage(msgTitleIsRequired),
     } satisfies ProblemFormError
   }
 
@@ -301,5 +340,5 @@ function normalizeProblemFormValues(
 }
 
 function formatDifficultyOption(difficulty: ProblemDifficulty) {
-  return difficulty.charAt(0).toUpperCase() + difficulty.slice(1)
+  return displayEnumLabel(difficulty)
 }

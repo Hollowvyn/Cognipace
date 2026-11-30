@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgChromeIsUsingADifferentGoogleAccountForDrive,
+  msgReconnectGoogleDriveToContinue,
+} from '@/lib/i18n/messages'
 import { DriveClientError } from '@/platform/google/drive-client'
 import {
   forgetDriveAccessToken,
@@ -10,8 +15,8 @@ export class DriveAuthError extends Error {
   constructor(readonly code: DriveAuthCode) {
     super(
       code === 'account-changed'
-        ? 'Chrome is using a different Google account for Drive.'
-        : 'Reconnect Google Drive to continue.',
+        ? uiMessage(msgChromeIsUsingADifferentGoogleAccountForDrive)
+        : uiMessage(msgReconnectGoogleDriveToContinue),
     )
     this.name = 'DriveAuthError'
   }

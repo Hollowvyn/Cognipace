@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSelectedGistFileIsNotACogniPaceSyncFile,
+  msgUnsupportedSyncEnvelopeVersion,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import {
@@ -10,8 +16,8 @@ export const syncEnvelopeVersion = 1
 const syncEnvelopePayloadSchema = z.strictObject({
   syncEnvelopeVersion: z.literal(syncEnvelopeVersion),
   app: z.literal('cognipace'),
-  exportedAt: z.iso.datetime(),
-  dataUpdatedAt: z.iso.datetime(),
+  exportedAt: utcIsoDatetimeSchema,
+  dataUpdatedAt: utcIsoDatetimeSchema,
   backup: z.unknown(),
 })
 
@@ -58,12 +64,14 @@ export function parseSyncEnvelopeForCurrentApp(input: unknown): SyncEnvelope {
   const envelope = envelopePreflightSchema.parse(input)
 
   if (envelope.app !== 'cognipace') {
-    throw new Error('Selected Gist file is not a CogniPace sync file.')
+    throw new Error(uiMessage(msgSelectedGistFileIsNotACogniPaceSyncFile))
   }
 
   if (envelope.syncEnvelopeVersion !== syncEnvelopeVersion) {
     throw new Error(
-      `Unsupported sync envelope version ${envelope.syncEnvelopeVersion}.`,
+      uiMessage(msgUnsupportedSyncEnvelopeVersion, {
+        syncEnvelopeVersion: envelope.syncEnvelopeVersion,
+      }),
     )
   }
 

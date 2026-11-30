@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "measurement": "Uncompressed packaged bytes; recursive static imports plus named initial route modules; CSS includes embedded fonts without double counting. Local files are not gzip network transfers.",
+  "calibration": {
+    "status": "Static byte caps remain reviewed; runtime caps manually reviewed from three pinned native-x64 GitHub runner executions.",
+    "staticReferenceRevision": "b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b",
+    "runner": "linux-amd64 Playwright1.65.1 Noble; Node24.20.0",
+    "automaticUpdates": false,
+    "runtimeRecord": "calibration/hosted-46352008346.json",
+    "runtimeReferenceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+    "runtimeReferenceRun": 46352008346
+  },
+  "reviewedUnmappedRuntimeSha256": [
+    "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+  ],
+  "entries": {
+    "dashboard": {
+      "html": "dashboard.html",
+      "additionalInitialJavaScript": [],
+      "forbiddenRetainedModules": [
+        "^src/features/analytics/components/",
+        "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+        "^src/features/tracks/components/track-form\\.",
+        "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+        "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+        "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+      ],
+      "maxJavaScriptBytes": 850000,
+      "maxCssBytes": 105000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 1000,
+      "maxInteractionMs": 100
+    },
+    "popup": {
+      "html": "popup.html",
+      "additionalInitialJavaScript": [],
+      "forbiddenRetainedModules": [
+        "^src/features/(?:analytics|notes)/components/",
+        "^src/features/problems/components/(?:form/|library/)",
+        "^src/features/tracks/components/",
+        "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+        "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+      ],
+      "maxJavaScriptBytes": 700000,
+      "maxCssBytes": 55000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 1000,
+      "maxInteractionMs": 100
+    },
+    "overlay": {
+      "manifestContentScripts": true,
+      "additionalInitialCss": ["content-scripts/leetcode.css"],
+      "additionalInitialJavaScript": ["^content-scripts/leetcode-module\\.js$"],
+      "maxJavaScriptBytes": 820000,
+      "maxCssBytes": 55000,
+      "maxFontBytes": 0,
+      "maxStartupMs": 1000,
+      "maxInteractionMs": 100
+    }
+  }
+}

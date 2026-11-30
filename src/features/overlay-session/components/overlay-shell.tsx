@@ -1,13 +1,21 @@
-import { useEffect, useRef } from 'react'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCollapseOverlay,
+  msgOpenReview,
+  msgReadingPage,
+  msgShowOverlay,
+} from '@/lib/i18n/messages'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import type { ThemeMode } from '@/features/settings'
 import { markOverlayStartup } from '@/lib/performance/overlay-startup-timing'
 
 import { selectOverlayHelpSearchQuery } from '../domain'
 import type { LeetCodeOverlaySession } from '../hooks/use-leetcode-overlay-session'
+import { useHostFocusReveal } from '../hooks/use-host-focus-reveal'
 import { CollapsedOverlay } from './modes/collapsed/collapsed-overlay'
 import { DockedOverlay } from './modes/docked/docked-overlay'
-import { ExpandedOverlay } from './modes/expanded/expanded-overlay'
+import { DeferredExpandedOverlay } from './modes/expanded/deferred-expanded-overlay'
 
 type OverlayShellProps = LeetCodeOverlaySession
 
@@ -34,7 +42,7 @@ export function OverlayShell({
     metadata?.title ??
     context?.problem?.title ??
     location?.slug ??
-    'Reading page'
+    uiMessage(msgReadingPage)
   const helpSearchQuery = selectOverlayHelpSearchQuery({
     metadataTitle: metadata?.source !== 'fallback' ? metadata?.title : null,
     problemTitle: context?.problem?.title,
@@ -49,6 +57,39 @@ export function OverlayShell({
       (overlay.visualMode === 'expanded' && overlay.expandedTab === 'solve'))
   const themeMode: ThemeMode = context?.appearance.themeMode ?? 'system'
   const timerReadySlugRef = useRef<string | null>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const previousMode = useRef(overlay.visualMode)
+  const revealHostFocus = useHostFocusReveal(frameRef, overlay.visualMode)
+
+  useLayoutEffect(() => {
+    if (previousMode.current === overlay.visualMode) return
+    previousMode.current = overlay.visualMode
+    const label =
+      overlay.visualMode === 'expanded'
+        ? uiMessage(msgCollapseOverlay)
+        : overlay.visualMode === 'docked'
+          ? uiMessage(msgShowOverlay)
+          : uiMessage(msgOpenReview)
+    frameRef.current
+      ?.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
+      ?.focus()
+  }, [overlay.visualMode])
+
+  function frame(children: ReactNode) {
+    return (
+      <div
+        aria-hidden={revealHostFocus || undefined}
+        className="contents"
+        dir="ltr"
+        inert={revealHostFocus || undefined}
+        lang="en"
+        ref={frameRef}
+        style={revealHostFocus ? { visibility: 'hidden' } : undefined}
+      >
+        {children}
+      </div>
+    )
+  }
 
   useEffect(() => {
     if (!location?.slug) {
@@ -62,12 +103,14 @@ export function OverlayShell({
   }, [location?.slug, timerControlEnabled])
 
   if (overlay.visualMode === 'docked') {
-    return <DockedOverlay onRestore={actions.restore} themeMode={themeMode} />
+    return frame(
+      <DockedOverlay onRestore={actions.restore} themeMode={themeMode} />,
+    )
   }
 
   if (overlay.visualMode === 'expanded') {
-    return (
-      <ExpandedOverlay
+    return frame(
+      <DeferredExpandedOverlay
         commands={{
           onCollapse: actions.collapse,
           onDock: actions.dock,
@@ -108,11 +151,11 @@ export function OverlayShell({
           timerStatus: timer.status,
         }}
         themeMode={themeMode}
-      />
+      />,
     )
   }
 
-  return (
+  return frame(
     <CollapsedOverlay
       commands={{
         onDock: actions.dock,
@@ -132,6 +175,6 @@ export function OverlayShell({
         timerStatus: timer.status,
       }}
       themeMode={themeMode}
-    />
+    />,
   )
 }

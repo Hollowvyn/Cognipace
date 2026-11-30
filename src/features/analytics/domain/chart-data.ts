@@ -1,3 +1,4 @@
+import { compareDisplayText } from '@/lib/i18n'
 import type { ProblemDifficulty } from '@/features/problems/domain'
 import {
   isReviewRating,
@@ -390,7 +391,7 @@ export function buildTopicPoints(
     .sort(
       (a, b) =>
         (a.recallQuality ?? 2) - (b.recallQuality ?? 2) ||
-        a.topic.localeCompare(b.topic),
+        compareDisplayText(a.topic, b.topic),
     )
 }
 
