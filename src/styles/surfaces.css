@@ -1,16 +1,3 @@
-@layer utilities {
-  .cp-track-workspace {
-    container: track-workspace / inline-size;
-  }
-
-  @container track-workspace (width < 32rem) {
-    .cp-track-workspace .cp-track-summary-panels,
-    .cp-track-workspace .cp-track-summary-panel {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-}
-
 @layer base {
   [data-cp-surface] {
     --cp-surface-padding: var(--cp-space-4);

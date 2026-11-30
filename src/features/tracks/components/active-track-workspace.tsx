@@ -117,7 +117,7 @@ export function ActiveTrackWorkspace({
   )
 
   return (
-    <Surface className="cp-track-workspace grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden p-0">
+    <Surface className="cp-track-workspace @container/track-workspace grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden p-0">
       <ActiveTrackHeader
         activeTrack={activeTrack}
         dueCount={dueCount}
@@ -198,7 +198,7 @@ function ActiveTrackHeader({
       </div>
       <div
         className={cn(
-          'cp-track-summary-panels grid min-w-0 gap-3',
+          'cp-track-summary-panels grid min-w-0 gap-3 @max-[32rem]/track-workspace:grid-cols-1',
           targetStatus.hasTarget ? 'grid-cols-2' : 'grid-cols-1',
         )}
       >
@@ -256,7 +256,7 @@ function ProgressSummaryPanel({
     <div
       aria-label={uiMessage(msgTrackProgressSummary)}
       role="group"
-      className="cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
+      className="cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3 @max-[32rem]/track-workspace:grid-cols-1"
     >
       <ProgressRing percent={progress.percent} />
       <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -287,7 +287,7 @@ function TargetSummaryPanel({
       aria-label={uiMessage(msgTrackTargetSummary)}
       role="group"
       className={cn(
-        'cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3',
+        'cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3 @max-[32rem]/track-workspace:grid-cols-1',
         targetStatus.tone === 'danger'
           ? 'border-destructive/35 border-s-2 text-destructive'
           : 'border-[color:var(--cp-tone-border)] text-[color:var(--cp-tone-fg)]',

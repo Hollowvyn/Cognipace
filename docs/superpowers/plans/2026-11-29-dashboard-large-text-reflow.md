@@ -85,8 +85,8 @@ Gist independently accepted this bounded continuation before implementation:
   column while preserving the tables' own horizontal scrollers.
 - Give ActiveTrack a named inline-size container. Below 32rem of its owned
   width, stack the two summaries and place each ring/icon above its text.
-  Shared surface CSS uses the utilities layer and owner-qualified selectors
-  so generated grid utilities cannot override the correction.
+  Keep these conditions in the owning component's named Tailwind container
+  variants; shared surface styles retain their generic surface contracts.
 - Remove ellipsis from counts, date, status and Next values and allow ordinary
   anywhere wrapping. Preserve font sizes, values, targets and cohort data.
 - Bound the provider span's existing 6.75rem minimum with `min(6.75rem,100%)`
@@ -114,3 +114,21 @@ horizontal scroller. Exact owners are active-track-workspace.tsx and
 table-pagination.tsx. The final immutable replay must inspect static leaf
 rectangles and status content plus actual native select, pagination clicks
 and focus, not merely document width.
+
+## Preserve the existing styling boundary
+
+The final full architecture check rejected the first implementation's three
+Track product-class selectors in shared surfaces.css. This is a real ownership
+regression; the existing assertion remains unchanged. Q independently accepted
+removing that13-line block and expressing the same behavior in the owning
+ActiveTrackWorkspace component: @container/track-workspace on its Surface and
+@max-[32rem]/track-workspace:grid-cols-1 on the summary grid and both panels.
+Semantic class attributes, base columns, fonts, ARIA and targets stay intact.
+
+Context7 retrieved current primary Tailwind container guidance because4.3.0
+is not separately indexed. The installed4.3.0 compiler independently confirms
+the exact named inline-size container and strict width<32rem query, with one
+minmax(0,1fr) column after the base grid rules. Proof is retained in
+evidence/track-owned-container-compile.css. Run all18 architecture cases and
+Tracks tests, then validate final emitted CSS and actual narrow geometry.
+No global-selector exception, assertion or threshold change is accepted.
