@@ -1,0 +1,153 @@
+import { test, expect, launchExtension } from './extension.fixture.mjs'
+import { seedStudyState } from './seed.mjs'
+import { nativeButton } from './native-popup.mjs'
+
+for (const theme of ['light', 'dark']) {
+  for (const width of [1280, 320]) {
+    test(`reviewed pixels ${theme} ${width} @visual`, async ({}, testInfo) => {
+      test.setTimeout(180_000)
+      expect(
+        `${process.platform}-${process.arch}`,
+        'Visual baselines require the pinned Linux amd64 runner',
+      ).toBe('linux-x64')
+      const extension = await launchExtension({ theme })
+      let popup
+      try {
+        const { dashboard, host, root } = await seedStudyState(extension)
+        await dashboard.setViewportSize({ width, height: 900 })
+        await host.setViewportSize({ width, height: 900 })
+        async function screenshot(name, target = dashboard) {
+          await target.evaluate(() => document.fonts.ready)
+          if (
+            process.env.COGNIPACE_GATE_MUTATION === 'visual' &&
+            name === 'library-bulk-dialog'
+          ) {
+            await target.evaluate(() => {
+              document.querySelector('[role="dialog"]').style.backgroundColor =
+                '#ff00ff'
+            })
+          }
+          await expect(target, `VISUAL_GATE:${name}`).toHaveScreenshot(
+            `${theme}-${width}-${name}.png`,
+            {
+              animations: 'disabled',
+              caret: 'hide',
+              scale: 'css',
+              maxDiffPixels: 0,
+              threshold: 0.2,
+            },
+          )
+        }
+        await dashboard.goto(`${extension.origin}/dashboard.html#/library`)
+        await dashboard
+          .getByRole('checkbox', { name: /^Select / })
+          .nth(1)
+          .check()
+        await dashboard
+          .getByRole('button', { name: 'Edit Metadata', exact: true })
+          .click()
+        await dashboard
+          .getByRole('dialog', { name: 'Edit selected metadata', exact: true })
+          .waitFor()
+        await screenshot('library-bulk-dialog')
+        await dashboard.keyboard.press('Escape')
+        await dashboard.goto(`${extension.origin}/dashboard.html#/tracks/new`)
+        await dashboard
+          .getByRole('textbox', { name: 'Title', exact: true })
+          .waitFor()
+        await screenshot('track-editor')
+        await dashboard.goto(
+          `${extension.origin}/dashboard.html#/library/problems/two-sum`,
+        )
+        await dashboard.locator('textarea').first().waitFor()
+        await dashboard
+          .getByRole('button', { name: 'Preview', exact: true })
+          .click()
+        await dashboard.locator('[data-note-preview-state="ready"]').waitFor()
+        await screenshot('notes-preview')
+        await dashboard
+          .getByRole('button', { name: 'Submission history', exact: true })
+          .click()
+        await expect(dashboard.getByText(/Accepted/).first()).toBeVisible()
+        await screenshot('notes-history')
+        await dashboard.goto(`${extension.origin}/dashboard.html#/analytics`)
+        await dashboard.locator('[data-report-state="ready"]').waitFor()
+        await dashboard
+          .locator('[data-analytics-card-state="active"]')
+          .first()
+          .waitFor()
+        // The shell reserves every deferred card. First-viewport snapshots wait
+        // for the actual chart; a spinner is never accepted as its baseline.
+        for (const card of await dashboard
+          .locator('[data-analytics-card-state="active"]')
+          .all()) {
+          await expect(card.locator('.cp-analytics-card-control')).toBeEnabled()
+        }
+        await screenshot('analytics')
+
+        await host.bringToFront()
+        await root
+          .getByRole('button', { name: /^Collapse overlay$/i, exact: true })
+          .click()
+        await screenshot('overlay-collapsed', host)
+        await root
+          .getByRole('button', { name: /^Dock overlay$/i, exact: true })
+          .click()
+        await screenshot('overlay-docked', host)
+        await root.getByRole('button', { name: /^Show overlay$/i }).click()
+        await root
+          .getByRole('button', { name: 'Open Review', exact: true })
+          .click()
+        for (const name of ['Solve', 'AI', 'Notes']) {
+          await root.getByRole('tab', { name, exact: true }).click()
+          await screenshot(`overlay-expanded-${name.toLowerCase()}`, host)
+        }
+
+        // The browser owns the toolbar dimensions. The second width fixture
+        // still tests a real action rather than substituting a narrow popup tab.
+        popup = await extension.popup(dashboard)
+        for (const [name, control] of [
+          ['active-track', null],
+          ['freestyle', 'Start freestyle mode'],
+        ]) {
+          if (control) {
+            await popup.click(nativeButton(control))
+            await expect
+              .poll(() =>
+                popup.evaluate(`Boolean(${nativeButton('Start study mode')})`),
+              )
+              .toBe(true)
+          }
+          expect(
+            await popup.screenshot(),
+            `VISUAL_GATE:popup-${name}`,
+          ).toMatchSnapshot(`${theme}-${width}-native-popup-${name}.png`, {
+            maxDiffPixels: 0,
+            threshold: 0.2,
+          })
+        }
+        await popup.click(nativeButton('Extra Practice'))
+        await expect
+          .poll(() =>
+            popup.evaluate(`Boolean(${nativeButton('Open Extra Practice')})`),
+          )
+          .toBe(true)
+        expect(
+          await popup.screenshot(),
+          'VISUAL_GATE:popup-extra-practice',
+        ).toMatchSnapshot(`${theme}-${width}-native-popup-extra-practice.png`, {
+          maxDiffPixels: 0,
+          threshold: 0.2,
+        })
+        expect(extension.failures).toEqual([])
+        await testInfo.attach('visual-package-identity', {
+          body: JSON.stringify(extension.metadata, null, 2),
+          contentType: 'application/json',
+        })
+      } finally {
+        await popup?.close()
+        await extension.dispose()
+      }
+    })
+  }
+}

@@ -13,6 +13,8 @@ export default defineConfig({
   }),
   test: {
     environment: 'jsdom',
+    // Bound SQLite/runtime contention without relaxing assertions or timeouts.
+    maxWorkers: 2,
     exclude: [
       ...configDefaults.exclude,
       '.worktrees/**',
