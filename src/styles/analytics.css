@@ -32,7 +32,7 @@
 
   .cp-analytics-report-metadata {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
   }
 
@@ -40,7 +40,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--cp-space-3);
     min-height: 32px;
     color: var(--color-muted-foreground);
     font-size: 0.75rem;
@@ -74,7 +74,7 @@
   .cp-analytics-summary-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    gap: var(--cp-space-4);
     min-width: 0;
   }
 
@@ -83,8 +83,8 @@
     display: grid;
     grid-template-rows: auto auto auto;
     align-content: space-between;
-    gap: 8px;
-    padding: 16px;
+    gap: var(--cp-space-2);
+    padding: var(--cp-space-4);
     min-width: 0;
   }
 
@@ -142,7 +142,7 @@
   .cp-analytics-card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: var(--cp-space-4);
     min-width: 0;
   }
 
@@ -151,8 +151,8 @@
     height: 29rem;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
-    gap: 10px;
-    padding: 20px;
+    gap: var(--cp-space-2-5);
+    padding: var(--cp-space-5);
     min-width: 0;
   }
 
@@ -170,13 +170,13 @@
     display: flex;
     align-items: start;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--cp-space-3);
     min-width: 0;
   }
 
   .cp-analytics-card-heading {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
   }
 
@@ -209,7 +209,7 @@
   .cp-performance-hold-key {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--cp-space-1-5);
   }
 
   .cp-performance-hold-key::before {
@@ -224,7 +224,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--cp-space-2);
   }
 
   .cp-analytics-card-footer {
@@ -251,13 +251,13 @@
   .cp-analytics-exact-values {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
 
   .cp-analytics-exact-fields {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
     font-size: var(--cp-copy-font-size);
     color: var(--color-foreground);
@@ -272,7 +272,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
 
@@ -288,7 +288,7 @@
   .cp-analytics-exact-table th,
   .cp-analytics-exact-table td {
     border-bottom: 1px solid var(--color-border);
-    padding: 6px 4px;
+    padding: var(--cp-space-1-5) var(--cp-space-1);
     vertical-align: top;
     text-align: start;
     overflow-wrap: anywhere;
@@ -333,17 +333,17 @@
   .cp-analytics-exact-table[data-layout='stacked'] thead th,
   .cp-analytics-exact-table[data-layout='stacked'] thead th:first-child {
     width: auto;
-    padding: 2px 4px;
+    padding: var(--cp-space-0-5) var(--cp-space-1);
     border-bottom: 0;
   }
 
   .cp-analytics-exact-table[data-layout='stacked'] tbody th {
-    padding: 6px 4px 0;
+    padding: var(--cp-space-1-5) var(--cp-space-1) 0;
     border-bottom: 0;
   }
 
   .cp-analytics-exact-table[data-layout='stacked'] td {
-    padding: 2px 4px 6px;
+    padding: var(--cp-space-0-5) var(--cp-space-1) var(--cp-space-1-5);
   }
 
   @container analytics-page (width < 736px) {
@@ -360,7 +360,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-rows: auto minmax(0, 1fr);
-      gap: 4px 8px;
+      gap: var(--cp-space-1) var(--cp-space-2);
     }
 
     .cp-analytics-card-heading {
@@ -393,7 +393,7 @@
   .cp-workload-content {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
     min-height: 0;
     position: relative;
@@ -411,7 +411,7 @@
     border-radius: var(--cp-control-radius);
     background: var(--color-card);
     color: var(--color-foreground);
-    padding: 0 8px;
+    padding: 0 var(--cp-space-2);
     font: inherit;
   }
 
@@ -419,7 +419,7 @@
   .cp-signals-hero,
   .cp-workload-hero {
     display: grid;
-    gap: 2px;
+    gap: var(--cp-space-0-5);
     font-size: 0.75rem;
     line-height: 1.5;
     min-width: 0;
@@ -448,7 +448,7 @@
   .cp-signals-copy,
   .cp-workload-copy {
     display: grid;
-    gap: 12px;
+    gap: var(--cp-space-3);
     min-width: 0;
   }
 
@@ -460,7 +460,7 @@
   }
   .cp-topics-plot {
     display: grid;
-    gap: 12px;
+    gap: var(--cp-space-3);
     min-width: 0;
   }
   .cp-topics-axis {
@@ -471,7 +471,7 @@
   }
   .cp-topic-mark {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
     width: 100%;
     padding: 0;
@@ -494,7 +494,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 72px;
     align-items: center;
-    gap: 8px;
+    gap: var(--cp-space-2);
     font-variant-numeric: tabular-nums;
   }
   .cp-topic-track {
@@ -514,8 +514,8 @@
     inset: 0 0 auto;
     z-index: 20;
     display: grid;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--cp-space-2);
+    padding: var(--cp-space-3);
     min-width: 0;
     background: var(--color-card);
     border: 1px solid var(--color-border);
@@ -528,7 +528,7 @@
   }
   .cp-signals-problems {
     display: grid;
-    gap: 12px;
+    gap: var(--cp-space-3);
     list-style: none;
     padding: 0;
     margin: 0;
@@ -536,13 +536,13 @@
   }
   .cp-signals-problems > li {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
   }
   .cp-signals-title {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
   .cp-signals-title a {
@@ -554,7 +554,7 @@
   }
   .cp-signals-reasons {
     display: grid;
-    gap: 2px;
+    gap: var(--cp-space-0-5);
     padding-inline-start: 26px;
     margin: 0;
     list-style: none;
@@ -569,7 +569,7 @@
   .cp-workload-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--cp-space-1) var(--cp-space-3);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -584,7 +584,7 @@
   .cp-memory-content {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
     min-height: 0;
     font-size: var(--cp-copy-font-size);
@@ -601,7 +601,7 @@
     border-radius: var(--cp-control-radius);
     background: var(--color-card);
     color: var(--color-foreground);
-    padding: 0 8px;
+    padding: 0 var(--cp-space-2);
     font: inherit;
   }
 
@@ -609,7 +609,7 @@
   .cp-practice-hero,
   .cp-memory-hero {
     display: grid;
-    gap: 2px;
+    gap: var(--cp-space-0-5);
     font-size: 0.75rem;
     line-height: 1.5;
   }
@@ -618,7 +618,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: var(--cp-space-3);
   }
 
   .cp-recall-primary,
@@ -649,7 +649,7 @@
   .cp-recall-goals,
   .cp-practice-goals {
     display: grid;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
 
@@ -657,19 +657,19 @@
   .cp-recall-goal-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--cp-space-1) var(--cp-space-3);
   }
 
   .cp-recall-metadata {
     display: grid;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
 
   .cp-recall-hold-key {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--cp-space-1-5);
     font-size: 0.75rem;
     line-height: 1.5;
     color: var(--color-muted-foreground);
@@ -691,7 +691,7 @@
   .cp-time-target-content {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
     font-size: var(--cp-copy-font-size);
     line-height: 1.5;
@@ -706,14 +706,14 @@
     border-radius: var(--cp-control-radius);
     background: var(--color-card);
     color: var(--color-foreground);
-    padding: 0 8px;
+    padding: 0 var(--cp-space-2);
     font: inherit;
   }
 
   .cp-performance-hero,
   .cp-time-target-hero {
     display: grid;
-    gap: 2px;
+    gap: var(--cp-space-0-5);
     font-size: 0.75rem;
     line-height: 1.5;
   }
@@ -730,7 +730,7 @@
   .cp-time-target-settings,
   .cp-performance-pooled-controls {
     display: grid;
-    gap: 8px;
+    gap: var(--cp-space-2);
     min-width: 0;
   }
 
@@ -747,7 +747,7 @@
   .cp-time-target-difficulties {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--cp-space-2);
   }
 
   .cp-performance-series button,
@@ -755,7 +755,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--cp-control-radius);
     background: var(--color-muted);
-    padding: 4px 8px;
+    padding: var(--cp-space-1) var(--cp-space-2);
     font: inherit;
     color: var(--color-foreground);
   }
@@ -767,7 +767,7 @@
 
   .cp-time-target-bars {
     display: grid;
-    gap: 6px;
+    gap: var(--cp-space-1-5);
     min-width: 0;
   }
 
@@ -796,7 +796,7 @@
   .cp-retention-card-content {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
     height: 100%;
     font-size: var(--cp-copy-font-size);
     line-height: 1.5;
@@ -804,12 +804,12 @@
 
   .cp-retention-hero {
     display: grid;
-    gap: 4px;
+    gap: var(--cp-space-1);
     font-size: var(--cp-copy-font-size);
   }
 
   .cp-retention-card .cp-retention-status-counts {
-    gap: 2px 12px;
+    gap: var(--cp-space-0-5) var(--cp-space-3);
     font-size: inherit;
   }
 
@@ -831,7 +831,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--cp-space-1);
     min-width: 0;
   }
 
@@ -841,18 +841,18 @@
   }
 
   .cp-retention-card .cp-analytics-card-controls {
-    gap: 2px;
+    gap: var(--cp-space-0-5);
   }
 
   .cp-retention-card .cp-analytics-card-control {
     min-height: 28px;
-    padding-inline: 6px;
+    padding-inline: var(--cp-space-1-5);
   }
 
   .cp-retention-selection {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: var(--cp-space-2);
   }
 
   .cp-retention-problem-link {
@@ -869,7 +869,7 @@
   .cp-retention-pinned-values,
   .cp-retention-copy {
     display: grid;
-    gap: 8px;
+    gap: var(--cp-space-2);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -879,8 +879,8 @@
   .cp-retention-candidate-page li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 8px;
-    padding-block: 4px;
+    column-gap: var(--cp-space-2);
+    padding-block: var(--cp-space-1);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -898,7 +898,7 @@
   .cp-retention-pinned-values > div {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--cp-space-3);
     min-width: 0;
   }
 
@@ -929,13 +929,13 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
+    gap: var(--cp-space-2) var(--cp-space-4);
   }
 
   .cp-retention-status-counts {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 20px;
+    gap: var(--cp-space-2) var(--cp-space-5);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -944,7 +944,7 @@
 
   .cp-retention-status-counts li {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--cp-space-1-5);
     align-items: center;
   }
 
@@ -978,7 +978,7 @@
   .cp-retention-pan-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--cp-space-1);
   }
 
   .cp-retention-map-controls {
@@ -1003,7 +1003,7 @@
 
   .cp-retention-details,
   .cp-retention-preview {
-    padding: 12px;
+    padding: var(--cp-space-3);
     border: 1px solid var(--color-border);
     border-radius: var(--cp-control-radius);
     background: var(--color-card);
@@ -1014,7 +1014,7 @@
   .cp-retention-detail-values {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--cp-space-3);
     margin: 12px 0 0;
   }
 
@@ -1047,7 +1047,7 @@
     .cp-retention-card footer .cp-analytics-card-control {
       width: 44px;
       min-height: 44px;
-      padding-inline: 4px;
+      padding-inline: var(--cp-space-1);
     }
   }
 
@@ -1059,7 +1059,7 @@
     position: relative;
     container: historical-panel / inline-size;
     --cp-copy-font-size: var(--cp-font-size-copy);
-    gap: 12px;
+    gap: var(--cp-space-3);
     align-content: start;
     grid-template-rows: auto 1fr;
   }
@@ -1075,7 +1075,7 @@
   }
 
   [data-analytics-historical]:not(.cp-analytics-card) [role='tab'] {
-    padding: 5px 8px;
+    padding: 5px var(--cp-space-2);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -1166,7 +1166,7 @@
 
   @container analytics-history (max-width: 430px) {
     [data-analytics-historical]:not(.cp-analytics-card) {
-      --cp-panel-padding: 12px;
+      --cp-panel-padding: var(--cp-space-3);
     }
   }
 

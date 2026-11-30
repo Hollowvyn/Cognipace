@@ -13,8 +13,8 @@
     --cp-icon-button-size: 2.25rem;
     --cp-icon-size: 1rem;
     --cp-badge-radius: var(--cp-radius-sm);
-    --cp-badge-padding-x: 0.5rem;
-    --cp-badge-padding-y: 0.125rem;
+    --cp-badge-padding-x: var(--cp-space-2);
+    --cp-badge-padding-y: var(--cp-space-0-5);
     --cp-badge-font-size: var(--cp-font-size-label);
     --cp-kicker-font-size: var(--cp-font-size-label);
     --cp-title-font-size: 1.125rem;
@@ -53,7 +53,7 @@
     --cp-panel-padding: var(--cp-space-3);
     --cp-control-height-sm: 2rem;
     --cp-control-height: 2.125rem;
-    --cp-control-padding-x: 0.75rem;
+    --cp-control-padding-x: var(--cp-space-3);
     --cp-icon-button-size: 2rem;
     --cp-title-font-size: 1rem;
     --cp-copy-font-size: var(--cp-font-size-copy);
