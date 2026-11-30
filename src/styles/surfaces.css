@@ -133,6 +133,33 @@
   }
 }
 
+@container (max-width: 22rem) {
+  [data-cp-overlay-header] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: var(--cp-space-2);
+    padding-inline: var(--cp-space-2);
+  }
+
+  [data-cp-overlay-header-controls] {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
+  [data-cp-overlay-header] > h2 {
+    overflow-wrap: anywhere;
+  }
+
+  [data-cp-overlay-mode='expanded'] button {
+    height: auto;
+    min-block-size: var(--cp-control-height-sm);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
+
 /* At high zoom the header and Solve actions belong to one reachable scroller. */
 @media (max-height: 36rem) {
   [data-cp-surface='overlay'][data-cp-overlay-mode='expanded'] {

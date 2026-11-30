@@ -35,12 +35,12 @@ export function OverlayContextStrip({
 
   return (
     <div className="flex min-h-10 items-center border-b border-border bg-muted px-3 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-      <div className="min-w-0 truncate">
-        <span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 break-words">
+        <span className="min-w-0 max-w-full">
           <bdi>{sessionLabel}</bdi>
         </span>
-        <span className="mx-2 text-border">{uiMessage(msgText3eb416)}</span>
-        <span>
+        <span className="text-border">{uiMessage(msgText3eb416)}</span>
+        <span className="min-w-0 max-w-full">
           <bdi>{stateLabel}</bdi>
         </span>
       </div>

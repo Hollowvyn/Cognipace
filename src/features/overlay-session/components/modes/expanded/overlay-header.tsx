@@ -30,8 +30,14 @@ export function OverlayHeader({
   onSettings,
 }: OverlayHeaderProps) {
   return (
-    <header className="flex min-h-14 items-center gap-2 border-b border-border px-3">
-      <div className="flex shrink-0 items-center gap-1">
+    <header
+      className="flex min-h-14 items-center gap-2 border-b border-border px-3"
+      data-cp-overlay-header
+    >
+      <div
+        className="flex shrink-0 items-center gap-1"
+        data-cp-overlay-header-controls
+      >
         <OverlayControlButton
           stopClickPropagation
           label={uiMessage(msgCollapseOverlay)}

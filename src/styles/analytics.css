@@ -81,11 +81,17 @@
   .cp-analytics-summary-card {
     min-height: 9.25rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     align-content: space-between;
     gap: var(--cp-space-2);
     padding: var(--cp-space-4);
     min-width: 0;
+  }
+
+  .cp-analytics-summary-card > :is(h2, strong, p) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   @supports (grid-template-rows: subgrid) {
