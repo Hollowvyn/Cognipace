@@ -94,6 +94,15 @@ chosen limits. Limits never update automatically. Local Docker timing is labeled
 with its host and whether amd64 emulation is involved; it does not replace the
 GitHub runner calibration.
 
+The [reviewed native-runner record](calibration/hosted-46352008346.json) binds all
+nine samples per surface to the original reports, tested merge and identical
+94-file package. It supports the manually chosen 1000 ms startup and 100 ms
+interaction limits. Representative interactions are dashboard Library
+navigation/focus, native popup Shuffle and the collapsed overlay timer toggle.
+These limits do not describe every app interaction. A calibration change must
+pass the next three hosted matrix executions and all six real gate controls;
+their positive prerequisites must pass before deliberate faults are tested.
+
 ## Review or update screenshot baselines
 
 An intentional change needs an explicit update on the same Linux runner:
