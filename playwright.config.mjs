@@ -29,7 +29,7 @@ export default defineConfig({
       'html',
       {
         outputFolder: process.env.COGNIPACE_REPORT_ROOT
-          ? `${reportRoot}/report`
+          ? `${reportRoot}-html`
           : 'test-results/packaged-report',
         open: 'never',
       },
