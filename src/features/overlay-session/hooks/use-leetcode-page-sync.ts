@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceOnlyRunsOnLeetCodeProblemPages,
+  msgFailedToLoadOverlayData,
+} from '@/lib/i18n/messages'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -59,7 +64,9 @@ export function useLeetCodePageSync({
     initialLocation ? 'booting' : 'error',
   )
   const [feedback, setFeedback] = useState<string | null>(
-    initialLocation ? null : 'CogniPace only runs on LeetCode problem pages.',
+    initialLocation
+      ? null
+      : uiMessage(msgCogniPaceOnlyRunsOnLeetCodeProblemPages),
   )
   const syncTokenRef = useRef(0)
   const contextReadyTokenRef = useRef<number | null>(null)
@@ -79,7 +86,10 @@ export function useLeetCodePageSync({
       ? 'ready'
       : status
   const resolvedFeedback = overlayShell.isError
-    ? readErrorMessage(overlayShell.error, 'Failed to load overlay data.')
+    ? readErrorMessage(
+        overlayShell.error,
+        uiMessage(msgFailedToLoadOverlayData),
+      )
     : context
       ? null
       : feedback
@@ -169,7 +179,9 @@ export function useLeetCodePageSync({
         }
 
         setStatus('error')
-        setFeedback(readErrorMessage(error, 'Failed to load overlay data.'))
+        setFeedback(
+          readErrorMessage(error, uiMessage(msgFailedToLoadOverlayData)),
+        )
       }
     },
     [],
@@ -245,7 +257,12 @@ export function useLeetCodePageSync({
           }
 
           setStatus('error')
-          setFeedback(readErrorMessage(event.error, 'Failed to load overlay data.'))
+          setFeedback(
+            readErrorMessage(
+              event.error,
+              uiMessage(msgFailedToLoadOverlayData),
+            ),
+          )
           return
       }
     }

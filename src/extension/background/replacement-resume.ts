@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgRecoveryRequiredAcceptedBackupBindingChanged,
+  msgRecoveryRequiredAcceptedBackupPreviewChanged,
+  msgRecoveryRequiredAcceptedBackupSourceChanged,
+  msgRecoveryRequiredAcceptedBackupSourceIdentityChanged,
+  msgRecoveryRequiredAcceptedBackupSourceIsMissing,
+  msgRecoveryRequiredPreparedProblemCommandChanged,
+  msgRecoveryRequiredPreparedReplacementSourceBaseChanged,
+  msgRecoveryRequiredUnexpectedRestoreBookkeeping,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { prepareFullBackupRestore } from '@/features/backup/domain/backup-preflight'
 import { remoteReplacementMetadataSchema } from '@/features/sync/server/sync-service'
@@ -60,7 +71,7 @@ export async function validatePendingReplacement(
     descriptor.commandKind !== resume.kind
   )
     throw new Error(
-      'Recovery required: prepared replacement source base changed.',
+      uiMessage(msgRecoveryRequiredPreparedReplacementSourceBaseChanged),
     )
   if (recipe.owner === 'problem-data') {
     if (
@@ -72,7 +83,9 @@ export async function validatePendingReplacement(
       record.sourceReference !== undefined ||
       resume.syncMetadataPatch !== undefined
     )
-      throw new Error('Recovery required: prepared problem command changed.')
+      throw new Error(
+        uiMessage(msgRecoveryRequiredPreparedProblemCommandChanged),
+      )
   } else {
     if (
       (resume.kind !== 'restore' && resume.kind !== 'gist-pull') ||
@@ -81,10 +94,14 @@ export async function validatePendingReplacement(
       JSON.stringify(['restore', recipe.inputDigest]) !==
         descriptor.commandFingerprint
     )
-      throw new Error('Recovery required: accepted backup binding changed.')
+      throw new Error(
+        uiMessage(msgRecoveryRequiredAcceptedBackupBindingChanged),
+      )
     const preview = await local.readRecord(['backup-preview', recipe.commandId])
     if (JSON.stringify(preview ?? null) !== JSON.stringify(recipe.preview))
-      throw new Error('Recovery required: accepted backup preview changed.')
+      throw new Error(
+        uiMessage(msgRecoveryRequiredAcceptedBackupPreviewChanged),
+      )
     if (recipe.preview !== null) {
       const binding = z
         .object({
@@ -103,13 +120,15 @@ export async function validatePendingReplacement(
         binding.revision !== descriptor.baseRevision
       )
         throw new Error(
-          'Recovery required: accepted backup source identity changed.',
+          uiMessage(msgRecoveryRequiredAcceptedBackupSourceIdentityChanged),
         )
     }
     if (resume.kind === 'gist-pull')
       remoteReplacementMetadataSchema.parse(resume.syncMetadataPatch)
     else if (resume.syncMetadataPatch !== undefined)
-      throw new Error('Recovery required: unexpected restore bookkeeping.')
+      throw new Error(
+        uiMessage(msgRecoveryRequiredUnexpectedRestoreBookkeeping),
+      )
   }
   return recipe
 }
@@ -126,7 +145,7 @@ export async function resumePendingReplacement(
     replacementSourceKey(record.sourceReference!),
   )
   if (source === undefined)
-    throw new Error('Recovery required: accepted backup source is missing.')
+    throw new Error(uiMessage(msgRecoveryRequiredAcceptedBackupSourceIsMissing))
   const prepared = await prepareFullBackupRestore(source)
   if (
     prepared.inputDigest !== recipe.inputDigest ||
@@ -135,7 +154,7 @@ export async function resumePendingReplacement(
       record.descriptor.commandFingerprint ||
     JSON.stringify(prepared.summary) !== JSON.stringify(record.resume.summary)
   )
-    throw new Error('Recovery required: accepted backup source changed.')
+    throw new Error(uiMessage(msgRecoveryRequiredAcceptedBackupSourceChanged))
   return prepareFullBackupReplacement(local, {
     prepared,
     commandId: recipe.commandId,

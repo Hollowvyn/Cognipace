@@ -1,3 +1,39 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAIAssessments,
+  msgAppVersion,
+  msgArchivePayloadBytes,
+  msgBackupFile,
+  msgCancel,
+  msgChooseBackupFile,
+  msgCompanies,
+  msgExportBackup,
+  msgExportBackup4c9da1,
+  msgExported,
+  msgExtensionVersion,
+  msgFSRSCards,
+  msgImportFullBackup,
+  msgJSONBackupJson,
+  msgNoBackupFileSelected,
+  msgPracticeRows,
+  msgProblemNotes,
+  msgProblems8e6b86,
+  msgRestoreFullBackup,
+  msgReviewAttempts,
+  msgSaveOrRestoreACompleteLocalCogniPaceBackup,
+  msgSavedAINotes,
+  msgSchemaVersion,
+  msgSettings,
+  msgSubmissions,
+  msgBackupCount,
+  msgBackupMetadata,
+  msgTopics,
+  msgTrackGroups,
+  msgTracks,
+  msgValidatingBackup,
+} from '@/lib/i18n/messages'
+
 import { Check, Download, Loader2, Upload } from 'lucide-react'
 import { useRef, type ChangeEvent, type ReactNode } from 'react'
 
@@ -48,10 +84,10 @@ export function BackupRestorePanel({
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="backup-restore-title"
         >
-          Export backup
+          {uiMessage(msgExportBackup)}
         </h3>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Save or restore a complete local CogniPace backup.
+          {uiMessage(msgSaveOrRestoreACompleteLocalCogniPaceBackup)}
         </p>
       </header>
 
@@ -61,27 +97,29 @@ export function BackupRestorePanel({
           onClick={onExport}
           size="sm"
         >
-          {isExporting ? (
-            <Loader2
-              aria-hidden="true"
-              className="animate-spin motion-reduce:animate-none"
-            />
-          ) : (
-            <Download aria-hidden="true" />
-          )}
-          Export backup
+          {uiMessageParts(msgExportBackup4c9da1, {
+            value: isExporting ? (
+              <Loader2
+                aria-hidden="true"
+                className="animate-spin motion-reduce:animate-none"
+              />
+            ) : (
+              <Download aria-hidden="true" />
+            ),
+          })}
         </Button>
       </div>
 
       <div className="grid gap-2">
         <h4 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
-          Import full backup
+          {uiMessage(msgImportFullBackup)}
         </h4>
         <div className="flex min-w-0 flex-wrap items-center gap-3 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2">
           <input
+            dir="auto"
             accept="application/json,.json"
             aria-describedby={fileStatusId}
-            aria-label="Backup file"
+            aria-label={uiMessage(msgBackupFile)}
             className="hidden"
             disabled={isValidating || isRestoring || isReplacementPending}
             id="backup-import-file"
@@ -99,28 +137,29 @@ export function BackupRestorePanel({
             size="sm"
             variant="outline"
           >
-            {isValidating ? (
-              <Loader2
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            ) : (
-              <Upload aria-hidden="true" />
-            )}
-            Choose backup file
+            {uiMessageParts(msgChooseBackupFile, {
+              value: isValidating ? (
+                <Loader2
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <Upload aria-hidden="true" />
+              ),
+            })}
           </Button>
           <p
             className="m-0 min-w-0 flex-1 truncate text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={fileStatusId}
           >
-            {selectedFileName ?? 'No backup file selected'}
+            <bdi>{selectedFileName ?? uiMessage(msgNoBackupFileSelected)}</bdi>
           </p>
         </div>
         <p
           className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
           id={fileHelpId}
         >
-          JSON backup (.json)
+          {uiMessage(msgJSONBackupJson)}
         </p>
       </div>
 
@@ -129,7 +168,9 @@ export function BackupRestorePanel({
           {error}
         </InlineStatus>
       ) : null}
-      {isValidating ? <InlineStatus>Validating backup…</InlineStatus> : null}
+      {isValidating ? (
+        <InlineStatus>{uiMessage(msgValidatingBackup)}</InlineStatus>
+      ) : null}
       {summary ? <BackupSummaryList summary={summary} /> : null}
 
       {summary ? (
@@ -145,15 +186,16 @@ export function BackupRestorePanel({
             size="sm"
             variant="outline"
           >
-            {isRestoring ? (
-              <Loader2
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            ) : (
-              <Upload aria-hidden="true" />
-            )}
-            Restore full backup
+            {uiMessageParts(msgRestoreFullBackup, {
+              value: isRestoring ? (
+                <Loader2
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <Upload aria-hidden="true" />
+              ),
+            })}
           </Button>
         </div>
       ) : null}
@@ -164,36 +206,39 @@ export function BackupRestorePanel({
 export function BackupSummaryList({ summary }: { summary: BackupSummary }) {
   const metadataItems: Array<[string, string]> = [
     [
-      'Schema version',
+      uiMessage(msgSchemaVersion),
       String(
         'sourceSchemaVersion' in summary
           ? summary.sourceSchemaVersion
           : summary.schemaVersion,
       ),
     ],
-    ['Exported', formatDateTime(summary.exportedAt)],
+    [uiMessage(msgExported), formatDateTime(summary.exportedAt)],
   ]
   if (summary.source.appVersion) {
-    metadataItems.push(['App version', summary.source.appVersion])
+    metadataItems.push([uiMessage(msgAppVersion), summary.source.appVersion])
   }
   if (summary.source.extensionVersion) {
-    metadataItems.push(['Extension version', summary.source.extensionVersion])
+    metadataItems.push([
+      uiMessage(msgExtensionVersion),
+      summary.source.extensionVersion,
+    ])
   }
   const items: Array<[string, number]> = [
-    ['Problems', summary.counts.problems],
-    ['Topics', summary.counts.topics],
-    ['Companies', summary.counts.companies],
-    ['Tracks', summary.counts.tracks],
-    ['Track groups', summary.counts.trackGroups],
-    ['Practice rows', summary.counts.problemPractice],
-    ['FSRS cards', summary.counts.fsrsCards],
-    ['Review attempts', summary.counts.reviewAttempts],
-    ['Settings', summary.counts.settings],
-    ['Problem notes', summary.counts.notes],
-    ['Submissions', summary.counts.submissions],
-    ['AI assessments', summary.counts.assessments],
-    ['Saved AI notes', summary.counts.savedAiInclusions],
-    ['Archive payload bytes', summary.counts.payloadBytes],
+    [uiMessage(msgProblems8e6b86), summary.counts.problems],
+    [uiMessage(msgTopics), summary.counts.topics],
+    [uiMessage(msgCompanies), summary.counts.companies],
+    [uiMessage(msgTracks), summary.counts.tracks],
+    [uiMessage(msgTrackGroups), summary.counts.trackGroups],
+    [uiMessage(msgPracticeRows), summary.counts.problemPractice],
+    [uiMessage(msgFSRSCards), summary.counts.fsrsCards],
+    [uiMessage(msgReviewAttempts), summary.counts.reviewAttempts],
+    [uiMessage(msgSettings), summary.counts.settings],
+    [uiMessage(msgProblemNotes), summary.counts.notes],
+    [uiMessage(msgSubmissions), summary.counts.submissions],
+    [uiMessage(msgAIAssessments), summary.counts.assessments],
+    [uiMessage(msgSavedAINotes), summary.counts.savedAiInclusions],
+    [uiMessage(msgArchivePayloadBytes), summary.counts.payloadBytes],
   ]
 
   return (
@@ -206,7 +251,10 @@ export function BackupSummaryList({ summary }: { summary: BackupSummary }) {
           >
             <dt className="sr-only">{label}</dt>
             <dd className="m-0 font-semibold tabular-nums">
-              {label}: {value}
+              {uiMessageParts(msgBackupMetadata, {
+                label: label,
+                value: value,
+              })}
             </dd>
           </div>
         ))}
@@ -219,7 +267,10 @@ export function BackupSummaryList({ summary }: { summary: BackupSummary }) {
           >
             <dt className="sr-only">{label}</dt>
             <dd className="m-0 font-semibold tabular-nums">
-              {label}: {value}
+              {uiMessageParts(msgBackupCount, {
+                label: label,
+                displayNumber: displayNumber(value),
+              })}
             </dd>
           </div>
         ))}
@@ -318,13 +369,13 @@ export function BackupConfirmationDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            {description}
+            <bdi>{description}</bdi>
           </p>
         </div>
         {error ? (
@@ -341,7 +392,7 @@ export function BackupConfirmationDialog({
             size="sm"
             variant="ghost"
           >
-            Cancel
+            {uiMessage(msgCancel)}
           </Button>
           {onSecondaryAction && secondaryActionLabel ? (
             <Button
@@ -366,7 +417,7 @@ export function BackupConfirmationDialog({
               ) : (
                 <Download aria-hidden="true" />
               )}
-              {secondaryActionLabel}
+              <bdi>{secondaryActionLabel}</bdi>
             </Button>
           ) : null}
           <Button
@@ -381,7 +432,7 @@ export function BackupConfirmationDialog({
                 className="animate-spin motion-reduce:animate-none"
               />
             ) : null}
-            {confirmLabel}
+            <bdi>{confirmLabel}</bdi>
           </Button>
         </div>
       </section>

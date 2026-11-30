@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgComingNext } from '@/lib/i18n/messages'
 import type { ReactNode } from 'react'
 
 import { Surface } from '@/components/ui/surface'
@@ -5,7 +7,7 @@ import { Surface } from '@/components/ui/surface'
 export function PlaceholderPanel({
   action,
   children,
-  title = 'Coming Next',
+  title = uiMessage(msgComingNext),
 }: {
   action?: ReactNode | undefined
   children: ReactNode

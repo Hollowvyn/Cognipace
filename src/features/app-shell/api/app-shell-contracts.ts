@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompletedCountCannotExceedTotalCount,
+  msgPercentMustMatchCompletedCountAndTotalCount,
+} from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
@@ -65,7 +70,7 @@ const appShellTrackProgressSchema = z
     if (progress.completedCount > progress.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'completedCount cannot exceed totalCount',
+        message: uiMessage(msgCompletedCountCannotExceedTotalCount),
         path: ['completedCount'],
       })
     }
@@ -78,7 +83,7 @@ const appShellTrackProgressSchema = z
     if (progress.percent !== expectedPercent) {
       context.addIssue({
         code: 'custom',
-        message: 'percent must match completedCount and totalCount',
+        message: uiMessage(msgPercentMustMatchCompletedCountAndTotalCount),
         path: ['percent'],
       })
     }

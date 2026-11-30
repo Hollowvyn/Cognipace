@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIReturnedCodeForADifferentAssessmentRetrySuggested,
+  msgSuggestedCodeCouldNotBeGeneratedRetrySuggestedCode,
+  msgSuggestedCodeTimedOutRetrySuggestedCode,
+} from '@/lib/i18n/messages'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGenAiConfigurationRevision } from '@/features/genai'
 import {
@@ -118,8 +124,9 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
         ) {
           publish({
             status: 'error',
-            message:
-              'AI returned code for a different assessment. Retry suggested code.',
+            message: uiMessage(
+              msgAIReturnedCodeForADifferentAssessmentRetrySuggested,
+            ),
           })
         } else if (response.status === 'ready') {
           if (response.report.status === 'ready') {
@@ -152,8 +159,10 @@ export function useLeetCodeCodeImplementation(analysis: CodeAnalysisState) {
           status: 'error',
           message:
             error instanceof AiDeadlineError && error.code === 'timeout'
-              ? 'Suggested code timed out. Retry suggested code.'
-              : 'Suggested code could not be generated. Retry suggested code.',
+              ? uiMessage(msgSuggestedCodeTimedOutRetrySuggestedCode)
+              : uiMessage(
+                  msgSuggestedCodeCouldNotBeGeneratedRetrySuggestedCode,
+                ),
         })
         cancel()
       })

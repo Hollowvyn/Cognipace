@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgEnableAIAssessmentAndSaveAProviderModelAndf9b942,
+  msgSuggestedImplementationTimedOutPleaseRetry,
+  msgSuggestedImplementationWasCancelledPleaseRetry,
+  msgTheAIConnectionChangedRetryWithTheSavedConnection,
+  msgTheSuggestedImplementationCouldNotBeGeneratedPleaseRetry,
+} from '@/lib/i18n/messages'
 import { loadActiveProviderConfigSnapshot } from '@/features/genai/server/genai-settings-service'
 import { AiDeadlineError, withAiDeadline } from '@/lib/ai'
 import type { Db } from '@/platform/db'
@@ -31,8 +39,9 @@ export async function generateLeetCodeImplementationInBackground(
           return {
             status: 'unavailable',
             ...identity,
-            message:
-              'Enable AI assessment and save a provider, model, and API key in Settings to generate suggested code.',
+            message: uiMessage(
+              msgEnableAIAssessmentAndSaveAProviderModelAndf9b942,
+            ),
           }
 
         const result = await generateCodeImplementation(
@@ -49,8 +58,9 @@ export async function generateLeetCodeImplementationInBackground(
             status: 'error',
             ...identity,
             code: 'stale-configuration',
-            message:
-              'The AI connection changed. Retry with the saved connection.',
+            message: uiMessage(
+              msgTheAIConnectionChangedRetryWithTheSavedConnection,
+            ),
           }
         if (result.status === 'error')
           return {
@@ -76,15 +86,16 @@ export async function generateLeetCodeImplementationInBackground(
         code: error.code,
         message:
           error.code === 'timeout'
-            ? 'Suggested implementation timed out. Please retry.'
-            : 'Suggested implementation was cancelled. Please retry.',
+            ? uiMessage(msgSuggestedImplementationTimedOutPleaseRetry)
+            : uiMessage(msgSuggestedImplementationWasCancelledPleaseRetry),
       }
     return {
       status: 'error',
       ...identity,
       code: 'unknown',
-      message:
-        'The suggested implementation could not be generated. Please retry.',
+      message: uiMessage(
+        msgTheSuggestedImplementationCouldNotBeGeneratedPleaseRetry,
+      ),
     }
   }
 }

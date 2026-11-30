@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgSubmissionRedirectCannotTargetItself } from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import type { LocalHead } from '@/platform/db/local-store-types'
@@ -60,7 +62,7 @@ export function resolveStoredSubmissionId(
       }
       const redirect = submissionRedirectSchema.parse(value)
       if (redirect.canonicalSubmissionId === submissionId)
-        throw new Error('Submission redirect cannot target itself.')
+        throw new Error(uiMessage(msgSubmissionRedirectCannotTargetItself))
       read(redirect.canonicalSubmissionId)
     },
   )

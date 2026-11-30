@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDueToday,
+  msgExtraPractice,
+  msgNew,
+  msgOverdue,
+} from '@/lib/i18n/messages'
 import type { AppShellQueueItem } from '../api/app-shell-contracts'
 
 export function getQueueItemStatusPresentation(
@@ -5,12 +12,12 @@ export function getQueueItemStatusPresentation(
 ) {
   switch (reason) {
     case 'overdue':
-      return { label: 'Overdue', tone: 'danger' as const }
+      return { label: uiMessage(msgOverdue), tone: 'danger' as const }
     case 'due-today':
-      return { label: 'Due today', tone: 'warning' as const }
+      return { label: uiMessage(msgDueToday), tone: 'warning' as const }
     case 'new-problem':
-      return { label: 'New', tone: 'info' as const }
+      return { label: uiMessage(msgNew), tone: 'info' as const }
     case 'reinforcement':
-      return { label: 'Extra Practice', tone: 'success' as const }
+      return { label: uiMessage(msgExtraPractice), tone: 'success' as const }
   }
 }

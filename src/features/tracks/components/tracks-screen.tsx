@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCreateOrImportATrackToOrganizeOrderedGroups,
+  msgFailedToLoadTracks,
+  msgLoadingTracks,
+  msgNoActiveTrackSelected,
+  msgNoTracksYet,
+  msgRetry49ce3f,
+  msgSetATrackActiveFromTheListBelow,
+} from '@/lib/i18n/messages'
 import {
   useProblemDataConfirmation,
   type ProblemDataConfirmation,
@@ -130,7 +141,7 @@ function TracksLoadingState() {
   return (
     <TracksFrame>
       <Surface className="w-full">
-        <InlineStatus>Loading tracks…</InlineStatus>
+        <InlineStatus>{uiMessage(msgLoadingTracks)}</InlineStatus>
       </Surface>
     </TracksFrame>
   )
@@ -141,12 +152,13 @@ function TracksErrorState({ onRetry }: { onRetry: () => void }) {
     <TracksFrame>
       <Surface className="grid w-full gap-3">
         <InlineStatus role="alert" tone="danger">
-          Failed to load tracks.
+          {uiMessage(msgFailedToLoadTracks)}
         </InlineStatus>
         <div>
           <Button onClick={onRetry} size="sm" variant="outline">
-            <RefreshCw aria-hidden="true" />
-            Retry
+            {uiMessageParts(msgRetry49ce3f, {
+              refreshCw: <RefreshCw aria-hidden="true" />,
+            })}
           </Button>
         </div>
       </Surface>
@@ -166,11 +178,10 @@ function NoTracksState({
       <Surface className="grid w-full gap-3">
         <div className="grid gap-1">
           <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-            No tracks yet.
+            {uiMessage(msgNoTracksYet)}
           </h2>
           <p className="m-0 max-w-2xl text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground">
-            Create or import a track to organize ordered groups and start a
-            focused practice path.
+            {uiMessage(msgCreateOrImportATrackToOrganizeOrderedGroups)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -187,10 +198,10 @@ function NoActiveTrackState() {
     <Surface className="grid w-full gap-3">
       <div className="grid gap-1">
         <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-          No active track selected.
+          {uiMessage(msgNoActiveTrackSelected)}
         </h2>
         <p className="m-0 max-w-2xl text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground">
-          Set a track active from the list below.
+          {uiMessage(msgSetATrackActiveFromTheListBelow)}
         </p>
       </div>
     </Surface>

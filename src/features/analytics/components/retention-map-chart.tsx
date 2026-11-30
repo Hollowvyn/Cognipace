@@ -1,3 +1,44 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msg7d,
+  msgChooseANearbyMemory,
+  msgClose,
+  msgCloseMemoryDetails,
+  msgCloseNearbyMemories,
+  msgDifficulty,
+  msgDoubleClickResetsTheFullLandscapeEscapeCancelsA,
+  msgDragABoxToMagnifyDoubleClickToReset,
+  msgDragABoxToMagnifyShiftDragOrThefb262c,
+  msgDue,
+  msgDurabilityBenchmark,
+  msgEstimatedRecallDurabilityClickOrPressEnterForDetails,
+  msgEstimatedRecallNow,
+  msgEstimatedRecallNow313dd6,
+  msgFSRSSchedulingTarget,
+  msgFSRSSchedulingTargetc2ecd8,
+  msgInViewMatchingEligible,
+  msgInspectQuestions,
+  msgInspectRetentionMapArrowKeysHomeAndEndSelect,
+  msgInteractiveScatterPlot,
+  msgLapses,
+  msgLastReviewed,
+  msgMemoriesNearThisPoint,
+  msgMemoryDetails,
+  msgMemoryDurability,
+  msgMemoryDurabilityDaysLog,
+  msgModelEstimatedRecallNowAndTotalModeledDurabilityFrome84a82,
+  msgModelEvidence,
+  msgRetentionMapChart,
+  msgRetentionMapScopeAndControls,
+  msgScopeActiveNonSuspendedReviewedProblemsWithEligibleCurrent,
+  msgStatus,
+  msgTargetGap,
+  msgTexte8a7b5,
+  msgTheWatchBandSpans10PercentagePointsBelowTarget275b66,
+  msgUseArrowsHomeAndEndToInspectEveryFiltered,
+  msgUseZoomButtonsForTheMapWheelAndPinch,
+} from '@/lib/i18n/messages'
 import {
   useCallback,
   useEffect,
@@ -323,49 +364,46 @@ export function RetentionMapChart({
     <div className="grid min-w-0 gap-3" ref={regionRef}>
       <div className="cp-retention-references">
         <span>
-          FSRS scheduling target{' '}
-          <strong>{formatPercent(view.targetRetention)}</strong>
+          {uiMessageParts(msgFSRSSchedulingTargetc2ecd8, {
+            strong: <strong>{formatPercent(view.targetRetention)}</strong>,
+          })}
         </span>
         <span>
-          Durability benchmark <strong>7d</strong>
+          {uiMessageParts(msgDurabilityBenchmark, {
+            strong: <strong>{uiMessage(msg7d)}</strong>,
+          })}
         </span>
       </div>
       <p className="sr-only" id={summaryId}>
-        Model-estimated recall now and total modeled durability from the latest
-        review to the scheduling target. These are estimates, not observed
-        recall, remaining time or a due-date prediction.
+        {uiMessage(
+          msgModelEstimatedRecallNowAndTotalModeledDurabilityFrome84a82,
+        )}
       </p>
-      <ul className="sr-only" aria-label="Retention map scope and controls">
+      <ul
+        className="sr-only"
+        aria-label={uiMessage(msgRetentionMapScopeAndControls)}
+      >
         <li>
-          Scope: active, non-suspended, reviewed problems with eligible current
-          FSRS data.
+          {uiMessage(
+            msgScopeActiveNonSuspendedReviewedProblemsWithEligibleCurrent,
+          )}
         </li>
         <li>
-          The watch band spans 10 percentage points below target. The vertical
-          durability reference is 7 days.
+          {uiMessage(msgTheWatchBandSpans10PercentagePointsBelowTarget275b66)}
         </li>
-        <li>
-          Use arrows, Home and End to inspect every filtered question. Enter or
-          Space pins details.
-        </li>
-        <li>
-          Drag a box to magnify. Shift-drag or the named pan buttons move the
-          view.
-        </li>
-        <li>
-          Use zoom buttons for the map. Wheel and pinch keep their usual page
-          behavior.
-        </li>
-        <li>
-          Double-click resets the full landscape. Escape cancels a gesture or
-          closes inspection.
-        </li>
+        <li>{uiMessage(msgUseArrowsHomeAndEndToInspectEveryFiltered)}</li>
+        <li>{uiMessage(msgDragABoxToMagnifyShiftDragOrThefb262c)}</li>
+        <li>{uiMessage(msgUseZoomButtonsForTheMapWheelAndPinch)}</li>
+        <li>{uiMessage(msgDoubleClickResetsTheFullLandscapeEscapeCancelsA)}</li>
       </ul>
       <RetentionMapCanvas controller={controller} rows={rows} view={view} />
       <div className="cp-retention-view-controls">
-        <p className="m-0 text-xs text-muted-foreground">
-          {formatCount(visibleCount)} in view · {formatCount(rows.length)}{' '}
-          matching · {formatCount(view.totalEligible)} eligible
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(msgInViewMatchingEligible, {
+            count: formatCount(visibleCount),
+            count2: formatCount(rows.length),
+            count3: formatCount(view.totalEligible),
+          })}
         </p>
         <RetentionMapControls
           full={full}
@@ -373,28 +411,30 @@ export function RetentionMapChart({
           onViewport={updateViewport}
         />
       </div>
-      <p className="m-0 text-xs text-muted-foreground">
-        Drag a box to magnify · Double-click to reset · Shift-drag to pan
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessage(msgDragABoxToMagnifyDoubleClickToReset)}
       </p>
       {candidates.length > 1 ? (
         <div
-          aria-label="Choose a nearby memory"
+          aria-label={uiMessage(msgChooseANearbyMemory)}
           className="cp-retention-details"
           id={detailsId}
           role="dialog"
         >
           <div className="flex items-start justify-between gap-2">
             <strong>
-              {formatCount(candidates.length)} memories near this point
+              {uiMessageParts(msgMemoriesNearThisPoint, {
+                count: formatCount(candidates.length),
+              })}
             </strong>
             <Button
-              aria-label="Close nearby memories"
+              aria-label={uiMessage(msgCloseNearbyMemories)}
               onClick={dismiss}
               ref={closeRef}
               size="sm"
               variant="ghost"
             >
-              Close
+              {uiMessage(msgClose)}
             </Button>
           </div>
           <div className="cp-retention-candidates">
@@ -404,12 +444,14 @@ export function RetentionMapChart({
                 onClick={() => controller.choose(row.slug)}
                 variant="outline"
               >
-                <span className="min-w-0 text-left">
-                  {row.title}
+                <span className="min-w-0 text-start">
+                  <bdi>{row.title}</bdi>
                   <span className="block text-xs text-muted-foreground">
-                    {statusLabel(row.status)} ·{' '}
-                    {formatPercent(row.retrievability)} ·{' '}
-                    {formatDuration(row.targetDurationDays)}
+                    {uiMessageParts(msgTexte8a7b5, {
+                      statusLabel: statusLabel(row.status),
+                      percent: formatPercent(row.retrievability),
+                      duration: formatDuration(row.targetDurationDays),
+                    })}
                   </span>
                 </span>
               </Button>
@@ -418,7 +460,7 @@ export function RetentionMapChart({
         </div>
       ) : pinned ? (
         <div
-          aria-label={`${pinned.title} memory details`}
+          aria-label={uiMessage(msgMemoryDetails, { title: pinned.title })}
           className="cp-retention-details"
           id={detailsId}
           role="dialog"
@@ -430,26 +472,37 @@ export function RetentionMapChart({
               rel="noopener noreferrer"
               target="_blank"
             >
-              {pinned.title}
+              <bdi>{pinned.title}</bdi>
             </a>
             <Button
-              aria-label={`Close ${pinned.title} memory details`}
+              aria-label={uiMessage(msgCloseMemoryDetails, {
+                title: pinned.title,
+              })}
               onClick={dismiss}
               ref={closeRef}
               size="sm"
               variant="ghost"
             >
-              Close
+              {uiMessage(msgClose)}
             </Button>
           </div>
           <RetentionDetails row={pinned} timeZone={timeZone} />
         </div>
       ) : preview ? (
         <div aria-live="polite" className="cp-retention-preview" role="status">
-          <strong>{preview.title}</strong> · {statusLabel(preview.status)} ·{' '}
-          {formatPercent(preview.retrievability)} estimated recall ·{' '}
-          {formatDuration(preview.targetDurationDays)} durability. Click or
-          press Enter for details.
+          {uiMessageParts(
+            msgEstimatedRecallDurabilityClickOrPressEnterForDetails,
+            {
+              strong: (
+                <strong>
+                  <bdi>{preview.title}</bdi>
+                </strong>
+              ),
+              statusLabel: statusLabel(preview.status),
+              percent: formatPercent(preview.retrievability),
+              duration: formatDuration(preview.targetDurationDays),
+            },
+          )}
         </div>
       ) : null}
     </div>
@@ -488,12 +541,14 @@ export function RetentionMapCanvas({
   } = controller
   return (
     <div className="cp-retention-plot-host" ref={setHost}>
-      <p className="cp-retention-y-title">Estimated recall now (%)</p>
+      <p className="cp-retention-y-title">
+        {uiMessage(msgEstimatedRecallNow313dd6)}
+      </p>
       <ChartContainer
-        accessibleName="Retention Map chart"
+        accessibleName={uiMessage(msgRetentionMapChart)}
         aria-describedby={summaryId}
-        aria-label="Retention Map chart"
-        aria-roledescription="interactive scatter plot"
+        aria-label={uiMessage(msgRetentionMapChart)}
+        aria-roledescription={uiMessage(msgInteractiveScatterPlot)}
         className="aspect-auto min-h-0 [&_.recharts-responsive-container]:min-h-0!"
         style={{ height }}
         config={{}}
@@ -556,7 +611,9 @@ export function RetentionMapCanvas({
           />
         </ScatterChart>
       </ChartContainer>
-      <p className="cp-retention-x-title">Memory durability (days, log)</p>
+      <p className="cp-retention-x-title">
+        {uiMessage(msgMemoryDurabilityDaysLog)}
+      </p>
     </div>
   )
 }
@@ -833,7 +890,9 @@ function RetentionPlot({
               aria-controls={detailsId}
               aria-describedby={summaryId}
               aria-expanded={pinned}
-              aria-label="Inspect Retention Map. Arrow keys, Home and End select questions; Enter pins details."
+              aria-label={uiMessage(
+                msgInspectRetentionMapArrowKeysHomeAndEndSelect,
+              )}
               className="cp-retention-inspection"
               disabled={rows.length === 0}
               onBlur={cancel}
@@ -983,7 +1042,7 @@ function RetentionPlot({
               }}
               type="button"
             >
-              <span className="sr-only">Inspect questions</span>
+              <span className="sr-only">{uiMessage(msgInspectQuestions)}</span>
             </button>,
             host,
           )
@@ -1017,16 +1076,22 @@ function RetentionDetails({
   timeZone: string
 }) {
   const details = [
-    ['Status', statusLabel(row.status)],
-    ['Estimated recall now', formatPercent(row.retrievability)],
-    ['Model evidence', retentionModelProvenance(row)],
-    ['FSRS scheduling target', formatPercent(row.targetRetention)],
-    ['Target gap', formatGap(row.targetGap)],
-    ['Memory durability', formatDuration(row.targetDurationDays)],
-    ['Last reviewed', formatDate(row.lastReviewedAt, timeZone)],
-    ['Due', formatDate(row.dueAt, timeZone)],
-    ['Difficulty', row.difficulty.toFixed(1)],
-    ['Lapses', formatCount(row.lapseCount)],
+    [uiMessage(msgStatus), statusLabel(row.status)],
+    [uiMessage(msgEstimatedRecallNow), formatPercent(row.retrievability)],
+    [uiMessage(msgModelEvidence), retentionModelProvenance(row)],
+    [uiMessage(msgFSRSSchedulingTarget), formatPercent(row.targetRetention)],
+    [uiMessage(msgTargetGap), formatGap(row.targetGap)],
+    [uiMessage(msgMemoryDurability), formatDuration(row.targetDurationDays)],
+    [uiMessage(msgLastReviewed), formatDate(row.lastReviewedAt, timeZone)],
+    [uiMessage(msgDue), formatDate(row.dueAt, timeZone)],
+    [
+      uiMessage(msgDifficulty),
+      displayNumber(row.difficulty, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    ],
+    [uiMessage(msgLapses), formatCount(row.lapseCount)],
   ]
   return (
     <dl className="cp-retention-detail-values">

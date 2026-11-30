@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgPracticeStorageHasPartiallyCoveredCardHistory } from '@/lib/i18n/messages'
 import { asc, eq } from 'drizzle-orm'
 
 import { parseFsrsCardState, parseReviewRating } from '@/lib/fsrs'
@@ -94,7 +96,9 @@ export async function preparePracticeStorage(
         evidenceIds.has(attempt.id),
       ).length
       if (covered > 0 && covered !== attempts.length)
-        throw new Error('Practice storage has partially covered card history.')
+        throw new Error(
+          uiMessage(msgPracticeStorageHasPartiallyCoveredCardHistory),
+        )
       if (covered === 0) inferredAttempts.push(...attempts)
     }
     const inferred = normalizeLegacyPracticeStorage(inferredAttempts)

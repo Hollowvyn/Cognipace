@@ -1,3 +1,15 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAfterFirstSubmission,
+  msgFIRSTSOLVE,
+  msgLastSubmitted,
+  msgNEWPROBLEM,
+  msgNextDue,
+  msgNoSubmissionsYet,
+  msgSubmissionStatus,
+  msgText3eb416,
+} from '@/lib/i18n/messages'
 import type { OverlayAppShellData } from '@/features/app-shell'
 
 import { formatOverlayDateTime } from '../../../domain'
@@ -12,19 +24,25 @@ export function OverlayContextStrip({
   isSubmitted,
 }: OverlayContextStripProps) {
   const practice = context?.practice
-  const sessionLabel = practice?.isStarted ? 'RECALL' : 'FIRST SOLVE'
+  const sessionLabel = practice?.isStarted
+    ? displayEnumLabel('recall')
+    : uiMessage(msgFIRSTSOLVE)
   const stateLabel = practice?.isStarted
-    ? formatPracticePhaseLabel(practice.phase)
+    ? displayEnumLabel(practice.phase)
     : isSubmitted
-      ? 'SAVED'
-      : 'NEW PROBLEM'
+      ? displayEnumLabel('saved')
+      : uiMessage(msgNEWPROBLEM)
 
   return (
-    <div className="flex min-h-10 items-center border-b border-border bg-muted px-3 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+    <div className="flex min-h-10 items-center border-b border-border bg-muted px-3 text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
       <div className="min-w-0 truncate">
-        <span>{sessionLabel}</span>
-        <span className="mx-2 text-border">|</span>
-        <span>{stateLabel}</span>
+        <span>
+          <bdi>{sessionLabel}</bdi>
+        </span>
+        <span className="mx-2 text-border">{uiMessage(msgText3eb416)}</span>
+        <span>
+          <bdi>{stateLabel}</bdi>
+        </span>
       </div>
     </div>
   )
@@ -44,14 +62,14 @@ export function OverlaySubmissionSummary({
   if (!hasSubmission) {
     return (
       <section
-        aria-label="Submission status"
+        aria-label={uiMessage(msgSubmissionStatus)}
         className="border border-border bg-card px-4 py-3"
       >
-        <div className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          No submissions yet
+        <div className="font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          {uiMessage(msgNoSubmissionsYet)}
         </div>
-        <p className="m-0 mt-1 text-[0.95rem] font-semibold leading-snug text-foreground">
-          After first submission
+        <p className="m-0 mt-1 text-base font-semibold leading-snug text-foreground">
+          {uiMessage(msgAfterFirstSubmission)}
         </p>
       </section>
     )
@@ -59,15 +77,15 @@ export function OverlaySubmissionSummary({
 
   return (
     <section
-      aria-label="Submission status"
-      className="grid grid-cols-2 gap-2 text-[0.72rem]"
+      aria-label={uiMessage(msgSubmissionStatus)}
+      className="grid grid-cols-2 gap-2 text-[0.75rem]"
     >
       <SubmissionStatusCard
-        label="Last submitted"
+        label={uiMessage(msgLastSubmitted)}
         value={formatOverlayDateTime(lastSubmittedAt)}
       />
       <SubmissionStatusCard
-        label="Next due"
+        label={uiMessage(msgNextDue)}
         value={formatOverlayDateTime(nextReviewAt)}
         tone={
           practice?.isOverdue
@@ -106,8 +124,4 @@ function SubmissionStatusCard({
       </div>
     </div>
   )
-}
-
-function formatPracticePhaseLabel(phase: string) {
-  return phase.replace('-', ' ').toUpperCase()
 }

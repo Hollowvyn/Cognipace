@@ -1040,11 +1040,7 @@ describe('ProblemLibraryScreen', () => {
       expect.anything(),
     )
 
-    const twoSumTarget = screen
-      .getByRole('checkbox', { name: 'Select Two Sum' })
-      .closest('label')
-    expect(twoSumTarget).not.toBeNull()
-    await user.click(twoSumTarget!)
+    await user.click(screen.getByRole('checkbox', { name: 'Select Two Sum' }))
     await user.click(
       screen.getByRole('checkbox', { name: 'Select Binary Search' }),
     )

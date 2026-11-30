@@ -1,3 +1,28 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAllowGistFileAccess,
+  msgCancel,
+  msgClose,
+  msgConfirmFirstGistUpload,
+  msgForcePull,
+  msgForcePullFromGist,
+  msgForcePullWillReplaceThisBrowserSLocalData,
+  msgForcePush,
+  msgForcePushToGist,
+  msgForcePushWillReplaceVerifiedPrivateGistWithThe,
+  msgGistFileAccessWasNotGranted,
+  msgGitHubSyncUpdated,
+  msgNotConfigured,
+  msgPullComplete,
+  msgPushComplete,
+  msgRecoverLargeGistBackup,
+  msgSelectedBackupVersionProblemsProblemNotesSubmissionsAssessmentsSaved,
+  msgSyncActionFailed458975,
+  msgSyncBlocked,
+  msgThisOlderBackupContainsNoNotesArchiveRestoringRemoves,
+  msgUploadFullArchive,
+  msgUploadUnverified,
+} from '@/lib/i18n/messages'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import { CloudDownload, CloudUpload, Loader2 } from 'lucide-react'
 import {
@@ -162,14 +187,14 @@ export function SyncActionDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <InlineStatus
             id={descriptionId}
             role={tone === 'danger' ? 'alert' : 'status'}
             tone={tone}
           >
-            {description}
+            <bdi>{description}</bdi>
           </InlineStatus>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
@@ -180,7 +205,7 @@ export function SyncActionDialog({
             size="sm"
             variant="ghost"
           >
-            {hasConfirmAction ? 'Cancel' : 'Close'}
+            {hasConfirmAction ? uiMessage(msgCancel) : uiMessage(msgClose)}
           </Button>
           {hasConfirmAction ? (
             <Button
@@ -197,7 +222,7 @@ export function SyncActionDialog({
               ) : (
                 confirmIcon
               )}
-              {confirmLabel}
+              <bdi>{confirmLabel}</bdi>
             </Button>
           ) : null}
         </div>
@@ -225,12 +250,12 @@ export function SyncActionDialogForState({
     return (
       <SyncActionDialog
         confirmIcon={<CloudUpload aria-hidden="true" />}
-        confirmLabel="Upload full archive"
+        confirmLabel={uiMessage(msgUploadFullArchive)}
         description={dialog.message}
         onCancel={onClose}
         onConfirm={() => onInitialUpload(dialog.gistId)}
         pending={isPending}
-        title="Confirm first Gist upload"
+        title={uiMessage(msgConfirmFirstGistUpload)}
         tone="warning"
       />
     )
@@ -249,13 +274,33 @@ export function SyncActionDialogForState({
     return (
       <SyncActionDialog
         confirmIcon={<CloudDownload aria-hidden="true" />}
-        confirmLabel="Force pull"
+        confirmLabel={uiMessage(msgForcePull)}
         confirmVariant="destructive"
-        description={`${dialog.message} ${dialog.preview ? `Selected backup version ${dialog.preview.sourceSchemaVersion}: ${dialog.preview.counts.problems} problems, ${dialog.preview.counts.notes} problem notes, ${dialog.preview.counts.submissions} submissions, ${dialog.preview.counts.assessments} assessments, ${dialog.preview.counts.savedAiInclusions} saved AI notes. ${dialog.preview.archiveAbsent ? 'This older backup contains no Notes archive. Restoring removes all current problem notes, submission history, and saved AI notes. Export a full backup first to keep them.' : ''}` : ''} Force pull will replace this browser's local data with the Gist copy.`}
+        description={uiMessage(msgForcePullWillReplaceThisBrowserSLocalData, {
+          message: dialog.message,
+          value: dialog.preview
+            ? uiMessage(
+                msgSelectedBackupVersionProblemsProblemNotesSubmissionsAssessmentsSaved,
+                {
+                  sourceSchemaVersion: dialog.preview.sourceSchemaVersion,
+                  problems: dialog.preview.counts.problems,
+                  notes: dialog.preview.counts.notes,
+                  submissions: dialog.preview.counts.submissions,
+                  assessments: dialog.preview.counts.assessments,
+                  savedAiInclusions: dialog.preview.counts.savedAiInclusions,
+                  value: dialog.preview.archiveAbsent
+                    ? uiMessage(
+                        msgThisOlderBackupContainsNoNotesArchiveRestoringRemoves,
+                      )
+                    : '',
+                },
+              )
+            : '',
+        })}
         onCancel={onClose}
         onConfirm={() => onForcePull(dialog.preview)}
         pending={isPending}
-        title="Force pull from Gist"
+        title={uiMessage(msgForcePullFromGist)}
         tone="warning"
       />
     )
@@ -265,13 +310,19 @@ export function SyncActionDialogForState({
     return (
       <SyncActionDialog
         confirmIcon={<CloudUpload aria-hidden="true" />}
-        confirmLabel="Force push"
+        confirmLabel={uiMessage(msgForcePush)}
         confirmVariant="destructive"
-        description={`${dialog.message} Force push will replace verified private Gist ${dialog.gistId ?? '(not configured)'} with the full study archive: problems, reviews, settings, problem notes, submission code and saved AI assessments. Tokens and provider keys are excluded. Visibility is checked again before upload.`}
+        description={uiMessage(
+          msgForcePushWillReplaceVerifiedPrivateGistWithThe,
+          {
+            message: dialog.message,
+            value: dialog.gistId ?? uiMessage(msgNotConfigured),
+          },
+        )}
         onCancel={onClose}
         onConfirm={onForcePush}
         pending={isPending}
-        title="Force push to Gist"
+        title={uiMessage(msgForcePushToGist)}
         tone="warning"
       />
     )
@@ -288,7 +339,7 @@ export function SyncActionDialogForState({
   )
 }
 
-export const rawGistAccessDenied = 'Gist file access was not granted.'
+export const rawGistAccessDenied = uiMessage(msgGistFileAccessWasNotGranted)
 
 export function useRawGistAccessRetry() {
   const [isRequesting, setIsRequesting] = useState(false)
@@ -323,7 +374,7 @@ function RawGistPermissionDialog({
 
   return (
     <SyncActionDialog
-      confirmLabel="Allow Gist file access"
+      confirmLabel={uiMessage(msgAllowGistFileAccess)}
       description={denied ? rawGistAccessDenied : dialog.message}
       onCancel={onClose}
       onConfirm={() => {
@@ -331,7 +382,7 @@ function RawGistPermissionDialog({
         void requestAndRetry(dialog.retry, () => setDenied(true))
       }}
       pending={isPending || isRequesting}
-      title="Recover large Gist backup"
+      title={uiMessage(msgRecoverLargeGistBackup)}
       tone={denied ? 'danger' : 'warning'}
     />
   )
@@ -419,7 +470,7 @@ export function createSyncErrorDialogState(
 ): SyncDialogState {
   return {
     type: 'result',
-    title: 'Sync action failed',
+    title: uiMessage(msgSyncActionFailed458975),
     message: readErrorMessage(error, fallbackMessage),
     tone: 'danger',
   }
@@ -429,25 +480,25 @@ function readDialogTitle(
   result: SyncActionResult | null | undefined | void,
 ): string {
   if (result?.outcome === 'error') {
-    return 'Sync action failed'
+    return uiMessage(msgSyncActionFailed458975)
   }
 
   if (result?.outcome === 'blocked') {
-    return 'Sync blocked'
+    return uiMessage(msgSyncBlocked)
   }
 
   if (result?.reason === 'backup-verification-unavailable')
-    return 'Upload unverified'
+    return uiMessage(msgUploadUnverified)
 
   if (result?.action === 'pull-latest') {
-    return 'Pull complete'
+    return uiMessage(msgPullComplete)
   }
 
   if (result?.action === 'push-local') {
-    return 'Push complete'
+    return uiMessage(msgPushComplete)
   }
 
-  return 'GitHub sync updated'
+  return uiMessage(msgGitHubSyncUpdated)
 }
 
 function readDialogTone(

@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFailedToPullLatestFromGist,
+  msgFailedToPushLocalDataToGist,
+  msgPullLatestFromGist,
+  msgPulledLatestFromGist,
+  msgPushLocalToGist,
+  msgPushedLocalDataToGist,
+} from '@/lib/i18n/messages'
 import { CloudDownload, CloudUpload } from 'lucide-react'
 import { useState } from 'react'
 
@@ -79,17 +88,23 @@ export function DashboardSyncActionsView({
         ...(confirmationToken ? { confirmationToken } : {}),
       })
       setDialog(
-        createSyncActionDialogState(result, 'Pulled latest from Gist.', () =>
-          handlePullLatest(
-            confirmLocalOverwrite,
-            { clearDialog: false },
-            confirmationToken,
-          ),
+        createSyncActionDialogState(
+          result,
+          uiMessage(msgPulledLatestFromGist),
+          () =>
+            handlePullLatest(
+              confirmLocalOverwrite,
+              { clearDialog: false },
+              confirmationToken,
+            ),
         ),
       )
     } catch (error) {
       setDialog(
-        createSyncErrorDialogState(error, 'Failed to pull latest from Gist.'),
+        createSyncErrorDialogState(
+          error,
+          uiMessage(msgFailedToPullLatestFromGist),
+        ),
       )
     }
   }
@@ -109,11 +124,17 @@ export function DashboardSyncActionsView({
         ...(confirmInitialUploadTo ? { confirmInitialUploadTo } : {}),
       })
       setDialog(
-        createSyncActionDialogState(result, 'Pushed local data to Gist.'),
+        createSyncActionDialogState(
+          result,
+          uiMessage(msgPushedLocalDataToGist),
+        ),
       )
     } catch (error) {
       setDialog(
-        createSyncErrorDialogState(error, 'Failed to push local data to Gist.'),
+        createSyncErrorDialogState(
+          error,
+          uiMessage(msgFailedToPushLocalDataToGist),
+        ),
       )
     }
   }
@@ -122,22 +143,22 @@ export function DashboardSyncActionsView({
     <>
       <IconButton
         disabled={disabled}
-        label="Pull latest from Gist"
+        label={uiMessage(msgPullLatestFromGist)}
         onClick={() => {
           void handlePullLatest(false)
         }}
-        tooltip="Pull latest from Gist"
+        tooltip={uiMessage(msgPullLatestFromGist)}
         variant="ghost"
       >
         <CloudDownload aria-hidden="true" />
       </IconButton>
       <IconButton
         disabled={disabled}
-        label="Push local to Gist"
+        label={uiMessage(msgPushLocalToGist)}
         onClick={() => {
           void handlePushLocal(false)
         }}
-        tooltip="Push local to Gist"
+        tooltip={uiMessage(msgPushLocalToGist)}
         variant="ghost"
       >
         <CloudUpload aria-hidden="true" />

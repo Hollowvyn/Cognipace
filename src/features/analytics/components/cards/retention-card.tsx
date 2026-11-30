@@ -1,3 +1,90 @@
+import {
+  msgRetentionSummaryPages,
+  msgRetentionMethodPages,
+} from '@/lib/i18n/messages'
+import { displayGrouping } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgActiveNonSuspendedReviewedProblemsWithCurrentFSRSData,
+  msgAll,
+  msgAllEligibleReviewedProblems,
+  msgAllTime,
+  msgArrowsHomeAndEndRevealQuestionsEnterOrSpace,
+  msgArrowsHomeEndRevealEnterSpacePinsEscapeCancels,
+  msgBelowTarget,
+  msgChoose04119a,
+  msgChoose78b7c9,
+  msgClose,
+  msgCloseMemoryDetails,
+  msgCloseNearbyMemories,
+  msgCurrentFSRSMemoryLandscape,
+  msgCurrentStateAsOf,
+  msgDays25b74d,
+  msgDetails,
+  msgDifficultyIsNumericFSRSDifficultyIndependentOfProblemClassification,
+  msgDoubleClickResetsTheFullViewAndKeepsThe,
+  msgDragABoxToMagnifyShiftDragOrThe,
+  msgDragABoxToMagnifyShiftDragOrThefb262c,
+  msgEligible,
+  msgEstimatedRecallNowIsAnFSRSModelEstimateNot,
+  msgEstimatedRecallTotalDurability,
+  msgEveryEligibleQuestionUsesExactLogDurationAndLinear,
+  msgFSRSDifficulty,
+  msgFSRSSchedulingTarget,
+  msgFSRSTarget7dDurabilityReference,
+  msgFallback,
+  msgGrouping,
+  msgInViewMatchingEligibleDragBoxShiftDragPan,
+  msgMatchingInViewStatusTotalsAndFittedDomainsAlways,
+  msgMemoryDetails,
+  msgMemoryDurabilityIsTheFromTheLatestReviewUntil,
+  msgMethod,
+  msgModelEstimatedRecallNowAndTotalModeledDurabilityFrom,
+  msgModelEstimatedRecallTotalDurability,
+  msgNearbyMemories,
+  msgNearbyMemories2bd676,
+  msgNoActiveReviewedProblemsHaveEnoughCurrentFSRSData,
+  msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget,
+  msgOnTargetNowMeansEstimatedRecallAtOrAbove,
+  msgOpenPinnedMemory,
+  msgOverview,
+  msgPinnedMemoryFields,
+  msgProblem,
+  msgProblems8e6b86,
+  msgRank,
+  msgRankeb060c,
+  msgRecall,
+  msgRegion,
+  msgReportContextCurrentRetentionIsIndependentOfHistoricalRange,
+  msgRetentionCandidates,
+  msgRetentionMap,
+  msgRetentionMapDetailSection,
+  msgRetentionMapDetails,
+  msgRetentionMapFilter,
+  msgRetentionMapOverview,
+  msgRetentionMapScopeAndControls,
+  msgRetentionMapStatusCounts,
+  msgRetentionProblems,
+  msgRetentionProblemse023b6,
+  msgRetentionSummaryStatusCounts,
+  msgReturnToMap,
+  msgSchedule,
+  msgScopeAllEligibleCurrentActiveNonSuspendedReviewedQuestions,
+  msgSelectedReportRange,
+  msgState,
+  msgSummary,
+  msgText9fdb19,
+  msgTheVerticalReferenceIs7TotalModeledDaysFull,
+  msgTheWatchBandSpans10PercentagePointsBelowTarget,
+  msgThrough0bc3cd,
+  msgTimezone,
+  msgTotalModeledInterval,
+  msgUnavailable,
+  msgUseTheZoomButtonsForTheMapWheelAnd,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { RetentionMapControls } from '../retention-map-controls'
 import { useEffect, useRef, useState } from 'react'
 
@@ -41,17 +128,17 @@ type FieldGroup = 'recall' | 'schedule' | 'state'
 const fieldGroups = [
   {
     key: 'recall',
-    label: 'Recall',
+    label: uiMessage(msgRecall),
     fieldKeys: ['status', 'recall', 'target', 'gap'],
   },
   {
     key: 'schedule',
-    label: 'Schedule',
+    label: uiMessage(msgSchedule),
     fieldKeys: ['durability', 'review', 'due'],
   },
   {
     key: 'state',
-    label: 'State',
+    label: uiMessage(msgState),
     fieldKeys: ['difficulty', 'lapses', 'rank', 'region'],
   },
 ] as const
@@ -117,7 +204,7 @@ function ProblemLink({ row }: { row: RetentionRow }) {
       rel="noopener noreferrer"
       target="_blank"
     >
-      {row.title}
+      <bdi>{row.title}</bdi>
     </a>
   )
 }
@@ -224,7 +311,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
     ...retentionProblemFields(timeFrame.timeZone),
     {
       key: 'region',
-      label: 'Region',
+      label: uiMessage(msgRegion),
       value: (row: RetentionRow) => row.region,
     },
   ]
@@ -253,11 +340,11 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
   }
   const filter = (
     <AnalyticsCardControls
-      label="Retention Map filter"
+      label={uiMessage(msgRetentionMapFilter)}
       value={belowTarget ? 'below' : 'all'}
       options={[
-        { value: 'all', label: 'All' },
-        { value: 'below', label: 'Below target' },
+        { value: 'all', label: uiMessage(msgAll) },
+        { value: 'below', label: uiMessage(msgBelowTarget) },
       ]}
       onChange={changeFilter}
     />
@@ -265,91 +352,100 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
   const summaryPages = [
     <div key="scope" className="cp-retention-copy">
       <p>
-        <strong>{formatCount(view.totalEligible)} eligible</strong> active,
-        non-suspended, reviewed problems with current FSRS data.
+        {uiMessageParts(
+          msgActiveNonSuspendedReviewedProblemsWithCurrentFSRSData,
+          {
+            count: view.totalEligible,
+            strong: (
+              <strong>
+                {uiMessageParts(msgEligible, {
+                  count: formatCount(view.totalEligible),
+                })}
+              </strong>
+            ),
+          },
+        )}
       </p>
       <p>
-        {formatCount(rows.length)} matching · {formatCount(visibleCount)} in
-        view. Status totals and fitted domains always describe the full cohort.
+        {uiMessageParts(msgMatchingInViewStatusTotalsAndFittedDomainsAlways, {
+          count: formatCount(rows.length),
+          count2: formatCount(visibleCount),
+        })}
       </p>
-      <ul aria-label="Retention summary status counts">
+      <ul aria-label={uiMessage(msgRetentionSummaryStatusCounts)}>
         {counts.map(([status, count, shape]) => (
           <li key={status}>
             <span aria-hidden="true" style={{ color: statusColor(status) }}>
               {shape}
             </span>{' '}
-            {formatCount(count)} {statusLabel(status)}
+            {formatCount(count)} <bdi>{statusLabel(status)}</bdi>
           </li>
         ))}
       </ul>
     </div>,
     <div key="context" className="cp-retention-copy">
       <p>
-        <strong>Current state as of</strong> {timeFrame.asOf}
+        <strong>{uiMessage(msgCurrentStateAsOf)}</strong> {timeFrame.asOf}
       </p>
       <p>
-        <strong>Timezone</strong> {timeFrame.timeZone}
-        {timeFrame.timeZoneFallback ? ' (fallback)' : ''}
+        <strong>{uiMessage(msgTimezone)}</strong> {timeFrame.timeZone}
+        {timeFrame.timeZoneFallback ? uiMessage(msgFallback) : ''}
       </p>
       <p>
-        <strong>Selected report range</strong>{' '}
-        {timeFrame.requestedDays === null
-          ? 'All time'
-          : `${timeFrame.requestedDays} days`}
-        : {timeFrame.periodStart} through {timeFrame.periodEnd}.
+        {uiMessageParts(msgThrough0bc3cd, {
+          strong: <strong>{uiMessage(msgSelectedReportRange)}</strong>,
+          value:
+            timeFrame.requestedDays === null
+              ? uiMessage(msgAllTime)
+              : uiMessage(msgDays25b74d, {
+                  requestedDays: timeFrame.requestedDays,
+                }),
+          periodStart: timeFrame.periodStart,
+          periodEnd: timeFrame.periodEnd,
+        })}
       </p>
       <p>
-        <strong>Grouping</strong>{' '}
-        {timeFrame.grouping
-          ? `${timeFrame.grouping.step} ${timeFrame.grouping.unit}`
-          : 'Unavailable'}
-        . Report context; current retention is independent of historical range.
+        {uiMessageParts(
+          msgReportContextCurrentRetentionIsIndependentOfHistoricalRange,
+          {
+            strong: <strong>{uiMessage(msgGrouping)}</strong>,
+            value: timeFrame.grouping
+              ? displayGrouping(
+                  timeFrame.grouping.step,
+                  timeFrame.grouping.unit,
+                )
+              : uiMessage(msgUnavailable),
+          },
+        )}
       </p>
     </div>,
   ]
   const methodPages = [
     <div key="meaning" className="cp-retention-copy">
       <p>
-        Estimated recall now is an FSRS model estimate, not observed recall.
-        FSRS scheduling target: {formatPercent(view.targetRetention)};
-        independent of personal chart goals.
+        {uiMessageParts(msgEstimatedRecallNowIsAnFSRSModelEstimateNot, {
+          percent: formatPercent(view.targetRetention),
+        })}
       </p>
       <p>
-        Memory durability is the <strong>total modeled interval</strong> from
-        the latest review until recall crosses the scheduling target. It is not
-        remaining time or time until due.
+        {uiMessageParts(msgMemoryDurabilityIsTheFromTheLatestReviewUntil, {
+          strong: <strong>{uiMessage(msgTotalModeledInterval)}</strong>,
+        })}
       </p>
     </div>,
     <div key="references" className="cp-retention-copy">
+      <p>{uiMessage(msgOnTargetNowMeansEstimatedRecallAtOrAbove)}</p>
+      <p>{uiMessage(msgTheVerticalReferenceIs7TotalModeledDaysFull)}</p>
       <p>
-        On target now means estimated recall at or above the FSRS target. Watch
-        spans 10 percentage points below target; Needs attention is below that
-        band.
-      </p>
-      <p>
-        The vertical reference is 7 total modeled days. Full-cohort domains
-        include these references. Region is the supplied recall/durability
-        classification in Problems.
-      </p>
-      <p>
-        Difficulty is numeric FSRS difficulty, independent of problem
-        classification and weighted scores.
+        {uiMessage(
+          msgDifficultyIsNumericFSRSDifficultyIndependentOfProblemClassification,
+        )}
       </p>
     </div>,
     <div key="inputs" className="cp-retention-copy">
-      <p>
-        Every eligible question uses exact log-duration and linear-recall
-        coordinates, including overlaps. No jitter, sampling or cap.
-      </p>
-      <p>
-        Drag a box to magnify; Shift-drag or the pan buttons move the view. Use
-        +/− to zoom. Double-click restores full view and the previous pin.
-        Ordinary wheel and pinch gestures keep scrolling or zooming the page.
-      </p>
-      <p>
-        Arrows/Home/End reveal; Enter/Space pins. Escape cancels a gesture
-        first, then closes. Close clears the pin; Return to map keeps it.
-      </p>
+      <p>{uiMessage(msgEveryEligibleQuestionUsesExactLogDurationAndLinear)}</p>
+      <p>{uiMessage(msgDragABoxToMagnifyShiftDragOrThe)}</p>
+      <p>{uiMessage(msgArrowsHomeEndRevealEnterSpacePinsEscapeCancels)}</p>
     </div>,
   ]
   return (
@@ -358,32 +454,36 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
         compact
         className="cp-retention-map cp-retention-card"
         id="analytics-retention-map"
-        title="Retention map"
-        description="Current FSRS memory landscape"
+        title={uiMessage(msgRetentionMap)}
+        description={uiMessage(msgCurrentFSRSMemoryLandscape)}
         mode={cardMode}
         headerAction={
           <Button
             ref={headerActionRef}
             aria-label={
               cardMode === 'overview'
-                ? 'Retention Map Details'
-                : 'Retention Map Overview'
+                ? uiMessage(msgRetentionMapDetails)
+                : uiMessage(msgRetentionMapOverview)
             }
             className="cp-analytics-card-control"
             onClick={changeMode}
             size="sm"
             variant="ghost"
           >
-            {cardMode === 'overview' ? 'Details' : 'Overview'}
+            {cardMode === 'overview'
+              ? uiMessage(msgDetails)
+              : uiMessage(msgOverview)}
           </Button>
         }
         hero={
           <div className="cp-retention-hero">
             <strong>
-              All {formatCount(view.totalEligible)} eligible reviewed problems
+              {uiMessageParts(msgAllEligibleReviewedProblems, {
+                count: view.totalEligible,
+              })}
             </strong>
             <ul
-              aria-label="Retention Map status counts"
+              aria-label={uiMessage(msgRetentionMapStatusCounts)}
               className="cp-retention-status-counts"
               role="list"
             >
@@ -396,7 +496,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                     {shape}
                   </span>
                   <span>
-                    {formatCount(count)} {statusLabel(status)}
+                    {formatCount(count)} <bdi>{statusLabel(status)}</bdi>
                   </span>
                 </li>
               ))}
@@ -417,7 +517,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
           ) : cardMode === 'selection' ? (
             candidates.length > 1 ? (
               <AnalyticsCardPager
-                label="Retention candidates"
+                label={uiMessage(msgRetentionCandidates)}
                 page={candidatePage}
                 pageSize={problemPageSize(geometry, candidates, 38)}
                 rowCount={candidates.length}
@@ -433,12 +533,12 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                 size="sm"
                 variant="ghost"
               >
-                Return to map
+                {uiMessage(msgReturnToMap)}
               </Button>
             )
           ) : section === 'problems' ? (
             <AnalyticsCardPager
-              label="Retention problems"
+              label={uiMessage(msgRetentionProblems)}
               page={problemPage}
               pageSize={problemPageSize(geometry, rows)}
               rowCount={rows.length}
@@ -446,7 +546,11 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
             />
           ) : (
             <AnalyticsCardPager
-              label={`Retention ${section} pages`}
+              label={
+                section === 'method'
+                  ? uiMessage(msgRetentionMethodPages)
+                  : uiMessage(msgRetentionSummaryPages)
+              }
               page={section === 'method' ? methodPage : summaryPage}
               pageSize={1}
               rowCount={
@@ -482,41 +586,40 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                     className="cp-retention-card-references"
                     ref={referencesRef}
                   >
-                    FSRS target {formatPercent(view.targetRetention)} · 7d
-                    durability reference
+                    {uiMessageParts(msgFSRSTarget7dDurabilityReference, {
+                      percent: formatPercent(view.targetRetention),
+                    })}
                   </p>
                   <p className="sr-only" id={summaryId}>
-                    Model-estimated recall now and total modeled durability from
-                    the latest review to the scheduling target. These are
-                    estimates, not observed recall or remaining time.
+                    {uiMessage(
+                      msgModelEstimatedRecallNowAndTotalModeledDurabilityFrom,
+                    )}
                   </p>
                   <ul
                     className="sr-only"
-                    aria-label="Retention map scope and controls"
+                    aria-label={uiMessage(msgRetentionMapScopeAndControls)}
                   >
                     <li>
-                      Scope: all eligible current active, non-suspended reviewed
-                      questions.
+                      {uiMessage(
+                        msgScopeAllEligibleCurrentActiveNonSuspendedReviewedQuestions,
+                      )}
                     </li>
                     <li>
-                      The watch band spans 10 percentage points below target;
-                      the durability reference is 7 days.
+                      {uiMessage(
+                        msgTheWatchBandSpans10PercentagePointsBelowTarget,
+                      )}
                     </li>
                     <li>
-                      Arrows, Home and End reveal questions; Enter or Space pins
-                      details.
+                      {uiMessage(
+                        msgArrowsHomeAndEndRevealQuestionsEnterOrSpace,
+                      )}
                     </li>
                     <li>
-                      Drag a box to magnify. Shift-drag or the named pan buttons
-                      move the view.
+                      {uiMessage(msgDragABoxToMagnifyShiftDragOrThefb262c)}
                     </li>
+                    <li>{uiMessage(msgUseTheZoomButtonsForTheMapWheelAnd)}</li>
                     <li>
-                      Use the zoom buttons for the map. Wheel and pinch keep
-                      their usual page behavior.
-                    </li>
-                    <li>
-                      Double-click resets the full view and keeps the pin.
-                      Escape cancels a gesture first, then closes details.
+                      {uiMessage(msgDoubleClickResetsTheFullViewAndKeepsThe)}
                     </li>
                   </ul>
                   {view.rows.length ? (
@@ -534,8 +637,9 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                     />
                   ) : (
                     <p>
-                      No active reviewed problems have enough current FSRS data
-                      for the Retention Map.
+                      {uiMessage(
+                        msgNoActiveReviewedProblemsHaveEnoughCurrentFSRSData,
+                      )}
                     </p>
                   )}
                   <div
@@ -546,13 +650,23 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                   >
                     {preview ? (
                       <span>
-                        <span className="sr-only">{preview.title}. </span>
-                        <strong>Rank {preview.rank}</strong> ·{' '}
-                        {statusLabel(preview.status)} ·{' '}
-                        {formatPercent(preview.retrievability)} estimated recall
-                        {' · '}
-                        {formatDuration(preview.targetDurationDays)} total
-                        durability.
+                        {uiMessageParts(msgEstimatedRecallTotalDurability, {
+                          span: (
+                            <span className="sr-only">
+                              {uiMessageParts(msgText9fdb19, {
+                                title: preview.title,
+                              })}
+                            </span>
+                          ),
+                          strong: (
+                            <strong>
+                              {uiMessageParts(msgRank, { rank: preview.rank })}
+                            </strong>
+                          ),
+                          statusLabel: statusLabel(preview.status),
+                          percent: formatPercent(preview.retrievability),
+                          duration: formatDuration(preview.targetDurationDays),
+                        })}
                       </span>
                     ) : selection ? (
                       <Button
@@ -561,19 +675,24 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                         size="sm"
                         variant="ghost"
                       >
-                        Open pinned memory
+                        {uiMessage(msgOpenPinnedMemory)}
                       </Button>
                     ) : rows.length === 0 && view.rows.length > 0 ? (
                       <span>
-                        No reviewed problems are below the FSRS scheduling
-                        target.
+                        {uiMessage(
+                          msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget,
+                        )}
                       </span>
                     ) : (
                       <span>
-                        {formatCount(visibleCount)} in view ·{' '}
-                        {formatCount(rows.length)} matching ·{' '}
-                        {formatCount(view.totalEligible)} eligible. Drag box ·
-                        Shift-drag pan.
+                        {uiMessageParts(
+                          msgInViewMatchingEligibleDragBoxShiftDragPan,
+                          {
+                            count: formatCount(visibleCount),
+                            count2: formatCount(rows.length),
+                            count3: formatCount(view.totalEligible),
+                          },
+                        )}
                       </span>
                     )}
                   </div>
@@ -582,8 +701,8 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                 <div
                   aria-label={
                     candidates.length > 1
-                      ? 'Nearby memories'
-                      : `${pinned?.title} memory details`
+                      ? uiMessage(msgNearbyMemories)
+                      : uiMessage(msgMemoryDetails, { title: pinned?.title })
                   }
                   className="cp-retention-selection"
                   id={detailsId}
@@ -592,8 +711,10 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                   <div className="cp-retention-selection-heading">
                     <span>
                       {candidates.length > 1
-                        ? `${candidates.length} nearby memories`
-                        : `Rank ${pinned?.rank}`}
+                        ? uiMessage(msgNearbyMemories2bd676, {
+                            length: candidates.length,
+                          })
+                        : uiMessage(msgRank, { rank: pinned?.rank })}
                     </span>
                     {candidates.length > 1 ? (
                       <Button
@@ -605,14 +726,16 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                         size="sm"
                         variant="ghost"
                       >
-                        Return to map
+                        {uiMessage(msgReturnToMap)}
                       </Button>
                     ) : null}
                     <Button
                       aria-label={
                         candidates.length > 1
-                          ? 'Close nearby memories'
-                          : `Close ${pinned?.title} memory details`
+                          ? uiMessage(msgCloseNearbyMemories)
+                          : uiMessage(msgCloseMemoryDetails, {
+                              title: pinned?.title,
+                            })
                       }
                       className="cp-analytics-card-control"
                       onClick={close}
@@ -620,7 +743,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                       size="sm"
                       variant="ghost"
                     >
-                      Close
+                      {uiMessage(msgClose)}
                     </Button>
                   </div>
                   {candidates.length > 1 ? (
@@ -630,17 +753,27 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                         .map((row) => (
                           <li key={row.slug}>
                             <div>
-                              Rank {row.rank} · <ProblemLink row={row} />
+                              {uiMessageParts(msgRankeb060c, {
+                                rank: row.rank,
+                                problemLink: <ProblemLink row={row} />,
+                              })}
                             </div>
                             <span>
-                              {statusLabel(row.status)} ·{' '}
-                              {formatPercent(row.retrievability)}{' '}
-                              model-estimated recall ·{' '}
-                              {formatDuration(row.targetDurationDays)} total
-                              durability
+                              {uiMessageParts(
+                                msgModelEstimatedRecallTotalDurability,
+                                {
+                                  statusLabel: statusLabel(row.status),
+                                  percent: formatPercent(row.retrievability),
+                                  duration: formatDuration(
+                                    row.targetDurationDays,
+                                  ),
+                                },
+                              )}
                             </span>
                             <Button
-                              aria-label={`Choose ${row.title}`}
+                              aria-label={uiMessage(msgChoose04119a, {
+                                title: row.title,
+                              })}
                               className="cp-analytics-card-control"
                               onClick={() => {
                                 controller.choose(row.slug)
@@ -649,7 +782,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                               size="sm"
                               variant="outline"
                             >
-                              Choose
+                              {uiMessage(msgChoose78b7c9)}
                             </Button>
                           </li>
                         ))}
@@ -658,7 +791,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                     <>
                       <ProblemLink row={pinned} />
                       <AnalyticsCardControls
-                        label="Pinned memory fields"
+                        label={uiMessage(msgPinnedMemoryFields)}
                         value={fieldGroup}
                         options={fieldGroups.map((group) => ({
                           value: group.key,
@@ -671,9 +804,9 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                           <div key={field.key}>
                             <dt>
                               {field.key === 'difficulty'
-                                ? 'FSRS difficulty'
+                                ? uiMessage(msgFSRSDifficulty)
                                 : field.key === 'target'
-                                  ? 'FSRS scheduling target'
+                                  ? uiMessage(msgFSRSSchedulingTarget)
                                   : field.label}
                             </dt>
                             <dd>{field.value(pinned)}</dd>
@@ -686,7 +819,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
               ) : (
                 <>
                   <select
-                    aria-label="Retention Map detail section"
+                    aria-label={uiMessage(msgRetentionMapDetailSection)}
                     className="cp-analytics-adapter-select"
                     value={section}
                     onChange={(event) => {
@@ -695,21 +828,26 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                       setSummaryPage(0)
                     }}
                   >
-                    <option value="summary">Summary</option>
-                    <option value="problems">Problems</option>
-                    <option value="method">Method</option>
+                    <option value="summary">{uiMessage(msgSummary)}</option>
+                    <option value="problems">
+                      {uiMessage(msgProblems8e6b86)}
+                    </option>
+                    <option value="method">{uiMessage(msgMethod)}</option>
                   </select>
                   {section === 'problems' ? (
                     <AnalyticsExactTable
-                      label="Retention Problems"
+                      label={uiMessage(msgRetentionProblemse023b6)}
                       rows={rows}
                       rowKey={(row) => row.slug}
                       rowLabel={(row) => (
                         <span>
-                          Rank {row.rank} · <ProblemLink row={row} />
+                          {uiMessageParts(msgRankeb060c, {
+                            rank: row.rank,
+                            problemLink: <ProblemLink row={row} />,
+                          })}
                         </span>
                       )}
-                      rowLabelHeading="Problem"
+                      rowLabelHeading={uiMessage(msgProblem)}
                       fields={fields}
                       groups={fieldGroups}
                       width={geometry.width}

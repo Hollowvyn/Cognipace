@@ -1,3 +1,27 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgInProgress,
+  msgLegacyDerivedCompatibility,
+  msgMeasured,
+  msgMedian92ae1a,
+  msgMedianPostReviewFSRSStabilityWithSupportedQ1Q3,
+  msgMedianStrength,
+  msgMemoryStrengthChart,
+  msgMemoryStrengthExactValuesf4f8bf,
+  msgMemoryStrengthSeries,
+  msgMiddle50,
+  msgMixedSchedulingEvidence,
+  msgNoValidPostReviewFSRSStabilityIsAvailableIn,
+  msgNotMeasured,
+  msgRecordedSchedulingEvidence,
+  msgStabilityDays,
+  msgTextf950ac,
+  msgUnavailable,
+  msgUnavailableInsufficientSchedulingEvidence,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { usePlotArea, useXAxisScale, useYAxisScale } from 'recharts'
 
 import { ChartTable } from '@/components/ui/chart-table'
@@ -34,13 +58,13 @@ export function memoryStrengthRows(source: readonly MemoryRow[]) {
 export function memoryModelProvenanceText(row: MemoryRow) {
   switch (row.modelProvenance) {
     case 'captured':
-      return 'Recorded scheduling evidence'
+      return uiMessage(msgRecordedSchedulingEvidence)
     case 'legacy-derived':
-      return 'Legacy-derived compatibility'
+      return uiMessage(msgLegacyDerivedCompatibility)
     case 'mixed':
-      return 'Mixed scheduling evidence'
+      return uiMessage(msgMixedSchedulingEvidence)
     default:
-      return 'Unavailable · insufficient scheduling evidence'
+      return uiMessage(msgUnavailableInsufficientSchedulingEvidence)
   }
 }
 
@@ -73,13 +97,17 @@ export function MemoryStrengthView({
               />
             </div>
           ) : (
-            <Empty message="No valid post-review FSRS stability is available in this period." />
+            <Empty
+              message={uiMessage(
+                msgNoValidPostReviewFSRSStabilityIsAvailableIn,
+              )}
+            />
           )
         }
         table={
           <div className="grid min-w-0 gap-2">
             <HistoricalTable
-              caption="Memory Strength exact values"
+              caption={uiMessage(msgMemoryStrengthExactValuesf4f8bf)}
               cells={(row) => [
                 bucketText(row, timeFrame),
                 formatDays(row.medianStrengthDays),
@@ -130,14 +158,22 @@ export function MemoryStrengthPlot({
     <HistoricalChart
       config={{
         medianStrengthDays: {
-          label: 'Median strength',
+          label: uiMessage(msgMedianStrength),
           color: 'var(--cp-analytics-healthy)',
         },
       }}
-      description={`Median post-review FSRS stability with supported Q1–Q3 ranges. Scale: ${formatDays(view.scale.domain[0])}–${formatDays(view.scale.domain[1])}. Ranges require at least four eligible reviews. Dashed lines cross periods with no eligible evidence. ${historicalGroupingLabel(timeFrame)}. ${historicalReportContext(timeFrame)}`}
+      description={uiMessage(
+        msgMedianPostReviewFSRSStabilityWithSupportedQ1Q3,
+        {
+          days: formatDays(view.scale.domain[0]),
+          days2: formatDays(view.scale.domain[1]),
+          historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+          historicalReportContext: historicalReportContext(timeFrame),
+        },
+      )}
       height={290}
       compact={compact}
-      name="Memory Strength chart"
+      name={uiMessage(msgMemoryStrengthChart)}
       rows={rows}
       timeFrame={timeFrame}
       tooltip={(row) => (
@@ -149,7 +185,7 @@ export function MemoryStrengthPlot({
       )}
       yAxes={[
         {
-          label: 'Stability (days)',
+          label: uiMessage(msgStabilityDays),
           scale: view.scale,
           format: formatDays,
           padding: { top: 6, bottom: 10 },
@@ -230,24 +266,28 @@ function MemoryWhiskers({
 export function MemoryLegend() {
   return (
     <div
-      aria-label="Memory Strength series"
+      aria-label={uiMessage(msgMemoryStrengthSeries)}
       className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground"
       role="list"
     >
       <span className="inline-flex items-center gap-1.5" role="listitem">
-        <LineKey color="var(--cp-analytics-healthy)" />
-        Median
+        {uiMessageParts(msgMedian92ae1a, {
+          lineKey: <LineKey color="var(--cp-analytics-healthy)" />,
+        })}
       </span>
       <span className="inline-flex items-center gap-1.5" role="listitem">
-        <svg aria-hidden="true" height={14} width={20}>
-          <path
-            d="M10 2V12M5 2H15M5 12H15"
-            fill="none"
-            stroke="var(--cp-analytics-predicted)"
-            strokeWidth={1.5}
-          />
-        </svg>
-        Middle 50%
+        {uiMessageParts(msgMiddle50, {
+          svg: (
+            <svg aria-hidden="true" height={14} width={20}>
+              <path
+                d="M10 2V12M5 2H15M5 12H15"
+                fill="none"
+                stroke="var(--cp-analytics-predicted)"
+                strokeWidth={1.5}
+              />
+            </svg>
+          ),
+        })}
       </span>
     </div>
   )
@@ -268,9 +308,11 @@ function ReportContext({
   timeFrame?: HistoricalChartTimeFrame | undefined
 }) {
   return timeFrame ? (
-    <p className="m-0 text-xs text-muted-foreground">
-      {historicalGroupingLabel(timeFrame)} ·{' '}
-      {historicalReportContext(timeFrame)}
+    <p className="m-0 text-base text-muted-foreground">
+      {uiMessageParts(msgTextf950ac, {
+        historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+        historicalReportContext: historicalReportContext(timeFrame),
+      })}
     </p>
   ) : null
 }
@@ -330,7 +372,7 @@ function TooltipBox({
 
 function Empty({ message }: { message: string }) {
   return (
-    <p className="m-0 grid min-h-48 place-items-center text-sm text-muted-foreground">
+    <p className="m-0 grid min-h-48 place-items-center text-base text-muted-foreground">
       {message}
     </p>
   )
@@ -352,11 +394,11 @@ function hasSupportedRange(row: MemoryRow) {
 function memoryRangeText(row: MemoryRow) {
   return hasSupportedRange(row)
     ? `${formatDays(row.q1)}–${formatDays(row.q3)}`
-    : 'Not measured'
+    : uiMessage(msgNotMeasured)
 }
 
 function availableDays(value: number | null) {
-  return isFiniteValue(value) ? formatDays(value) : 'Unavailable'
+  return isFiniteValue(value) ? formatDays(value) : uiMessage(msgUnavailable)
 }
 
 function bucketText(row: MemoryRow, timeFrame?: HistoricalChartTimeFrame) {
@@ -365,15 +407,17 @@ function bucketText(row: MemoryRow, timeFrame?: HistoricalChartTimeFrame) {
     : row.bucketStart === row.bucketEnd
       ? formatHistoricalDate(row.bucketStart, undefined, true)
       : `${formatHistoricalDate(row.bucketStart, undefined, true)}–${formatHistoricalDate(row.bucketEnd, undefined, true)}`
-  return `${range}${row.isPartial ? ' (in progress)' : ''}`
+  return `${range}${row.isPartial ? uiMessage(msgInProgress) : ''}`
 }
 
 function evidenceText(value: MemoryRow['evidence']) {
-  return value === 'measured' ? 'Measured' : 'Not measured'
+  return value === 'measured'
+    ? uiMessage(msgMeasured)
+    : uiMessage(msgNotMeasured)
 }
 
 function formatSignedDays(value: number | null) {
   return value === null
-    ? 'Not measured'
+    ? uiMessage(msgNotMeasured)
     : `${value >= 0 ? '+' : '−'}${formatDays(Math.abs(value))}`
 }

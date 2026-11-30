@@ -1,3 +1,15 @@
+import { getDateFormatter, message as uiMessage } from '@/lib/i18n'
+import {
+  msgOpenProblemDetails,
+  msgProblemNotes,
+  msgRecentSubmissions,
+  msgRetrySubmissionSave,
+  msgSavingSubmission,
+  msgSubmissionHistory,
+  msgTheAttemptCouldNotBeMatchedToOneSubmission,
+  msgTheSubmissionCaptureExpired,
+  msgTheSubmissionCouldNotBeSaved,
+} from '@/lib/i18n/messages'
 import { Button } from '@/components/ui/button'
 import type { NotesRequest } from '../api/notes-contracts'
 import type { SubmissionCaptureView } from '../api/submission-capture-contracts'
@@ -10,7 +22,7 @@ import { NoteEditor } from './note-editor'
 import { RecentSubmissions } from './recent-submissions'
 import { SavedAiNotes } from './saved-ai-notes'
 
-const captureTime = new Intl.DateTimeFormat(undefined, {
+const captureTime = getDateFormatter({
   hour: 'numeric',
   minute: '2-digit',
   second: '2-digit',
@@ -46,7 +58,7 @@ export function ProblemNotesPanel({
   return (
     <div className="grid min-w-0 gap-4 break-words">
       <NoteEditor
-        label="Problem notes"
+        label={uiMessage(msgProblemNotes)}
         view={editor.view}
         commands={editor.commands}
       />
@@ -57,22 +69,22 @@ export function ProblemNotesPanel({
         scope={editor.view.scope}
       />
       {capture?.saving ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Saving submission…
+        <p role="status" className="text-base text-muted-foreground">
+          {uiMessage(msgSavingSubmission)}
         </p>
       ) : null}
       {capture?.issues.map((issue) => (
         <div
           key={issue.attemptId}
           role="alert"
-          className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+          className="flex min-w-0 flex-wrap items-center gap-2 text-base"
         >
           <span>
             {issue.status === 'identity-conflict'
-              ? 'The attempt could not be matched to one submission.'
+              ? uiMessage(msgTheAttemptCouldNotBeMatchedToOneSubmission)
               : issue.status === 'expired'
-                ? 'The submission capture expired.'
-                : 'The submission could not be saved.'}{' '}
+                ? uiMessage(msgTheSubmissionCaptureExpired)
+                : uiMessage(msgTheSubmissionCouldNotBeSaved)}{' '}
             <time dateTime={new Date(issue.clickedAt).toISOString()}>
               {captureTime.format(issue.clickedAt)}
             </time>
@@ -84,7 +96,7 @@ export function ProblemNotesPanel({
               variant="outline"
               onClick={() => onRetryCapture(issue.attemptId)}
             >
-              Retry submission save
+              {uiMessage(msgRetrySubmissionSave)}
             </Button>
           ) : null}
         </div>
@@ -95,9 +107,9 @@ export function ProblemNotesPanel({
           open={surface === 'dashboard' || undefined}
         >
           <summary className="cursor-pointer rounded-md px-3 py-2 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Recent submissions
+            {uiMessage(msgRecentSubmissions)}
           </summary>
-          <div className="grid gap-2 border-t border-border p-3 text-sm">
+          <div className="grid gap-2 border-t border-border p-3 text-base">
             <RecentSubmissions
               surface={surface}
               problemSlug={problemSlug}
@@ -116,7 +128,7 @@ export function ProblemNotesPanel({
               variant="outline"
               onClick={onOpenDetails}
             >
-              Open problem details
+              {uiMessage(msgOpenProblemDetails)}
             </Button>
           ) : null}
           {onOpenHistory ? (
@@ -126,13 +138,13 @@ export function ProblemNotesPanel({
               variant="outline"
               onClick={onOpenHistory}
             >
-              Submission history
+              {uiMessage(msgSubmissionHistory)}
             </Button>
           ) : null}
         </div>
       ) : null}
       {navigationError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-base text-destructive">
           {navigationError}
         </p>
       ) : null}

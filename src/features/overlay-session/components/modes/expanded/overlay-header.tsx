@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceReviewOverlay,
+  msgCollapseOverlay,
+  msgDockOverlay,
+  msgOpenSettings,
+} from '@/lib/i18n/messages'
 import { ChevronsDown, PanelRightClose, Settings } from 'lucide-react'
 
 import type { AppShellProblemSummary } from '@/features/app-shell'
@@ -27,21 +34,21 @@ export function OverlayHeader({
       <div className="flex shrink-0 items-center gap-1">
         <OverlayControlButton
           stopClickPropagation
-          label="Collapse Overlay"
+          label={uiMessage(msgCollapseOverlay)}
           onClick={onCollapse}
         >
           <ChevronsDown className="size-4" />
         </OverlayControlButton>
         <OverlayControlButton
           stopClickPropagation
-          label="Open Settings"
+          label={uiMessage(msgOpenSettings)}
           onClick={onSettings}
         >
           <Settings className="size-4" />
         </OverlayControlButton>
         <OverlayControlButton
           stopClickPropagation
-          label="Dock Overlay"
+          label={uiMessage(msgDockOverlay)}
           onClick={onDock}
         >
           <PanelRightClose className="size-4" />
@@ -52,7 +59,7 @@ export function OverlayHeader({
         className="min-w-0 flex-1 break-words text-[1rem] font-semibold leading-tight text-foreground"
         id={titleId}
       >
-        <span className="sr-only">CogniPace review overlay: </span>{' '}
+        <span className="sr-only">{uiMessage(msgCogniPaceReviewOverlay)}</span>{' '}
         <bdi>{title}</bdi>
       </h2>
 

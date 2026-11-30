@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAUniqueTopicIDCouldNotBeAllocatedAfter,
+  msgMoreThanOneStoredCompanyMatchesThisLabelIs,
+  msgMoreThanOneStoredTopicAliasMatchesThisLabel,
+  msgMoreThanOneStoredTopicMatchesThisLabelIs,
+  msgTheStoredDifficultyIsPreservedImportsDoNotUpdate,
+  msgTheStoredPremiumValueIsPreservedImportsDoNot,
+  msgTheStoredTitleIsPreservedImportsDoNotUpdate,
+  msgThisCompanyLabelCannotProduceAnIDUsingThe,
+} from '@/lib/i18n/messages'
 import { normalizeTopicLookupKey } from '@/features/problems/domain/topic-taxonomy'
 import { titleFromSlug } from '@/features/problems/domain/problem'
 
@@ -291,7 +302,9 @@ function resolveTopic(
       diagnostics,
       'ambiguous-topic',
       draft.path,
-      `More than one stored topic matches "${draft.label}"; this label is skipped.`,
+      uiMessage(msgMoreThanOneStoredTopicMatchesThisLabelIs, {
+        label: draft.label,
+      }),
     )
     return null
   }
@@ -306,7 +319,9 @@ function resolveTopic(
       diagnostics,
       'ambiguous-topic',
       draft.path,
-      `More than one stored topic alias matches "${draft.label}"; this label is skipped.`,
+      uiMessage(msgMoreThanOneStoredTopicAliasMatchesThisLabel, {
+        label: draft.label,
+      }),
     )
     return null
   }
@@ -321,7 +336,7 @@ function resolveTopic(
       diagnostics,
       'topic-id-allocation-failed',
       draft.path,
-      'A unique topic ID could not be allocated after 8 attempts; this label is skipped.',
+      uiMessage(msgAUniqueTopicIDCouldNotBeAllocatedAfter),
     )
     return null
   }
@@ -345,7 +360,7 @@ function resolveCompany(
       diagnostics,
       'invalid-company-identity',
       draft.path,
-      'This company label cannot produce an ID using the existing company naming rules.',
+      uiMessage(msgThisCompanyLabelCannotProduceAnIDUsingThe),
     )
     return null
   }
@@ -361,7 +376,9 @@ function resolveCompany(
       diagnostics,
       'ambiguous-company',
       draft.path,
-      `More than one stored company matches "${draft.label}"; this label is skipped.`,
+      uiMessage(msgMoreThanOneStoredCompanyMatchesThisLabelIs, {
+        label: draft.label,
+      }),
     )
     return null
   }
@@ -517,7 +534,7 @@ export function planImportProblems(
           diagnostics,
           'existing-value-preserved',
           fieldPath(draft.path, 'title'),
-          'The stored title is preserved; imports do not update existing questions.',
+          uiMessage(msgTheStoredTitleIsPreservedImportsDoNotUpdate),
         )
       }
       if (
@@ -528,7 +545,7 @@ export function planImportProblems(
           diagnostics,
           'existing-value-preserved',
           fieldPath(draft.path, 'difficulty'),
-          'The stored difficulty is preserved; imports do not update existing questions.',
+          uiMessage(msgTheStoredDifficultyIsPreservedImportsDoNotUpdate),
         )
       }
       if (draft.isPremium !== null && draft.isPremium !== existing.isPremium) {
@@ -536,7 +553,7 @@ export function planImportProblems(
           diagnostics,
           'existing-value-preserved',
           fieldPath(draft.path, 'isPremium'),
-          'The stored premium value is preserved; imports do not update existing questions.',
+          uiMessage(msgTheStoredPremiumValueIsPreservedImportsDoNot),
         )
       }
     } else {

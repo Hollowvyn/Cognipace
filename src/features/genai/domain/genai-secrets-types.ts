@@ -1,10 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgRequired } from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { genAiProviderIds } from './genai-types'
 
 export const aiProviderSecretSchema = z
   .object({
-    apiKey: z.string().min(1, 'Required'),
+    apiKey: z.string().min(1, uiMessage(msgRequired)),
   })
   .strict()
 

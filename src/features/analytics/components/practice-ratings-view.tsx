@@ -1,3 +1,51 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgAgain,
+  msgAssociationNotCausationTheSeparateReviewCountScaleCompares,
+  msgChallengingReviewsa99699,
+  msgCompletedReviews,
+  msgCompletedReviewsUseASeparateRightCountAxisKnown,
+  msgEasy,
+  msgEasyGoodHardAndAgainExactSuppliedRatingShares,
+  msgEffortful,
+  msgGood,
+  msgGoodEasy,
+  msgHard,
+  msgHardAgainIsPpFromTheEquivalentPriorPeriod,
+  msgMeasured,
+  msgNeedsPractice,
+  msgNoCompletedReviewsOrValidRatingsAreAvailableIn,
+  msgNoValidRatingsCompositionUnavailable,
+  msgNoValidRatingsCompositionUnavailable391a68,
+  msgNotMeasured,
+  msgOff06bdf,
+  msgPracticeEvidence,
+  msgPracticeRhythmChart,
+  msgPracticeRhythmExactValues,
+  msgPracticeRhythmSeries,
+  msgRatingCompositionUnavailable,
+  msgRatingShare,
+  msgRatingsEvidence,
+  msgReviewSuccess,
+  msgReviewVolumeIsHidden,
+  msgReviews,
+  msgReviewsbe0025,
+  msgSolid,
+  msgStrong,
+  msgTargetReviewSuccess,
+  msgTargetReviewSuccessa8c238,
+  msgText2b0429,
+  msgText444dbe,
+  msgTextf1d519,
+  msgTextf950ac,
+  msgThisPeriodAposSRatingMixIsBasedOn,
+  msgUnavailable,
+  msgUnavailableRatings,
+  msgValidRatingsc88943,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { Fragment, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePlotArea, useXAxisScale, useYAxisScale } from 'recharts'
@@ -32,25 +80,25 @@ const categories = [
   {
     key: 'easy',
     share: 'easyShare',
-    label: 'Easy',
+    label: uiMessage(msgEasy),
     color: 'var(--cp-analytics-easy)',
   },
   {
     key: 'good',
     share: 'goodShare',
-    label: 'Good',
+    label: uiMessage(msgGood),
     color: 'var(--cp-analytics-good)',
   },
   {
     key: 'hard',
     share: 'hardShare',
-    label: 'Hard',
+    label: uiMessage(msgHard),
     color: 'var(--cp-analytics-hard)',
   },
   {
     key: 'again',
     share: 'againShare',
-    label: 'Again',
+    label: uiMessage(msgAgain),
     color: 'var(--cp-analytics-again)',
   },
 ] as const
@@ -87,8 +135,10 @@ export function PracticeRatingsView({
   return (
     <div className="cp-historical-view cp-historical-practice-ratings grid min-w-0 gap-2">
       {targetControl ?? (
-        <p className="m-0 text-right text-xs text-muted-foreground">
-          Target Review Success {formatPercent(view.targetReviewSuccess)}
+        <p className="m-0 text-end text-base text-muted-foreground">
+          {uiMessageParts(msgTargetReviewSuccessa8c238, {
+            percent: formatPercent(view.targetReviewSuccess),
+          })}
         </p>
       )}
       <ChartTable
@@ -116,16 +166,15 @@ export function PracticeRatingsView({
               />
             </div>
           ) : (
-            <p className="m-0 grid min-h-48 place-items-center text-sm text-muted-foreground">
-              No completed reviews or valid ratings are available in this
-              period.
+            <p className="m-0 grid min-h-48 place-items-center text-base text-muted-foreground">
+              {uiMessage(msgNoCompletedReviewsOrValidRatingsAreAvailableIn)}
             </p>
           )
         }
         table={
           <div className="grid min-w-0 gap-2 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
             <HistoricalTable
-              caption="Practice Rhythm exact values"
+              caption={uiMessage(msgPracticeRhythmExactValues)}
               cells={(row) => [
                 `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? ' (in progress)' : ''}`,
                 countText(row.completedReviews),
@@ -158,38 +207,44 @@ export function PracticeRatingsView({
               rows={rows}
             />
             {timeFrame ? (
-              <p className="m-0 text-xs text-muted-foreground">
-                {historicalGroupingLabel(timeFrame)} ·{' '}
-                {historicalReportContext(timeFrame)}
+              <p className="m-0 text-base text-muted-foreground">
+                {uiMessageParts(msgTextf950ac, {
+                  historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+                  historicalReportContext: historicalReportContext(timeFrame),
+                })}
               </p>
             ) : null}
           </div>
         }
       />
-      <p className="m-0 text-sm text-muted-foreground">
-        This period&apos;s rating mix is based on{' '}
-        {formatCount(ratingsView.selectedValidRatings)} valid ratings. Hard +
-        Again: {formatCount(ratingsView.selectedHardAgain)} of{' '}
-        {formatCount(ratingsView.selectedValidRatings)} (
-        {formatPercent(challengingShare)}).
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgThisPeriodAposSRatingMixIsBasedOn, {
+          count: ratingsView.selectedValidRatings,
+          count2: formatCount(ratingsView.selectedHardAgain),
+          count3: formatCount(ratingsView.selectedValidRatings),
+          percent: formatPercent(challengingShare),
+        })}
       </p>
       {ratingsView.comparison.direction !== null &&
       ratingsView.comparison.difference !== null &&
       ratingsView.comparison.previousHardAgainShare !== null ? (
-        <p className="m-0 text-sm text-muted-foreground">
-          Hard + Again is {ratingsView.comparison.direction}{' '}
-          {Number(
-            (Math.abs(ratingsView.comparison.difference) * 100).toFixed(1),
-          )}{' '}
-          pp from the equivalent prior period (
-          {formatPercent(ratingsView.comparison.previousHardAgainShare)};{' '}
-          {formatCount(ratingsView.comparison.previousValidRatings)} valid
-          ratings).
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(msgHardAgainIsPpFromTheEquivalentPriorPeriod, {
+            direction: ratingsView.comparison.direction,
+            number: Number(
+              (Math.abs(ratingsView.comparison.difference) * 100).toFixed(1),
+            ),
+            percent: formatPercent(
+              ratingsView.comparison.previousHardAgainShare,
+            ),
+            count: ratingsView.comparison.previousValidRatings,
+          })}
         </p>
       ) : null}
-      <p className="m-0 text-xs text-muted-foreground">
-        Association, not causation. The separate review-count scale compares
-        timing; count-line crossings with the target have no percentage meaning.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessage(
+          msgAssociationNotCausationTheSeparateReviewCountScaleCompares,
+        )}
       </p>
     </div>
   )
@@ -224,14 +279,23 @@ export function PracticeRatingsPlot({
           ]),
         ),
         completedReviews: {
-          label: 'Reviews',
+          label: uiMessage(msgReviews),
           color: 'var(--cp-analytics-review-line)',
         },
       }}
-      description={`Easy, Good, Hard and Again exact supplied rating shares. Rating share scale: 0%–100%. ${showReviews ? `Completed reviews use a separate right count axis: ${view.countScale.domain.join('–')}. Known zero counts are observations; dashed lines cross unavailable count intervals.` : 'Review volume is hidden.'} The upper edge of Good + Easy represents Review Success. Target Review Success: ${formatPercent(view.targetReviewSuccess)}. Full-height gray stripes mean unavailable rating composition, including periods with no valid ratings. Labels show rounded whole percentages when they fit. Association, not causation; count-line crossings with the target have no percentage meaning. ${historicalGroupingLabel(timeFrame)}. ${historicalReportContext(timeFrame)}`}
+      description={uiMessage(msgEasyGoodHardAndAgainExactSuppliedRatingShares, {
+        value: showReviews
+          ? uiMessage(msgCompletedReviewsUseASeparateRightCountAxisKnown, {
+              join: view.countScale.domain.join('–'),
+            })
+          : uiMessage(msgReviewVolumeIsHidden),
+        percent: formatPercent(view.targetReviewSuccess),
+        historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+        historicalReportContext: historicalReportContext(timeFrame),
+      })}
       height={310}
       compact={compact}
-      name="Practice Rhythm chart"
+      name={uiMessage(msgPracticeRhythmChart)}
       rows={rows}
       timeFrame={timeFrame}
       tooltip={(row) => (
@@ -245,7 +309,7 @@ export function PracticeRatingsPlot({
       yAxes={[
         {
           id: 'ratings',
-          label: 'Rating share (%)',
+          label: uiMessage(msgRatingShare),
           scale: percentScale,
           format: formatPercent,
           padding: { top: 6, bottom: 8 },
@@ -254,7 +318,7 @@ export function PracticeRatingsPlot({
           ? [
               {
                 id: 'count',
-                label: 'Reviews',
+                label: uiMessage(msgReviews),
                 scale: view.countScale,
                 format: formatCount,
                 orientation: 'right' as const,
@@ -424,7 +488,12 @@ function PracticeRatingsStacks({
         if (!row.ratings || row.ratings.validRatings === 0)
           return (
             <rect
-              aria-label={`${formatHistoricalBucket(row, timeFrame)}: ${row.ratings ? 'No valid ratings, composition unavailable' : 'Rating composition unavailable'}`}
+              aria-label={uiMessage(msgTextf1d519, {
+                historicalBucket: formatHistoricalBucket(row, timeFrame),
+                value: row.ratings
+                  ? uiMessage(msgNoValidRatingsCompositionUnavailable)
+                  : uiMessage(msgRatingCompositionUnavailable),
+              })}
               data-testid={`practice-ratings-empty-${index}`}
               fill={`url(#${patternId})`}
               height={bottom - top}
@@ -462,7 +531,11 @@ function PracticeRatingsStacks({
                     <RatingLabel
                       connections={count.connections}
                       height={height}
-                      label={`${Math.round(share * 100)}%`}
+                      label={uiMessage(msgText444dbe, {
+                        round: displayPercent(share, {
+                          maximumFractionDigits: 0,
+                        }),
+                      })}
                       points={count.points}
                       targetY={targetY}
                       testId={`practice-ratings-${rating.key}-label-${index}`}
@@ -538,7 +611,7 @@ function RatingLabel({
       data-testid={testId}
       dominantBaseline="middle"
       fill="var(--cp-analytics-rating-label)"
-      fontSize={12}
+      fontSize="0.75rem"
       fontWeight={500}
       ref={(node) => {
         if (!node) return
@@ -581,14 +654,14 @@ export function PracticeRatingsLegend({
   compactFriendly?: boolean
 }) {
   const friendlyLabels = {
-    easy: 'Strong',
-    good: 'Solid',
-    hard: 'Effortful',
-    again: 'Needs practice',
+    easy: uiMessage(msgStrong),
+    good: uiMessage(msgSolid),
+    hard: uiMessage(msgEffortful),
+    again: uiMessage(msgNeedsPractice),
   }
   return (
     <ul
-      aria-label="Practice Rhythm series"
+      aria-label={uiMessage(msgPracticeRhythmSeries)}
       className="m-0 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
       role="list"
     >
@@ -609,31 +682,37 @@ export function PracticeRatingsLegend({
           onClick={onToggle}
           type="button"
         >
-          <svg aria-hidden="true" height={12} width={22}>
-            <line
-              stroke="var(--cp-analytics-review-line)"
-              strokeWidth={1.5}
-              x1={0}
-              x2={22}
-              y1={6}
-              y2={6}
-            />
-            <circle
-              cx={11}
-              cy={6}
-              fill="var(--cp-analytics-review-line)"
-              r={3}
-            />
-          </svg>
-          Reviews
+          {uiMessageParts(msgReviewsbe0025, {
+            svg: (
+              <svg aria-hidden="true" height={12} width={22}>
+                <line
+                  stroke="var(--cp-analytics-review-line)"
+                  strokeWidth={1.5}
+                  x1={0}
+                  x2={22}
+                  y1={6}
+                  y2={6}
+                />
+                <circle
+                  cx={11}
+                  cy={6}
+                  fill="var(--cp-analytics-review-line)"
+                  r={3}
+                />
+              </svg>
+            ),
+          })}
         </button>
       </li>
       <li className="inline-flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="cp-analytics-unavailable-ratings-key h-3 w-3"
-        />
-        Unavailable ratings
+        {uiMessageParts(msgUnavailableRatings, {
+          span: (
+            <span
+              aria-hidden="true"
+              className="cp-analytics-unavailable-ratings-key h-3 w-3"
+            />
+          ),
+        })}
       </li>
     </ul>
   )
@@ -652,43 +731,62 @@ function PracticeRatingsTooltip({
 }) {
   const values: Array<readonly [string, string]> = [
     ...(showReviews
-      ? [['Completed reviews', countText(row.completedReviews)] as const]
+      ? [
+          [
+            uiMessage(msgCompletedReviews),
+            countText(row.completedReviews),
+          ] as const,
+        ]
       : []),
     ...categories.map(
       (rating) => [rating.label, ratingText(row, rating)] as const,
     ),
     [
-      'Good + Easy',
+      uiMessage(msgGoodEasy),
       row.practice
-        ? `${formatCount(row.practice.goodEasy)} of ${formatCount(row.practice.validRatings)}`
-        : 'Unavailable',
+        ? uiMessage(msgOff06bdf, {
+            count: formatCount(row.practice.goodEasy),
+            count2: formatCount(row.practice.validRatings),
+          })
+        : uiMessage(msgUnavailable),
     ],
-    ['Review Success', precisePercent(row.practice?.reviewSuccess ?? null)],
-    ['Target Review Success', precisePercent(target)],
-    ['Valid ratings', countText(row.ratings?.validRatings ?? null)],
-    ['Challenging reviews', countText(row.ratings?.challengingReviews ?? null)],
-    ['Practice evidence', evidenceText(row.practice?.evidence)],
-    ['Ratings evidence', evidenceText(row.ratings?.evidence)],
+    [
+      uiMessage(msgReviewSuccess),
+      precisePercent(row.practice?.reviewSuccess ?? null),
+    ],
+    [uiMessage(msgTargetReviewSuccess), precisePercent(target)],
+    [
+      uiMessage(msgValidRatingsc88943),
+      countText(row.ratings?.validRatings ?? null),
+    ],
+    [
+      uiMessage(msgChallengingReviewsa99699),
+      countText(row.ratings?.challengingReviews ?? null),
+    ],
+    [uiMessage(msgPracticeEvidence), evidenceText(row.practice?.evidence)],
+    [uiMessage(msgRatingsEvidence), evidenceText(row.ratings?.evidence)],
   ]
   return (
     <div className="rounded border border-border bg-card px-3 py-2 text-xs text-card-foreground shadow-sm">
       <p className="m-0 font-medium">
-        {formatHistoricalBucket(row, timeFrame)} ·{' '}
-        {historicalGroupingLabel(timeFrame)}
+        {uiMessageParts(msgText2b0429, {
+          historicalBucket: formatHistoricalBucket(row, timeFrame),
+          historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+        })}
       </p>
       <dl className="m-0 mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
         {values.map(([label, value]) => (
           <Fragment key={label}>
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="m-0 text-right tabular-nums">{value}</dd>
+            <dd className="m-0 text-end tabular-nums">{value}</dd>
           </Fragment>
         ))}
       </dl>
       {!row.ratings || row.ratings.validRatings === 0 ? (
         <p className="m-0 mt-1 text-muted-foreground">
           {row.ratings
-            ? 'No valid ratings · composition unavailable'
-            : 'Rating composition unavailable'}
+            ? uiMessage(msgNoValidRatingsCompositionUnavailable391a68)
+            : uiMessage(msgRatingCompositionUnavailable)}
         </p>
       ) : null}
       <p className="m-0 mt-2 text-muted-foreground">
@@ -698,26 +796,28 @@ function PracticeRatingsTooltip({
   )
 }
 function countText(value: number | null) {
-  return value === null ? 'Unavailable' : formatCount(value)
+  return value === null ? uiMessage(msgUnavailable) : formatCount(value)
 }
 function ratingText(
   row: PracticeRatingsRow,
   rating: (typeof categories)[number],
 ) {
-  if (!row.ratings) return 'Unavailable'
+  if (!row.ratings) return uiMessage(msgUnavailable)
   const share =
     row.ratings.validRatings === 0 ? null : row.ratings[rating.share]
   return `${formatCount(row.ratings[rating.key])} (${precisePercent(share)})`
 }
 function precisePercent(value: number | null) {
-  return value === null ? 'Unavailable' : `${Number((value * 100).toFixed(1))}%`
+  return value === null
+    ? uiMessage(msgUnavailable)
+    : displayPercent(value, { maximumFractionDigits: 1 })
 }
 function evidenceText(value: 'measured' | 'not-measured' | undefined) {
   return value === undefined
-    ? 'Unavailable'
+    ? uiMessage(msgUnavailable)
     : value === 'measured'
-      ? 'Measured'
-      : 'Not measured'
+      ? uiMessage(msgMeasured)
+      : uiMessage(msgNotMeasured)
 }
 function periodContext(
   row: PracticeRatingsRow,

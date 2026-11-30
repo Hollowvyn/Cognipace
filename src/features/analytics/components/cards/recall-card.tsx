@@ -1,3 +1,55 @@
+import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import {
+  msg00Pairs,
+  msgAgainIsAValidFailureInTheDenominatorHard,
+  msgBucket,
+  msgCumulativeRecallPoolsRecalledPairedCountsTheFSRSEstimate,
+  msgDetails,
+  msgFSRSAverage,
+  msgFSRSEstimate,
+  msgFSRSEstimatesAreReconstructedNotHistoricalPolicySnapshotsVisibility,
+  msgGoals,
+  msgGoalsAreManagedInSettings,
+  msgInProgress,
+  msgIntervals,
+  msgMethod,
+  msgNoEligiblePairedReviews,
+  msgNoNewPairedReviews,
+  msgNoPairedHistory,
+  msgNoRepeatReviewsHaveAValidRatingAndReconstructed,
+  msgNone,
+  msgObservedFSRS,
+  msgObservedRecall,
+  msgObservedRecallAndFSRSEstimate,
+  msgOverview,
+  msgPaired,
+  msgPopulation,
+  msgPp,
+  msgRecall,
+  msgRecallDetailSection,
+  msgRecallDetails,
+  msgRecallExactValues,
+  msgRecallMethodPages,
+  msgRecallOverview,
+  msgRecallRows,
+  msgRecalledPairedReviews,
+  msgReconstructed,
+  msgRepeatReviewsWithAValidRatingAndReconstructedPre,
+  msgSavedGoalsPreserveReviewEvidence,
+  msgSelectedHistory,
+  msgSelectedPairedReviews,
+  msgSummary,
+  msgTargetRecall74e8c8,
+  msgTargetReviewSuccessa8c238,
+  msgTextb721e4,
+  msgTheSuppliedEligiblePairWindowDeterminesDatesSelectedHistory,
+  msgUnavailable,
+  msgUpdatedDuring,
+  msgUpdatedIntervalsAddPairsHeldIntervalsAddNoSample,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import type {
   AnalyticsReadiness,
   AnalyticsViews,
@@ -43,9 +95,11 @@ export interface RecallCardProps {
 type Section = 'summary' | 'intervals' | 'goals' | 'method'
 type ExactRow = { id: string; label: string; values: Record<string, ReactNode> }
 const exactPercent = (value: number | null) =>
-  value === null ? 'Unavailable' : `${value * 100}%`
+  value === null ? uiMessage(msgUnavailable) : displayPercent(value)
 const exactDifference = (value: number | null) =>
-  value === null ? 'Unavailable' : `${value >= 0 ? '+' : ''}${value * 100} pp`
+  value === null
+    ? uiMessage(msgUnavailable)
+    : uiMessage(msgPp, { value: value >= 0 ? '+' : '', value2: value * 100 })
 const pageSize = (geometry: AnalyticsCardGeometry) =>
   Math.min(geometry.tablePageSize, geometry.width >= 480 ? 2 : 1)
 export function RecallCard({
@@ -77,8 +131,16 @@ export function RecallCard({
       : (view.rows[0]?.bucketStart ?? lastDate))
   const pairedFrame =
     totals.pairedReviews > 0
-      ? `Paired ${formatHistoricalBucket({ bucketStart: firstDate, bucketEnd: lastDate }, timeFrame)} · ${historicalGroupingLabel(timeFrame)}`
-      : `No paired history · ${historicalGroupingLabel(timeFrame)}`
+      ? uiMessage(msgPaired, {
+          historicalBucket: formatHistoricalBucket(
+            { bucketStart: firstDate, bucketEnd: lastDate },
+            timeFrame,
+          ),
+          historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+        })
+      : uiMessage(msgNoPairedHistory, {
+          historicalGroupingLabel: historicalGroupingLabel(timeFrame),
+        })
   useEffect(() => {
     const metadata = metadataRef.current
     if (
@@ -116,7 +178,7 @@ export function RecallCard({
     'FSRS estimate': exactPercent(totals.fsrsEstimate),
     Difference: exactDifference(totals.difference),
     'Estimate sum': totals.estimateSum,
-    Provenance: 'Reconstructed',
+    Provenance: uiMessage(msgReconstructed),
     'Target Recall': exactPercent(targets.targetRecall),
     'Target Review Success': exactPercent(targets.targetReviewSuccess),
     'Period context': historicalReportContext(timeFrame),
@@ -124,7 +186,7 @@ export function RecallCard({
     Timezone: timeFrame.timeZone,
     ...Object.fromEntries(
       Object.entries(readiness ?? {}).map(([key, value]) => [
-        `Selected history ${key}`,
+        uiMessage(msgSelectedHistory, { key: key }),
         typeof value === 'object' ? JSON.stringify(value) : String(value),
       ]),
     ),
@@ -134,20 +196,23 @@ export function RecallCard({
       ? [
           {
             id: 'selected',
-            label: 'Selected paired reviews',
+            label: uiMessage(msgSelectedPairedReviews),
             values: summaryValues,
           },
         ]
       : presentation.rows.map((row) => ({
           id: row.id,
-          label: `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? ' (in progress)' : ''}`,
+          label: uiMessage(msgTextb721e4, {
+            historicalBucket: formatHistoricalBucket(row, timeFrame),
+            value: row.isPartial ? uiMessage(msgInProgress) : '',
+          }),
           values: {
             Recalled: row.recalledCount,
             'Paired reviews': row.pairedReviews,
             'Observed recall': exactPercent(row.observedRecall),
             'FSRS estimate': exactPercent(row.fsrsEstimate),
             Difference: exactDifference(row.difference),
-            Provenance: 'Reconstructed',
+            Provenance: uiMessage(msgReconstructed),
             Evidence: row.evidence,
             'Period context': historicalIntervalContext(row, timeFrame),
             'Interval estimate sum':
@@ -165,7 +230,7 @@ export function RecallCard({
             State: row.state,
             'Last update': row.lastUpdatedInterval
               ? `${row.lastUpdatedInterval.id}: ${row.lastUpdatedInterval.bucketStart}–${row.lastUpdatedInterval.bucketEnd}`
-              : 'None',
+              : uiMessage(msgNone),
             ID: row.id,
             Start: row.bucketStart,
             End: row.bucketEnd,
@@ -184,39 +249,26 @@ export function RecallCard({
   )
   const methodPages = [
     <div key="pairs" className="cp-recall-method">
-      <p>
-        Repeat reviews with a valid rating and reconstructed pre-review FSRS
-        estimate form identical observed and estimated pairs. Initial reviews
-        build memory but are excluded; replay before the range reconstructs
-        state without adding pairs to this period.
-      </p>
-      <p>
-        Again is a valid failure in the denominator. Hard, Good and Easy count
-        as recalled. Genuine 0% is measured.
-      </p>
+      <p>{uiMessage(msgRepeatReviewsWithAValidRatingAndReconstructedPre)}</p>
+      <p>{uiMessage(msgAgainIsAValidFailureInTheDenominatorHard)}</p>
     </div>,
     <div key="pooling" className="cp-recall-method">
       <p>
-        Cumulative recall pools recalled / paired counts. The FSRS estimate
-        pools the full precision estimate sum / paired reviews, without
-        averaging rounded interval percentages.
+        {uiMessage(msgCumulativeRecallPoolsRecalledPairedCountsTheFSRSEstimate)}
       </p>
-      <p>
-        Updated intervals add pairs. Held intervals add no sample and retain the
-        last update; long dashes continue through the actual report as-of.
-        Leading unavailable intervals have no curve or marker.
-      </p>
+      <p>{uiMessage(msgUpdatedIntervalsAddPairsHeldIntervalsAddNoSample)}</p>
     </div>,
     <div key="context" className="cp-recall-method">
       <p>
-        The supplied eligible-pair window determines dates. Selected-history
-        readiness remains independent of this shorter display frame and is
-        available in Summary.
+        {uiMessage(
+          msgTheSuppliedEligiblePairWindowDeterminesDatesSelectedHistory,
+        )}
       </p>
       <p>
-        FSRS estimates are reconstructed, not historical policy snapshots.
-        Visibility preserves both fitted series, dates and the saved Recall
-        goal. {historicalReportContext(timeFrame)}
+        {uiMessageParts(
+          msgFSRSEstimatesAreReconstructedNotHistoricalPolicySnapshotsVisibility,
+          { historicalReportContext: historicalReportContext(timeFrame) },
+        )}
       </p>
     </div>,
   ]
@@ -227,8 +279,8 @@ export function RecallCard({
       historical
       className="cp-historical-view cp-historical-recall cp-recall-card"
       id="analytics-recall"
-      title="Recall"
-      description="Observed recall and FSRS estimate"
+      title={uiMessage(msgRecall)}
+      description={uiMessage(msgObservedRecallAndFSRSEstimate)}
       mode={mode}
       headerAction={
         <Button
@@ -237,7 +289,9 @@ export function RecallCard({
           size="sm"
           variant="ghost"
           aria-label={
-            mode === 'overview' ? 'Recall Details' : 'Recall Overview'
+            mode === 'overview'
+              ? uiMessage(msgRecallDetails)
+              : uiMessage(msgRecallOverview)
           }
           onClick={() =>
             setMode(
@@ -249,39 +303,55 @@ export function RecallCard({
             )
           }
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-recall-hero">
           {totals.observedRecall === null ? (
             <>
-              <strong data-testid="recall-observed-value">Unavailable</strong>
+              <strong data-testid="recall-observed-value">
+                {uiMessage(msgUnavailable)}
+              </strong>
               <span>
-                Observed / FSRS ·{' '}
-                <span data-testid="recall-pair-count">0 / 0 pairs</span>
+                {uiMessageParts(msgObservedFSRS, {
+                  span: (
+                    <span data-testid="recall-pair-count">
+                      {uiMessage(msg00Pairs)}
+                    </span>
+                  ),
+                })}
               </span>
             </>
           ) : (
             <div className="cp-recall-summary">
               <div className="cp-recall-primary">
                 <strong data-testid="recall-observed-value">
-                  {`${Math.round(totals.observedRecall * 100)}%`}
+                  {displayPercent(totals.observedRecall, {
+                    maximumFractionDigits: 0,
+                  })}
                 </strong>
-                <span>Observed recall</span>
+                <span>{uiMessage(msgObservedRecall)}</span>
               </div>
               <div className="cp-recall-context">
                 <span data-testid="recall-estimate-value">
-                  FSRS average{' '}
-                  <b>
-                    {totals.fsrsEstimate === null
-                      ? 'Unavailable'
-                      : `${Math.round(totals.fsrsEstimate * 100)}%`}
-                  </b>
+                  {uiMessageParts(msgFSRSAverage, {
+                    b: (
+                      <b>
+                        {totals.fsrsEstimate === null
+                          ? uiMessage(msgUnavailable)
+                          : displayPercent(totals.fsrsEstimate, {
+                              maximumFractionDigits: 0,
+                            })}
+                      </b>
+                    ),
+                  })}
                 </span>
                 <span data-testid="recall-pair-count">
-                  {totals.recalledCount} / {totals.pairedReviews} recalled /
-                  paired reviews
+                  {uiMessageParts(msgRecalledPairedReviews, {
+                    recalledCount: totals.recalledCount,
+                    pairedReviews: totals.pairedReviews,
+                  })}
                 </span>
               </div>
             </div>
@@ -293,8 +363,13 @@ export function RecallCard({
           <>
             <span data-testid="recall-last-update">
               {lastUpdate
-                ? `Updated during ${formatHistoricalBucket(lastUpdate, timeFrame)}`
-                : 'No eligible paired reviews'}
+                ? uiMessage(msgUpdatedDuring, {
+                    historicalBucket: formatHistoricalBucket(
+                      lastUpdate,
+                      timeFrame,
+                    ),
+                  })
+                : uiMessage(msgNoEligiblePairedReviews)}
             </span>
             <Button
               className="cp-analytics-card-control"
@@ -302,12 +377,14 @@ export function RecallCard({
               variant="ghost"
               onClick={() => openGoal('recall')}
             >
-              Target Recall {formatPercent(targets.targetRecall)}
+              {uiMessageParts(msgTargetRecall74e8c8, {
+                percent: formatPercent(targets.targetRecall),
+              })}
             </Button>
           </>
         ) : section === 'method' ? (
           <AnalyticsCardPager
-            label="Recall method pages"
+            label={uiMessage(msgRecallMethodPages)}
             page={methodPage}
             pageSize={1}
             rowCount={methodPages.length}
@@ -315,14 +392,14 @@ export function RecallCard({
           />
         ) : isTable ? (
           <AnalyticsCardPager
-            label="Recall rows"
+            label={uiMessage(msgRecallRows)}
             page={page}
             pageSize={pageSize(geometry)}
             rowCount={exactRows.length}
             onPageChange={setPage}
           />
         ) : (
-          <span>Saved goals preserve review evidence.</span>
+          <span>{uiMessage(msgSavedGoalsPreserveReviewEvidence)}</span>
         )
       }
     >
@@ -334,7 +411,7 @@ export function RecallCard({
                 <p data-testid="recall-frame">{pairedFrame}</p>
                 <div className="cp-recall-series">
                   <SeriesSwitch
-                    label="Observed recall"
+                    label={uiMessage(msgObservedRecall)}
                     shape="circle"
                     pressed={series.observed}
                     onClick={() =>
@@ -345,7 +422,7 @@ export function RecallCard({
                     }
                   />
                   <SeriesSwitch
-                    label="FSRS estimate"
+                    label={uiMessage(msgFSRSEstimate)}
                     shape="diamond"
                     pressed={series.estimate}
                     onClick={() =>
@@ -356,17 +433,20 @@ export function RecallCard({
                     }
                   />
                   <span className="cp-recall-hold-key">
-                    <svg aria-hidden="true" height="12" width="22">
-                      <line
-                        stroke="currentColor"
-                        strokeDasharray="9 7"
-                        x1="0"
-                        x2="22"
-                        y1="6"
-                        y2="6"
-                      />
-                    </svg>
-                    No new paired reviews
+                    {uiMessageParts(msgNoNewPairedReviews, {
+                      svg: (
+                        <svg aria-hidden="true" height="12" width="22">
+                          <line
+                            stroke="currentColor"
+                            strokeDasharray="9 7"
+                            x1="0"
+                            x2="22"
+                            y1="6"
+                            y2="6"
+                          />
+                        </svg>
+                      ),
+                    })}
                   </span>
                 </div>
               </div>
@@ -385,8 +465,9 @@ export function RecallCard({
                 />
               ) : (
                 <p>
-                  No repeat reviews have a valid rating and reconstructed FSRS
-                  estimate. Initial reviews build memory for later comparisons.
+                  {uiMessage(
+                    msgNoRepeatReviewsHaveAValidRatingAndReconstructed,
+                  )}
                 </p>
               )}
             </>
@@ -394,7 +475,7 @@ export function RecallCard({
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Recall detail section"
+                aria-label={uiMessage(msgRecallDetailSection)}
                 value={section}
                 onChange={(event) => {
                   const next = event.target.value as Section
@@ -403,19 +484,26 @@ export function RecallCard({
                   setMethodPage(0)
                 }}
               >
-                <option value="summary">Summary</option>
-                <option value="intervals">Intervals</option>
-                <option value="goals">Goals</option>
-                <option value="method">Method</option>
+                <option value="summary">{uiMessage(msgSummary)}</option>
+                <option value="intervals">{uiMessage(msgIntervals)}</option>
+                <option value="goals">{uiMessage(msgGoals)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {isTable ? (
                 <AnalyticsExactTable
-                  label={`Recall ${section === 'summary' ? 'Summary' : 'Intervals'} exact values`}
+                  label={uiMessage(msgRecallExactValues, {
+                    value:
+                      section === 'summary'
+                        ? uiMessage(msgSummary)
+                        : uiMessage(msgIntervals),
+                  })}
                   rows={exactRows}
                   rowKey={(row) => row.id}
                   rowLabel={(row) => row.label}
                   rowLabelHeading={
-                    section === 'summary' ? 'Population' : 'Bucket'
+                    section === 'summary'
+                      ? uiMessage(msgPopulation)
+                      : uiMessage(msgBucket)
                   }
                   fields={fields}
                   width={geometry.width}
@@ -440,8 +528,12 @@ export function RecallCard({
                   onClick={() => setMetric(key)}
                 >
                   {key === 'recall'
-                    ? `Target Recall ${formatPercent(targets.targetRecall)}`
-                    : `Target Review Success ${formatPercent(targets.targetReviewSuccess)}`}
+                    ? uiMessage(msgTargetRecall74e8c8, {
+                        percent: formatPercent(targets.targetRecall),
+                      })
+                    : uiMessage(msgTargetReviewSuccessa8c238, {
+                        percent: formatPercent(targets.targetReviewSuccess),
+                      })}
                 </Button>
               ))}
             </div>
@@ -464,7 +556,7 @@ export function RecallCard({
                 />
               ))
             ) : (
-              <p>Goals are managed in Settings.</p>
+              <p>{uiMessage(msgGoalsAreManagedInSettings)}</p>
             )}
           </div>
         </div>

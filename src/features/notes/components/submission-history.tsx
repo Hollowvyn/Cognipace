@@ -1,3 +1,24 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgArchivedSubmissions,
+  msgCodeUnavailable,
+  msgCompleteCapture,
+  msgLoadMoreSubmissions,
+  msgLoadingSubmissionHistory,
+  msgLoadingSubmissions,
+  msgMoreSubmissionsCouldNotBeLoaded,
+  msgNoSubmissionsHaveBeenArchivedYetFutureCapturedResults,
+  msgOpenCurrentArchive,
+  msgPartialCapture,
+  msgRefreshHistory,
+  msgRetryHistory,
+  msgRetryLoadingMore,
+  msgSubmissionHistoryCouldNotBeLoaded,
+  msgText092dbf,
+  msgTheProblemArchiveChanged,
+  msgWaitingForTheProblemArchive,
+} from '@/lib/i18n/messages'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 import type { NotesScope, SubmissionRecord } from '../domain/notes-records'
@@ -10,9 +31,9 @@ import { SubmissionDetail } from './submission-detail'
 import { SubmissionIdentityReview } from './submission-identity-review'
 
 const captureLabels: Record<SubmissionRecord['completeness'], string> = {
-  complete: 'Complete capture',
-  partial: 'Partial capture',
-  missing: 'Code unavailable',
+  complete: uiMessage(msgCompleteCapture),
+  partial: uiMessage(msgPartialCapture),
+  missing: uiMessage(msgCodeUnavailable),
 }
 
 export function SubmissionHistory({
@@ -46,65 +67,70 @@ export function SubmissionHistory({
         />
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.4fr)]">
           <section
-            aria-label="Archived submissions"
+            aria-label={uiMessage(msgArchivedSubmissions)}
             className="grid min-w-0 content-start gap-3 rounded-lg border border-border p-3 sm:p-4"
           >
-            <h2 className="font-semibold">Archived submissions</h2>
+            <h2 className="font-semibold">
+              {uiMessage(msgArchivedSubmissions)}
+            </h2>
             {history.status === 'unavailable' ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 text-base text-muted-foreground">
                 <span>
                   {archiveReset
-                    ? 'The problem archive changed.'
+                    ? uiMessage(msgTheProblemArchiveChanged)
                     : onRetryScope
-                      ? 'Submission history could not be loaded.'
-                      : 'Waiting for the problem archive…'}
+                      ? uiMessage(msgSubmissionHistoryCouldNotBeLoaded)
+                      : uiMessage(msgWaitingForTheProblemArchive)}
                 </span>
                 {onRetryScope ? (
                   <Button size="sm" variant="outline" onClick={onRetryScope}>
-                    {archiveReset ? 'Open current archive' : 'Retry history'}
+                    {archiveReset
+                      ? uiMessage(msgOpenCurrentArchive)
+                      : uiMessage(msgRetryHistory)}
                   </Button>
                 ) : null}
               </div>
             ) : null}
             {history.status === 'loading' && enabled ? (
-              <p role="status" className="text-sm">
-                Loading submission history…
+              <p role="status" className="text-base">
+                {uiMessage(msgLoadingSubmissionHistory)}
               </p>
             ) : null}
             {history.status === 'error' ? (
               <div
                 role="alert"
-                className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+                className="flex min-w-0 flex-wrap items-center gap-2 text-base"
               >
-                <span>Submission history could not be loaded.</span>
+                <span>{uiMessage(msgSubmissionHistoryCouldNotBeLoaded)}</span>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => void history.reload()}
                 >
-                  Retry history
+                  {uiMessage(msgRetryHistory)}
                 </Button>
               </div>
             ) : null}
             {history.status === 'stale-scope' ? (
               <div
                 role="alert"
-                className="flex flex-wrap items-center gap-2 text-sm"
+                className="flex flex-wrap items-center gap-2 text-base"
               >
-                <span>The problem archive changed.</span>
+                <span>{uiMessage(msgTheProblemArchiveChanged)}</span>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={onRefreshScope ?? (() => void history.reload())}
                 >
-                  Refresh history
+                  {uiMessage(msgRefreshHistory)}
                 </Button>
               </div>
             ) : null}
             {history.status === 'ready' && history.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No submissions have been archived yet. Future captured results
-                for this problem will appear here.
+              <p className="text-base text-muted-foreground">
+                {uiMessage(
+                  msgNoSubmissionsHaveBeenArchivedYetFutureCapturedResults,
+                )}
               </p>
             ) : null}
             {history.items.length ? (
@@ -115,7 +141,7 @@ export function SubmissionHistory({
                       type="button"
                       aria-current={submissionId === submission.id || undefined}
                       className={cn(
-                        'grid w-full min-w-0 gap-1 break-words rounded-md border border-border p-2 text-left text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'grid w-full min-w-0 gap-1 break-words rounded-md border border-border p-2 text-start text-base hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         submissionId === submission.id &&
                           'border-primary bg-muted',
                       )}
@@ -126,14 +152,17 @@ export function SubmissionHistory({
                           formatSubmissionStatus(submission.status)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        <time dateTime={submission.submittedAt}>
-                          {formatSubmissionDate(submission.submittedAt)}
-                        </time>
-                        {submission.language
-                          ? ` · ${submission.language}`
-                          : null}
-                        {' · '}
-                        {captureLabels[submission.completeness]}
+                        {uiMessageParts(msgText092dbf, {
+                          time: (
+                            <time dateTime={submission.submittedAt}>
+                              {formatSubmissionDate(submission.submittedAt)}
+                            </time>
+                          ),
+                          value: submission.language
+                            ? ` · ${submission.language}`
+                            : null,
+                          value2: captureLabels[submission.completeness],
+                        })}
                       </span>
                     </button>
                   </li>
@@ -143,8 +172,8 @@ export function SubmissionHistory({
             {history.hasMore || history.pageError ? (
               <div className="grid gap-2">
                 {history.pageError ? (
-                  <p role="alert" className="text-sm">
-                    More submissions could not be loaded.
+                  <p role="alert" className="text-base">
+                    {uiMessage(msgMoreSubmissionsCouldNotBeLoaded)}
                   </p>
                 ) : null}
                 <div>
@@ -155,10 +184,10 @@ export function SubmissionHistory({
                     onClick={() => void history.loadMore()}
                   >
                     {history.loadingMore
-                      ? 'Loading submissions…'
+                      ? uiMessage(msgLoadingSubmissions)
                       : history.pageError
-                        ? 'Retry loading more'
-                        : 'Load more submissions'}
+                        ? uiMessage(msgRetryLoadingMore)
+                        : uiMessage(msgLoadMoreSubmissions)}
                   </Button>
                 </div>
               </div>

@@ -267,7 +267,7 @@ describe('ImportContentPanel', () => {
     renderPanel()
 
     await user.upload(fileInput(), createFile())
-    await user.click(screen.getByText('Diagnostics (50000)'))
+    await user.click(screen.getByText('Diagnostics (50,000)'))
 
     const pageInput = screen.getByRole('spinbutton', {
       name: 'Diagnostic page number',
@@ -286,7 +286,9 @@ describe('ImportContentPanel', () => {
       name: 'Diagnostic results',
     })
     expect(rangeAnnouncement).toHaveAttribute('aria-live', 'polite')
-    expect(rangeAnnouncement).toHaveTextContent('Showing 49976–50000 of 50000')
+    expect(rangeAnnouncement).toHaveTextContent(
+      'Showing 49,976–50,000 of 50,000',
+    )
     expect(screen.getByText('Skipped entry 50000.')).toBeVisible()
   })
 

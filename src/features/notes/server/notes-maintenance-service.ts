@@ -1,3 +1,24 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgArchiveMaintenanceRequiresRecoveryNoDataWasCollected,
+  msgInvalidArchiveGenerationKey,
+  msgInvalidArchiveMetadataKey,
+  msgInvalidGenerationKey,
+  msgInvalidImmutablePayloadKey,
+  msgInvalidMaintenanceBatchSize,
+  msgInvalidMaintenanceMarkStore,
+  msgInvalidMaintenanceSweepStore,
+  msgMissingActiveCore,
+  msgMissingCoreOnlyRecovery,
+  msgMissingRecoveryCore,
+  msgMissingRecoveryProvenanceTarget,
+  msgMissingRootedImmutableObject,
+  msgPreparedReplacementKeyMismatch,
+  msgRecoveryArchiveProvenanceMismatch,
+  msgRecoveryCoreProvenanceMismatch,
+  msgRecoveryRequiresExplicitArchiveProvenanceBeforeMaintenance,
+  msgUnresolvedContinuationDoesNotMatchPublishedRoots,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { archiveStoreNames } from '@/platform/db/local-idb-schema'
 import {
@@ -82,7 +103,7 @@ function payloadReferences(name: string, value: unknown): string[] {
 }
 function generationOf(key: IDBValidKey): string {
   if (!Array.isArray(key) || typeof key[0] !== 'string')
-    throw new Error('Invalid archive metadata key.')
+    throw new Error(uiMessage(msgInvalidArchiveMetadataKey))
   return key[0]
 }
 function consume(
@@ -113,7 +134,7 @@ function publishedRoots(
       (marker) => {
         assertReadyArchive(marker)
         consume(s.coreSnapshots!.count(head.coreSnapshotId), fail, (count) => {
-          if (count !== 1) throw new Error('Missing active core.')
+          if (count !== 1) throw new Error(uiMessage(msgMissingActiveCore))
           consume(s.records!.get('recovery'), fail, (recovery) => {
             if (recovery === undefined) {
               ready(head, null)
@@ -126,7 +147,9 @@ function publishedRoots(
                 const pointer = coreRecordReferenceSchema.parse(value)
                 if (!('kind' in pointer))
                   throw new Error(
-                    'Recovery requires explicit archive provenance before maintenance.',
+                    uiMessage(
+                      msgRecoveryRequiresExplicitArchiveProvenanceBeforeMaintenance,
+                    ),
                   )
                 if (pointer.kind === 'core-only') {
                   consume(
@@ -134,7 +157,7 @@ function publishedRoots(
                     fail,
                     (count) => {
                       if (count !== 1)
-                        throw new Error('Missing core-only recovery.')
+                        throw new Error(uiMessage(msgMissingCoreOnlyRecovery))
                       ready(head, null)
                     },
                   )
@@ -148,14 +171,17 @@ function publishedRoots(
                   prior.archiveGeneration !== pointer.archiveGeneration ||
                   prior.datasetToken !== pointer.datasetToken
                 )
-                  throw new Error('Recovery archive provenance mismatch.')
+                  throw new Error(
+                    uiMessage(msgRecoveryArchiveProvenanceMismatch),
+                  )
                 if (pointer.coreSnapshotId !== prior.coreSnapshotId)
-                  throw new Error('Recovery core provenance mismatch.')
+                  throw new Error(uiMessage(msgRecoveryCoreProvenanceMismatch))
                 consume(
                   s.coreSnapshots!.count(pointer.coreSnapshotId),
                   fail,
                   (count) => {
-                    if (count !== 1) throw new Error('Missing recovery core.')
+                    if (count !== 1)
+                      throw new Error(uiMessage(msgMissingRecoveryCore))
                     consume(
                       s.records!.get([
                         'archive-generation',
@@ -188,7 +214,7 @@ export function createNotesMaintenanceService({
   batchSize?: number
 }) {
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500)
-    throw new Error('Invalid maintenance batch size.')
+    throw new Error(uiMessage(msgInvalidMaintenanceBatchSize))
   async function collectBatch() {
     return local.transact<
       {
@@ -203,7 +229,7 @@ export function createNotesMaintenanceService({
       const abort = (error: unknown) =>
         fail(
           new Error(
-            'Archive maintenance requires recovery; no data was collected.',
+            uiMessage(msgArchiveMaintenanceRequiresRecoveryNoDataWasCollected),
             { cause: error },
           ),
         )
@@ -288,7 +314,9 @@ export function createNotesMaintenanceService({
                       const marker =
                         archiveGenerationProgressSchema.parse(value)
                       if (!Array.isArray(key) || typeof key[1] !== 'string')
-                        throw new Error('Invalid archive generation key.')
+                        throw new Error(
+                          uiMessage(msgInvalidArchiveGenerationKey),
+                        )
                       if (marker.status === 'staging') {
                         generations.add(key[1])
                         progress.uncertainPayloads = true
@@ -310,7 +338,7 @@ export function createNotesMaintenanceService({
                             key[1] !== descriptor.replacementId
                           )
                             throw new Error(
-                              'Prepared replacement key mismatch.',
+                              uiMessage(msgPreparedReplacementKeyMismatch),
                             )
                           if (
                             isCommittedCompositeCandidate(
@@ -337,7 +365,9 @@ export function createNotesMaintenanceService({
                         continuation.committedRevision > head.revision
                       )
                         throw new Error(
-                          'Unresolved continuation does not match published roots.',
+                          uiMessage(
+                            msgUnresolvedContinuationDoesNotMatchPublishedRoots,
+                          ),
                         )
                       next()
                     })
@@ -375,7 +405,9 @@ export function createNotesMaintenanceService({
                       generations.add(pointer.archiveGeneration)
                     consume(s.records.get(key[1]!), abort, (value) => {
                       if (value === undefined)
-                        throw new Error('Missing recovery provenance target.')
+                        throw new Error(
+                          uiMessage(msgMissingRecoveryProvenanceTarget),
+                        )
                       next()
                     })
                   })
@@ -423,7 +455,9 @@ export function createNotesMaintenanceService({
                     if (item.kind === 'records')
                       archiveGenerationProgressSchema.parse(value)
                     else if (value !== 1)
-                      throw new Error('Missing rooted immutable object.')
+                      throw new Error(
+                        uiMessage(msgMissingRootedImmutableObject),
+                      )
                     if (--pending === 0) {
                       progress.storeIndex += batch.length
                       save()
@@ -435,7 +469,8 @@ export function createNotesMaintenanceService({
             }
             if (progress.phase === 'mark') {
               const name = metadataNames[progress.storeIndex]
-              if (!name) throw new Error('Invalid maintenance mark store.')
+              if (!name)
+                throw new Error(uiMessage(msgInvalidMaintenanceMarkStore))
               const request = s[name].openKeyCursor(range)
               request.onsuccess = () => {
                 try {
@@ -474,7 +509,8 @@ export function createNotesMaintenanceService({
               return
             }
             const name = sweepNames[progress.storeIndex]
-            if (!name) throw new Error('Invalid maintenance sweep store.')
+            if (!name)
+              throw new Error(uiMessage(msgInvalidMaintenanceSweepStore))
             const request = s[name].openKeyCursor(range)
             request.onsuccess = () => {
               try {
@@ -499,7 +535,7 @@ export function createNotesMaintenanceService({
                 }
                 if (name === 'payloads') {
                   if (typeof cursor.key !== 'string')
-                    throw new Error('Invalid immutable payload key.')
+                    throw new Error(uiMessage(msgInvalidImmutablePayloadKey))
                   if (
                     !progress.uncertainPayloads &&
                     !payloads.has(cursor.key)
@@ -516,7 +552,7 @@ export function createNotesMaintenanceService({
                   if (kind === 'archive-generation') {
                     const generation = (key as IDBValidKey[])[1]
                     if (typeof generation !== 'string')
-                      throw new Error('Invalid generation key.')
+                      throw new Error(uiMessage(msgInvalidGenerationKey))
                     if (!generations.has(generation)) {
                       remove()
                       result.removedGenerations.push(generation)
@@ -536,7 +572,7 @@ export function createNotesMaintenanceService({
                             key[1] !== descriptor.replacementId
                           )
                             throw new Error(
-                              'Prepared replacement key mismatch.',
+                              uiMessage(msgPreparedReplacementKeyMismatch),
                             )
                           if (
                             isCommittedCompositeCandidate(

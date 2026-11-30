@@ -1,3 +1,13 @@
+import { msgTrackProgressComplete } from '@/lib/i18n/quantity-messages'
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+
+import {
+  msgActiveTrack,
+  msgContinueTrack,
+  msgFreestyleMode,
+  msgOpenTracksb18946,
+  msgUpNext,
+} from '@/lib/i18n/messages'
 import { Map } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -42,11 +52,13 @@ export function StudyModeCard({
       {view.kind === 'freePractice' ? (
         <>
           <StudyModeTitleBlock
-            kicker="Freestyle Mode"
+            kicker={uiMessage(msgFreestyleMode)}
             title={view.title}
             titleId={titleId}
           />
-          <StudyModeBody>{view.body}</StudyModeBody>
+          <StudyModeBody>
+            <bdi>{view.body}</bdi>
+          </StudyModeBody>
         </>
       ) : (
         <>
@@ -55,7 +67,9 @@ export function StudyModeCard({
             title={view.title}
             titleId={titleId}
           />
-          <StudyModeBody>{view.body}</StudyModeBody>
+          <StudyModeBody>
+            <bdi>{view.body}</bdi>
+          </StudyModeBody>
           <TrackProgressBadges
             groupTitle={view.groupTitle}
             progressPercent={view.progressPercent}
@@ -111,7 +125,7 @@ function StudyModeTitleBlock({
         {kicker}
       </p>
       <h2 className={titleClassName} id={titleId}>
-        {title}
+        <bdi>{title}</bdi>
       </h2>
     </>
   )
@@ -128,9 +142,9 @@ function ActiveTrackHeader({
 }) {
   return (
     <div className="grid gap-3">
-      <div className="min-w-0 pr-1">
+      <div className="min-w-0 pe-1">
         <StudyModeTitleBlock
-          kicker="Active Track"
+          kicker={uiMessage(msgActiveTrack)}
           title={title}
           titleVariant="clamped"
           titleId={titleId}
@@ -138,10 +152,10 @@ function ActiveTrackHeader({
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <IconButton
-          label="Open Tracks"
+          label={uiMessage(msgOpenTracksb18946)}
           onClick={onOpenTracks}
           size="sm"
-          tooltip="Open Tracks"
+          tooltip={uiMessage(msgOpenTracksb18946)}
           variant="ghost"
         >
           <Map aria-hidden="true" />
@@ -183,12 +197,20 @@ function TrackProgressBadges({
     <div className="mt-3 flex flex-wrap items-center gap-1.5">
       {groupTitle ? (
         <Badge tone="neutral" variant="outline">
-          {groupTitle}
+          <bdi>{groupTitle}</bdi>
         </Badge>
       ) : null}
       <Badge tone="neutral" variant="outline">
-        <span className="sr-only">Track progress: </span>
-        {progressPercent}%<span className="sr-only"> complete</span>
+        <span className="sr-only">
+          {uiMessage(msgTrackProgressComplete, {
+            percent: displayPercent(progressPercent / 100, {
+              maximumFractionDigits: 2,
+            }),
+          })}
+        </span>
+        <span aria-hidden="true">
+          {displayPercent(progressPercent / 100, { maximumFractionDigits: 2 })}
+        </span>
       </Badge>
       {targetStatus ? (
         <Badge tone={targetStatus.tone}>{targetStatus.label}</Badge>
@@ -211,10 +233,10 @@ function NextTrackProblem({
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--cp-radius-md)] border border-border bg-muted px-3 py-2">
       <div className="min-w-0 flex-1 basis-40">
         <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
-          Up Next
+          {uiMessage(msgUpNext)}
         </p>
-        <p className="mt-1 text-[0.875rem] font-semibold leading-tight text-foreground">
-          {nextProblem.title}
+        <p className="mt-1 text-base font-semibold leading-tight text-foreground">
+          <bdi>{nextProblem.title}</bdi>
         </p>
       </div>
       <Button
@@ -223,7 +245,7 @@ function NextTrackProblem({
         size="sm"
         variant="outline"
       >
-        Continue track
+        {uiMessage(msgContinueTrack)}
       </Button>
     </div>
   )

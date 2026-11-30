@@ -1,3 +1,23 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalyticsPage,
+  msgCouldNotOpenThisPageReloadTheDashboardTo,
+  msgDevSmokePage,
+  msgEditProblemFromTracksModalPage,
+  msgEditProblemModalPage,
+  msgEditTrackModalPage,
+  msgImportTracksModalPage,
+  msgLibraryPage,
+  msgLoadingPage,
+  msgNewLibrarySelectionTrackModalPage,
+  msgNewProblemModalPage,
+  msgNewSlugProblemDetailsPage,
+  msgNewTrackModalPage,
+  msgProblemDetailsPage,
+  msgReloadDashboard,
+  msgSettingsPage,
+  msgTracksPage,
+} from '@/lib/i18n/messages'
 import {
   RouterProvider,
   lazyRouteComponent,
@@ -33,59 +53,59 @@ export { dashboardPaths } from './route-manifest'
 
 const AnalyticsPage = lazyRouteComponent(
   () => import('../screens/analytics-page'),
-  'AnalyticsPage',
+  uiMessage(msgAnalyticsPage),
 )
 const DevSmokePage = lazyRouteComponent(
   () => import('../screens/dev-smoke-page'),
-  'DevSmokePage',
+  uiMessage(msgDevSmokePage),
 )
 const LibraryPage = lazyRouteComponent(
   () => import('../screens/library-page'),
-  'LibraryPage',
+  uiMessage(msgLibraryPage),
 )
 const SettingsPage = lazyRouteComponent(
   () => import('../screens/settings-page'),
-  'SettingsPage',
+  uiMessage(msgSettingsPage),
 )
 const TracksPage = lazyRouteComponent(
   () => import('../screens/tracks-page'),
-  'TracksPage',
+  uiMessage(msgTracksPage),
 )
 const ProblemDetailsPage = lazyRouteComponent(
   () => import('../screens/problem-details-page'),
-  'ProblemDetailsPage',
+  uiMessage(msgProblemDetailsPage),
 )
 const NewSlugProblemDetailsPage = lazyRouteComponent(
   () => import('../screens/problem-details-page'),
-  'NewSlugProblemDetailsPage',
+  uiMessage(msgNewSlugProblemDetailsPage),
 )
 const EditProblemFromTracksModalPage = lazyRouteComponent(
   () => import('../screens/problem-modal-pages'),
-  'EditProblemFromTracksModalPage',
+  uiMessage(msgEditProblemFromTracksModalPage),
 )
 const EditProblemModalPage = lazyRouteComponent(
   () => import('../screens/problem-modal-pages'),
-  'EditProblemModalPage',
+  uiMessage(msgEditProblemModalPage),
 )
 const NewProblemModalPage = lazyRouteComponent(
   () => import('../screens/problem-modal-pages'),
-  'NewProblemModalPage',
+  uiMessage(msgNewProblemModalPage),
 )
 const EditTrackModalPage = lazyRouteComponent(
   () => import('../screens/track-modal-pages'),
-  'EditTrackModalPage',
+  uiMessage(msgEditTrackModalPage),
 )
 const ImportTracksModalPage = lazyRouteComponent(
   () => import('../screens/track-modal-pages'),
-  'ImportTracksModalPage',
+  uiMessage(msgImportTracksModalPage),
 )
 const NewLibrarySelectionTrackModalPage = lazyRouteComponent(
   () => import('../screens/track-modal-pages'),
-  'NewLibrarySelectionTrackModalPage',
+  uiMessage(msgNewLibrarySelectionTrackModalPage),
 )
 const NewTrackModalPage = lazyRouteComponent(
   () => import('../screens/track-modal-pages'),
-  'NewTrackModalPage',
+  uiMessage(msgNewTrackModalPage),
 )
 
 const rootRoute = createRootRoute({
@@ -271,12 +291,14 @@ export function createDashboardRouter(
     routeTree,
     defaultPendingMs: 100,
     defaultPendingMinMs: 0,
-    defaultPendingComponent: () => <p role="status">Loading page…</p>,
+    defaultPendingComponent: () => (
+      <p role="status">{uiMessage(msgLoadingPage)}</p>
+    ),
     defaultErrorComponent: () => (
       <section role="alert">
-        <p>Could not open this page. Reload the dashboard to try again.</p>
+        <p>{uiMessage(msgCouldNotOpenThisPageReloadTheDashboardTo)}</p>
         <button type="button" onClick={() => window.location.reload()}>
-          Reload dashboard
+          {uiMessage(msgReloadDashboard)}
         </button>
       </section>
     ),

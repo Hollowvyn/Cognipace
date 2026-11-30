@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgViewDetails, msgViewDetailsFor } from '@/lib/i18n/messages'
 import { Link } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
@@ -10,12 +12,12 @@ export function ProblemDetailsLink({
   problemSlug: string
   title: string
 }) {
-  const label = `View details for ${title}`
+  const label = uiMessage(msgViewDetailsFor, { title: title })
   return (
     <Button asChild size="sm" variant="ghost">
       {problemSlug === 'new' ? (
         <Link aria-label={label} to={dashboardPaths.problemDetailsNew}>
-          View details
+          {uiMessage(msgViewDetails)}
         </Link>
       ) : (
         <Link
@@ -23,7 +25,7 @@ export function ProblemDetailsLink({
           params={{ problemSlug }}
           to={dashboardPaths.problemDetails}
         >
-          View details
+          {uiMessage(msgViewDetails)}
         </Link>
       )}
     </Button>

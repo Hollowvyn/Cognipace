@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnAIKeySaveIsAlreadyInProgress,
+  msgChooseAProviderAndAValidModelBeforeTesting,
+  msgSavedAIKeysCouldNotBeLoadedPleaseRetry,
+  msgTheAIKeyRemovalCouldNotBeCompletedPlease,
+  msgTheAIKeySaveCouldNotBeCompletedPlease,
+  msgTheBackgroundConnectionTestWasInterruptedPleaseRetry,
+  msgTheConnectionTestReturnedAnInvalidResponsePleaseRetry,
+  msgTheConnectionTestTimedOutPleaseRetry,
+} from '@/lib/i18n/messages'
 import { useCallback, useRef, useSyncExternalStore } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
@@ -31,7 +42,7 @@ export function useGenAiSecretPresenceQuery(
           await sendMessage('genai.getAiProviderSecretPresence', { surface }),
         )
       } catch {
-        throw new Error('Saved AI keys could not be loaded. Please retry.')
+        throw new Error(uiMessage(msgSavedAIKeysCouldNotBeLoadedPleaseRetry))
       }
     },
   })
@@ -50,7 +61,7 @@ export function useSetAiProviderSecretMutation(
   const pending = useRef(false)
   async function mutateAsync(input: SetAiProviderSecretHookInput) {
     if (pending.current)
-      throw new Error('An AI key save is already in progress.')
+      throw new Error(uiMessage(msgAnAIKeySaveIsAlreadyInProgress))
     pending.current = true
     try {
       const presence = aiProviderSecretPresenceSchema.parse(
@@ -63,7 +74,7 @@ export function useSetAiProviderSecretMutation(
       await applySecretPresence(queryClient, presence)
       return presence
     } catch {
-      throw new Error('The AI key save could not be completed. Please retry.')
+      throw new Error(uiMessage(msgTheAIKeySaveCouldNotBeCompletedPlease))
     } finally {
       pending.current = false
     }
@@ -89,9 +100,7 @@ export function useClearAiProviderSecretMutation(
           }),
         )
       } catch {
-        throw new Error(
-          'The AI key removal could not be completed. Please retry.',
-        )
+        throw new Error(uiMessage(msgTheAIKeyRemovalCouldNotBeCompletedPlease))
       }
     },
     onSuccess: (presence) => applySecretPresence(queryClient, presence),
@@ -141,7 +150,9 @@ export function useTestAiConnectionMutation() {
         model: input.model,
       })
       if (!parsed.success)
-        throw new Error('Choose a provider and a valid model before testing.')
+        throw new Error(
+          uiMessage(msgChooseAProviderAndAValidModelBeforeTesting),
+        )
       const request = parsed.data
       const startedAt = Date.now()
       let timer: ReturnType<typeof setTimeout> | undefined
@@ -167,8 +178,9 @@ export function useTestAiConnectionMutation() {
             model: request.model,
             durationMs: Math.max(0, Date.now() - startedAt),
             code: 'unknown',
-            message:
-              'The connection test returned an invalid response. Please retry.',
+            message: uiMessage(
+              msgTheConnectionTestReturnedAnInvalidResponsePleaseRetry,
+            ),
           }
         }
         return result.data
@@ -184,8 +196,10 @@ export function useTestAiConnectionMutation() {
               : 'network',
           message:
             error instanceof ClientConnectionDeadlineError
-              ? 'The connection test timed out. Please retry.'
-              : 'The background connection test was interrupted. Please retry.',
+              ? uiMessage(msgTheConnectionTestTimedOutPleaseRetry)
+              : uiMessage(
+                  msgTheBackgroundConnectionTestWasInterruptedPleaseRetry,
+                ),
         }
       } finally {
         if (timer !== undefined) clearTimeout(timer)

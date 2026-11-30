@@ -1,3 +1,21 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFullBackupRestoresRequireDetachedPairPreparation,
+  msgGistRestoreConfirmationIdentityConflictsReviewAFreshPreview,
+  msgLocalDataChangedButSyncMetadataCouldNotBe,
+  msgLocalNotesStorageIsUnavailable,
+  msgProblemDataCommandIdentityConflictRefreshAndTryAgain,
+  msgProblemDoesNotExist,
+  msgRefreshRequiredReloadCogniPaceBeforeResettingOrDeletingProblem,
+  msgSavedAIConnectionCouldNotBeLoadedPleaseRetry,
+  msgSavedAIKeysCouldNotBeLoadedPleaseRetry,
+  msgSyncConflictDetectedLocalDataChangedBeforeRemoteData,
+  msgTheAIKeyRemovalCouldNotBeCompletedPlease,
+  msgTheAIKeySaveCouldNotBeCompletedPlease,
+  msgThePreviousAssessmentRequestCouldNotBeRecoveredRetry,
+  msgThePreviousSuggestedCodeRequestCouldNotBeRecovered,
+  msgUseBoundedBackupTransferSessions,
+} from '@/lib/i18n/messages'
 import { createDriveBackupStore } from '@/features/sync/data/drive-backup-store'
 import {
   createDriveBackupService,
@@ -454,7 +472,8 @@ export function registerBackgroundHandlers() {
       ? undefined
       : createLocalIdbStore(indexedDB)
   const requireNotesLocal = () => {
-    if (!notesLocal) throw new Error('Local Notes storage is unavailable.')
+    if (!notesLocal)
+      throw new Error(uiMessage(msgLocalNotesStorageIsUnavailable))
     return notesLocal
   }
   driveBackupStore = notesLocal && createDriveBackupStore(notesLocal)
@@ -626,7 +645,9 @@ export function registerBackgroundHandlers() {
   ) {
     if (!input.commandId)
       throw new Error(
-        'Refresh required: reload CogniPace before resetting or deleting problem data.',
+        uiMessage(
+          msgRefreshRequiredReloadCogniPaceBeforeResettingOrDeletingProblem,
+        ),
       )
     const commandId = input.commandId
     const fingerprint = problemDataRequestFingerprint(input)
@@ -642,7 +663,7 @@ export function registerBackgroundHandlers() {
           command.kind !== input.kind
         )
           throw new Error(
-            'Problem data command identity conflict. Refresh and try again.',
+            uiMessage(msgProblemDataCommandIdentityConflictRefreshAndTryAgain),
           )
         const continuation = await replacementStore?.readContinuation()
         if (continuation?.replacementId === commandId)
@@ -660,7 +681,7 @@ export function registerBackgroundHandlers() {
       if (accepted) {
         if (accepted.fingerprint !== fingerprint)
           throw new Error(
-            'Problem data command identity conflict. Refresh and try again.',
+            uiMessage(msgProblemDataCommandIdentityConflictRefreshAndTryAgain),
           )
         if (backupReplacement.getState().status !== 'idle') {
           accepted.result = backupReplacementResultSchema.parse(
@@ -910,7 +931,7 @@ export function registerBackgroundHandlers() {
     return runConsistentRead(() =>
       withBackgroundDb(async ({ db }) => {
         if (!(await getProblemContext(db, route.problemSlug))) {
-          throw new Error('Problem does not exist.')
+          throw new Error(uiMessage(msgProblemDoesNotExist))
         }
       }),
     ).then(open)
@@ -925,7 +946,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.validateFullBackup', ({ data, sender }) => {
     const request = backupPayloadRequestSchema.parse(data)
@@ -934,7 +955,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.restoreFullBackup', ({ data, sender }) => {
     const request = backupPayloadRequestSchema.parse(data)
@@ -943,7 +964,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.beginTransfer', ({ data, sender }) => {
     const request = beginTransferRequestSchema.parse(data)
@@ -2078,7 +2099,7 @@ export function registerBackgroundHandlers() {
     return getAiProviderSecretPresence()
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error('Saved AI keys could not be loaded. Please retry.')
+        throw new Error(uiMessage(msgSavedAIKeysCouldNotBeLoadedPleaseRetry))
       })
   })
 
@@ -2100,7 +2121,7 @@ export function registerBackgroundHandlers() {
     })
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error('The AI key save could not be completed. Please retry.')
+        throw new Error(uiMessage(msgTheAIKeySaveCouldNotBeCompletedPlease))
       })
   })
 
@@ -2121,9 +2142,7 @@ export function registerBackgroundHandlers() {
     })
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error(
-          'The AI key removal could not be completed. Please retry.',
-        )
+        throw new Error(uiMessage(msgTheAIKeyRemovalCouldNotBeCompletedPlease))
       })
   })
 
@@ -2154,7 +2173,9 @@ export function registerBackgroundHandlers() {
         return hintConnectionStatusSchema.parse(status)
       })
     }).catch(() => {
-      throw new Error('Saved AI connection could not be loaded. Please retry.')
+      throw new Error(
+        uiMessage(msgSavedAIConnectionCouldNotBeLoadedPleaseRetry),
+      )
     })
   })
 
@@ -2248,8 +2269,9 @@ export function registerBackgroundHandlers() {
               status: 'error',
               ...implementationIdentity(request),
               code: 'invalid-output',
-              message:
-                'The previous suggested code request could not be recovered. Retry to start a new request.',
+              message: uiMessage(
+                msgThePreviousSuggestedCodeRequestCouldNotBeRecovered,
+              ),
             })
           }
           const response = await generate(signal)
@@ -2342,8 +2364,9 @@ export function registerBackgroundHandlers() {
               status: 'error',
               ...analysisIdentity(request),
               code: 'invalid-output',
-              message:
-                'The previous assessment request could not be recovered. Retry to start a new request.',
+              message: uiMessage(
+                msgThePreviousAssessmentRequestCouldNotBeRecoveredRetry,
+              ),
             })
           }
           const response = await generate(signal)
@@ -2576,7 +2599,9 @@ function createSyncServiceForDbInQueue(db: Db, isInsideMutationQueue: boolean) {
         const command = replacementCommandRecordSchema.parse(raw)
         if (command.kind !== 'gist-pull')
           throw new Error(
-            'Gist restore confirmation identity conflicts. Review a fresh preview.',
+            uiMessage(
+              msgGistRestoreConfirmationIdentityConflictsReviewAFreshPreview,
+            ),
           )
         const continuation = await replacementStore?.readContinuation()
         return continuation?.replacementId === confirmationToken
@@ -2626,7 +2651,9 @@ function createSyncServiceForDbInQueue(db: Db, isInsideMutationQueue: boolean) {
         runRemoteRestoreInMutationQueue(work, isInsideMutationQueue, context),
       runReplacement: () =>
         Promise.reject(
-          new Error('Full backup restores require detached pair preparation.'),
+          new Error(
+            uiMessage(msgFullBackupRestoresRequireDetachedPairPreparation),
+          ),
         ),
     },
   )
@@ -2642,9 +2669,7 @@ function runQueuedSyncAction<T>(
     const dirtyMarkReady = await retryPendingDirtyMark()
 
     if (!dirtyMarkReady) {
-      throw new Error(
-        'Local data changed but sync metadata could not be saved.',
-      )
+      throw new Error(uiMessage(msgLocalDataChangedButSyncMetadataCouldNotBe))
     }
 
     return action(createSyncServiceForDbInQueue(db, true))
@@ -2809,7 +2834,7 @@ function runRemoteRestoreInMutationQueue<T>(
 
     if (metadata.dirtySinceLastSync && context.confirmLocalOverwrite !== true) {
       throw new Error(
-        'Sync conflict detected. Local data changed before remote data could be applied.',
+        uiMessage(msgSyncConflictDetectedLocalDataChangedBeforeRemoteData),
       )
     }
 

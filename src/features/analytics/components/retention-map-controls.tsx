@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgDurabilityToEstimatedRecallTo,
+  msgMapZoom,
+  msgPanMap,
+  msgPanMap88e847,
+  msgResetView,
+  msgRetentionMapViewport,
+  msgText6a4e6e,
+  msgTexta979ef,
+  msgZoomIn,
+  msgZoomOut,
+} from '@/lib/i18n/messages'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -33,25 +47,25 @@ export function RetentionMapControls({
       <div
         className="cp-retention-zoom-actions"
         role="group"
-        aria-label="Map zoom"
+        aria-label={uiMessage(msgMapZoom)}
       >
         <Button
-          aria-label="Zoom in"
+          aria-label={uiMessage(msgZoomIn)}
           className="cp-analytics-card-control"
           onClick={() => onViewport(zoomViewport(viewport, full, 1.5))}
           size="sm"
           variant={variant}
         >
-          +
+          {uiMessage(msgTexta979ef)}
         </Button>
         <Button
-          aria-label="Zoom out"
+          aria-label={uiMessage(msgZoomOut)}
           className="cp-analytics-card-control"
           onClick={() => onViewport(zoomViewport(viewport, full, 1 / 1.5))}
           size="sm"
           variant={variant}
         >
-          −
+          {uiMessage(msgText6a4e6e)}
         </Button>
         <Button
           className="cp-analytics-card-control"
@@ -59,13 +73,13 @@ export function RetentionMapControls({
           size="sm"
           variant={variant}
         >
-          Reset view
+          {uiMessage(msgResetView)}
         </Button>
       </div>
       <div
         className="cp-retention-pan-actions"
         role="group"
-        aria-label="Pan map"
+        aria-label={uiMessage(msgPanMap)}
       >
         {panActions.map(([direction, dx, dy, Icon]) => {
           const next = panViewport(viewport, full, dx, dy)
@@ -80,7 +94,7 @@ export function RetentionMapControls({
             )
           return (
             <Button
-              aria-label={`Pan map ${direction}`}
+              aria-label={uiMessage(msgPanMap88e847, { direction: direction })}
               className="cp-analytics-card-control"
               disabled={unchanged}
               key={direction}
@@ -96,12 +110,14 @@ export function RetentionMapControls({
       <p
         className="sr-only"
         aria-live="polite"
-        aria-label="Retention map viewport"
+        aria-label={uiMessage(msgRetentionMapViewport)}
       >
-        Durability {formatDuration(viewport.duration[0])} to{' '}
-        {formatDuration(viewport.duration[1])}; estimated recall{' '}
-        {formatPercent(viewport.recall[0])} to{' '}
-        {formatPercent(viewport.recall[1])}.
+        {uiMessageParts(msgDurabilityToEstimatedRecallTo, {
+          duration: formatDuration(viewport.duration[0]),
+          duration2: formatDuration(viewport.duration[1]),
+          percent: formatPercent(viewport.recall[0]),
+          percent2: formatPercent(viewport.recall[1]),
+        })}
       </p>
     </div>
   )

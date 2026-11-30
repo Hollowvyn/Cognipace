@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCommittedReplacementCannotBePublishedAgain,
+  msgRecoveryRequiredConflictingReplacementAdmissionAndContinuation,
+  msgRecoveryRequiredPreparedReplacementOwnerIsUnavailable,
+  msgReplacementBookkeepingOwnerIsUnavailable,
+  msgReplacementContinuationCannotBeResumed,
+  msgReplacementContinuationDoesNotMatchTheActiveSnapshot,
+  msgReplacementHandleVerificationIsRequiredAfterRestart,
+} from '@/lib/i18n/messages'
 import { backupSummarySchema } from '@/features/backup/api/backup-contracts'
 import type { PendingCompositePreparation } from '@/platform/db/composite-publication'
 import type {
@@ -79,10 +89,14 @@ export function createBackupReplacementCoordinator(
                   active.replacementId !== record.replacementId))
             )
               throw new Error(
-                'Replacement continuation does not match the active snapshot.',
+                uiMessage(
+                  msgReplacementContinuationDoesNotMatchTheActiveSnapshot,
+                ),
               )
             if (!options.resume)
-              throw new Error('Replacement continuation cannot be resumed.')
+              throw new Error(
+                uiMessage(msgReplacementContinuationCannotBeResumed),
+              )
             pending = {
               kind: record.kind,
               summary: null,
@@ -90,7 +104,9 @@ export function createBackupReplacementCoordinator(
               adopt: async () => {
                 if (!options.resumeAdoption)
                   throw new Error(
-                    'Replacement handle verification is required after restart.',
+                    uiMessage(
+                      msgReplacementHandleVerificationIsRequiredAfterRestart,
+                    ),
                   )
                 await options.resumeAdoption(record)
               },
@@ -101,7 +117,9 @@ export function createBackupReplacementCoordinator(
               continuation: record,
               flush: () =>
                 Promise.reject(
-                  new Error('Committed replacement cannot be published again.'),
+                  new Error(
+                    uiMessage(msgCommittedReplacementCannotBePublishedAgain),
+                  ),
                 ),
               ...options.resume(record),
             }
@@ -110,7 +128,9 @@ export function createBackupReplacementCoordinator(
           if (preparation) {
             if (record)
               throw new Error(
-                'Recovery required: conflicting replacement admission and continuation.',
+                uiMessage(
+                  msgRecoveryRequiredConflictingReplacementAdmissionAndContinuation,
+                ),
               )
             await options.validatePrepared?.(preparation)
             const resume = preparation.resume
@@ -119,7 +139,9 @@ export function createBackupReplacementCoordinator(
               if (!prepared) {
                 if (!options.resumePrepared)
                   throw new Error(
-                    'Recovery required: prepared replacement owner is unavailable.',
+                    uiMessage(
+                      msgRecoveryRequiredPreparedReplacementOwnerIsUnavailable,
+                    ),
                   )
                 prepared = await options.resumePrepared(preparation)
               }
@@ -151,13 +173,17 @@ export function createBackupReplacementCoordinator(
                 bookkeeping?.onDurable ??
                 (() =>
                   Promise.reject(
-                    new Error('Replacement bookkeeping owner is unavailable.'),
+                    new Error(
+                      uiMessage(msgReplacementBookkeepingOwnerIsUnavailable),
+                    ),
                   )),
               finishSyncMetadata:
                 bookkeeping?.finishSyncMetadata ??
                 (() =>
                   Promise.reject(
-                    new Error('Replacement bookkeeping owner is unavailable.'),
+                    new Error(
+                      uiMessage(msgReplacementBookkeepingOwnerIsUnavailable),
+                    ),
                   )),
               ...(resume.syncMetadataPatch
                 ? { syncMetadataPatch: resume.syncMetadataPatch }

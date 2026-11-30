@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCannotSerializeCircularJSON,
+  msgDoNotKnowHowToSerializeABigInt,
+} from '@/lib/i18n/messages'
 import { createUtf8Sha256 } from './utf8-sha256'
 
 const fragmentLength = 16 * 1024
@@ -49,7 +54,7 @@ function writeJson(value: unknown, stable: boolean, write: Write) {
     }
     if (current === null || typeof current !== 'object') {
       if (!stable && typeof current === 'bigint') {
-        throw new TypeError('Do not know how to serialize a BigInt.')
+        throw new TypeError(uiMessage(msgDoNotKnowHowToSerializeABigInt))
       }
       write(
         !stable && omitted(current)
@@ -59,7 +64,7 @@ function writeJson(value: unknown, stable: boolean, write: Write) {
       return
     }
     if (ancestors.has(current))
-      throw new TypeError('Cannot serialize circular JSON.')
+      throw new TypeError(uiMessage(msgCannotSerializeCircularJSON))
     ancestors.add(current)
     if (Array.isArray(current)) {
       write('[')

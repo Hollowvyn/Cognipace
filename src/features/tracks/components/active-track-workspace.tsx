@@ -1,3 +1,29 @@
+import { msgProblemsLeft } from '@/lib/i18n/quantity-messages'
+import { displayPercent, displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgComplete6938b5,
+  msgNextMetric,
+  msgNextbc9819,
+  msgNoGroupsInThisTrack,
+  msgNone,
+  msgOf295dbf,
+  msgOfCompleted,
+  msgProblems,
+  msgProgress,
+  msgReviewsDue,
+  msgReviewsDueMetric,
+  msgScroll,
+  msgScrollTrackGroups,
+  msgSelectedGroup,
+  msgTarget61ad50,
+  msgTextb3269f,
+  msgTextd3dacf,
+  msgTrackActions,
+  msgTrackGroups,
+  msgTrackProgressSummary,
+  msgTrackTargetSummary,
+} from '@/lib/i18n/messages'
 import type { ProblemDataConfirmation } from '@/features/problems'
 import {
   CalendarClock,
@@ -77,7 +103,12 @@ export function ActiveTrackWorkspace({
   const activeTable = (
     <TrackProblemTable
       key={`${activeTrack.track.id}:${activeGroupId}`}
-      label={`${activeTrack.track.title}: ${groups.find((group) => group.id === activeGroupId)?.title ?? 'Selected group'} problems`}
+      label={uiMessage(msgProblems, {
+        title: activeTrack.track.title,
+        value:
+          groups.find((group) => group.id === activeGroupId)?.title ??
+          uiMessage(msgSelectedGroup),
+      })}
       confirmation={confirmation}
       renderEditProblemAction={renderEditProblemAction}
       renderViewProblemAction={renderViewProblemAction}
@@ -103,7 +134,7 @@ export function ActiveTrackWorkspace({
       />
       {groups.length === 0 ? (
         <div className="border-t border-border px-4 py-5 md:px-5">
-          <InlineStatus>No groups in this track.</InlineStatus>
+          <InlineStatus>{uiMessage(msgNoGroupsInThisTrack)}</InlineStatus>
         </div>
       ) : groups.length === 1 ? (
         activeTable
@@ -147,16 +178,18 @@ function ActiveTrackHeader({
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         <div className="min-w-0">
           <h2 className="m-0 break-words text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-            {activeTrack.track.title}
+            <bdi>{activeTrack.track.title}</bdi>
           </h2>
           {activeTrack.track.description ? (
             <p className="m-0 mt-2 max-w-3xl break-words text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground">
-              {activeTrack.track.description}
+              <bdi>{activeTrack.track.description}</bdi>
             </p>
           ) : null}
         </div>
         <TrackActions
-          ariaLabel={`${activeTrack.track.title} track actions`}
+          ariaLabel={uiMessage(msgTrackActions, {
+            title: activeTrack.track.title,
+          })}
           className="justify-start md:justify-end"
           renderEditTrackAction={renderEditTrackAction}
           showClearActive
@@ -176,15 +209,17 @@ function ActiveTrackHeader({
       </div>
       <div className="grid gap-3 border-y border-border py-3 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-border">
         <MetricBlock
-          ariaLabel="Reviews due metric"
+          ariaLabel={uiMessage(msgReviewsDueMetric)}
           icon={<CalendarClock aria-hidden="true" />}
-          label="Reviews Due"
-          value={<span className="tabular-nums">{dueCount}</span>}
+          label={uiMessage(msgReviewsDue)}
+          value={
+            <span className="tabular-nums">{displayNumber(dueCount)}</span>
+          }
         />
         <MetricBlock
-          ariaLabel="Next metric"
+          ariaLabel={uiMessage(msgNextMetric)}
           icon={<ListChecks aria-hidden="true" />}
-          label="Next"
+          label={uiMessage(msgNextbc9819)}
           value={
             activeTrack.nextProblem ? (
               <a
@@ -193,10 +228,12 @@ function ActiveTrackHeader({
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                {activeTrack.nextProblem.title}
+                <bdi>{activeTrack.nextProblem.title}</bdi>
               </a>
             ) : (
-              <span className="text-muted-foreground">None</span>
+              <span className="text-muted-foreground">
+                {uiMessage(msgNone)}
+              </span>
             )
           }
         />
@@ -217,20 +254,23 @@ function ProgressSummaryPanel({
 
   return (
     <div
-      aria-label="Track progress summary"
+      aria-label={uiMessage(msgTrackProgressSummary)}
       role="group"
       className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
     >
       <ProgressRing percent={progress.percent} />
       <div className="min-w-0">
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
-          Progress
+          {uiMessage(msgProgress)}
         </div>
         <div className="mt-1 truncate text-[length:var(--cp-copy-font-size)] font-bold text-foreground tabular-nums">
-          {progress.completedCount} of {progress.totalCount}
+          {uiMessageParts(msgOf295dbf, {
+            completedCount: progress.completedCount,
+            totalCount: progress.totalCount,
+          })}
         </div>
         <div className="mt-1 truncate text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-          {remainingCount} {remainingCount === 1 ? 'problem' : 'problems'} left
+          {uiMessage(msgProblemsLeft, { count: remainingCount })}
         </div>
       </div>
     </div>
@@ -244,12 +284,12 @@ function TargetSummaryPanel({
 }) {
   return (
     <div
-      aria-label="Track target summary"
+      aria-label={uiMessage(msgTrackTargetSummary)}
       role="group"
       className={cn(
         'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3',
         targetStatus.tone === 'danger'
-          ? 'border-destructive/35 border-l-2 text-destructive'
+          ? 'border-destructive/35 border-s-2 text-destructive'
           : 'border-[color:var(--cp-tone-border)] text-[color:var(--cp-tone-fg)]',
       )}
       data-cp-tone={targetStatus.tone}
@@ -267,10 +307,10 @@ function TargetSummaryPanel({
       </span>
       <div className="min-w-0">
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
-          Target
+          {uiMessage(msgTarget61ad50)}
         </div>
         <div className="mt-1 truncate text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
-          {targetStatus.dateLabel}
+          <bdi>{targetStatus.dateLabel}</bdi>
         </div>
         <div
           className={cn(
@@ -283,7 +323,7 @@ function TargetSummaryPanel({
           {targetStatus.detailLabel ? (
             <>
               <span>{targetStatus.statusLabel}</span>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">{uiMessage(msgTextd3dacf)}</span>
               <span>{targetStatus.detailLabel}</span>
             </>
           ) : (
@@ -300,15 +340,19 @@ function ProgressRing({ percent }: { percent: number }) {
 
   return (
     <span
-      aria-label={`${clampedPercent}% complete`}
+      aria-label={uiMessage(msgComplete6938b5, {
+        clampedPercent: displayPercent(clampedPercent / 100, {
+          maximumFractionDigits: 2,
+        }),
+      })}
       className="grid size-11 shrink-0 place-items-center rounded-full"
       role="img"
       style={{
         background: `conic-gradient(var(--cp-color-primary) ${clampedPercent}%, var(--cp-color-muted) 0)`,
       }}
     >
-      <span className="grid size-8 place-items-center rounded-full bg-card text-[0.625rem] font-bold text-foreground tabular-nums">
-        {clampedPercent}
+      <span className="grid size-8 place-items-center rounded-full bg-card text-[0.75rem] font-bold text-foreground tabular-nums">
+        {displayNumber(clampedPercent)}
       </span>
     </span>
   )
@@ -416,7 +460,7 @@ function ActiveTrackGroups({
           />
         ) : null}
         <div
-          aria-label="Track groups"
+          aria-label={uiMessage(msgTrackGroups)}
           aria-orientation="horizontal"
           className={cn(
             'flex min-w-0 flex-nowrap gap-6 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -433,7 +477,11 @@ function ActiveTrackGroups({
 
             return (
               <button
-                aria-label={`${group.title}, ${progress.completedCount} of ${progress.totalCount} completed`}
+                aria-label={uiMessage(msgOfCompleted, {
+                  title: group.title,
+                  completedCount: progress.completedCount,
+                  totalCount: progress.totalCount,
+                })}
                 aria-controls={`${tabSetId}-panel-${groupIndex}`}
                 aria-selected={isActive}
                 id={`${tabSetId}-tab-${groupIndex}`}
@@ -488,7 +536,7 @@ function ActiveTrackGroups({
                 tabIndex={isActive ? 0 : -1}
               >
                 <span className="min-w-0 max-w-full truncate">
-                  {group.title}
+                  <bdi>{group.title}</bdi>
                 </span>
                 <span
                   aria-hidden="true"
@@ -497,7 +545,10 @@ function ActiveTrackGroups({
                     isActive && 'text-primary/80',
                   )}
                 >
-                  · {progress.completedCount}/{progress.totalCount}
+                  {uiMessageParts(msgTextb3269f, {
+                    completedCount: progress.completedCount,
+                    totalCount: progress.totalCount,
+                  })}
                 </span>
               </button>
             )
@@ -528,10 +579,10 @@ function TrackGroupScrollButton({
     >
       <IconButton
         className="pointer-events-auto size-8 border-border bg-card/95 text-muted-foreground shadow-surface hover:text-foreground"
-        label={`Scroll track groups ${direction}`}
+        label={uiMessage(msgScrollTrackGroups, { direction: direction })}
         onClick={onClick}
         size="sm"
-        tooltip={`Scroll ${direction}`}
+        tooltip={uiMessage(msgScroll, { direction: direction })}
         type="button"
         variant="outline"
       >
@@ -619,7 +670,7 @@ function MetricBlock({
     <div
       aria-label={ariaLabel}
       role="group"
-      className="grid min-w-0 gap-1 sm:px-3 sm:first:pl-0"
+      className="grid min-w-0 gap-1 sm:px-3 sm:first:ps-0"
     >
       <div className="flex min-w-0 items-center gap-1.5 text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
         <span className="[&_svg]:size-3.5">{icon}</span>

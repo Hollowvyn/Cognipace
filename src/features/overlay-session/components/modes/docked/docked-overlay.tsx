@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceDockedOverlay,
+  msgMoveDockDown,
+  msgMoveDockUp,
+  msgShowOverlay,
+} from '@/lib/i18n/messages'
 import { ArrowDown, ArrowUp, PanelRightOpen } from 'lucide-react'
 
 import { SurfaceRoot } from '@/components/ui/surface'
@@ -41,12 +48,12 @@ export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
       surface="overlay"
       theme={themeMode}
     >
-      <aside aria-label="CogniPace docked overlay" ref={dockRef}>
+      <aside aria-label={uiMessage(msgCogniPaceDockedOverlay)} ref={dockRef}>
         <TooltipProvider delayDuration={250}>
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                aria-label="Show Overlay"
+                aria-label={uiMessage(msgShowOverlay)}
                 className="flex min-h-11 w-full touch-none select-none items-center justify-center bg-card text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 onClick={() => {
                   if (shouldSuppressRestoreClick()) {
@@ -64,14 +71,16 @@ export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
                 <PanelRightOpen aria-hidden="true" className="size-5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="left">Show Overlay</TooltipContent>
+            <TooltipContent side="left">
+              {uiMessage(msgShowOverlay)}
+            </TooltipContent>
           </Tooltip>
           <IconButton
             className="min-h-11 w-full rounded-none"
             disabled={!canMoveUp}
-            label="Move dock up"
+            label={uiMessage(msgMoveDockUp)}
             onClick={moveUp}
-            tooltip="Move dock up"
+            tooltip={uiMessage(msgMoveDockUp)}
             variant="ghost"
           >
             <ArrowUp aria-hidden="true" />
@@ -79,9 +88,9 @@ export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
           <IconButton
             className="min-h-11 w-full rounded-none"
             disabled={!canMoveDown}
-            label="Move dock down"
+            label={uiMessage(msgMoveDockDown)}
             onClick={moveDown}
-            tooltip="Move dock down"
+            tooltip={uiMessage(msgMoveDockDown)}
             variant="ghost"
           >
             <ArrowDown aria-hidden="true" />
@@ -92,7 +101,7 @@ export function DockedOverlay({ onRestore, themeMode }: DockedOverlayProps) {
             className="sr-only"
             role="status"
           >
-            {positionDescription}
+            <bdi>{positionDescription}</bdi>
           </span>
         </TooltipProvider>
       </aside>

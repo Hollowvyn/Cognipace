@@ -1,3 +1,41 @@
+import { getNumberFormatter, message as uiMessage } from '@/lib/i18n'
+import {
+  msgBucket,
+  msgDashedContinuityCrossesInternalEvidenceGapsWithoutAddingReviews,
+  msgDaysee919a,
+  msgDetails,
+  msgDiscreteIntervalMedians,
+  msgEvidence,
+  msgFiniteMedianQ1AndQ3Required,
+  msgFiniteZeroAndSubdayMediansAreMeasuredASingle,
+  msgInProgress,
+  msgIntervals,
+  msgMemoryStrength,
+  msgMemoryStrengthDetailSection,
+  msgMemoryStrengthDetails,
+  msgMemoryStrengthExactValues,
+  msgMemoryStrengthIsTheReconstructedPostReviewFSRSStability,
+  msgMemoryStrengthMethodPages,
+  msgMemoryStrengthOverview,
+  msgMemoryStrengthRows,
+  msgMethod,
+  msgNeeds4EligibleReviews,
+  msgNoEligibleStabilityEvidence,
+  msgNoValidPostReviewFSRSStabilityIsAvailableIn,
+  msgNoValidPostReviewFSRSStabilityMeansUnavailableThe,
+  msgNoValidPostReviewStability,
+  msgOneIntervalNoTrendYet,
+  msgOverview,
+  msgPostReviewFSRSStability,
+  msgReadinessField,
+  msgReviewsLatestMedian,
+  msgSupported,
+  msgTextb721e4,
+  msgTheLatestSupportedMedianAndItsEligibleCountDescribe,
+  msgUnavailable,
+} from '@/lib/i18n/messages'
+import { msgFormattedDayCount } from '@/lib/i18n/quantity-messages'
+
 import type {
   AnalyticsReadiness,
   AnalyticsViews,
@@ -32,12 +70,20 @@ type ExactRow = { id: string; label: string; values: Record<string, ReactNode> }
 const finite = (value: number | null): value is number =>
   value !== null && Number.isFinite(value)
 const days = (value: number | null) =>
-  finite(value) ? `${value} days` : 'Unavailable'
+  finite(value)
+    ? uiMessage(msgDaysee919a, { value: value })
+    : uiMessage(msgUnavailable)
 function headlineDays(value: number | null) {
-  if (!finite(value)) return 'Unavailable'
+  if (!finite(value)) return uiMessage(msgUnavailable)
   const scientific =
     Math.abs(value) >= 100_000 || (value !== 0 && Math.abs(value) < 0.01)
-  return `${new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3, notation: scientific ? 'scientific' : 'standard' }).format(value)} days`
+  return uiMessage(msgFormattedDayCount, {
+    count: value,
+    formatted: getNumberFormatter({
+      maximumSignificantDigits: 3,
+      notation: scientific ? 'scientific' : 'standard',
+    }).format(value),
+  })
 }
 const pageSize = (geometry: AnalyticsCardGeometry) =>
   Math.min(geometry.tablePageSize, geometry.width >= 480 ? 2 : 1)
@@ -83,27 +129,30 @@ export function MemoryStrengthCard({
             finite(row.q3)
           return {
             id: row.id,
-            label: `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? ' (in progress)' : ''}`,
+            label: uiMessage(msgTextb721e4, {
+              historicalBucket: formatHistoricalBucket(row, timeFrame),
+              value: row.isPartial ? uiMessage(msgInProgress) : '',
+            }),
             values: {
               'Median strength': days(row.medianStrengthDays),
               'Middle 50%': hasRange
                 ? `${days(row.q1)}–${days(row.q3)}`
-                : 'Unavailable',
+                : uiMessage(msgUnavailable),
               'Eligible reviews': row.eligibleReviews,
               'Observed reviews': row.observedReviews ?? row.eligibleReviews,
               'Median change': finite(row.medianChangeDays)
                 ? `${row.medianChangeDays >= 0 ? '+' : ''}${days(row.medianChangeDays)}`
-                : 'Unavailable',
+                : uiMessage(msgUnavailable),
               'Model provenance': memoryModelProvenanceText(row),
               Evidence: row.evidence,
               'Period context': historicalIntervalContext(row, timeFrame),
               'Raw Q1': days(row.q1),
               'Raw Q3': days(row.q3),
               'Range support': hasRange
-                ? 'Supported'
+                ? uiMessage(msgSupported)
                 : row.eligibleReviews < 4
-                  ? 'Needs 4 eligible reviews'
-                  : 'Finite median, Q1 and Q3 required',
+                  ? uiMessage(msgNeeds4EligibleReviews)
+                  : uiMessage(msgFiniteMedianQ1AndQ3Required),
               'Median days': row.medianStrengthDays,
               'Q1 days': row.q1,
               'Q3 days': row.q3,
@@ -112,8 +161,8 @@ export function MemoryStrengthCard({
               Start: row.bucketStart,
               End: row.bucketEnd,
               Partial: String(row.isPartial),
-              'Report as of': timeFrame?.asOf ?? 'Unavailable',
-              Timezone: timeFrame?.timeZone ?? 'Unavailable',
+              'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+              Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
             },
           }
         })
@@ -125,35 +174,20 @@ export function MemoryStrengthCard({
   const methodPages = [
     <div key="meaning" className="cp-memory-method">
       <p>
-        Memory strength is the reconstructed post-review FSRS stability median
-        in days, using eligible reviews in each supplied interval. These are
-        discrete interval medians; they are not cumulative or smoothed.
+        {uiMessage(msgMemoryStrengthIsTheReconstructedPostReviewFSRSStability)}
       </p>
-      <p>
-        The latest supported median and its eligible count describe that
-        interval. A signed median change is supplied evidence, not a growth
-        forecast.
-      </p>
+      <p>{uiMessage(msgTheLatestSupportedMedianAndItsEligibleCountDescribe)}</p>
     </div>,
     <div key="support" className="cp-memory-method">
+      <p>{uiMessage(msgFiniteZeroAndSubdayMediansAreMeasuredASingle)}</p>
       <p>
-        Finite zero and subday medians are measured. A single eligible review
-        supports a median. Middle 50% whiskers require at least four eligible
-        reviews and finite median, Q1 and Q3; unsupported raw quartiles remain
-        reachable in Intervals.
-      </p>
-      <p>
-        Dashed continuity crosses internal evidence gaps without adding reviews.
-        A singleton is measurable but does not establish a trend.
+        {uiMessage(
+          msgDashedContinuityCrossesInternalEvidenceGapsWithoutAddingReviews,
+        )}
       </p>
     </div>,
     <div key="context" className="cp-memory-method">
-      <p>
-        No valid post-review FSRS stability means unavailable. The chart retains
-        original interval coordinates and the supplied fitted duration scale.
-        Evidence exposes every selected-history readiness field and failure
-        reason.
-      </p>
+      <p>{uiMessage(msgNoValidPostReviewFSRSStabilityMeansUnavailableThe)}</p>
       <p>{historicalReportContext(timeFrame)}</p>
     </div>,
   ]
@@ -163,8 +197,8 @@ export function MemoryStrengthCard({
       historical
       className="cp-historical-view cp-historical-memory cp-memory-strength-card"
       id="analytics-memory-strength"
-      title="Memory strength"
-      description="Post-review FSRS stability"
+      title={uiMessage(msgMemoryStrength)}
+      description={uiMessage(msgPostReviewFSRSStability)}
       mode={mode}
       headerAction={
         <Button
@@ -173,12 +207,12 @@ export function MemoryStrengthCard({
           variant="ghost"
           aria-label={
             mode === 'overview'
-              ? 'Memory strength Details'
-              : 'Memory strength Overview'
+              ? uiMessage(msgMemoryStrengthDetails)
+              : uiMessage(msgMemoryStrengthOverview)
           }
           onClick={() => setMode(mode === 'overview' ? 'details' : 'overview')}
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
@@ -188,8 +222,10 @@ export function MemoryStrengthCard({
           </strong>
           <span>
             {latest
-              ? `${latest.eligibleReviews} reviews · latest median`
-              : 'No eligible stability evidence'}
+              ? uiMessage(msgReviewsLatestMedian, {
+                  eligibleReviews: latest.eligibleReviews,
+                })
+              : uiMessage(msgNoEligibleStabilityEvidence)}
           </span>
         </div>
       }
@@ -197,14 +233,14 @@ export function MemoryStrengthCard({
         mode === 'overview' ? (
           <span>
             {supported.length === 1
-              ? 'One interval; no trend yet'
+              ? uiMessage(msgOneIntervalNoTrendYet)
               : supported.length
-                ? 'Discrete interval medians'
-                : 'No valid post-review stability'}
+                ? uiMessage(msgDiscreteIntervalMedians)
+                : uiMessage(msgNoValidPostReviewStability)}
           </span>
         ) : section === 'method' ? (
           <AnalyticsCardPager
-            label="Memory strength method pages"
+            label={uiMessage(msgMemoryStrengthMethodPages)}
             page={methodPage}
             pageSize={1}
             rowCount={methodPages.length}
@@ -212,7 +248,7 @@ export function MemoryStrengthCard({
           />
         ) : (
           <AnalyticsCardPager
-            label="Memory strength rows"
+            label={uiMessage(msgMemoryStrengthRows)}
             page={page}
             pageSize={pageSize(geometry)}
             rowCount={exactRows.length}
@@ -238,8 +274,7 @@ export function MemoryStrengthCard({
                 />
               ) : (
                 <p>
-                  No valid post-review FSRS stability is available in this
-                  period.
+                  {uiMessage(msgNoValidPostReviewFSRSStabilityIsAvailableIn)}
                 </p>
               )}
               <MemoryLegend />
@@ -248,27 +283,34 @@ export function MemoryStrengthCard({
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Memory strength detail section"
+                aria-label={uiMessage(msgMemoryStrengthDetailSection)}
                 value={section}
                 onChange={(event) => {
                   setSection(event.target.value as Section)
                   setMethodPage(0)
                 }}
               >
-                <option value="intervals">Intervals</option>
-                <option value="evidence">Evidence</option>
-                <option value="method">Method</option>
+                <option value="intervals">{uiMessage(msgIntervals)}</option>
+                <option value="evidence">{uiMessage(msgEvidence)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {section === 'method' ? (
                 methodPages[methodPage]
               ) : (
                 <AnalyticsExactTable
-                  label={`Memory strength ${section === 'intervals' ? 'Intervals' : 'Evidence'} exact values`}
+                  label={uiMessage(msgMemoryStrengthExactValues, {
+                    value:
+                      section === 'intervals'
+                        ? uiMessage(msgIntervals)
+                        : uiMessage(msgEvidence),
+                  })}
                   rows={exactRows}
                   rowKey={(row) => row.id}
                   rowLabel={(row) => row.label}
                   rowLabelHeading={
-                    section === 'intervals' ? 'Bucket' : 'Readiness field'
+                    section === 'intervals'
+                      ? uiMessage(msgBucket)
+                      : uiMessage(msgReadinessField)
                   }
                   fields={fields}
                   width={geometry.width}

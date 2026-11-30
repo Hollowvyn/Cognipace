@@ -1,3 +1,32 @@
+import { msgAdditionCount } from '@/lib/i18n/quantity-messages'
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgPlannedItemTitle,
+  msgAddition,
+  msgAlreadyPresent,
+  msgCompaniesAdded,
+  msgCompany,
+  msgImportPreview,
+  msgNoPlannedItems,
+  msgPlannedItem,
+  msgPlannedItems,
+  msgProblemCompanyLinksAdded,
+  msgProblemTopicLinksAdded,
+  msgProblemsAdded,
+  msgQuestion,
+  msgQuestionCompanyLink,
+  msgQuestionTopicLink,
+  msgTextc731f2,
+  msgTopic,
+  msgTopicsAdded,
+  msgTrack,
+  msgTrackGroup,
+  msgTrackGroupsAdded,
+  msgTrackQuestionLink,
+  msgTrackQuestionLinksAdded,
+  msgTracksAdded,
+} from '@/lib/i18n/messages'
 import { useState } from 'react'
 
 import type { ImportPreviewResponse } from '@/features/imports/api/import-runtime-contracts'
@@ -6,25 +35,25 @@ import { ImportDiagnostics } from './import-diagnostics'
 import { ImportPagination } from './import-pagination'
 
 const additionLabels = {
-  problems: 'Problems added',
-  topics: 'Topics added',
-  companies: 'Companies added',
-  problemTopics: 'Problem-topic links added',
-  problemCompanies: 'Problem-company links added',
-  tracks: 'Tracks added',
-  groups: 'Track groups added',
-  memberships: 'Track-question links added',
+  problems: uiMessage(msgProblemsAdded),
+  topics: uiMessage(msgTopicsAdded),
+  companies: uiMessage(msgCompaniesAdded),
+  problemTopics: uiMessage(msgProblemTopicLinksAdded),
+  problemCompanies: uiMessage(msgProblemCompanyLinksAdded),
+  tracks: uiMessage(msgTracksAdded),
+  groups: uiMessage(msgTrackGroupsAdded),
+  memberships: uiMessage(msgTrackQuestionLinksAdded),
 } as const
 
 const itemKindLabels = {
-  problems: 'Question',
-  topics: 'Topic',
-  companies: 'Company',
-  problemTopics: 'Question-topic link',
-  problemCompanies: 'Question-company link',
-  tracks: 'Track',
-  groups: 'Track group',
-  memberships: 'Track-question link',
+  problems: uiMessage(msgQuestion),
+  topics: uiMessage(msgTopic),
+  companies: uiMessage(msgCompany),
+  problemTopics: uiMessage(msgQuestionTopicLink),
+  problemCompanies: uiMessage(msgQuestionCompanyLink),
+  tracks: uiMessage(msgTrack),
+  groups: uiMessage(msgTrackGroup),
+  memberships: uiMessage(msgTrackQuestionLink),
 } as const
 
 const pageSize = 25
@@ -49,23 +78,25 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
 
   return (
     <section
-      aria-label="Import preview"
+      aria-label={uiMessage(msgImportPreview)}
       className="grid min-w-0 gap-3 rounded-[var(--cp-radius-md)] border border-border bg-muted/40 p-3"
     >
       <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
-        Import preview
+        {uiMessage(msgImportPreview)}
       </h3>
 
       <div className="grid gap-2">
         <p className="m-0 font-semibold tabular-nums">
-          {`${totalAdditions} ${totalAdditions === 1 ? 'addition' : 'additions'}`}
+          {uiMessage(msgAdditionCount, { count: totalAdditions })}
         </p>
         <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-[length:var(--cp-copy-font-size)] sm:grid-cols-2">
           {Object.entries(additionLabels).map(([key, label]) => (
             <div className="flex min-w-0 justify-between gap-3" key={key}>
               <dt className="text-muted-foreground">{label}</dt>
               <dd className="m-0 shrink-0 font-semibold tabular-nums">
-                {preview.additions[key as keyof typeof preview.additions]}
+                {displayNumber(
+                  preview.additions[key as keyof typeof preview.additions],
+                )}
               </dd>
             </div>
           ))}
@@ -74,7 +105,7 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
 
       <details className="grid min-w-0 gap-2 border-t border-border pt-2">
         <summary className="cursor-pointer text-[length:var(--cp-copy-font-size)] font-semibold">
-          {`Planned items (${preview.items.length})`}
+          {uiMessage(msgPlannedItems, { length: preview.items.length })}
         </summary>
         {preview.items.length > 0 ? (
           <>
@@ -85,11 +116,17 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
                   key={`${item.path}-${item.kind}-${item.identity}-${start + index}`}
                 >
                   <span className="font-semibold">
-                    <span>{itemKindLabels[item.kind]}:</span>{' '}
+                    <span>
+                      {uiMessageParts(msgTextc731f2, {
+                        value: itemKindLabels[item.kind],
+                      })}
+                    </span>{' '}
                     <span>{item.label}</span>
                   </span>
                   <span className="text-muted-foreground">
-                    {item.action === 'add' ? 'Addition' : 'Already present'}
+                    {item.action === 'add'
+                      ? uiMessage(msgAddition)
+                      : uiMessage(msgAlreadyPresent)}
                   </span>
                   <code className="break-all text-muted-foreground">
                     {item.identity}
@@ -102,7 +139,8 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
             </ul>
             <ImportPagination
               currentPage={itemPage}
-              label="planned item"
+              titleLabel={uiMessage(msgPlannedItemTitle)}
+              label={uiMessage(msgPlannedItem)}
               onGoToPage={(page) =>
                 setItemPageState({ items: preview.items, page })
               }
@@ -111,7 +149,7 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
           </>
         ) : (
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-            No planned items.
+            {uiMessage(msgNoPlannedItems)}
           </p>
         )}
       </details>

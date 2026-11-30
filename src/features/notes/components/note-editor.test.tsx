@@ -78,6 +78,20 @@ function EditorHarness({
 }
 
 describe('Notes editor', () => {
+  it('keeps mixed-direction notes automatic in the editor and each preview paragraph', async () => {
+    const text = 'שלום notes — خطة A'
+    render(<EditorHarness commands={makeCommands()} initialDraft={text} />)
+    expect(
+      screen.getByRole('textbox', { name: 'Problem notes' }),
+    ).toHaveAttribute('dir', 'auto')
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Preview' }))
+    const paragraph = await screen.findByText(text, { selector: 'p' })
+    expect(paragraph).toHaveAttribute('dir', 'auto')
+    expect(screen.getByRole('button', { name: 'Write' })).toBeEnabled()
+  })
+
   it('labels a writable empty note, shows unsaved edits and flushes on blur', async () => {
     const user = userEvent.setup()
     const commands = makeCommands()

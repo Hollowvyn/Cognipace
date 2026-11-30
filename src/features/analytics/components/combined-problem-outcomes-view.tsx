@@ -1,3 +1,40 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAgainHardGoodEasy,
+  msgAllDifficultiesIncludingUnknownBothRatesUseTheSame,
+  msgAllDifficultiesIncludingUnknownContributeTheirCountsBothCurves,
+  msgBothDataSeriesAreHidden,
+  msgCalculationDetails,
+  msgEqualGoalsShareOneNeutralReferenceAtTheirSaved,
+  msgFirstAttemptNoun,
+  msgFirstMeansTheEarliestAssessmentPerProblemInRetained,
+  msgFirstOutcomeChartSeries,
+  msgFirstRecorded,
+  msgFirstRecordedKind,
+  msgFollowUpOutcomeChartSeries,
+  msgFollowUpOutcomesExactValues,
+  msgGoalValue,
+  msgGoodEasy,
+  msgHardGoodEasy,
+  msgLaterRaw,
+  msgLaterRawAssessmentNoun,
+  msgLongDashesMissingBuckets,
+  msgNewProblemSuccessExactValues,
+  msgNoValidOutcomesInThisBucket,
+  msgNoValidOutcomesInThisPeriod,
+  msgRecordedValidInvalidExcluded,
+  msgSelectedPeriodRecordedValidInvalidRatingsExcluded,
+  msgSelectedPeriodWeightedOutcomesHardGoodEasyGoodEasy,
+  msgTargetFirstAttemptSuccess,
+  msgTargetGoodEasy,
+  msgText03adea,
+  msgText1de91f,
+  msgText51d584,
+  msgUses,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useState } from 'react'
 
 import { ChartTable } from '@/components/ui/chart-table'
@@ -5,7 +42,7 @@ import type { AnalyticsTargets } from '@/features/settings/domain'
 
 import { buildAdaptivePercentageDomain } from '../domain/analytics-scales'
 import { AnalyticsTargetEditor } from './analytics-target-editor'
-import { ChartTrendNote, formatCount } from './charts/chart-shared'
+import { ChartTrendNote } from './charts/chart-shared'
 import { HistoricalChart } from './charts/historical-chart'
 import type { HistoricalChartTimeFrame } from './charts/historical-chart'
 import {
@@ -27,22 +64,22 @@ import type {
 const outcomeSeries = [
   {
     key: 'successRate',
-    label: 'Hard + Good + Easy',
+    label: uiMessage(msgHardGoodEasy),
     count: 'hardGoodEasy',
     metric: 'firstAttemptSuccess',
     target: 'targetFirstAttemptSuccess',
-    goalLabel: 'Target First-attempt Success',
+    goalLabel: uiMessage(msgTargetFirstAttemptSuccess),
     shape: 'circle',
     symbol: '●',
     color: 'var(--cp-analytics-first-success)',
   },
   {
     key: 'goodEasyRate',
-    label: 'Good + Easy',
+    label: uiMessage(msgGoodEasy),
     count: 'goodEasy',
     metric: 'firstAttemptGoodEasy',
     target: 'targetFirstAttemptGoodEasy',
-    goalLabel: 'Target Good + Easy',
+    goalLabel: uiMessage(msgTargetGoodEasy),
     shape: 'diamond',
     symbol: '◆',
     color: 'var(--cp-analytics-first-good-easy)',
@@ -133,17 +170,30 @@ export function CombinedProblemOutcomesView({
               className="py-1 text-xs text-muted-foreground"
               key={outcome.key}
             >
-              {outcome.goalLabel} {outcomeText(view.targets[outcome.target])}
+              {uiMessage(msgGoalValue, {
+                goal: outcome.goalLabel,
+                value: outcomeText(view.targets[outcome.target]),
+              })}
             </span>
           ),
         )}
       </div>
-      <p className="m-0 text-xs text-muted-foreground">
-        Selected period: {formatCount(totals.recordedAssessments)} recorded{' '}
-        {cohort === 'newProblems' ? 'first attempts' : 'later raw assessments'}{' '}
-        · {formatCount(totals.validRatings)} valid ·{' '}
-        {formatCount(totals.excludedInvalidRatings)} invalid{' '}
-        {cohort === 'newProblems' ? 'first' : 'later raw'} ratings excluded.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgSelectedPeriodRecordedValidInvalidRatingsExcluded, {
+          count: totals.recordedAssessments,
+          value: uiMessage(
+            cohort === 'newProblems'
+              ? msgFirstAttemptNoun
+              : msgLaterRawAssessmentNoun,
+            { count: totals.recordedAssessments },
+          ),
+          count2: totals.validRatings,
+          count3: totals.excludedInvalidRatings,
+          value2:
+            cohort === 'newProblems'
+              ? uiMessage(msgFirstRecordedKind)
+              : uiMessage(msgLaterRaw),
+        })}
       </p>
       <ChartTable
         chart={
@@ -160,10 +210,13 @@ export function CombinedProblemOutcomesView({
               />
             </div>
           ) : (
-            <p className="m-0 grid min-h-48 place-items-center text-sm text-muted-foreground">
-              No valid{' '}
-              {cohort === 'newProblems' ? 'first recorded' : 'later raw'}{' '}
-              outcomes in this period.
+            <p className="m-0 grid min-h-48 place-items-center text-base text-muted-foreground">
+              {uiMessageParts(msgNoValidOutcomesInThisPeriod, {
+                value:
+                  cohort === 'newProblems'
+                    ? uiMessage(msgFirstRecorded)
+                    : uiMessage(msgLaterRaw),
+              })}
             </p>
           )
         }
@@ -171,8 +224,8 @@ export function CombinedProblemOutcomesView({
           <HistoricalTable
             caption={
               cohort === 'newProblems'
-                ? 'New Problem Success exact values'
-                : 'Follow-up outcomes exact values'
+                ? uiMessage(msgNewProblemSuccessExactValues)
+                : uiMessage(msgFollowUpOutcomesExactValues)
             }
             rows={rows}
             resetKey={rows.map((row) => row.id).join('|')}
@@ -212,8 +265,8 @@ export function CombinedProblemOutcomesView({
       <div
         aria-label={
           cohort === 'newProblems'
-            ? 'First outcome chart series'
-            : 'Follow-up outcome chart series'
+            ? uiMessage(msgFirstOutcomeChartSeries)
+            : uiMessage(msgFollowUpOutcomeChartSeries)
         }
         className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground"
         role="group"
@@ -234,30 +287,39 @@ export function CombinedProblemOutcomesView({
             {label}
           </button>
         ))}
-        <span>Long dashes: missing buckets</span>
+        <span>{uiMessage(msgLongDashesMissingBuckets)}</span>
       </div>
       <details className="text-xs leading-relaxed text-muted-foreground">
-        <summary className="cursor-pointer">Calculation details</summary>
+        <summary className="cursor-pointer">
+          {uiMessage(msgCalculationDetails)}
+        </summary>
         <p>
-          All difficulties, including Unknown, contribute their counts. Both
-          curves divide by valid{' '}
-          {cohort === 'newProblems' ? 'first recorded' : 'later raw'} ratings:
-          Again + Hard + Good + Easy. The gap between the curves is the Hard
-          share; period rates use summed counts, not averaged percentages.
+          {uiMessageParts(
+            msgAllDifficultiesIncludingUnknownContributeTheirCountsBothCurves,
+            {
+              value:
+                cohort === 'newProblems'
+                  ? uiMessage(msgFirstRecorded)
+                  : uiMessage(msgLaterRaw),
+            },
+          )}
         </p>
         <p>
-          First means the earliest assessment per problem in retained history,
-          selected before period and rating filters. Invalid first ratings are
-          excluded without promoting a later record. Hints, retries and earlier
-          exposure are unknown. These are recorded assessments, not proof of
-          unassisted first-ever solving. Both saved goals are independent
-          aspirations.
+          {uiMessage(msgFirstMeansTheEarliestAssessmentPerProblemInRetained)}
         </p>
         <p>
-          Selected-period weighted outcomes: Hard + Good + Easy{' '}
-          {outcomeText(totals.successRate)} ({totals.hardGoodEasy}/
-          {totals.validRatings}); Good + Easy {outcomeText(totals.goodEasyRate)}{' '}
-          ({totals.goodEasy}/{totals.validRatings}). {context}
+          {uiMessageParts(
+            msgSelectedPeriodWeightedOutcomesHardGoodEasyGoodEasy,
+            {
+              outcomeText: outcomeText(totals.successRate),
+              hardGoodEasy: totals.hardGoodEasy,
+              validRatings: totals.validRatings,
+              outcomeText2: outcomeText(totals.goodEasyRate),
+              goodEasy: totals.goodEasy,
+              validRatings2: totals.validRatings,
+              context: context,
+            },
+          )}
         </p>
       </details>
     </div>
@@ -301,11 +363,13 @@ export function CombinedProblemOutcomesPlot({
   const seriesDescription =
     outcomes
       .filter(({ key }) => visible[key])
-      .map(
-        ({ label, shape }) =>
-          `${label} uses ${shape === 'circle' ? 'circles' : 'diamonds'}`,
+      .map(({ label, shape }) =>
+        uiMessage(msgUses, {
+          label: label,
+          value: shape === 'circle' ? 'circles' : 'diamonds',
+        }),
       )
-      .join('; ') || 'Both data series are hidden'
+      .join('; ') || uiMessage(msgBothDataSeriesAreHidden)
   const goalDescription = outcomes
     .map(
       ({ goalLabel, target }) =>
@@ -314,9 +378,13 @@ export function CombinedProblemOutcomesPlot({
     .join('. ')
   if (!rows.length)
     return (
-      <p className="m-0 text-sm text-muted-foreground">
-        No valid {cohort === 'newProblems' ? 'first recorded' : 'later raw'}{' '}
-        outcomes in this period.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgNoValidOutcomesInThisPeriod, {
+          value:
+            cohort === 'newProblems'
+              ? uiMessage(msgFirstRecorded)
+              : uiMessage(msgLaterRaw),
+        })}
       </p>
     )
   return (
@@ -324,7 +392,23 @@ export function CombinedProblemOutcomesPlot({
       config={Object.fromEntries(
         outcomes.map(({ key, label, color }) => [key, { label, color }]),
       )}
-      description={`${seriesDescription}. All difficulties, including Unknown. Both rates use the same valid ${cohort === 'newProblems' ? 'first recorded' : 'later raw'} outcomes. Long dashes bridge unavailable buckets without creating outcomes. Scale ${outcomeText(domain[0])}–${outcomeText(domain[1])}; hiding a curve preserves dates, scale and targets. ${goalDescription}.${sharedTarget ? ' Equal goals share one neutral reference at their saved value.' : ''} ${context}`}
+      description={uiMessage(
+        msgAllDifficultiesIncludingUnknownBothRatesUseTheSame,
+        {
+          seriesDescription: seriesDescription,
+          value:
+            cohort === 'newProblems'
+              ? uiMessage(msgFirstRecorded)
+              : uiMessage(msgLaterRaw),
+          outcomeText: outcomeText(domain[0]),
+          outcomeText2: outcomeText(domain[1]),
+          goalDescription: goalDescription,
+          value2: sharedTarget
+            ? uiMessage(msgEqualGoalsShareOneNeutralReferenceAtTheirSaved)
+            : '',
+          context: context,
+        },
+      )}
       name={
         cohort === 'newProblems'
           ? 'New Problem Success chart'
@@ -423,33 +507,55 @@ function CombinedTooltip({
         {formatHistoricalBucket(row, timeFrame)}
       </p>
       <p className="m-0 text-muted-foreground">
-        {row.recordedAssessments} recorded · {row.validRatings} valid ·{' '}
-        {row.excludedInvalidRatings} invalid excluded
+        {uiMessageParts(msgRecordedValidInvalidExcluded, {
+          recordedAssessments: row.recordedAssessments,
+          validRatings: row.validRatings,
+          excludedInvalidRatings: row.excludedInvalidRatings,
+        })}
       </p>
       <p className="m-0 text-muted-foreground">
-        Again {row.again} · Hard {row.hard} · Good {row.good} · Easy {row.easy}
+        {uiMessageParts(msgAgainHardGoodEasy, {
+          again: row.again,
+          hard: row.hard,
+          good: row.good,
+          easy: row.easy,
+        })}
       </p>
       {outcomes.map(({ key, label, count, target, goalLabel }) => (
         <div key={key}>
           {visible[key] ? (
             <p className="m-0">
-              {label}: {outcomeText(row[key])} ({row[count]}/{row.validRatings})
+              {uiMessageParts(msgText1de91f, {
+                label: label,
+                outcomeText: outcomeText(row[key]),
+                value: row[count],
+                validRatings: row.validRatings,
+              })}
             </p>
           ) : null}
           <p className="m-0 text-muted-foreground">
-            {goalLabel}: {outcomeText(view.targets[target])}
+            {uiMessageParts(msgText51d584, {
+              goalLabel: goalLabel,
+              outcomeText: outcomeText(view.targets[target]),
+            })}
           </p>
         </div>
       ))}
       {row.validRatings === 0 ? (
         <p className="m-0 text-muted-foreground">
-          No valid {cohort === 'newProblems' ? 'first recorded' : 'later raw'}{' '}
-          outcomes in this bucket.
+          {uiMessageParts(msgNoValidOutcomesInThisBucket, {
+            value:
+              cohort === 'newProblems'
+                ? uiMessage(msgFirstRecorded)
+                : uiMessage(msgLaterRaw),
+          })}
         </p>
       ) : null}
       <p className="m-0 text-muted-foreground">
-        {historicalIntervalContext(row, timeFrame)} ·{' '}
-        {historicalReportContext(timeFrame)}
+        {uiMessageParts(msgText03adea, {
+          historicalIntervalContext: historicalIntervalContext(row, timeFrame),
+          historicalReportContext: historicalReportContext(timeFrame),
+        })}
       </p>
     </div>
   )

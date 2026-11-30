@@ -1,3 +1,11 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msg70,
+  msg97,
+  msgTargetRetention4e5523,
+  msgTextd0383a,
+} from '@/lib/i18n/messages'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import {
@@ -68,7 +76,7 @@ export function NumberControl({
     >
       {label ? (
         <label
-          className="pointer-events-none absolute left-2 top-0 z-10 -translate-y-1/2 bg-card px-1 text-[0.6875rem] font-semibold leading-none text-muted-foreground"
+          className="pointer-events-none absolute left-2 top-0 z-10 -translate-y-1/2 bg-card px-1 text-[0.75rem] font-semibold leading-none text-muted-foreground"
           htmlFor={id}
         >
           {label}
@@ -123,7 +131,7 @@ export function NumberControl({
           aria-hidden={!isErrorHintOpen}
           className={cn(
             tooltipContentClassName,
-            'absolute left-1/2 w-max max-w-[min(14rem,calc(100vw-2rem))] -translate-x-1/2 border-[color:var(--cp-tone-danger-border)] bg-[color:var(--cp-tone-danger-bg)] px-2 py-1 text-left text-[length:var(--cp-copy-font-size)] font-semibold leading-snug text-[color:var(--cp-tone-danger-fg)]',
+            'absolute left-1/2 w-max max-w-[min(14rem,calc(100vw-2rem))] -translate-x-1/2 border-[color:var(--cp-tone-danger-border)] bg-[color:var(--cp-tone-danger-bg)] px-2 py-1 text-start text-[length:var(--cp-copy-font-size)] font-semibold leading-snug text-[color:var(--cp-tone-danger-fg)]',
             placement === 'bottom' ? 'top-full mt-1.5' : 'bottom-full mb-1.5',
           )}
           data-cp-tooltip-motion=""
@@ -263,10 +271,10 @@ export function SwitchControl({
           aria-hidden={!isReasonOpen}
           className={cn(
             tooltipContentClassName,
-            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-left text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
+            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-start text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
             placement === 'bottom' && 'top-full mt-2',
             placement === 'top' && 'bottom-full mb-2',
-            placement === 'right' && 'left-full top-1/2 ml-2 -translate-y-1/2',
+            placement === 'right' && 'left-full top-1/2 ms-2 -translate-y-1/2',
           )}
           data-cp-tooltip-motion=""
           data-state={tooltip.state}
@@ -357,7 +365,11 @@ export function RetentionSlider({
     <div className="grid min-w-0 gap-1.5">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <input
-          aria-valuetext={`${percentValue}% target retention`}
+          aria-valuetext={uiMessage(msgTargetRetention4e5523, {
+            percentValue: displayPercent(percentValue / 100, {
+              maximumFractionDigits: 0,
+            }),
+          })}
           autoComplete="off"
           className="h-[var(--cp-control-height)] w-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           id={id}
@@ -375,15 +387,19 @@ export function RetentionSlider({
           className="min-w-[3.5rem] rounded-[var(--cp-radius-sm)] border border-border bg-muted px-2 py-1 text-center text-[length:var(--cp-control-font-size)] font-bold tabular-nums text-foreground"
           htmlFor={id}
         >
-          {percentValue}%
+          {uiMessageParts(msgTextd0383a, {
+            percentValue: displayPercent(percentValue / 100, {
+              maximumFractionDigits: 0,
+            }),
+          })}
         </output>
       </div>
       <div
         aria-hidden="true"
-        className="flex justify-between pr-[4.25rem] text-[length:var(--cp-copy-font-size)] text-muted-foreground"
+        className="flex justify-between pe-[4.25rem] text-[length:var(--cp-copy-font-size)] text-muted-foreground"
       >
-        <span>70%</span>
-        <span>97%</span>
+        <span>{uiMessage(msg70)}</span>
+        <span>{uiMessage(msg97)}</span>
       </div>
     </div>
   )

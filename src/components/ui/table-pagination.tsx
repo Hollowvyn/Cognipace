@@ -1,3 +1,14 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgNextPage,
+  msgOf,
+  msgPreviousPage,
+  msgRowsPerPage,
+  msgRowsPerPageaf2f9c,
+  msgRowsPerPagefcf9f3,
+  msgTablePagination,
+} from '@/lib/i18n/messages'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Table } from '@tanstack/react-table'
@@ -8,7 +19,7 @@ export function TablePagination<TData>({
   bulkActions,
   table,
   pageSizeOptions,
-  label = 'Table pagination',
+  label = uiMessage(msgTablePagination),
 }: {
   bulkActions?: ReactNode
   table: Table<TData>
@@ -33,9 +44,9 @@ export function TablePagination<TData>({
       >
         {pageSizeOptions ? (
           <label className="inline-flex items-center gap-2">
-            <span>Rows per page:</span>
+            <span>{uiMessage(msgRowsPerPage)}</span>
             <select
-              aria-label="Rows per page"
+              aria-label={uiMessage(msgRowsPerPageaf2f9c)}
               className="h-8 rounded-[var(--cp-control-radius)] border border-border bg-background px-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               onChange={(event) => {
                 table.setPageSize(Number(event.target.value))
@@ -44,26 +55,32 @@ export function TablePagination<TData>({
             >
               {pageSizeOptions.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {displayNumber(option)}
                 </option>
               ))}
             </select>
           </label>
         ) : (
-          <span>Rows per page: {pageSize}</span>
+          <span>
+            {uiMessageParts(msgRowsPerPagefcf9f3, { pageSize: pageSize })}
+          </span>
         )}
         <span
           aria-atomic="true"
           aria-live="polite"
-          className="min-w-28 text-right tabular-nums"
+          className="min-w-28 text-end tabular-nums"
           role="status"
         >
-          {firstRow}-{lastRow} of {filteredCount}
+          {uiMessageParts(msgOf, {
+            firstRow: firstRow,
+            lastRow: lastRow,
+            filteredCount: filteredCount,
+          })}
         </span>
         {table.getPageCount() > 1 ? (
           <div className="inline-flex items-center gap-1">
             <Button
-              aria-label="Previous page"
+              aria-label={uiMessage(msgPreviousPage)}
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
               size="icon"
@@ -72,7 +89,7 @@ export function TablePagination<TData>({
               <ChevronLeft aria-hidden="true" />
             </Button>
             <Button
-              aria-label="Next page"
+              aria-label={uiMessage(msgNextPage)}
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
               size="icon"

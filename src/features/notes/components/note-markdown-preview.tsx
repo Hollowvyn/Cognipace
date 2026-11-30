@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgPreparingPreview,
+  msgPreviewCouldNotBePreparedYourMarkdownIsUnchanged,
+  msgPreviewReady,
+  msgRetryPreview,
+} from '@/lib/i18n/messages'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { parseNotesPreviewViaRuntime } from '../api/notes-preview-api'
@@ -38,9 +45,9 @@ export function NoteMarkdownPreview({ markdown }: { markdown: string }) {
           kind: 'error',
           message:
             error instanceof Error &&
-            error.message.includes('too large or deeply nested')
+            error.message.includes(notePreviewLimitMessage)
               ? notePreviewLimitMessage
-              : 'Preview could not be prepared. Your Markdown is unchanged. Use Write or retry the preview.',
+              : uiMessage(msgPreviewCouldNotBePreparedYourMarkdownIsUnchanged),
         })
       }
     })()
@@ -51,10 +58,10 @@ export function NoteMarkdownPreview({ markdown }: { markdown: string }) {
       aria-busy={state.kind === 'pending'}
       data-note-preview-state={state.kind}
       dir="auto"
-      className="min-w-0 space-y-2 text-sm break-words [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_h1]:text-lg [&_h2]:text-base [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-2 [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5"
+      className="min-w-0 space-y-2 text-base break-words [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_h1]:text-lg [&_h2]:text-base [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-2 [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5"
     >
       {state.kind === 'pending' ? (
-        <p role="status">Preparing preview…</p>
+        <p role="status">{uiMessage(msgPreparingPreview)}</p>
       ) : null}
       {state.kind === 'error' ? (
         <div className="grid justify-items-start gap-2">
@@ -65,14 +72,14 @@ export function NoteMarkdownPreview({ markdown }: { markdown: string }) {
             type="button"
             variant="outline"
           >
-            Retry preview
+            {uiMessage(msgRetryPreview)}
           </Button>
         </div>
       ) : null}
       <div ref={contentRef} />
       {state.kind === 'ready' ? (
         <p className="sr-only" role="status">
-          Preview ready.
+          {uiMessage(msgPreviewReady)}
         </p>
       ) : null}
     </div>

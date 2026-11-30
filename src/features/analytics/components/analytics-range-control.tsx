@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msg30Days,
+  msg90Days,
+  msgAllTime,
+  msgAnalyticsTimeRange,
+} from '@/lib/i18n/messages'
 import { useNavigate } from '@tanstack/react-router'
 
 import { Button } from '@/components/ui/button'
@@ -5,9 +12,9 @@ import type { AnalyticsRange } from '../api/analytics-contracts'
 import { cn } from '@/utils/cn'
 
 const rangeOptions: readonly { label: string; value: AnalyticsRange }[] = [
-  { label: '30 days', value: 30 },
-  { label: '90 days', value: 90 },
-  { label: 'All time', value: 'all' },
+  { label: uiMessage(msg30Days), value: 30 },
+  { label: uiMessage(msg90Days), value: 90 },
+  { label: uiMessage(msgAllTime), value: 'all' },
 ]
 
 export function AnalyticsRangeControl({ range }: { range: AnalyticsRange }) {
@@ -20,7 +27,7 @@ export function AnalyticsRangeControl({ range }: { range: AnalyticsRange }) {
       role="group"
     >
       <span className="sr-only" id="analytics-range-control-label">
-        Analytics time range
+        {uiMessage(msgAnalyticsTimeRange)}
       </span>
       {rangeOptions.map((option) => {
         const selected = option.value === range

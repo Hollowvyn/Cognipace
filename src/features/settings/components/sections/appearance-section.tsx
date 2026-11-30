@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAppearance,
+  msgDark,
+  msgLight,
+  msgSystem,
+  msgSystemFollowsYourBrowserColorSchemeLightAndDark,
+  msgTheme,
+} from '@/lib/i18n/messages'
 import type { ThemeMode, UserSettings } from '../../domain'
 import type { SettingsDraftActions } from '../../hooks/use-settings-draft'
 import { SegmentedControl } from '../settings-controls'
@@ -5,9 +14,9 @@ import { readSettingsRowLabelId, SettingsRow } from '../settings-row'
 import { SettingsSection } from '../settings-section'
 
 const themeModeOptions: ReadonlyArray<{ label: string; value: ThemeMode }> = [
-  { label: 'System', value: 'system' },
-  { label: 'Light', value: 'light' },
-  { label: 'Dark', value: 'dark' },
+  { label: uiMessage(msgSystem), value: 'system' },
+  { label: uiMessage(msgLight), value: 'light' },
+  { label: uiMessage(msgDark), value: 'dark' },
 ]
 
 interface AppearanceSectionProps {
@@ -16,20 +25,21 @@ interface AppearanceSectionProps {
 }
 
 export function AppearanceSection({ actions, draft }: AppearanceSectionProps) {
-  const themeModeHint =
-    'System follows your browser color scheme; light and dark force CogniPace surfaces.'
+  const themeModeHint = uiMessage(
+    msgSystemFollowsYourBrowserColorSchemeLightAndDark,
+  )
 
   return (
-    <SettingsSection id="appearance-settings" title="Appearance">
+    <SettingsSection id="appearance-settings" title={uiMessage(msgAppearance)}>
       <SettingsRow
         controlClassName="w-full md:max-w-md"
         hint={themeModeHint}
         id="theme-mode"
-        label="Theme"
+        label={uiMessage(msgTheme)}
       >
         <SegmentedControl
           ariaLabelledBy={readSettingsRowLabelId('theme-mode')}
-          label="Theme"
+          label={uiMessage(msgTheme)}
           name="theme-mode"
           onChange={actions.setThemeMode}
           options={themeModeOptions}

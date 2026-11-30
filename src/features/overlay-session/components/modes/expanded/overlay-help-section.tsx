@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgHelp,
+  msgProblemDetailsAreStillLoading,
+  msgRequestAIHints,
+  msgSearchYouTubeForThisProblem,
+  msgShowAIHints,
+} from '@/lib/i18n/messages'
 import { Lightbulb } from 'lucide-react'
 
 import { IconButton } from '@/components/ui/icon-button'
@@ -16,7 +24,7 @@ export type OverlayHelpSectionProps = {
   onSettings?: () => void
 }
 
-const HELP_ACTION_LABEL = 'Search YouTube for this problem'
+const HELP_ACTION_LABEL = uiMessage(msgSearchYouTubeForThisProblem)
 const HELP_UNAVAILABLE_DESCRIPTION_ID = 'overlay-help-unavailable-description'
 
 function YouTubeIcon() {
@@ -41,16 +49,18 @@ export function OverlayHelpSection({
   onSettings,
 }: OverlayHelpSectionProps) {
   const hintActionLabel =
-    hints.status === 'idle' ? 'Request AI hints' : 'Show AI hints'
+    hints.status === 'idle'
+      ? uiMessage(msgRequestAIHints)
+      : uiMessage(msgShowAIHints)
   const searchUrl = searchQuery ? createYouTubeSearchUrl(searchQuery) : null
 
   return (
     <section aria-labelledby="overlay-help-heading">
       <h4
-        className="mb-3 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+        className="mb-3 font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         id="overlay-help-heading"
       >
-        Help
+        {uiMessage(msgHelp)}
       </h4>
 
       <div className="flex items-center gap-1">
@@ -70,7 +80,7 @@ export function OverlayHelpSection({
             disabled
             aria-describedby={HELP_UNAVAILABLE_DESCRIPTION_ID}
             label={HELP_ACTION_LABEL}
-            tooltip="Problem details are still loading"
+            tooltip={uiMessage(msgProblemDetailsAreStillLoading)}
             variant="ghost"
           >
             <YouTubeIcon />
@@ -78,7 +88,7 @@ export function OverlayHelpSection({
         )}
         {!searchUrl ? (
           <span className="sr-only" id={HELP_UNAVAILABLE_DESCRIPTION_ID}>
-            Problem details are still loading
+            {uiMessage(msgProblemDetailsAreStillLoading)}
           </span>
         ) : null}
         <IconButton

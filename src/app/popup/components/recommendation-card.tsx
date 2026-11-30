@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgRecommendationAnnouncement,
+  msgExtraPractice,
+  msgFindingExtraPractice,
+  msgNoFutureReviewCardsAvailableForExtraPractice,
+  msgOpenExtraPractice,
+  msgOpenProblem,
+  msgRecommendationUpdate,
+  msgRecommendedNow,
+  msgShuffleRecommendation,
+  msgViewProblemDetails,
+} from '@/lib/i18n/messages'
 import { useState } from 'react'
 import { ExternalLink, NotebookText, Shuffle } from 'lucide-react'
 
@@ -45,24 +59,24 @@ export function RecommendationCard({
   return (
     <Surface aria-labelledby="popup-recommendation-title">
       <div className="grid gap-3">
-        <div className="min-w-0 pr-1">
+        <div className="min-w-0 pe-1">
           <p className="m-0 text-[length:var(--cp-kicker-font-size)] font-bold uppercase leading-none text-muted-foreground">
-            Recommended Now
+            {uiMessage(msgRecommendedNow)}
           </p>
           <h2
             className="mt-1 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground"
             id="popup-recommendation-title"
           >
-            {view.title}
+            <bdi>{view.title}</bdi>
           </h2>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {problem ? (
             <IconButton
-              label="View problem details"
+              label={uiMessage(msgViewProblemDetails)}
               onClick={() => onOpenProblemDetails(problem.problemSlug)}
               size="sm"
-              tooltip="View problem details"
+              tooltip={uiMessage(msgViewProblemDetails)}
               variant="ghost"
             >
               <NotebookText aria-hidden="true" />
@@ -70,13 +84,13 @@ export function RecommendationCard({
           ) : null}
           {canShuffle ? (
             <IconButton
-              label="Shuffle recommendation"
+              label={uiMessage(msgShuffleRecommendation)}
               onClick={() => {
                 setHasShuffled(true)
                 onShuffle()
               }}
               size="sm"
-              tooltip="Shuffle recommendation"
+              tooltip={uiMessage(msgShuffleRecommendation)}
               variant="ghost"
             >
               <Shuffle aria-hidden="true" />
@@ -116,19 +130,29 @@ export function RecommendationCard({
           }}
           variant="primary"
         >
-          <ExternalLink aria-hidden="true" data-icon="inline-start" />
-          Open Problem
+          {uiMessageParts(msgOpenProblem, {
+            externalLink: (
+              <ExternalLink aria-hidden="true" data-icon="inline-start" />
+            ),
+          })}
         </Button>
       </div>
 
       <p
         role="status"
-        aria-label="Recommendation update"
+        aria-label={uiMessage(msgRecommendationUpdate)}
         aria-live="polite"
         aria-atomic="true"
         className="sr-only"
       >
-        {hasShuffled ? `${view.title}. ${view.reason?.label ?? ''}` : ''}
+        {hasShuffled ? (
+          <bdi>
+            {uiMessage(msgRecommendationAnnouncement, {
+              title: view.title,
+              reason: view.reason?.label ?? '',
+            })}
+          </bdi>
+        ) : null}
       </p>
       <ScopedStatus status={status} />
 
@@ -138,15 +162,17 @@ export function RecommendationCard({
           onClick={onRequestExtraPractice}
           variant="outline"
         >
-          Extra Practice
+          {uiMessage(msgExtraPractice)}
         </Button>
         {extraPractice.isLoading ? (
-          <p role="status">Finding extra practice...</p>
+          <p role="status">{uiMessage(msgFindingExtraPractice)}</p>
         ) : extraPractice.error ? (
           <p role="alert">{extraPractice.error}</p>
         ) : extraPractice.item ? (
           <div className="grid gap-2">
-            <p className="m-0 font-semibold">{extraPractice.item.title}</p>
+            <p className="m-0 font-semibold">
+              <bdi>{extraPractice.item.title}</bdi>
+            </p>
             <Button
               onClick={() =>
                 onOpenProblem(
@@ -161,12 +187,12 @@ export function RecommendationCard({
               }
               variant="outline"
             >
-              Open Extra Practice
+              {uiMessage(msgOpenExtraPractice)}
             </Button>
           </div>
         ) : extraPractice.hasRequested ? (
           <p role="status">
-            No future review cards available for extra practice.
+            {uiMessage(msgNoFutureReviewCardsAvailableForExtraPractice)}
           </p>
         ) : null}
       </div>

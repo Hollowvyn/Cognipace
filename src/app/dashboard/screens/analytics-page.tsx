@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalytics,
+  msgYourProgressMemoryAndNextReviews,
+} from '@/lib/i18n/messages'
 // src/app/dashboard/screens/analytics-page.tsx
 import '@/styles/analytics.css'
 import { useSearch } from '@tanstack/react-router'
@@ -23,9 +28,9 @@ export function AnalyticsPage() {
             {headerActions}
           </>
         }
-        title="Analytics"
+        title={uiMessage(msgAnalytics)}
       >
-        Your progress, memory, and next reviews.
+        {uiMessage(msgYourProgressMemoryAndNextReviews)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <AnalyticsScreen range={range} />

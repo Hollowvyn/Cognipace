@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgCancel } from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
@@ -117,13 +119,13 @@ export function TrackConfirmationDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            {description}
+            <bdi>{description}</bdi>
           </p>
         </div>
         {error ? (
@@ -139,7 +141,7 @@ export function TrackConfirmationDialog({
             size="sm"
             variant="ghost"
           >
-            Cancel
+            {uiMessage(msgCancel)}
           </Button>
           <Button
             disabled={pending}
@@ -153,7 +155,7 @@ export function TrackConfirmationDialog({
                 className="animate-spin motion-reduce:animate-none"
               />
             ) : null}
-            {confirmLabel}
+            <bdi>{confirmLabel}</bdi>
           </Button>
         </div>
       </section>

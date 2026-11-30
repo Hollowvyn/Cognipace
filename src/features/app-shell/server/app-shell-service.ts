@@ -1,3 +1,20 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgChooseATrackToRestoreGuidedProgression,
+  msgExtraPractice,
+  msgFreePracticeUsesQueueRecommendationsOnly,
+  msgNext,
+  msgNextInTrack,
+  msgNoActiveTrack,
+  msgNoMoreProblemsInTrack,
+  msgNoNextProblemQueued,
+  msgReview,
+  msgReviewQueueIsClearForNow,
+  msgStart,
+  msgTrackGuidanceDisabled,
+  msgUnhandledAppShellValue,
+  msgUnknownDifficulty,
+} from '@/lib/i18n/messages'
 import { isAiAssessmentAvailable } from '@/features/genai/server/genai-settings-service'
 import { serializePracticeDisplaySummary } from '@/features/practice/api/practice-serializers'
 import {
@@ -210,7 +227,9 @@ function serializeOverlayNextStep(input: {
     return {
       kind: 'track',
       title: input.activeTrackNextProblem.title,
-      detail: `Next in track · ${formatDifficulty(input.activeTrackNextProblem.difficulty)}`,
+      detail: uiMessage(msgNextInTrack, {
+        difficulty: formatDifficulty(input.activeTrackNextProblem.difficulty),
+      }),
       problem: input.activeTrackNextProblem,
       category: null,
       dueAt: null,
@@ -234,8 +253,8 @@ function serializeOverlayNextStep(input: {
 
   return {
     kind: 'empty',
-    title: 'No next problem queued',
-    detail: 'Review queue is clear for now.',
+    title: uiMessage(msgNoNextProblemQueued),
+    detail: uiMessage(msgReviewQueueIsClearForNow),
     problem: null,
     category: null,
     dueAt: null,
@@ -250,7 +269,7 @@ function serializeActiveTrack(
     return {
       state: 'disabled-free-practice' as const,
       trackId: null,
-      title: 'Track guidance disabled',
+      title: uiMessage(msgTrackGuidanceDisabled),
       description: null,
       groupTitle: null,
       dueAt: null,
@@ -259,7 +278,7 @@ function serializeActiveTrack(
         totalCount: 0,
         percent: 0,
       },
-      detail: 'Free Practice uses queue recommendations only.',
+      detail: uiMessage(msgFreePracticeUsesQueueRecommendationsOnly),
       nextProblem: null,
     }
   }
@@ -268,7 +287,7 @@ function serializeActiveTrack(
     return {
       state: 'no-active-track' as const,
       trackId: null,
-      title: 'No active track',
+      title: uiMessage(msgNoActiveTrack),
       description: null,
       groupTitle: null,
       dueAt: null,
@@ -277,7 +296,7 @@ function serializeActiveTrack(
         totalCount: 0,
         percent: 0,
       },
-      detail: 'Choose a track to restore guided progression.',
+      detail: uiMessage(msgChooseATrackToRestoreGuidedProgression),
       nextProblem: null,
     }
   }
@@ -301,10 +320,10 @@ function serializeActiveTrack(
 
 function readActiveTrackDetail(activeTrack: ActiveTrack) {
   if (activeTrack.nextProblem) {
-    return `Next: ${activeTrack.nextProblem.title}`
+    return uiMessage(msgNext, { title: activeTrack.nextProblem.title })
   }
 
-  return 'No more problems in track.'
+  return uiMessage(msgNoMoreProblemsInTrack)
 }
 
 function serializeQueueItem(item: QueueItem): AppShellQueueItem {
@@ -335,16 +354,16 @@ function serializeProblemSummary(problem: Problem): AppShellProblemSummary {
 }
 
 const queueCategoryLabelByCategory = {
-  due: 'Review',
-  new: 'Start',
-  reinforcement: 'Extra Practice',
+  due: uiMessage(msgReview),
+  new: uiMessage(msgStart),
+  reinforcement: uiMessage(msgExtraPractice),
 } as const satisfies Record<AppShellQueueItem['category'], string>
 
 const difficultyLabelByDifficulty = {
   easy: 'easy',
   medium: 'medium',
   hard: 'hard',
-  unknown: 'unknown difficulty',
+  unknown: uiMessage(msgUnknownDifficulty),
 } as const satisfies Record<AppShellProblemSummary['difficulty'], string>
 
 function formatQueueCategory(category: AppShellQueueItem['category']) {
@@ -357,5 +376,5 @@ function formatDifficulty(difficulty: AppShellProblemSummary['difficulty']) {
 
 function assertNever(value: never): never {
   void value
-  throw new Error('Unhandled app-shell value')
+  throw new Error(uiMessage(msgUnhandledAppShellValue))
 }

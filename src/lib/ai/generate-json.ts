@@ -1,3 +1,25 @@
+import {
+  msgProviderDeniedPermissions,
+  msgProviderBlockedRequest,
+} from '@/lib/i18n/messages'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCheckYourOpenRouterBalanceOrKeySpendingLimitOr,
+  msgSaveAProviderModelAndAPIKeyBeforeTesting,
+  msgTheAIRequestFailedTryAgain,
+  msgTheAIRequestTimedOutTryAgain,
+  msgTheAIRequestWasCancelled,
+  msgTheModelEndedBeforeFinishingTheAssessmentRetryOr,
+  msgTheModelIsUnavailableForThisAPIKeyChoose,
+  msgTheModelReturnedAnAssessmentThatFailedValidationChecks,
+  msgTheModelReturnedAnUnreadableAssessmentRetryOrChoose,
+  msgTheProviderCouldNotBeReachedCheckTheConnection,
+  msgTheProviderDidNotReturnTheRequiredStructuredOutput,
+  msgTheProviderQuotaOrRateLimitWasReachedCheck,
+  msgTheProviderRejectedTheAPIKeyReplaceItAnd,
+  msgTheProviderRejectedTheRequestCheckTheModelAnd,
+  msgTheSelectedOpenRouterModelMayBeUnavailableOrExcluded,
+} from '@/lib/i18n/messages'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createOpenAI } from '@ai-sdk/openai'
@@ -39,39 +61,33 @@ const endpoints = {
   openrouter: 'https://openrouter.ai/api/v1',
 } as const
 const messages: Record<AiErrorCode, string> = {
-  'not-configured':
-    'Save a provider, model, and API key before testing the connection.',
-  billing:
-    'Check your OpenRouter balance or key spending limit, or retry after pending paid requests finish.',
-  auth: 'The provider rejected the API key. Replace it and try again.',
-  permission:
-    'The provider denied access. Check API key restrictions and model permissions.',
-  'bad-request':
-    'The provider rejected the request. Check the model and provider configuration.',
-  'model-unavailable':
-    'The model is unavailable for this API key. Choose an accessible model.',
-  'rate-limit':
-    'The provider quota or rate limit was reached. Check billing or try again later.',
-  network:
-    'The provider could not be reached. Check the connection and try again.',
-  timeout: 'The AI request timed out. Try again.',
-  cancelled: 'The AI request was cancelled.',
-  refused: 'The provider blocked or refused the request. Try another model.',
-  'invalid-output':
-    'The provider did not return the required structured output. Try again.',
-  unknown: 'The AI request failed. Try again.',
+  'not-configured': uiMessage(msgSaveAProviderModelAndAPIKeyBeforeTesting),
+  billing: uiMessage(msgCheckYourOpenRouterBalanceOrKeySpendingLimitOr),
+  auth: uiMessage(msgTheProviderRejectedTheAPIKeyReplaceItAnd),
+  permission: uiMessage(msgProviderDeniedPermissions),
+  'bad-request': uiMessage(msgTheProviderRejectedTheRequestCheckTheModelAnd),
+  'model-unavailable': uiMessage(msgTheModelIsUnavailableForThisAPIKeyChoose),
+  'rate-limit': uiMessage(msgTheProviderQuotaOrRateLimitWasReachedCheck),
+  network: uiMessage(msgTheProviderCouldNotBeReachedCheckTheConnection),
+  timeout: uiMessage(msgTheAIRequestTimedOutTryAgain),
+  cancelled: uiMessage(msgTheAIRequestWasCancelled),
+  refused: uiMessage(msgProviderBlockedRequest),
+  'invalid-output': uiMessage(
+    msgTheProviderDidNotReturnTheRequiredStructuredOutput,
+  ),
+  unknown: uiMessage(msgTheAIRequestFailedTryAgain),
 }
 
-const openRouterModelUnavailableMessage =
-  'The selected OpenRouter model may be unavailable or excluded by required capabilities or account privacy/routing settings. Check the model and your OpenRouter settings.'
+const openRouterModelUnavailableMessage = uiMessage(
+  msgTheSelectedOpenRouterModelMayBeUnavailableOrExcluded,
+)
 
 const outputIssueMessages = {
-  truncated:
-    'The model ended before finishing the assessment. Retry or choose another model in Settings.',
-  unreadable:
-    'The model returned an unreadable assessment. Retry or choose another model in Settings.',
-  'invalid-report':
-    'The model returned an assessment that failed validation checks. Retry or choose another model in Settings.',
+  truncated: uiMessage(msgTheModelEndedBeforeFinishingTheAssessmentRetryOr),
+  unreadable: uiMessage(msgTheModelReturnedAnUnreadableAssessmentRetryOrChoose),
+  'invalid-report': uiMessage(
+    msgTheModelReturnedAnAssessmentThatFailedValidationChecks,
+  ),
 } as const
 
 type StructuredOutputIssue = keyof typeof outputIssueMessages

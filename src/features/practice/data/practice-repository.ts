@@ -1,3 +1,18 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgApplicationSequence,
+  msgCannotSummarizeAnEmptyReviewAttemptHistory,
+  msgCapturedPracticeCorrectionContextIsIncomplete,
+  msgFailedToReadPracticeStateFor,
+  msgInvalidReviewMode,
+  msgMissingPreviewStudyDate,
+  msgPracticeAssessmentEvidenceMustMatchTheEffectiveRating,
+  msgPracticeCannotBeIncrementedSafely,
+  msgPracticeHistoryRequiresStoragePreparationBeforeSave,
+  msgThisReviewChangedRefreshBeforeUpdatingYourDraftIs,
+  msgThisReviewTimePrecedesTheLastAppliedReviewRefresh,
+  msgUnsupportedOrAmbiguousLegacyFSRSCorrectionEvidence,
+} from '@/lib/i18n/messages'
 import { and, asc, desc, eq, or } from 'drizzle-orm'
 
 import {
@@ -213,7 +228,8 @@ export class PracticeRepository {
           isSuspended: false,
           now: eventAt,
         })
-        if (!timing.eligibleOn) throw new Error('Missing preview study date.')
+        if (!timing.eligibleOn)
+          throw new Error(uiMessage(msgMissingPreviewStudyDate))
         return [
           rating,
           {
@@ -276,7 +292,7 @@ export class PracticeRepository {
     const evidenceIds = new Set(evidenceRows.map((row) => row.reviewAttemptId))
     if (existingAttempts.some((attempt) => !evidenceIds.has(attempt.id))) {
       throw new Error(
-        'Practice history requires storage preparation before Save.',
+        uiMessage(msgPracticeHistoryRequiresStoragePreparationBeforeSave),
       )
     }
     const maximumSequence = evidenceRows.reduce(
@@ -285,7 +301,7 @@ export class PracticeRepository {
     )
     const applicationSequence = incrementPracticeCounter(
       maximumSequence,
-      'application sequence',
+      uiMessage(msgApplicationSequence),
     )
     const latestAttempt = existingAttempts.at(-1)
     if (
@@ -295,7 +311,7 @@ export class PracticeRepository {
     ) {
       throw new ReviewCommandConflictError(
         'backdated',
-        'This review time precedes the last applied review. Refresh before saving; your draft is preserved.',
+        uiMessage(msgThisReviewTimePrecedesTheLastAppliedReviewRefresh),
       )
     }
     const scheduled = scheduleReviewWithProfile(
@@ -443,7 +459,7 @@ export class PracticeRepository {
     if (!targetEvidence || !latestAttempt || !currentCardRecord) {
       throw new ReviewCommandConflictError(
         'stale-review',
-        'This review changed. Refresh before updating; your draft is preserved.',
+        uiMessage(msgThisReviewChangedRefreshBeforeUpdatingYourDraftIs),
       )
     }
     const revision = incrementPracticeCounter(
@@ -906,7 +922,7 @@ export class PracticeRepository {
     ) {
       throw new ReviewCommandConflictError(
         'unsupported-legacy',
-        'Unsupported or ambiguous legacy FSRS correction evidence.',
+        uiMessage(msgUnsupportedOrAmbiguousLegacyFSRSCorrectionEvidence),
       )
     }
     if (
@@ -919,14 +935,14 @@ export class PracticeRepository {
     ) {
       throw new ReviewCommandConflictError(
         'stale-review',
-        'This review changed. Refresh before updating; your draft is preserved.',
+        uiMessage(msgThisReviewChangedRefreshBeforeUpdatingYourDraftIs),
       )
     }
     if (evidence.schedulingEvidenceKind === 'unknown') {
       if (attempts.some((attempt) => !attempt.hasStoredFsrsReviewLog)) {
         throw new ReviewCommandConflictError(
           'unsupported-legacy',
-          'Unsupported or ambiguous legacy FSRS correction evidence.',
+          uiMessage(msgUnsupportedOrAmbiguousLegacyFSRSCorrectionEvidence),
         )
       }
       try {
@@ -963,7 +979,9 @@ export class PracticeRepository {
             .where(eq(fsrsSchedulerProfiles.id, evidence.schedulerProfileId))
             .limit(1)
     if (!profileRow || !evidence.preCardJson || !latest.fsrsReviewLog) {
-      throw new Error('Captured Practice correction context is incomplete.')
+      throw new Error(
+        uiMessage(msgCapturedPracticeCorrectionContextIsIncomplete),
+      )
     }
     const preCard = parseSerializedFsrsCardSnapshot(evidence.preCardJson)
     const profile = parseSerializedFsrsSchedulerProfile(profileRow.profileJson)
@@ -982,7 +1000,7 @@ export class PracticeRepository {
     ) {
       throw new ReviewCommandConflictError(
         'stale-review',
-        'This review changed. Refresh before updating; your draft is preserved.',
+        uiMessage(msgThisReviewChangedRefreshBeforeUpdatingYourDraftIs),
       )
     }
     return context
@@ -1044,7 +1062,9 @@ export class PracticeRepository {
 
     if (!practice) {
       throw new Error(
-        `Failed to read practice state for "${input.problemSlug}".`,
+        uiMessage(msgFailedToReadPracticeStateFor, {
+          problemSlug: input.problemSlug,
+        }),
       )
     }
 
@@ -1121,7 +1141,9 @@ export class PracticeRepository {
 
     if (!practice) {
       throw new Error(
-        `Failed to read practice state for "${input.problemSlug}".`,
+        uiMessage(msgFailedToReadPracticeStateFor, {
+          problemSlug: input.problemSlug,
+        }),
       )
     }
 
@@ -1182,7 +1204,9 @@ function incrementPracticeCounter(value: number, label: string): number {
     value < 0 ||
     value >= Number.MAX_SAFE_INTEGER
   ) {
-    throw new Error(`Practice ${label} cannot be incremented safely.`)
+    throw new Error(
+      uiMessage(msgPracticeCannotBeIncrementedSafely, { label: label }),
+    )
   }
   return value + 1
 }
@@ -1292,7 +1316,7 @@ function summarizeAttempts(attempts: StoredPracticeReviewAttempt[]) {
   const lastAttempt = attempts.at(-1)
 
   if (!firstAttempt || !lastAttempt) {
-    throw new Error('Cannot summarize an empty review attempt history.')
+    throw new Error(uiMessage(msgCannotSummarizeAnEmptyReviewAttemptHistory))
   }
 
   const elapsedValues = attempts
@@ -1326,7 +1350,7 @@ function serializeAssessmentEvidence(
   const evidence = practiceAssessmentEvidenceSchema.parse(value)
   if (evidence.finalRating !== rating) {
     throw new Error(
-      'Practice assessment evidence must match the effective rating.',
+      uiMessage(msgPracticeAssessmentEvidenceMustMatchTheEffectiveRating),
     )
   }
   return JSON.stringify(evidence)
@@ -1425,7 +1449,7 @@ function parseReviewMode(value: string): ReviewMode {
     return value as ReviewMode
   }
 
-  throw new Error(`Invalid review mode "${value}".`)
+  throw new Error(uiMessage(msgInvalidReviewMode, { value: value }))
 }
 
 function createReviewAttemptId(problemSlug: string, timestamp: number) {

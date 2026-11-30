@@ -1,3 +1,22 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { msgProblemCount } from '@/lib/i18n/quantity-messages'
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgFailedToLoadTrackPreview,
+  msgGroup,
+  msgLoadingTrackPreview,
+  msgNextPreviewPage,
+  msgNextbc9819,
+  msgNoGroupsInThisTrack,
+  msgNoProblemsInThisGroup,
+  msgOf9662a4,
+  msgPreviewPagination,
+  msgPrevious,
+  msgPreviousPreviewPage,
+  msgProblems5571f8,
+  msgRetryPreview,
+} from '@/lib/i18n/messages'
 import { ChevronDown } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 
@@ -19,14 +38,18 @@ export function TrackCardPreview({
   const query = useTrackForEdit({ surface: 'dashboard', trackId })
 
   if (query.isPending) {
-    return <InlineStatus role="status">Loading track preview…</InlineStatus>
+    return (
+      <InlineStatus role="status">
+        {uiMessage(msgLoadingTrackPreview)}
+      </InlineStatus>
+    )
   }
 
   if (query.isError || !query.data) {
     return (
       <div className="grid justify-items-start gap-3">
         <InlineStatus role="alert" tone="danger">
-          Failed to load track preview.
+          {uiMessage(msgFailedToLoadTrackPreview)}
         </InlineStatus>
         <Button
           onClick={() => {
@@ -36,7 +59,7 @@ export function TrackCardPreview({
           size="sm"
           variant="outline"
         >
-          Retry preview
+          {uiMessage(msgRetryPreview)}
         </Button>
       </div>
     )
@@ -48,7 +71,7 @@ export function TrackCardPreview({
   )
 
   if (groups.length === 0) {
-    return <InlineStatus>No groups in this track.</InlineStatus>
+    return <InlineStatus>{uiMessage(msgNoGroupsInThisTrack)}</InlineStatus>
   }
 
   return (
@@ -97,23 +120,22 @@ function TrackPreviewGroup({
   }, [currentPage])
   return (
     <details
-      aria-label={`${group.title} group`}
+      aria-label={uiMessage(msgGroup, { title: group.title })}
       className="group min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background/30"
       onToggle={(event) => setOpen(event.currentTarget.open)}
       open={open}
     >
-      <summary className="flex min-w-0 cursor-pointer list-none items-start gap-2 rounded-[var(--cp-control-radius)] bg-muted/45 p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-w-0 cursor-pointer list-none items-start gap-2 rounded-[var(--cp-control-radius)] bg-muted/45 p-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <ChevronDown
           aria-hidden="true"
           className="mt-0.5 size-4 shrink-0 -rotate-90 transition-transform group-open:rotate-0"
         />
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="min-w-0 break-words text-base font-bold text-foreground">
-            {group.title}
+            <bdi>{group.title}</bdi>
           </span>
           <span className="text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-            {group.problemSlugs.length}{' '}
-            {group.problemSlugs.length === 1 ? 'problem' : 'problems'}
+            {uiMessage(msgProblemCount, { count: group.problemSlugs.length })}
           </span>
         </span>
       </summary>
@@ -121,11 +143,11 @@ function TrackPreviewGroup({
         <div className="border-t border-border px-3">
           {group.problemSlugs.length === 0 ? (
             <InlineStatus className="py-3">
-              No problems in this group.
+              {uiMessage(msgNoProblemsInThisGroup)}
             </InlineStatus>
           ) : (
             <ol
-              aria-label={`${group.title} problems`}
+              aria-label={uiMessage(msgProblems5571f8, { title: group.title })}
               className="m-0 grid list-none divide-y divide-border p-0"
               ref={listRef}
               start={start + 1}
@@ -143,16 +165,16 @@ function TrackPreviewGroup({
                       key={slug}
                     >
                       <span className="text-[length:var(--cp-badge-font-size)] text-muted-foreground tabular-nums">
-                        {start + index + 1}
+                        {displayNumber(start + index + 1)}
                       </span>
                       <div className="min-w-0">
                         <p className="m-0 break-words text-[length:var(--cp-copy-font-size)] font-semibold text-foreground">
-                          {row?.problem.title ?? slug}
+                          <bdi>{row?.problem.title ?? slug}</bdi>
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
                           {row && row.problem.difficulty !== 'unknown' ? (
-                            <span className="capitalize">
-                              {row.problem.difficulty}
+                            <span>
+                              {displayEnumLabel(row.problem.difficulty)}
                             </span>
                           ) : null}
                           {row?.topics.map((topic) => (
@@ -172,7 +194,9 @@ function TrackPreviewGroup({
           )}
           {pageCount > 1 ? (
             <nav
-              aria-label={`${group.title} preview pagination`}
+              aria-label={uiMessage(msgPreviewPagination, {
+                title: group.title,
+              })}
               className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-2"
             >
               <span
@@ -181,28 +205,37 @@ function TrackPreviewGroup({
                 role="status"
                 className="text-[length:var(--cp-copy-font-size)] text-muted-foreground tabular-nums"
               >
-                {start + 1}-
-                {Math.min(start + PREVIEW_PAGE_SIZE, group.problemSlugs.length)}{' '}
-                of {group.problemSlugs.length}
+                {uiMessageParts(msgOf9662a4, {
+                  value: start + 1,
+                  min: Math.min(
+                    start + PREVIEW_PAGE_SIZE,
+                    group.problemSlugs.length,
+                  ),
+                  length: group.problemSlugs.length,
+                })}
               </span>
               <div className="flex gap-2">
                 <Button
-                  aria-label={`Previous ${group.title} preview page`}
+                  aria-label={uiMessage(msgPreviousPreviewPage, {
+                    title: group.title,
+                  })}
                   disabled={currentPage === 0}
                   onClick={() => setPage(currentPage - 1)}
                   size="sm"
                   variant="outline"
                 >
-                  Previous
+                  {uiMessage(msgPrevious)}
                 </Button>
                 <Button
-                  aria-label={`Next ${group.title} preview page`}
+                  aria-label={uiMessage(msgNextPreviewPage, {
+                    title: group.title,
+                  })}
                   disabled={currentPage === pageCount - 1}
                   onClick={() => setPage(currentPage + 1)}
                   size="sm"
                   variant="outline"
                 >
-                  Next
+                  {uiMessage(msgNextbc9819)}
                 </Button>
               </div>
             </nav>

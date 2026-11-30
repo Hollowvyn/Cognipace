@@ -1,3 +1,6 @@
+import { compareDisplayText, message as uiMessage } from '@/lib/i18n'
+import { msgMeasured } from '@/lib/i18n/messages'
+
 import {
   isReviewRating,
   type NormalizedFsrsSchedulingOptions,
@@ -779,12 +782,12 @@ function buildTopicPerformance(
       (left, right) =>
         left.weightedScore - right.weightedScore ||
         right.validRatings - left.validRatings ||
-        left.normalizedTopic.localeCompare(right.normalizedTopic),
+        compareDisplayText(left.normalizedTopic, right.normalizedTopic),
     )
   const lowEvidence = entries
     .filter((entry) => entry.validRatings < 10 || entry.distinctProblems < 3)
     .sort((left, right) =>
-      left.normalizedTopic.localeCompare(right.normalizedTopic),
+      compareDisplayText(left.normalizedTopic, right.normalizedTopic),
     )
 
   return {
@@ -796,7 +799,7 @@ function buildTopicPerformance(
       validRatings: entry.validRatings,
       distinctProblems: entry.distinctProblems,
       ratingCountsByDifficulty: entry.ratingCountsByDifficulty,
-      evidence: 'Measured',
+      evidence: uiMessage(msgMeasured),
     })),
     strongerQualifyingTopics: 0,
     lowEvidenceTopics: lowEvidence.slice(0, 5).map((entry) => ({

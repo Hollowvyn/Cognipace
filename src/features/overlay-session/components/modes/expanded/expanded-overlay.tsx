@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgError,
+  msgNoTimerUsedThisReviewWillSaveWithoutSolve,
+  msgNotes,
+  msgNotesAreAvailableAfterTheProblemLoads,
+  msgReady,
+  msgSaving369c53,
+  msgSolve,
+  msgUnavailable,
+  msgWorking,
+} from '@/lib/i18n/messages'
 import type { CodeImplementationState } from '../../../hooks/use-leetcode-code-implementation'
 import { AlertCircle, Info } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, type UIEvent } from 'react'
@@ -194,18 +206,18 @@ export function ExpandedOverlay({
     overlay.reviewStatus === 'updating'
   const aiStatus =
     aiAnalysis.status === 'ready'
-      ? 'Ready'
+      ? uiMessage(msgReady)
       : aiAnalysis.status === 'pending'
-        ? 'Working'
+        ? uiMessage(msgWorking)
         : aiAnalysis.status === 'error'
-          ? 'Error'
+          ? uiMessage(msgError)
           : aiAnalysis.status === 'unavailable'
-            ? 'Unavailable'
+            ? uiMessage(msgUnavailable)
             : null
   const solveStatus = isMutating
-    ? 'Saving'
+    ? uiMessage(msgSaving369c53)
     : overlay.feedback?.tone === 'danger' || syncStatus === 'error'
-      ? 'Error'
+      ? uiMessage(msgError)
       : null
   const showUntimedWarning =
     !submitted &&
@@ -264,7 +276,7 @@ export function ExpandedOverlay({
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
             <div className="grid min-w-0 gap-4">
-              <h3 className="sr-only">Solve</h3>
+              <h3 className="sr-only">{uiMessage(msgSolve)}</h3>
               {syncStatus === 'error' && syncFeedback ? (
                 <InlineStatus tone="danger">
                   <AlertCircle aria-hidden="true" />
@@ -296,7 +308,7 @@ export function ExpandedOverlay({
                 <InlineStatus tone="neutral">
                   <Info aria-hidden="true" />
                   <span>
-                    No timer used; this review will save without solve time.
+                    {uiMessage(msgNoTimerUsedThisReviewWillSaveWithoutSolve)}
                   </span>
                 </InlineStatus>
               ) : null}
@@ -374,12 +386,12 @@ export function ExpandedOverlay({
             onScroll={(event) => rememberScroll('notes', event)}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
-            <h3 className="sr-only">Notes</h3>
+            <h3 className="sr-only">{uiMessage(msgNotes)}</h3>
             {notes ? (
               <ProblemNotesPanel {...notes} />
             ) : (
-              <p role="status" className="text-sm text-muted-foreground">
-                Notes are available after the problem loads.
+              <p role="status" className="text-base text-muted-foreground">
+                {uiMessage(msgNotesAreAvailableAfterTheProblemLoads)}
               </p>
             )}
           </div>

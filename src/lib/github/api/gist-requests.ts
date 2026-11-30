@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceSyncData,
+  msgUploadingRequiresAVerifiedPrivateGitHubGistNoStudy,
+} from '@/lib/i18n/messages'
 import { createRestRequest, type HttpClient } from '@/platform/http'
 
 import {
@@ -62,7 +67,7 @@ export async function createGitHubGist(input: {
     method: 'POST',
     headers: createGitHubHeaders(input.token),
     body: {
-      description: 'CogniPace sync data',
+      description: uiMessage(msgCogniPaceSyncData),
       public: false,
       files: {
         [cognipaceGistFileName]: {
@@ -85,7 +90,7 @@ export async function updateGitHubGistFile(input: {
   const destination = await getGitHubGist(input)
   if (destination.id !== input.gistId || destination.public !== false) {
     throw new Error(
-      'Uploading requires a verified private GitHub Gist. No study data was uploaded.',
+      uiMessage(msgUploadingRequiresAVerifiedPrivateGitHubGistNoStudy),
     )
   }
   const response = await createRestRequest<unknown>({

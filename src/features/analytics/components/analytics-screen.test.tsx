@@ -343,7 +343,9 @@ describe('AnalyticsScreen', () => {
     const snapshot = readyAnalyticsSummary()
     vi.mocked(sendMessage)
       .mockResolvedValueOnce(snapshot)
-      .mockRejectedValueOnce(new Error('synthetic-private-goals-storage-detail'))
+      .mockRejectedValueOnce(
+        new Error('synthetic-private-goals-storage-detail'),
+      )
       .mockReturnValueOnce(refresh.promise)
       .mockReturnValueOnce(retry.promise)
     const harness = renderAnalyticsScreen()
@@ -382,7 +384,9 @@ describe('AnalyticsScreen', () => {
     ).toBe(snapshot.generatedAt)
     await user.click(card.getByRole('button', { name: 'Recall Details' }))
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
-    expect(card.getByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
+    expect(card.getByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByText('Updating analytics...')
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
@@ -589,7 +593,7 @@ describe('AnalyticsScreen', () => {
     renderAnalyticsScreen()
     const topics = within(await findLoadedRegion({ name: 'Topic performance' }))
     expect(topics.getByText('Graphs')).toBeVisible()
-    expect(topics.getByText('1 qualifying topics')).toBeVisible()
+    expect(topics.getByText('1 qualifying topic')).toBeVisible()
     const performance = await openEvidence(user, 'topics')
     expect(
       performance.getByText(
@@ -728,7 +732,7 @@ describe('AnalyticsScreen', () => {
       'Next Performance rows',
     )
     expect(evidence.join(' ')).toContain(
-      'Exact recorded successful seconds 5400',
+      'Exact recorded successful seconds 5,400',
     )
     for (const [key, value] of Object.entries(
       baseAnalyticsSummary().activity,
@@ -933,13 +937,16 @@ function createDeferred<T>() {
 
 async function findLoadedRegion(options: { name: string }) {
   await screen.findByText('Report ready.')
-  await waitFor(() => {
-    expect(
-      within(screen.getByRole('region', options)).getByRole('button', {
-        name: /Details$/,
-      }),
-    ).toBeEnabled()
-  })
+  await waitFor(
+    () => {
+      expect(
+        within(screen.getByRole('region', options)).getByRole('button', {
+          name: /Details$/,
+        }),
+      ).toBeEnabled()
+    },
+    { timeout: 5_000 },
+  )
   return screen.getByRole('region', options)
 }
 

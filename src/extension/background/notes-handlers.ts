@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgArchiveUsageIsUnavailable,
+  msgNotesScopeIsUnavailableUntilSavingFinishes,
+  msgSavedAISummariesAreUnavailable,
+  msgSubmissionAssessmentsAreUnavailable,
+  msgSubmissionCaptureStorageIsUnavailable,
+  msgSubmissionCursorDoesNotMatchTheProblem,
+  msgSubmissionCursorIsStale,
+} from '@/lib/i18n/messages'
 import type { NotesInvalidation } from '@/features/notes/data/notes-repository'
 import { onMessage } from '@/extension/messaging'
 import {
@@ -116,7 +126,7 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
   }
   async function getCaptureLeases() {
     if (!deps.getCaptureLeases)
-      throw new Error('Submission capture storage is unavailable.')
+      throw new Error(uiMessage(msgSubmissionCaptureStorageIsUnavailable))
     return deps.getCaptureLeases()
   }
   const archive = createSubmissionArchiveService({
@@ -184,7 +194,7 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     authorize('notes.getArchiveUsage', request.surface, sender)
     return deps.runRead(async () => {
       if (!deps.getArchiveUsage)
-        throw new Error('Archive usage is unavailable.')
+        throw new Error(uiMessage(msgArchiveUsageIsUnavailable))
       return schema.result.parse(await deps.getArchiveUsage())
     })
   })
@@ -281,7 +291,7 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     authorize('notes.listSavedAiNoteSummaries', surface, sender, problemSlug)
     return deps.runRead(async () => {
       if (!deps.readSavedAiSummaries)
-        throw new Error('Saved AI summaries are unavailable.')
+        throw new Error(uiMessage(msgSavedAISummariesAreUnavailable))
       if (expectedScope)
         await assertExpectedScope(
           await deps.getService(),
@@ -304,7 +314,7 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
       request.cursor?.problemSlug !== undefined &&
       request.cursor.problemSlug !== request.problemSlug
     )
-      throw new Error('Submission cursor does not match the problem.')
+      throw new Error(uiMessage(msgSubmissionCursorDoesNotMatchTheProblem))
     return deps.runRead(async () => {
       const service = await deps.getService()
       const { expectedScope, cursor } = request
@@ -315,9 +325,11 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
           ? await service.readScope(request.problemSlug)
           : await service.acquireScope(request.problemSlug))
       if (cursor && !matchesNotesReadScope(scope, cursor.scope))
-        throw new Error('Submission cursor is stale.')
+        throw new Error(uiMessage(msgSubmissionCursorIsStale))
       if (!scope)
-        throw new Error('Notes scope is unavailable until saving finishes.')
+        throw new Error(
+          uiMessage(msgNotesScopeIsUnavailableUntilSavingFinishes),
+        )
       await drain(service, request.surface)
       const page = await service.listSubmissionMetadata(
         request.problemSlug,
@@ -412,7 +424,7 @@ export function registerNotesHandlers(deps: NotesHandlerDependencies) {
     authorize('notes.listSubmissionAssessments', surface, sender)
     return deps.runRead(async () => {
       if (!deps.readSubmissionAssessments)
-        throw new Error('Submission assessments are unavailable.')
+        throw new Error(uiMessage(msgSubmissionAssessmentsAreUnavailable))
       const service = await deps.getService()
       await assertExpectedScope(service, problemSlug, expectedScope)
       const source = await service.readSubmission(problemSlug, submissionId)

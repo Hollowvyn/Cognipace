@@ -1,3 +1,40 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAccessToken,
+  msgAllowGistFileAccess,
+  msgClose,
+  msgConnect,
+  msgConnectGitHubSync,
+  msgConnectOrCreateAPrivateGistWithoutUploadingStudy,
+  msgCreateATokenForCogniPace,
+  msgCreatePrivateGist,
+  msgDeleteToken,
+  msgExistingGistID,
+  msgGhp,
+  msgGistID,
+  msgGitHubGistConnected,
+  msgGitHubSyncActionFailed,
+  msgGitHubToken,
+  msgGitHubTokenDeleted,
+  msgGitHubTokenSaved,
+  msgGitHubTokenValidated,
+  msgHideEnteredToken,
+  msgLatestGistDataPulled,
+  msgLocalDataPushedToGist,
+  msgManageGitHubSync,
+  msgPrivacyPolicy,
+  msgPrivateGist,
+  msgPrivateGitHubGistCreated,
+  msgPullLatest,
+  msgPushLocal,
+  msgReplaceToken,
+  msgSaveToken,
+  msgShowEnteredToken,
+  msgStoredLocallyInTrustedExtensionStorageItIsNot,
+  msgSyncCogniPaceDataThroughAPrivateGitHubGist,
+  msgTestToken,
+} from '@/lib/i18n/messages'
 import {
   CheckCircle2,
   GitBranch,
@@ -40,7 +77,7 @@ function createGitHubTokenCreationUrl(now: Date): string {
   const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   const query = new URLSearchParams({
     name: `cognipace_gh_sync_${localDate}`,
-    description: 'Sync CogniPace data through a private GitHub Gist',
+    description: uiMessage(msgSyncCogniPaceDataThroughAPrivateGitHubGist),
     expires_in: 'none',
     gists: 'write',
   })
@@ -82,7 +119,9 @@ export function GitHubSyncConnectionDialog({
   const hasTokenForGistActions = hasSavedToken || tokenSavedInSession
   const tokenInputValue = hasSavedToken ? maskedStoredToken : token
   const tokenCreationUrl = createGitHubTokenCreationUrl(new Date())
-  const title = status.configured ? 'Manage GitHub Sync' : 'Connect GitHub Sync'
+  const title = status.configured
+    ? uiMessage(msgManageGitHubSync)
+    : uiMessage(msgConnectGitHubSync)
   const titleId = 'github-sync-connection-title'
   const descriptionId = 'github-sync-connection-description'
   const tokenGroupId = 'github-sync-token-group-label'
@@ -143,7 +182,7 @@ export function GitHubSyncConnectionDialog({
       setFeedback(readActionFeedback(result, fallbackMessage))
     } catch (error) {
       setFeedback({
-        message: readErrorMessage(error, 'GitHub sync action failed.'),
+        message: readErrorMessage(error, uiMessage(msgGitHubSyncActionFailed)),
         role: 'alert',
         tone: 'danger',
       })
@@ -217,14 +256,13 @@ export function GitHubSyncConnectionDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            Connect or create a private Gist without uploading study data. Use
-            Push local to review and confirm the first full-archive upload.
+            {uiMessage(msgConnectOrCreateAPrivateGistWithoutUploadingStudy)}
           </p>
           <a
             className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
@@ -232,7 +270,7 @@ export function GitHubSyncConnectionDialog({
             rel="noopener noreferrer"
             target="_blank"
           >
-            Privacy policy
+            {uiMessage(msgPrivacyPolicy)}
           </a>
         </div>
 
@@ -259,7 +297,7 @@ export function GitHubSyncConnectionDialog({
               }}
               size="sm"
             >
-              Allow Gist file access
+              {uiMessage(msgAllowGistFileAccess)}
             </Button>
           </div>
         ) : null}
@@ -270,7 +308,7 @@ export function GitHubSyncConnectionDialog({
               className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold"
               id={tokenGroupId}
             >
-              GitHub token
+              {uiMessage(msgGitHubToken)}
             </p>
             {!hasSavedToken ? (
               <a
@@ -279,13 +317,13 @@ export function GitHubSyncConnectionDialog({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Create a token for CogniPace
+                {uiMessage(msgCreateATokenForCogniPace)}
               </a>
             ) : null}
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="github-sync-dialog-token">
-              Access token
+              {uiMessage(msgAccessToken)}
             </label>
             <input
               autoComplete="new-password"
@@ -294,7 +332,7 @@ export function GitHubSyncConnectionDialog({
               onChange={(event) => {
                 setToken(event.currentTarget.value)
               }}
-              placeholder="ghp_..."
+              placeholder={uiMessage(msgGhp)}
               readOnly={hasSavedToken}
               spellCheck={false}
               type={!hasSavedToken && showEnteredToken ? 'text' : 'password'}
@@ -309,7 +347,9 @@ export function GitHubSyncConnectionDialog({
                 size="sm"
                 variant="outline"
               >
-                {showEnteredToken ? 'Hide entered token' : 'Show entered token'}
+                {showEnteredToken
+                  ? uiMessage(msgHideEnteredToken)
+                  : uiMessage(msgShowEnteredToken)}
               </Button>
             ) : null}
             <Button
@@ -320,13 +360,13 @@ export function GitHubSyncConnectionDialog({
                     hasSavedToken
                       ? actions.onValidateStoredToken()
                       : actions.onValidateToken(token.trim()),
-                  'GitHub token validated.',
+                  uiMessage(msgGitHubTokenValidated),
                 )
               }}
               size="sm"
               variant="outline"
             >
-              Test token
+              {uiMessage(msgTestToken)}
             </Button>
             {hasSavedToken ? (
               <Button
@@ -340,8 +380,9 @@ export function GitHubSyncConnectionDialog({
                 size="sm"
                 variant="outline"
               >
-                <KeyRound aria-hidden="true" />
-                Replace token
+                {uiMessageParts(msgReplaceToken, {
+                  keyRound: <KeyRound aria-hidden="true" />,
+                })}
               </Button>
             ) : (
               <Button
@@ -349,7 +390,7 @@ export function GitHubSyncConnectionDialog({
                 onClick={() => {
                   void runConnectionAction(
                     () => actions.onSaveToken(token.trim()),
-                    'GitHub token saved.',
+                    uiMessage(msgGitHubTokenSaved),
                     {
                       afterSuccess: () => {
                         setToken('')
@@ -361,21 +402,21 @@ export function GitHubSyncConnectionDialog({
                 }}
                 size="sm"
               >
-                {isPending ? (
-                  <Loader2
-                    aria-hidden="true"
-                    className="animate-spin motion-reduce:animate-none"
-                  />
-                ) : (
-                  <KeyRound aria-hidden="true" />
-                )}
-                Save token
+                {uiMessageParts(msgSaveToken, {
+                  value: isPending ? (
+                    <Loader2
+                      aria-hidden="true"
+                      className="animate-spin motion-reduce:animate-none"
+                    />
+                  ) : (
+                    <KeyRound aria-hidden="true" />
+                  ),
+                })}
               </Button>
             )}
           </div>
-          <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-            Stored locally in trusted extension storage. It is not included in
-            backups or exports.
+          <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+            {uiMessage(msgStoredLocallyInTrustedExtensionStorageItIsNot)}
           </p>
         </div>
 
@@ -384,13 +425,14 @@ export function GitHubSyncConnectionDialog({
             className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold"
             id={gistGroupId}
           >
-            Private Gist
+            {uiMessage(msgPrivateGist)}
           </p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="github-sync-dialog-gist">
-              Gist ID
+              {uiMessage(msgGistID)}
             </label>
             <input
+              dir="auto"
               className="min-w-[16rem] flex-1 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2 text-[length:var(--cp-copy-font-size)]"
               id="github-sync-dialog-gist"
               onChange={(event) => {
@@ -400,7 +442,7 @@ export function GitHubSyncConnectionDialog({
                   setFeedback(null)
                 }
               }}
-              placeholder="Existing Gist ID"
+              placeholder={uiMessage(msgExistingGistID)}
               spellCheck={false}
               value={gistDraft}
             />
@@ -412,29 +454,31 @@ export function GitHubSyncConnectionDialog({
                 const gistId = gistDraft.trim()
                 void runConnectionAction(
                   () => actions.onConnectGist(gistId),
-                  'GitHub Gist connected.',
+                  uiMessage(msgGitHubGistConnected),
                   { conflictAsDecision: true, recoverRawGist: true },
                 )
               }}
               size="sm"
               variant="outline"
             >
-              <GitBranch aria-hidden="true" />
-              Connect
+              {uiMessageParts(msgConnect, {
+                gitBranch: <GitBranch aria-hidden="true" />,
+              })}
             </Button>
             <Button
               disabled={isPending || !hasTokenForGistActions}
               onClick={() => {
                 void runConnectionAction(
                   () => actions.onCreateGist(),
-                  'Private GitHub Gist created.',
+                  uiMessage(msgPrivateGitHubGistCreated),
                 )
               }}
               size="sm"
               variant="outline"
             >
-              <UploadCloud aria-hidden="true" />
-              Create private Gist
+              {uiMessageParts(msgCreatePrivateGist, {
+                uploadCloud: <UploadCloud aria-hidden="true" />,
+              })}
             </Button>
           </div>
         </div>
@@ -457,14 +501,14 @@ export function GitHubSyncConnectionDialog({
                     actions.onPullLatest({
                       confirmLocalOverwrite: false,
                     }),
-                  'Latest Gist data pulled.',
+                  uiMessage(msgLatestGistDataPulled),
                   { bubbleResult: true, recoverRawGist: true },
                 )
               }}
               size="sm"
               variant="outline"
             >
-              Pull latest
+              {uiMessage(msgPullLatest)}
             </Button>
             <Button
               disabled={isPending}
@@ -474,14 +518,14 @@ export function GitHubSyncConnectionDialog({
                     actions.onPushLocal({
                       confirmRemoteOverwrite: false,
                     }),
-                  'Local data pushed to Gist.',
+                  uiMessage(msgLocalDataPushedToGist),
                   { bubbleResult: true },
                 )
               }}
               size="sm"
               variant="outline"
             >
-              Push local
+              {uiMessage(msgPushLocal)}
             </Button>
           </div>
         ) : null}
@@ -493,7 +537,7 @@ export function GitHubSyncConnectionDialog({
               onClick={() => {
                 void runConnectionAction(
                   () => actions.onDeleteToken(),
-                  'GitHub token deleted.',
+                  uiMessage(msgGitHubTokenDeleted),
                   {
                     afterSuccess: () => {
                       setReplacingToken(true)
@@ -507,8 +551,9 @@ export function GitHubSyncConnectionDialog({
               size="sm"
               variant="ghost"
             >
-              <Trash2 aria-hidden="true" />
-              Delete token
+              {uiMessageParts(msgDeleteToken, {
+                trash2: <Trash2 aria-hidden="true" />,
+              })}
             </Button>
           ) : null}
           <Button
@@ -518,7 +563,7 @@ export function GitHubSyncConnectionDialog({
             size="sm"
             variant="ghost"
           >
-            Close
+            {uiMessage(msgClose)}
           </Button>
         </div>
       </section>

@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPacePractice,
+  msgCollapseOverlay,
+  msgCollapseOverlay7d311a,
+  msgOpeningTheStudyPanel,
+  msgRetryPanel,
+  msgStudyPanel,
+  msgTheStudyPanelCouldNotOpenYourSavedData,
+} from '@/lib/i18n/messages'
 import {
   Component,
   Suspense,
@@ -45,7 +55,7 @@ export function DeferredExpandedOverlay(props: Props) {
   function pending(failed: boolean) {
     return (
       <SurfaceRoot
-        aria-label="Study panel"
+        aria-label={uiMessage(msgStudyPanel)}
         className="flex flex-col gap-3 p-4"
         data-cp-overlay-mode="expanded"
         onBlurCapture={(event) => {
@@ -62,11 +72,11 @@ export function DeferredExpandedOverlay(props: Props) {
         surface="overlay"
         theme={props.themeMode}
       >
-        <h2 className="font-semibold">CogniPace practice</h2>
+        <h2 className="font-semibold">{uiMessage(msgCogniPacePractice)}</h2>
         <p role={failed ? 'alert' : 'status'}>
           {failed
-            ? 'The study panel could not open. Your saved data is unchanged.'
-            : 'Opening the study panel…'}
+            ? uiMessage(msgTheStudyPanelCouldNotOpenYourSavedData)
+            : uiMessage(msgOpeningTheStudyPanel)}
         </p>
         <div className="flex flex-wrap gap-2">
           {failed ? (
@@ -78,15 +88,15 @@ export function DeferredExpandedOverlay(props: Props) {
                 }))
               }}
             >
-              Retry panel
+              {uiMessage(msgRetryPanel)}
             </Button>
           ) : null}
           <Button
-            aria-label="Collapse Overlay"
+            aria-label={uiMessage(msgCollapseOverlay)}
             onClick={props.commands.onCollapse}
             variant="outline"
           >
-            Collapse overlay
+            {uiMessage(msgCollapseOverlay7d311a)}
           </Button>
         </div>
       </SurfaceRoot>

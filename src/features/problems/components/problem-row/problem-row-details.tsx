@@ -1,3 +1,22 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalyticsAndHistory,
+  msgCompanies,
+  msgDays,
+  msgDetails,
+  msgDifficulty,
+  msgFree,
+  msgLastReviewed,
+  msgLastSolved,
+  msgNeverReviewed,
+  msgNeverSolved,
+  msgPremium,
+  msgReps,
+  msgRetrievability,
+  msgStability,
+  msgTopics,
+  msgTracks,
+} from '@/lib/i18n/messages'
 import type { ReactNode } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -22,56 +41,56 @@ export function ProblemRowDetails({
     <div className="grid gap-8 text-[length:var(--cp-copy-font-size)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section className="min-w-0">
         <h3 className="m-0 pb-3 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-          Details
+          {uiMessage(msgDetails)}
         </h3>
         <dl>
-          <ProblemDetailLine label="Premium">
+          <ProblemDetailLine label={uiMessage(msgPremium)}>
             {row.problem.isPremium ? (
-              <Badge tone="premium">Premium</Badge>
+              <Badge tone="premium">{uiMessage(msgPremium)}</Badge>
             ) : (
               <Badge tone="neutral" variant="outline">
-                Free
+                {uiMessage(msgFree)}
               </Badge>
             )}
           </ProblemDetailLine>
-          <ProblemDetailLine label="Topics">
+          <ProblemDetailLine label={uiMessage(msgTopics)}>
             <ProblemChipList items={row.topics} limit={8} wrap />
           </ProblemDetailLine>
-          <ProblemDetailLine label="Companies">
+          <ProblemDetailLine label={uiMessage(msgCompanies)}>
             <ProblemChipList items={row.companies} limit={8} wrap />
           </ProblemDetailLine>
-          <ProblemDetailLine label="Tracks">
+          <ProblemDetailLine label={uiMessage(msgTracks)}>
             <ProblemChipList items={createTrackChips(row)} limit={8} wrap />
           </ProblemDetailLine>
         </dl>
       </section>
       <section className="min-w-0">
         <h3 className="m-0 pb-3 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-          Analytics and history
+          {uiMessage(msgAnalyticsAndHistory)}
         </h3>
         <dl>
-          <ProblemDetailLine label="Stability">
-            {formatMetric(row.state.stability, ' days')}
+          <ProblemDetailLine label={uiMessage(msgStability)}>
+            {formatMetric(row.state.stability, uiMessage(msgDays))}
           </ProblemDetailLine>
-          <ProblemDetailLine label="Difficulty">
+          <ProblemDetailLine label={uiMessage(msgDifficulty)}>
             {formatMetric(row.state.difficulty, ' / 10')}
           </ProblemDetailLine>
           <ProblemDetailLine
-            label="Retrievability"
+            label={uiMessage(msgRetrievability)}
             valueClassName={
               row.state.retrievability === null ? undefined : 'text-secondary'
             }
           >
             {formatPercentMetric(row.state.retrievability)}
           </ProblemDetailLine>
-          <ProblemDetailLine label="Reps">
-            {row.state.reviewCount}
+          <ProblemDetailLine label={uiMessage(msgReps)}>
+            {displayNumber(row.state.reviewCount)}
           </ProblemDetailLine>
-          <ProblemDetailLine label="Last reviewed">
-            {formatDateCell(row.lastReviewedAt, 'Never reviewed')}
+          <ProblemDetailLine label={uiMessage(msgLastReviewed)}>
+            {formatDateCell(row.lastReviewedAt, uiMessage(msgNeverReviewed))}
           </ProblemDetailLine>
-          <ProblemDetailLine label="Last solved">
-            {formatDateCell(row.lastSolvedAt, 'Never solved')}
+          <ProblemDetailLine label={uiMessage(msgLastSolved)}>
+            {formatDateCell(row.lastSolvedAt, uiMessage(msgNeverSolved))}
           </ProblemDetailLine>
         </dl>
       </section>

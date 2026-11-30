@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgExpectedACanonicalISODate } from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { reviewRatings } from '@/lib/fsrs'
 import { reviewModes } from './practice'
@@ -10,7 +12,7 @@ export const practiceGenerationContextSchema = z.strictObject({
 export const canonicalPracticeReviewedAtSchema = z.string().refine((value) => {
   const date = new Date(value)
   return Number.isFinite(date.getTime()) && date.toISOString() === value
-}, 'Expected a canonical ISO date.')
+}, uiMessage(msgExpectedACanonicalISODate))
 const logSchema = z.strictObject({
   interviewPattern: z.string().nullable().optional(),
   timeComplexity: z.string().nullable().optional(),

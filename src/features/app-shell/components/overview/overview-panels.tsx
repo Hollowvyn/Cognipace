@@ -1,3 +1,30 @@
+import {
+  displayPercent,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgActiveTrack,
+  msgActiveTrackProgress,
+  msgContinuePath,
+  msgCurrentChapter,
+  msgExtraPractice,
+  msgFindingExtraPractice,
+  msgMetric,
+  msgNextUp,
+  msgNoFutureReviewCardsAvailableForExtraPractice,
+  msgNoItemsAreWaitingInTodaySQueue,
+  msgOpen,
+  msgOpen7655db,
+  msgOpenExtraPractice0bbc74,
+  msgProblemsTraversed,
+  msgReviewDate,
+  msgShowing,
+  msgTexte5544c,
+  msgTodayQueue,
+  msgUnknownDate,
+} from '@/lib/i18n/messages'
 import { ExternalLink } from 'lucide-react'
 import { isValidElement, type ReactNode } from 'react'
 
@@ -83,7 +110,9 @@ export function OverviewPrimaryPanel({
           </p>
           {primary.dueAt ? (
             <p className="m-0 mt-2 text-[length:var(--cp-badge-font-size)] font-semibold uppercase text-muted-foreground">
-              Review date: {formatDateLabel(primary.dueAt)}
+              {uiMessageParts(msgReviewDate, {
+                dateLabel: formatDateLabel(primary.dueAt),
+              })}
             </p>
           ) : null}
         </div>
@@ -137,11 +166,11 @@ function OverviewExtraPractice({
           onClick={onRequest}
           variant="outline"
         >
-          Extra Practice
+          {uiMessage(msgExtraPractice)}
         </Button>
       </div>
       {extraPractice.isLoading ? (
-        <InlineStatus>Finding extra practice...</InlineStatus>
+        <InlineStatus>{uiMessage(msgFindingExtraPractice)}</InlineStatus>
       ) : extraPractice.error ? (
         <InlineStatus role="alert" tone="danger">
           {extraPractice.error}
@@ -156,15 +185,16 @@ function OverviewExtraPractice({
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <ExternalLink aria-hidden="true" />
-                Open Extra Practice
+                {uiMessageParts(msgOpenExtraPractice0bbc74, {
+                  externalLink: <ExternalLink aria-hidden="true" />,
+                })}
               </a>
             </Button>
           </div>
         </div>
       ) : extraPractice.hasRequested ? (
         <InlineStatus>
-          No future review cards available for extra practice.
+          {uiMessage(msgNoFutureReviewCardsAvailableForExtraPractice)}
         </InlineStatus>
       ) : null}
     </div>
@@ -180,7 +210,7 @@ export function OverviewMetrics({
     <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {metrics.map((metric) => (
         <Surface
-          aria-label={`${metric.label} metric`}
+          aria-label={uiMessage(msgMetric, { label: metric.label })}
           className="grid min-h-[6rem] gap-2 [--cp-panel-padding:var(--cp-space-4)]"
           key={metric.label}
         >
@@ -190,7 +220,7 @@ export function OverviewMetrics({
           <div className="text-3xl font-bold leading-none text-foreground tabular-nums">
             {metric.value}
           </div>
-          <p className="m-0 text-[length:var(--cp-badge-font-size)] leading-snug text-muted-foreground">
+          <p className="m-0 text-[length:var(--cp-copy-font-size)] leading-snug text-muted-foreground">
             {metric.caption}
           </p>
         </Surface>
@@ -215,7 +245,7 @@ export function OverviewActiveTrackPanel({
       <Surface className="grid w-full gap-4">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
           <div className="min-w-0">
-            <PanelKicker>Active Track</PanelKicker>
+            <PanelKicker>{uiMessage(msgActiveTrack)}</PanelKicker>
             <h2 className="m-0 break-words text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
               {activeTrack.title}
             </h2>
@@ -246,7 +276,7 @@ export function OverviewActiveTrackPanel({
     <Surface className="grid w-full gap-4">
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
         <div className="min-w-0">
-          <PanelKicker>Active Track</PanelKicker>
+          <PanelKicker>{uiMessage(msgActiveTrack)}</PanelKicker>
           <h2 className="m-0 break-words text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
             {activeTrack.title}
           </h2>
@@ -263,7 +293,7 @@ export function OverviewActiveTrackPanel({
 
       <div className="grid gap-3 border-t border-border pt-4">
         <div className="grid gap-2">
-          <PanelKicker>Next Up</PanelKicker>
+          <PanelKicker>{uiMessage(msgNextUp)}</PanelKicker>
           <div className="text-[length:var(--cp-copy-font-size)] font-semibold leading-tight text-foreground">
             {nextProblem.title}
           </div>
@@ -273,7 +303,7 @@ export function OverviewActiveTrackPanel({
             ) : null}
             <ProblemDifficultyBadge difficulty={nextProblem.difficulty} />
           </div>
-          <p className="m-0 text-[length:var(--cp-badge-font-size)] leading-snug text-muted-foreground">
+          <p className="m-0 text-[length:var(--cp-copy-font-size)] leading-snug text-muted-foreground">
             {activeTrack.detail}
           </p>
         </div>
@@ -284,8 +314,9 @@ export function OverviewActiveTrackPanel({
               rel="noopener noreferrer"
               target="_blank"
             >
-              <ExternalLink aria-hidden="true" />
-              Continue Path
+              {uiMessageParts(msgContinuePath, {
+                externalLink: <ExternalLink aria-hidden="true" />,
+              })}
             </a>
           </Button>
           {renderViewProblemAction?.(nextProblem)}
@@ -305,21 +336,25 @@ export function OverviewQueuePreview({
 }) {
   return (
     <Surface
-      aria-label="Today Queue"
+      aria-label={uiMessage(msgTodayQueue)}
       className="grid w-full gap-4"
       role="region"
     >
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-            Today Queue
+            {uiMessage(msgTodayQueue)}
           </h2>
         </div>
-        <Badge tone="neutral">Showing {items.length}</Badge>
+        <Badge tone="neutral">
+          {uiMessageParts(msgShowing, { length: items.length })}
+        </Badge>
       </div>
 
       {items.length === 0 ? (
-        <InlineStatus>No items are waiting in today's queue.</InlineStatus>
+        <InlineStatus>
+          {uiMessage(msgNoItemsAreWaitingInTodaySQueue)}
+        </InlineStatus>
       ) : (
         <ul className="m-0 grid list-none gap-2 p-0">
           {items.map((item) => (
@@ -339,13 +374,16 @@ export function OverviewQueuePreview({
                 <ProblemDifficultyBadge difficulty={item.problem.difficulty} />
                 <Button asChild size="sm" variant="outline">
                   <a
-                    aria-label={`Open ${item.problem.title}`}
+                    aria-label={uiMessage(msgOpen, {
+                      title: item.problem.title,
+                    })}
                     href={createLeetCodeProblemUrl(item.problem.problemSlug)}
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    <ExternalLink aria-hidden="true" />
-                    Open
+                    {uiMessageParts(msgOpen7655db, {
+                      externalLink: <ExternalLink aria-hidden="true" />,
+                    })}
                   </a>
                 </Button>
                 {renderViewProblemAction?.(item.problem)}
@@ -368,7 +406,11 @@ function TrackProgressBadge({
       className="shrink-0 justify-self-start md:justify-self-end"
       tone="warning"
     >
-      {activeTrack.progress.percent}%
+      {uiMessageParts(msgTexte5544c, {
+        percent: displayPercent(activeTrack.progress.percent / 100, {
+          maximumFractionDigits: 2,
+        }),
+      })}
     </Badge>
   )
 }
@@ -381,7 +423,7 @@ function TrackProgressSummary({
   return (
     <div className="grid gap-2">
       <div
-        aria-label="Active track progress"
+        aria-label={uiMessage(msgActiveTrackProgress)}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={activeTrack.progress.percent}
@@ -395,11 +437,17 @@ function TrackProgressSummary({
       </div>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
         <span>
-          {activeTrack.progress.completedCount}/
-          {activeTrack.progress.totalCount} problems traversed
+          {uiMessageParts(msgProblemsTraversed, {
+            completedCount: activeTrack.progress.completedCount,
+            totalCount: activeTrack.progress.totalCount,
+          })}
         </span>
         {activeTrack.groupTitle ? (
-          <span>Current chapter: {activeTrack.groupTitle}</span>
+          <span>
+            {uiMessageParts(msgCurrentChapter, {
+              groupTitle: activeTrack.groupTitle,
+            })}
+          </span>
         ) : null}
       </div>
     </div>
@@ -454,7 +502,7 @@ function formatQueueItemState(
     : label
 }
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = getDateFormatter({
   day: 'numeric',
   month: 'short',
   year: 'numeric',
@@ -464,7 +512,7 @@ function formatDateLabel(dateInput: string) {
   const date = new Date(dateInput)
 
   if (Number.isNaN(date.getTime())) {
-    return 'Unknown date'
+    return uiMessage(msgUnknownDate)
   }
 
   return dateFormatter.format(date)

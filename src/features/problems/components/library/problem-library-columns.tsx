@@ -1,3 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCollapse,
+  msgDifficulty,
+  msgExpand,
+  msgExpandRow,
+  msgLastReview,
+  msgNeverReviewed,
+  msgNextReview,
+  msgProblem,
+  msgRetention,
+  msgSelect,
+  msgSelectCurrentPage,
+  msgStatus,
+  msgUnscheduled,
+} from '@/lib/i18n/messages'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { ColumnDef, Row, SortingFn } from '@tanstack/react-table'
@@ -24,7 +40,7 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
     {
       id: problemLibraryColumnIds.expander,
       enableSorting: false,
-      header: () => <span className="sr-only">Expand row</span>,
+      header: () => <span className="sr-only">{uiMessage(msgExpandRow)}</span>,
       cell: ({ row }) => <ProblemRowDisclosure row={row} />,
     },
     {
@@ -34,7 +50,7 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
         <ProblemSelectionCheckbox
           checked={table.getIsAllPageRowsSelected()}
           indeterminate={table.getIsSomePageRowsSelected()}
-          label="Select current page"
+          label={uiMessage(msgSelectCurrentPage)}
           onChange={(checked) => table.toggleAllPageRowsSelected(checked)}
         />
       ),
@@ -43,7 +59,7 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
           checked={row.getIsSelected()}
           disabled={!row.getCanSelect()}
           indeterminate={row.getIsSomeSelected()}
-          label={`Select ${row.original.problem.title}`}
+          label={uiMessage(msgSelect, { title: row.original.problem.title })}
           onChange={(checked) => row.toggleSelected(checked)}
         />
       ),
@@ -51,14 +67,14 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
     {
       id: problemLibraryColumnIds.title,
       accessorFn: (row) => row.problem.title,
-      header: 'Problem',
+      header: uiMessage(msgProblem),
       cell: ({ row }) => <ProblemTitleCell row={row.original} />,
       sortDescFirst: false,
     },
     {
       id: problemLibraryColumnIds.difficulty,
       accessorFn: (row) => row.problem.difficulty,
-      header: 'Difficulty',
+      header: uiMessage(msgDifficulty),
       filterFn: problemLibraryIncludesAnyFilter,
       sortingFn: problemDifficultySorting,
       sortDescFirst: false,
@@ -69,7 +85,7 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
     {
       id: problemLibraryColumnIds.status,
       accessorFn: (row) => row.status,
-      header: 'Status',
+      header: uiMessage(msgStatus),
       filterFn: problemLibraryIncludesAnyFilter,
       sortingFn: problemStatusSorting,
       sortDescFirst: false,
@@ -78,7 +94,7 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
     {
       id: problemLibraryColumnIds.retention,
       accessorFn: (row) => row.state.retrievability ?? undefined,
-      header: 'Retention',
+      header: uiMessage(msgRetention),
       sortDescFirst: false,
       sortUndefined: 'last',
       sortingFn: 'basic',
@@ -91,26 +107,29 @@ export function createProblemLibraryColumns(): ColumnDef<ProblemLibraryRow>[] {
     {
       id: problemLibraryColumnIds.lastReviewedAt,
       accessorFn: (row) => row.lastReviewedAt ?? undefined,
-      header: 'Last Review',
+      header: uiMessage(msgLastReview),
       sortDescFirst: false,
       sortUndefined: 'last',
       sortingFn: problemIsoDateSorting,
       cell: ({ row }) => (
         <span className="tabular-nums text-muted-foreground">
-          {formatDateCell(row.original.lastReviewedAt, 'Never reviewed')}
+          {formatDateCell(
+            row.original.lastReviewedAt,
+            uiMessage(msgNeverReviewed),
+          )}
         </span>
       ),
     },
     {
       id: problemLibraryColumnIds.nextReviewAt,
       accessorFn: (row) => row.nextReviewAt ?? undefined,
-      header: 'Next Review',
+      header: uiMessage(msgNextReview),
       sortDescFirst: false,
       sortUndefined: 'last',
       sortingFn: problemIsoDateSorting,
       cell: ({ row }) => (
         <span className="tabular-nums text-muted-foreground">
-          {formatDateCell(row.original.nextReviewAt, 'Unscheduled')}
+          {formatDateCell(row.original.nextReviewAt, uiMessage(msgUnscheduled))}
         </span>
       ),
     },
@@ -188,7 +207,7 @@ function ProblemRowDisclosure({ row }: { row: Row<ProblemLibraryRow> }) {
   return (
     <button
       aria-expanded={isExpanded}
-      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${problem.title}`}
+      aria-label={`${isExpanded ? uiMessage(msgCollapse) : uiMessage(msgExpand)} ${problem.title}`}
       className="inline-flex size-7 items-center justify-center rounded-[var(--cp-control-radius)] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       onClick={row.getToggleExpandedHandler()}
       type="button"
@@ -215,7 +234,9 @@ function ProblemTitleCell({ row }: { row: ProblemLibraryRow }) {
       rel="noopener noreferrer"
       target="_blank"
     >
-      <span className="truncate">{row.problem.title}</span>
+      <span className="truncate">
+        <bdi>{row.problem.title}</bdi>
+      </span>
     </a>
   )
 }

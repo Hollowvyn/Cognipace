@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgElapsedSolveTime,
+  msgElapsedTime,
+  msgPauseTimer,
+  msgResetTimer,
+  msgStartTimer,
+  msgTarget,
+  msgTimer,
+} from '@/lib/i18n/messages'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 
 import { cn } from '@/utils/cn'
@@ -35,14 +46,17 @@ export function OverlayTimerCard({
       : 'text-foreground'
 
   return (
-    <section className="border border-border bg-card p-4" aria-label="Timer">
+    <section
+      className="border border-border bg-card p-4"
+      aria-label={uiMessage(msgTimer)}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            Elapsed Time
+          <h4 className="font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            {uiMessage(msgElapsedTime)}
           </h4>
           <time
-            aria-label="Elapsed solve time"
+            aria-label={uiMessage(msgElapsedSolveTime)}
             aria-live="off"
             role="timer"
             className={cn(
@@ -58,7 +72,9 @@ export function OverlayTimerCard({
         <div className="flex shrink-0 items-center gap-2">
           <OverlayControlButton
             disabled={isLocked}
-            label={isRunning ? 'Pause Timer' : 'Start Timer'}
+            label={
+              isRunning ? uiMessage(msgPauseTimer) : uiMessage(msgStartTimer)
+            }
             onClick={isRunning ? onPause : onStart}
             tone={isRunning ? 'primary' : 'neutral'}
           >
@@ -70,15 +86,17 @@ export function OverlayTimerCard({
           </OverlayControlButton>
           <OverlayControlButton
             disabled={!canReset}
-            label="Reset Timer"
+            label={uiMessage(msgResetTimer)}
             onClick={onReset}
           >
             <RotateCcw className="size-4" />
           </OverlayControlButton>
         </div>
       </div>
-      <div className="mt-3 text-right font-mono text-[0.75rem] text-muted-foreground">
-        Target: {formatOverlayDuration(targetSeconds)}
+      <div className="mt-3 text-end font-mono text-[0.75rem] text-muted-foreground">
+        {uiMessageParts(msgTarget, {
+          overlayDuration: formatOverlayDuration(targetSeconds),
+        })}
       </div>
     </section>
   )

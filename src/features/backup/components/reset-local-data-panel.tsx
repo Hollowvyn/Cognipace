@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgClearLocalData,
+  msgClearLocalData46c00f,
+  msgResetActiveStudyDataToDefaultsThisRecoverableReset,
+} from '@/lib/i18n/messages'
 import { Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -26,12 +33,10 @@ export function ResetLocalDataPanel({
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="reset-local-data-title"
         >
-          Clear local data
+          {uiMessage(msgClearLocalData)}
         </h3>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Reset active study data to defaults. This recoverable reset retains a
-          prior local copy and saved connection credentials. Use Erase
-          installation data to remove those too.
+          {uiMessage(msgResetActiveStudyDataToDefaultsThisRecoverableReset)}
         </p>
       </header>
 
@@ -49,8 +54,9 @@ export function ResetLocalDataPanel({
           size="sm"
           variant="destructive"
         >
-          <Trash2 aria-hidden="true" />
-          Clear local data
+          {uiMessageParts(msgClearLocalData46c00f, {
+            trash2: <Trash2 aria-hidden="true" />,
+          })}
         </Button>
       </div>
     </Surface>

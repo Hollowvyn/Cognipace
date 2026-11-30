@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgInsecureHTTP } from '@/lib/i18n/messages'
 import type { Element, RootContent } from 'hast'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
@@ -92,7 +94,12 @@ export function parseNoteMarkdown(markdown: string): {
     })
     if (fallback !== null) addText(fallback)
     else for (const child of node.children) visit(child, depth + 1)
-    if (insecureDestination) addText(` (insecure HTTP: ${insecureDestination})`)
+    if (insecureDestination)
+      addText(
+        uiMessage(msgInsecureHTTP, {
+          insecureDestination: insecureDestination,
+        }),
+      )
     add({ kind: 'close' })
   }
   for (const child of tree.children) visit(child, 1)

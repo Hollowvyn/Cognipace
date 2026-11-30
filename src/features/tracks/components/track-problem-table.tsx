@@ -1,3 +1,31 @@
+import {
+  displayNumber,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgCollapse,
+  msgCompleted,
+  msgCompletedInThisTrack,
+  msgDifficulty,
+  msgEasy,
+  msgExpand,
+  msgExternalProgress,
+  msgGood,
+  msgHard,
+  msgLastReview,
+  msgNeverReviewed,
+  msgNextReview,
+  msgNo,
+  msgNoProblemsInThisGroup,
+  msgOrder,
+  msgPagination2cbc13,
+  msgProblem,
+  msgReview,
+  msgTrackGroupProblems,
+  msgUnscheduled,
+  msgYes,
+} from '@/lib/i18n/messages'
 import type { ProblemDataConfirmation } from '@/features/problems'
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -36,7 +64,7 @@ export function TrackProblemTable({
   renderEditProblemAction,
   renderViewProblemAction,
   rows,
-  label = 'Track group problems',
+  label = uiMessage(msgTrackGroupProblems),
 }: {
   confirmation: ProblemDataConfirmation
   renderEditProblemAction: RenderProblemEditAction
@@ -91,7 +119,7 @@ export function TrackProblemTable({
   if (rows.length === 0) {
     return (
       <div className="border-t border-border px-4 py-5 md:px-5">
-        No problems in this group.
+        {uiMessage(msgNoProblemsInThisGroup)}
       </div>
     )
   }
@@ -99,7 +127,7 @@ export function TrackProblemTable({
   return (
     <>
       <div className="overflow-x-auto border-t border-border bg-card">
-        <table className="w-full min-w-[54rem] border-collapse text-left text-[length:var(--cp-copy-font-size)]">
+        <table className="w-full min-w-[54rem] border-collapse text-start text-[length:var(--cp-copy-font-size)]">
           <caption className="sr-only">{label}</caption>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -137,7 +165,10 @@ export function TrackProblemTable({
           </tbody>
         </table>
       </div>
-      <TablePagination label={`${label} pagination`} table={table} />
+      <TablePagination
+        label={uiMessage(msgPagination2cbc13, { label: label })}
+        table={table}
+      />
     </>
   )
 }
@@ -186,11 +217,11 @@ function TrackProblemTableRow({
             colSpan={row.getVisibleCells().length}
           >
             {row.original.membership.completion.status === 'completed' ? (
-              <p className="mb-4 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <p className="mb-4 flex flex-wrap gap-x-2 gap-y-1 text-base text-muted-foreground">
                 <span className="font-semibold text-foreground">
                   {row.original.membership.completion.source === 'external'
-                    ? 'External progress'
-                    : 'Completed in this track'}
+                    ? uiMessage(msgExternalProgress)
+                    : uiMessage(msgCompletedInThisTrack)}
                 </span>
                 <span>
                   {formatDateCell(
@@ -199,11 +230,11 @@ function TrackProblemTableRow({
                 </span>
                 <span>
                   {row.original.membership.completion.completedRating === 'hard'
-                    ? 'Hard'
+                    ? uiMessage(msgHard)
                     : row.original.membership.completion.completedRating ===
                         'good'
-                      ? 'Good'
-                      : 'Easy'}
+                      ? uiMessage(msgGood)
+                      : uiMessage(msgEasy)}
                 </span>
               </p>
             ) : null}
@@ -241,19 +272,19 @@ function createTrackProblemColumns(): ColumnDef<TrackProblemRow>[] {
     {
       id: trackProblemColumnIds.order,
       accessorFn: (row) => row.membership.problemPosition,
-      header: 'Order',
+      header: uiMessage(msgOrder),
       cell: ({ row }) => <ProblemOrderCell row={row} />,
     },
     {
       id: trackProblemColumnIds.problem,
       accessorFn: (row) => row.problem.title,
-      header: 'Problem',
+      header: uiMessage(msgProblem),
       cell: ({ row }) => <ProblemTitleCell row={row.original} />,
     },
     {
       id: trackProblemColumnIds.difficulty,
       accessorFn: (row) => row.problem.difficulty,
-      header: 'Difficulty',
+      header: uiMessage(msgDifficulty),
       cell: ({ row }) => (
         <ProblemDifficultyBadge difficulty={row.original.problem.difficulty} />
       ),
@@ -264,32 +295,35 @@ function createTrackProblemColumns(): ColumnDef<TrackProblemRow>[] {
         row.membership.completion.status === 'completed'
           ? row.membership.completion.completedAt
           : undefined,
-      header: 'Completed',
+      header: uiMessage(msgCompleted),
       cell: ({ row }) => <TrackCompletionBadge row={row.original} />,
     },
     {
       id: trackProblemColumnIds.review,
       accessorFn: (row) => row.status,
-      header: 'Review',
+      header: uiMessage(msgReview),
       cell: ({ row }) => <ProblemStatusBadge status={row.original.status} />,
     },
     {
       id: trackProblemColumnIds.lastReview,
       accessorFn: (row) => row.lastReviewedAt ?? undefined,
-      header: 'Last Review',
+      header: uiMessage(msgLastReview),
       cell: ({ row }) => (
         <span className="tabular-nums text-muted-foreground">
-          {formatDateCell(row.original.lastReviewedAt, 'Never reviewed')}
+          {formatDateCell(
+            row.original.lastReviewedAt,
+            uiMessage(msgNeverReviewed),
+          )}
         </span>
       ),
     },
     {
       id: trackProblemColumnIds.nextReview,
       accessorFn: (row) => row.nextReviewAt ?? undefined,
-      header: 'Next Review',
+      header: uiMessage(msgNextReview),
       cell: ({ row }) => (
         <span className="tabular-nums text-muted-foreground">
-          {formatDateCell(row.original.nextReviewAt, 'Unscheduled')}
+          {formatDateCell(row.original.nextReviewAt, uiMessage(msgUnscheduled))}
         </span>
       ),
     },
@@ -303,7 +337,7 @@ function ProblemOrderCell({ row }: { row: Row<TrackProblemRow> }) {
     <div className="inline-flex items-center gap-2">
       <button
         aria-expanded={isExpanded}
-        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${row.original.problem.title}`}
+        aria-label={`${isExpanded ? uiMessage(msgCollapse) : uiMessage(msgExpand)} ${row.original.problem.title}`}
         className="inline-flex size-7 items-center justify-center rounded-[var(--cp-control-radius)] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onClick={row.getToggleExpandedHandler()}
         type="button"
@@ -311,7 +345,7 @@ function ProblemOrderCell({ row }: { row: Row<TrackProblemRow> }) {
         <DisclosureIcon icon={isExpanded ? ChevronDown : ChevronRight} />
       </button>
       <span className="tabular-nums text-muted-foreground">
-        {row.original.membership.problemPosition}
+        {displayNumber(row.original.membership.problemPosition)}
       </span>
     </div>
   )
@@ -330,7 +364,9 @@ function ProblemTitleCell({ row }: { row: TrackProblemRow }) {
       rel="noopener noreferrer"
       target="_blank"
     >
-      <span className="truncate">{row.problem.title}</span>
+      <span className="truncate">
+        <bdi>{row.problem.title}</bdi>
+      </span>
     </a>
   )
 }
@@ -343,7 +379,7 @@ function TrackCompletionBadge({ row }: { row: TrackProblemRow }) {
       data-cp-track-completed={isCompleted ? 'true' : 'false'}
       tone={isCompleted ? 'success' : 'danger'}
     >
-      {isCompleted ? 'Yes' : 'No'}
+      {isCompleted ? uiMessage(msgYes) : uiMessage(msgNo)}
     </Badge>
   )
 }
@@ -390,7 +426,7 @@ function getCellClassName(columnId: string) {
   }
 }
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = getDateFormatter({
   day: 'numeric',
   month: 'short',
   year: 'numeric',

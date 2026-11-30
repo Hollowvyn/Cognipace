@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgTheProblemArchiveChanged } from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { notesArchiveUsageSchema } from '../domain/notes-usage'
 import {
@@ -48,7 +50,7 @@ const base = {
   problemSlug: problemSlugSchema,
 }
 const archiveReadScope = { expectedScope: notesScopeSchema.optional() }
-export const staleNotesReadMessage = 'The problem archive changed.'
+export const staleNotesReadMessage = uiMessage(msgTheProblemArchiveChanged)
 
 export function isStaleNotesRead(error: unknown) {
   return error instanceof Error && error.message === staleNotesReadMessage

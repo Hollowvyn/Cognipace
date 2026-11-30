@@ -1,3 +1,18 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAllTopics,
+  msgIncludeSubtopics,
+  msgMatchAll,
+  msgMatchAny,
+  msgNoTopicsMatchThisSearch,
+  msgSearchTopics,
+  msgSelected,
+  msgTopicChoices,
+  msgTopicMatching,
+  msgTopics,
+  msgTopicse433b3,
+} from '@/lib/i18n/messages'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -32,10 +47,10 @@ export function ProblemLibraryTopicFilter({
     .map((option) => option.label)
   const summary =
     selectedNames.length === 0
-      ? 'All topics'
+      ? uiMessage(msgAllTopics)
       : selectedNames.length === 1
         ? selectedNames[0]
-        : `${selectedNames.length} selected`
+        : uiMessage(msgSelected, { length: selectedNames.length })
 
   useEffect(() => {
     if (!open) return
@@ -74,7 +89,7 @@ export function ProblemLibraryTopicFilter({
   return (
     <div ref={root} className="relative min-w-0 pt-2">
       <span className="absolute left-3 top-0 z-10 max-w-[calc(100%-1.5rem)] truncate bg-card px-1 text-[length:var(--cp-badge-font-size)] font-semibold leading-none text-muted-foreground">
-        Topics
+        {uiMessage(msgTopics)}
       </span>
       <button
         type="button"
@@ -82,9 +97,9 @@ export function ProblemLibraryTopicFilter({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}
-        className="min-h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-left text-[length:var(--cp-control-font-size)] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="min-h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-start text-[length:var(--cp-control-font-size)] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        Topics: {summary}
+        {uiMessageParts(msgTopicse433b3, { summary: summary })}
       </button>
       {open && (
         <div
@@ -95,16 +110,22 @@ export function ProblemLibraryTopicFilter({
             htmlFor={searchId}
             className="grid gap-1 text-[length:var(--cp-control-font-size)] font-medium"
           >
-            Search topics
-            <input
-              id={searchId}
-              ref={search}
-              type="search"
-              autoComplete="off"
-              value={filters.topicQuery}
-              onChange={(event) => onChange({ topicQuery: event.target.value })}
-              className="min-h-[var(--cp-control-height)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-2 text-[length:var(--cp-control-font-size)] font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            />
+            {uiMessageParts(msgSearchTopics, {
+              input: (
+                <input
+                  dir="auto"
+                  id={searchId}
+                  ref={search}
+                  type="search"
+                  autoComplete="off"
+                  value={filters.topicQuery}
+                  onChange={(event) =>
+                    onChange({ topicQuery: event.target.value })
+                  }
+                  className="min-h-[var(--cp-control-height)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-2 text-[length:var(--cp-control-font-size)] font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                />
+              ),
+            })}
           </label>
           <Button
             type="button"
@@ -113,14 +134,14 @@ export function ProblemLibraryTopicFilter({
             size="sm"
             variant="ghost"
           >
-            All topics
+            {uiMessage(msgAllTopics)}
           </Button>
           <fieldset className="grid gap-1">
-            <legend className="sr-only">Topic choices</legend>
+            <legend className="sr-only">{uiMessage(msgTopicChoices)}</legend>
             {visible.map((option) => (
               <label
                 key={option.id}
-                className="flex min-h-9 items-center gap-2 rounded px-2 text-sm hover:bg-accent/50"
+                className="flex min-h-9 items-center gap-2 rounded px-2 text-base hover:bg-accent/50"
               >
                 <input
                   type="checkbox"
@@ -132,8 +153,8 @@ export function ProblemLibraryTopicFilter({
               </label>
             ))}
             {visible.length === 0 && (
-              <p role="status" className="px-2 text-sm text-muted-foreground">
-                No topics match this search.
+              <p role="status" className="px-2 text-base text-muted-foreground">
+                {uiMessage(msgNoTopicsMatchThisSearch)}
               </p>
             )}
           </fieldset>
@@ -141,29 +162,36 @@ export function ProblemLibraryTopicFilter({
       )}
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-          Topic matching
-          <select
-            className="min-h-[var(--cp-control-height)] rounded-[var(--cp-control-radius)] border border-border bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            value={filters.topicMatchMode}
-            onChange={(event) =>
-              onChange({
-                topicMatchMode: event.target.value === 'all' ? 'all' : 'any',
-              })
-            }
-          >
-            <option value="any">Match any</option>
-            <option value="all">Match all</option>
-          </select>
+          {uiMessageParts(msgTopicMatching, {
+            select: (
+              <select
+                className="min-h-[var(--cp-control-height)] rounded-[var(--cp-control-radius)] border border-border bg-card px-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                value={filters.topicMatchMode}
+                onChange={(event) =>
+                  onChange({
+                    topicMatchMode:
+                      event.target.value === 'all' ? 'all' : 'any',
+                  })
+                }
+              >
+                <option value="any">{uiMessage(msgMatchAny)}</option>
+                <option value="all">{uiMessage(msgMatchAll)}</option>
+              </select>
+            ),
+          })}
         </label>
-        <label className="flex min-h-[var(--cp-control-height)] items-center gap-2 self-end text-sm text-foreground">
-          <input
-            type="checkbox"
-            checked={filters.includeSubtopics}
-            onChange={(event) =>
-              onChange({ includeSubtopics: event.target.checked })
-            }
-          />
-          Include subtopics
+        <label className="flex min-h-[var(--cp-control-height)] items-center gap-2 self-end text-base text-foreground">
+          {uiMessageParts(msgIncludeSubtopics, {
+            input: (
+              <input
+                type="checkbox"
+                checked={filters.includeSubtopics}
+                onChange={(event) =>
+                  onChange({ includeSubtopics: event.target.checked })
+                }
+              />
+            ),
+          })}
         </label>
       </div>
     </div>

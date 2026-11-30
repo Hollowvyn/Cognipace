@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgDiscard,
+  msgFixHighlightedSettings,
+  msgNoPendingChanges,
+  msgResetDefaults,
+  msgResetting,
+  msgSaveSettings,
+  msgSaving,
+  msgSavingChanges,
+  msgSettingsActions,
+  msgUnsavedChanges,
+} from '@/lib/i18n/messages'
 import { RotateCcw, Save, Undo2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -34,7 +48,7 @@ export function SettingsSaveDock({
 
   return (
     <footer
-      aria-label="Settings actions"
+      aria-label={uiMessage(msgSettingsActions)}
       className="shrink-0 border-t border-border bg-card px-4 py-2.5 text-card-foreground md:px-5 lg:px-7"
     >
       <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -66,7 +80,9 @@ export function SettingsSaveDock({
             variant="ghost"
           >
             <RotateCcw aria-hidden="true" />
-            {isResettingDefaults ? 'Resetting…' : 'Reset Defaults'}
+            {isResettingDefaults
+              ? uiMessage(msgResetting)
+              : uiMessage(msgResetDefaults)}
           </Button>
           <Button
             className="w-auto shrink-0"
@@ -75,8 +91,9 @@ export function SettingsSaveDock({
             size="sm"
             variant="ghost"
           >
-            <Undo2 aria-hidden="true" />
-            Discard
+            {uiMessageParts(msgDiscard, {
+              undo2: <Undo2 aria-hidden="true" />,
+            })}
           </Button>
           <Button
             className="w-auto shrink-0"
@@ -85,7 +102,7 @@ export function SettingsSaveDock({
             type="submit"
           >
             <Save aria-hidden="true" />
-            {isSaving ? 'Saving…' : 'Save Settings'}
+            {isSaving ? uiMessage(msgSaving) : uiMessage(msgSaveSettings)}
           </Button>
         </div>
       </div>
@@ -107,7 +124,7 @@ function readSaveDockStatus({
   if (isSaving) {
     return {
       dotClassName: 'bg-[color:var(--cp-tone-info-fg)]',
-      label: 'Saving changes…',
+      label: uiMessage(msgSavingChanges),
       textClassName: 'text-[color:var(--cp-tone-info-fg)]',
     }
   }
@@ -115,7 +132,7 @@ function readSaveDockStatus({
   if (hasValidationErrors) {
     return {
       dotClassName: 'bg-[color:var(--cp-tone-danger-fg)]',
-      label: 'Fix highlighted settings',
+      label: uiMessage(msgFixHighlightedSettings),
       textClassName: 'text-[color:var(--cp-tone-danger-fg)]',
     }
   }
@@ -123,14 +140,14 @@ function readSaveDockStatus({
   if (hasChanges) {
     return {
       dotClassName: 'bg-[color:var(--cp-tone-warning-fg)]',
-      label: 'Unsaved changes',
+      label: uiMessage(msgUnsavedChanges),
       textClassName: 'text-[color:var(--cp-tone-warning-fg)]',
     }
   }
 
   return {
     dotClassName: 'bg-transparent',
-    label: 'No pending changes',
+    label: uiMessage(msgNoPendingChanges),
     textClassName: 'text-muted-foreground',
   }
 }

@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCheckErasureStatus,
+  msgEraseInstallationData,
+  msgEraseInstallationDataedbb3c,
+  msgErasureStatusCouldNotBeChecked,
+  msgInstallationErasureIsIncompleteRetryErasureToFinishThe,
+  msgLocalInstallationDataErasedReopenCogniPaceToStartFresh,
+  msgPermanentlyRemoveThisInstallationSStudyDataRecoveryCopies,
+  msgRetryErasure,
+  msgRetryInstallationErasure,
+  msgThisRemovesActiveStudyDataAllLocalRecoveryCopies,
+} from '@/lib/i18n/messages'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -59,37 +73,41 @@ export function InstallationErasurePanel({
         className="m-0 text-[length:var(--cp-title-font-size)] font-bold"
         id="installation-erasure-title"
       >
-        Erase installation data
+        {uiMessage(msgEraseInstallationData)}
       </h3>
       <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-        Permanently remove this installation's study data, recovery copies,
-        saved credentials and connection metadata. Remote copies and downloaded
-        backups are unaffected. CogniPace returns to its default catalog.
+        {uiMessage(
+          msgPermanentlyRemoveThisInstallationSStudyDataRecoveryCopies,
+        )}
       </p>
       {complete ? (
         <InlineStatus>
-          Local installation data erased. Reopen CogniPace to start fresh.
+          {uiMessage(msgLocalInstallationDataErasedReopenCogniPaceToStartFresh)}
         </InlineStatus>
       ) : (
         <div>
           {pending ? (
             <InlineStatus tone="warning">
-              Installation erasure is incomplete. Retry erasure to finish the
-              accepted local deletion.
+              {uiMessage(
+                msgInstallationErasureIsIncompleteRetryErasureToFinishThe,
+              )}
             </InlineStatus>
           ) : null}
           {state.isError ? (
             <p className="text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              Erasure status could not be checked.{' '}
-              <Button
-                onClick={() => {
-                  void state.refetch()
-                }}
-                size="sm"
-                variant="outline"
-              >
-                Check erasure status
-              </Button>
+              {uiMessageParts(msgErasureStatusCouldNotBeChecked, {
+                button: (
+                  <Button
+                    onClick={() => {
+                      void state.refetch()
+                    }}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {uiMessage(msgCheckErasureStatus)}
+                  </Button>
+                ),
+              })}
             </p>
           ) : null}
           <Button
@@ -98,15 +116,23 @@ export function InstallationErasurePanel({
             size="sm"
             variant="destructive"
           >
-            {pending ? 'Retry installation erasure' : 'Erase installation data'}
+            {pending
+              ? uiMessage(msgRetryInstallationErasure)
+              : uiMessage(msgEraseInstallationData)}
           </Button>
         </div>
       )}
       {open ? (
         <BackupConfirmationDialog
-          title="Erase installation data?"
-          description="This removes active study data, all local recovery copies, notes, submission code, saved AI, saved credentials, connection metadata and drafts. CogniPace returns to its default catalog and reloads its pages. Remote Drive, Gist and provider copies and downloaded backups are unaffected. This local deletion cannot be undone from recovery."
-          confirmLabel={pending ? 'Retry erasure' : 'Erase installation data'}
+          title={uiMessage(msgEraseInstallationDataedbb3c)}
+          description={uiMessage(
+            msgThisRemovesActiveStudyDataAllLocalRecoveryCopies,
+          )}
+          confirmLabel={
+            pending
+              ? uiMessage(msgRetryErasure)
+              : uiMessage(msgEraseInstallationData)
+          }
           error={
             failed
               ? 'Erasure could not finish. Retry erasure to complete the accepted local deletion.'

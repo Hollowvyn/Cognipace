@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCouldNotOpenNotesRetryToContinue,
+  msgCouldNotSaveNotesRetryToKeepThisDraft,
+  msgTheNoteEditorIsUnavailable,
+} from '@/lib/i18n/messages'
 import { useQuery } from '@tanstack/react-query'
 import {
   createContext,
@@ -110,8 +116,8 @@ const emptySnapshot = {
   scope: null as NotesScope | null,
   editLeaseId: null as string | null,
 }
-const errorOpening = 'Could not open notes. Retry to continue.'
-const errorSaving = 'Could not save notes. Retry to keep this draft.'
+const errorOpening = uiMessage(msgCouldNotOpenNotesRetryToContinue)
+const errorSaving = uiMessage(msgCouldNotSaveNotesRetryToKeepThisDraft)
 const emptyDocument: NoteDocument = {
   formatVersion: 1,
   markdown: '',
@@ -517,7 +523,8 @@ export function useProblemNotesController({
     retry: false,
     ...(dashboard ? { staleTime: 0 } : {}),
     queryFn: async () => {
-      if (!owner || !key) throw new Error('The note editor is unavailable.')
+      if (!owner || !key)
+        throw new Error(uiMessage(msgTheNoteEditorIsUnavailable))
       const ordinal = nextOrdinal()
       const refreshEditor = snapshot.canRefresh
       return {

@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSelectedFileIsNotACogniPaceBackup,
+  msgUnsupportedBackupVersionCogniPaceSupportsBackupVersions,
+} from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
@@ -161,14 +166,19 @@ const backupEnvelopePreflightSchema = z.object({
 export function parseBackupFileForCurrentApp(input: unknown): BackupFile {
   const envelope = backupEnvelopePreflightSchema.parse(input)
   if (envelope.app !== 'cognipace') {
-    throw new Error('Selected file is not a CogniPace backup.')
+    throw new Error(uiMessage(msgSelectedFileIsNotACogniPaceBackup))
   }
   if (
     envelope.schemaVersion < minimumSupportedBackupSchemaVersion ||
     envelope.schemaVersion > backupSchemaVersion
   ) {
     throw new Error(
-      `Unsupported backup version ${envelope.schemaVersion}. CogniPace supports backup versions ${minimumSupportedBackupSchemaVersion}-${backupSchemaVersion}.`,
+      uiMessage(msgUnsupportedBackupVersionCogniPaceSupportsBackupVersions, {
+        schemaVersion: envelope.schemaVersion,
+        minimumSupportedBackupSchemaVersion:
+          minimumSupportedBackupSchemaVersion,
+        backupSchemaVersion: backupSchemaVersion,
+      }),
     )
   }
   const normalized =

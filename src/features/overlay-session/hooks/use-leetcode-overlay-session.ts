@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgCouldNotOpenProblemDetailsTryAgain } from '@/lib/i18n/messages'
 import {
   useLeetCodeCodeImplementation,
   type CodeImplementationState,
@@ -201,7 +203,7 @@ export function useLeetCodeOverlaySession(): LeetCodeOverlaySession {
     }).catch(() => {
       setNotesNavigationError({
         problemSlug: notesSlug,
-        message: 'Could not open problem details. Try again.',
+        message: uiMessage(msgCouldNotOpenProblemDetailsTryAgain),
       })
     })
   }

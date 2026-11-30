@@ -1,3 +1,36 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAll,
+  msgAllEligibleReviewed,
+  msgBelowTarget,
+  msgDifficulty,
+  msgDue,
+  msgEstimatedRecallNow,
+  msgFSRSTarget,
+  msgLapses,
+  msgLastReviewed,
+  msgMemoryDurability,
+  msgMemorySignalsRowsThroughOf,
+  msgModelEvidence,
+  msgNextPage,
+  msgNextbc9819,
+  msgNoActiveReviewedProblemsHaveEnoughCurrentFSRSData,
+  msgNoCurrentProblemsMeetTheseAttentionSignals,
+  msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget,
+  msgPrevious,
+  msgPreviousPage,
+  msgProblem,
+  msgQualifyingProblemShowingTheFirstBySeverity,
+  msgRankdd48a1,
+  msgRetentionMapDataTable,
+  msgRetentionMapFilter,
+  msgRetentionMapRowsThroughOf,
+  msgRetentionMapStatusCounts,
+  msgShowingOface291,
+  msgStatus,
+  msgTargetGap,
+} from '@/lib/i18n/messages'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -23,53 +56,61 @@ export function retentionProblemFields(
   timeZone: string,
 ): AnalyticsExactField<RetentionRow>[] {
   return [
-    { key: 'rank', label: 'Rank', value: (row) => row.rank },
+    { key: 'rank', label: uiMessage(msgRankdd48a1), value: (row) => row.rank },
     {
       key: 'recall',
-      label: 'Estimated recall now',
+      label: uiMessage(msgEstimatedRecallNow),
       value: (row) => formatPercent(row.retrievability),
     },
     {
       key: 'modelProvenance',
-      label: 'Model evidence',
+      label: uiMessage(msgModelEvidence),
       value: retentionModelProvenance,
     },
     {
       key: 'target',
-      label: 'FSRS target',
+      label: uiMessage(msgFSRSTarget),
       value: (row) => formatPercent(row.targetRetention),
     },
     {
       key: 'gap',
-      label: 'Target gap',
+      label: uiMessage(msgTargetGap),
       value: (row) => formatGap(row.targetGap),
     },
     {
       key: 'durability',
-      label: 'Memory durability',
+      label: uiMessage(msgMemoryDurability),
       value: (row) => formatDuration(row.targetDurationDays),
     },
     {
       key: 'review',
-      label: 'Last reviewed',
+      label: uiMessage(msgLastReviewed),
       value: (row) => formatDate(row.lastReviewedAt, timeZone),
     },
     {
       key: 'due',
-      label: 'Due',
+      label: uiMessage(msgDue),
       value: (row) => formatDate(row.dueAt, timeZone),
     },
     {
       key: 'difficulty',
-      label: 'Difficulty',
-      value: (row) => row.difficulty.toFixed(1),
+      label: uiMessage(msgDifficulty),
+      value: (row) =>
+        displayNumber(row.difficulty, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }),
     },
     {
       key: 'lapses',
-      label: 'Lapses',
+      label: uiMessage(msgLapses),
       value: (row) => formatCount(row.lapseCount),
     },
-    { key: 'status', label: 'Status', value: (row) => statusLabel(row.status) },
+    {
+      key: 'status',
+      label: uiMessage(msgStatus),
+      value: (row) => statusLabel(row.status),
+    },
   ]
 }
 
@@ -90,7 +131,11 @@ export function RetentionMapView({
   )
   if (view.rows.length === 0)
     return (
-      <Empty message="No active reviewed problems have enough current FSRS data for the Retention Map." />
+      <Empty
+        message={uiMessage(
+          msgNoActiveReviewedProblemsHaveEnoughCurrentFSRSData,
+        )}
+      />
     )
   const counts = [
     ['on-target', view.statusCounts.onTarget, '●'],
@@ -100,18 +145,22 @@ export function RetentionMapView({
   return (
     <div className="cp-retention-map grid min-w-0 gap-3">
       <div className="cp-retention-summary">
-        <p className="m-0 text-sm text-muted-foreground">
-          All {formatCount(view.totalEligible)} eligible reviewed{' '}
-          {view.totalEligible === 1 ? 'problem' : 'problems'}
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(msgAllEligibleReviewed, {
+            count: view.totalEligible,
+          })}
         </p>
-        <div aria-label="Retention Map filter" className="flex gap-1">
+        <div
+          aria-label={uiMessage(msgRetentionMapFilter)}
+          className="flex gap-1"
+        >
           <Button
             aria-pressed={!belowTarget}
             onClick={() => setBelowTarget(false)}
             size="sm"
             variant={!belowTarget ? 'primary' : 'outline'}
           >
-            All
+            {uiMessage(msgAll)}
           </Button>
           <Button
             aria-pressed={belowTarget}
@@ -119,12 +168,12 @@ export function RetentionMapView({
             size="sm"
             variant={belowTarget ? 'primary' : 'outline'}
           >
-            Below target
+            {uiMessage(msgBelowTarget)}
           </Button>
         </div>
       </div>
       <ul
-        aria-label="Retention Map status counts"
+        aria-label={uiMessage(msgRetentionMapStatusCounts)}
         className="cp-retention-status-counts"
         role="list"
       >
@@ -134,14 +183,14 @@ export function RetentionMapView({
               {shape}
             </span>
             <span>
-              {formatCount(count)} {statusLabel(status)}
+              {formatCount(count)} <bdi>{statusLabel(status)}</bdi>
             </span>
           </li>
         ))}
       </ul>
       {rows.length === 0 ? (
-        <p className="m-0 text-sm text-muted-foreground">
-          No reviewed problems are below the FSRS scheduling target.
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessage(msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget)}
         </p>
       ) : null}
       <ChartTable
@@ -160,15 +209,20 @@ export function MemorySignalsView({
   view: AnalyticsViews['memorySignals']
 }) {
   if (view.rows.length === 0) {
-    return <Empty message="No current problems meet these attention signals." />
+    return (
+      <Empty
+        message={uiMessage(msgNoCurrentProblemsMeetTheseAttentionSignals)}
+      />
+    )
   }
 
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-sm text-muted-foreground">
-        {formatCount(view.totalQualifying)} qualifying problem
-        {view.totalQualifying === 1 ? '' : 's'}; showing the first{' '}
-        {formatCount(view.rows.length)} by severity.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgQualifyingProblemShowingTheFirstBySeverity, {
+          count: view.totalQualifying,
+          count2: view.rows.length,
+        })}
       </p>
       <MemorySignalsList rows={view.rows} />
     </div>
@@ -190,15 +244,21 @@ function RetentionMapTable({
     <div className="grid gap-3">
       <div className="min-w-0 overflow-x-auto">
         <table
-          aria-label={`Retention Map rows ${start} through ${end} of ${rows.length}`}
-          className="w-full min-w-[64rem] border-collapse text-left text-sm"
+          aria-label={uiMessage(msgRetentionMapRowsThroughOf, {
+            start: start,
+            end: end,
+            length: rows.length,
+          })}
+          className="w-full min-w-[64rem] border-collapse text-start text-base"
         >
-          <caption className="sr-only">Retention Map data table</caption>
+          <caption className="sr-only">
+            {uiMessage(msgRetentionMapDataTable)}
+          </caption>
           <thead>
             <tr className="border-b border-border text-xs uppercase text-muted-foreground">
               {[
-                'Rank',
-                'Problem',
+                uiMessage(msgRankdd48a1),
+                uiMessage(msgProblem),
                 ...retentionProblemFields(timeZone)
                   .slice(1)
                   .map((field) => field.label),
@@ -212,8 +272,8 @@ function RetentionMapTable({
           <tbody>
             {visibleRows.map((row) => (
               <tr className="border-b border-border align-top" key={row.slug}>
-                <td className="px-2 py-2 text-right tabular-nums">
-                  {row.rank}
+                <td className="px-2 py-2 text-end tabular-nums">
+                  {displayNumber(row.rank)}
                 </td>
                 <th className="px-2 py-2 font-medium" scope="row">
                   <a
@@ -222,35 +282,40 @@ function RetentionMapTable({
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    {row.title}
+                    <bdi>{row.title}</bdi>
                   </a>
                 </th>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatPercent(row.retrievability)}
                 </td>
                 <td className="px-2 py-2">{retentionModelProvenance(row)}</td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatPercent(row.targetRetention)}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatGap(row.targetGap)}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatDuration(row.targetDurationDays)}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatDate(row.lastReviewedAt, timeZone)}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatDate(row.dueAt, timeZone)}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
-                  {row.difficulty.toFixed(1)}
+                <td className="px-2 py-2 text-end tabular-nums">
+                  {displayNumber(row.difficulty, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}
                 </td>
-                <td className="px-2 py-2 text-right tabular-nums">
+                <td className="px-2 py-2 text-end tabular-nums">
                   {formatCount(row.lapseCount)}
                 </td>
-                <td className="px-2 py-2">{statusLabel(row.status)}</td>
+                <td className="px-2 py-2">
+                  <bdi>{statusLabel(row.status)}</bdi>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -281,8 +346,12 @@ function MemorySignalsList({
   return (
     <div className="grid w-full max-w-[36rem] gap-3 [&>div]:flex-wrap">
       <ol
-        aria-label={`Memory Signals rows ${start} through ${end} of ${rows.length}`}
-        className="m-0 grid list-none divide-y divide-border p-0 text-sm"
+        aria-label={uiMessage(msgMemorySignalsRowsThroughOf, {
+          start: start,
+          end: end,
+          length: rows.length,
+        })}
+        className="m-0 grid list-none divide-y divide-border p-0 text-base"
         role="list"
         start={start}
       >
@@ -293,7 +362,7 @@ function MemorySignalsList({
             value={row.rank}
           >
             <span className="text-center text-xs text-muted-foreground tabular-nums">
-              {row.rank}
+              {displayNumber(row.rank)}
             </span>
             <div className="min-w-0">
               <a
@@ -302,9 +371,9 @@ function MemorySignalsList({
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                {row.title}
+                <bdi>{row.title}</bdi>
               </a>
-              <p className="m-0 mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums">
+              <p className="m-0 mt-1 flex flex-wrap gap-x-3 gap-y-1 text-base tabular-nums">
                 {row.reasons.map((reason) => (
                   <span
                     className="min-w-0 [overflow-wrap:anywhere]"
@@ -384,29 +453,33 @@ function Pagination({
     <div className="flex items-center justify-between gap-2">
       <p
         aria-live="polite"
-        className="m-0 text-xs text-muted-foreground"
+        className="m-0 text-base text-muted-foreground"
         role="status"
       >
-        Showing {start}–{end} of {total}
+        {uiMessageParts(msgShowingOface291, {
+          start: start,
+          end: end,
+          total: total,
+        })}
       </p>
       <div className="flex gap-2">
         <Button
-          aria-label="Previous page"
+          aria-label={uiMessage(msgPreviousPage)}
           disabled={page === 0}
           onClick={onPrevious}
           size="sm"
           variant="outline"
         >
-          Previous
+          {uiMessage(msgPrevious)}
         </Button>
         <Button
-          aria-label="Next page"
+          aria-label={uiMessage(msgNextPage)}
           disabled={page >= pageCount - 1}
           onClick={onNext}
           size="sm"
           variant="outline"
         >
-          Next
+          {uiMessage(msgNextbc9819)}
         </Button>
       </div>
     </div>
@@ -414,5 +487,5 @@ function Pagination({
 }
 
 function Empty({ message }: { message: string }) {
-  return <p className="m-0 text-sm text-muted-foreground">{message}</p>
+  return <p className="m-0 text-base text-muted-foreground">{message}</p>
 }

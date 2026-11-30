@@ -1,3 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDriveBackupByteLengthDoesNotMatchItsEnvelope,
+  msgDriveBackupChecksumMismatch,
+  msgDriveBackupContainsInvalidUTF8OrUnreadableBytes,
+  msgDriveBackupExceedsTheSupportedSize,
+  msgDriveBackupFailedVersion7RestoreValidation,
+  msgDriveBackupFramingExceedsTheSupportedSize,
+  msgDriveBackupSizeDoesNotMatchTheDownloadedFile,
+  msgDriveBackupsRequireAVersion7Backup,
+  msgDriveFilePropertiesDoNotMatchTheBackupEnvelope,
+  msgInvalidDriveBackupEnvelopeMetadata,
+  msgInvalidDriveBackupFileMetadata,
+  msgInvalidDriveBackupFraming,
+  msgInvalidDriveBackupJSON,
+} from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import {
@@ -101,7 +117,7 @@ export async function prepareDriveBackupEnvelope(
 ) {
   const writer = driveBackupIdentityInputSchema.parse(identity)
   if (backup.schemaVersion !== backupSchemaVersion)
-    throw new Error('Drive backups require a version 7 backup.')
+    throw new Error(uiMessage(msgDriveBackupsRequireAVersion7Backup))
   const parts: Blob[] = []
   const innerHash = createUtf8Sha256()
   const part = new Uint8Array(partBytes)
@@ -124,7 +140,7 @@ export async function prepareDriveBackupEnvelope(
       partLength += written
       backupByteLength += written
       if (backupByteLength > maxDriveBackupInnerBytes)
-        throw new Error('Drive backup exceeds the supported size.')
+        throw new Error(uiMessage(msgDriveBackupExceedsTheSupportedSize))
       if (offset < fragment.length || partLength === part.length) flushPart()
     }
   })
@@ -149,7 +165,7 @@ export async function prepareDriveBackupEnvelope(
   const prefix = encoder.encode(envelopePrefix(metadata))
   const suffix = encoder.encode('}')
   if (prefix.byteLength + suffix.byteLength > maxFramingBytes)
-    throw new Error('Drive backup framing exceeds the supported size.')
+    throw new Error(uiMessage(msgDriveBackupFramingExceedsTheSupportedSize))
   const blob = new Blob([prefix, ...parts, suffix], {
     type: driveBackupMimeType,
   })
@@ -182,7 +198,7 @@ function parseJson(text: string) {
   try {
     return JSON.parse(text) as unknown
   } catch {
-    throw new Error('Invalid Drive backup JSON.')
+    throw new Error(uiMessage(msgInvalidDriveBackupJSON))
   }
 }
 
@@ -203,7 +219,7 @@ export function parseDriveBackupFile(file: DriveFile, folderId: string) {
     file.size > maxDriveBackupBytes ||
     !driveDate.safeParse(file.createdTime).success
   )
-    throw new Error('Invalid Drive backup file metadata.')
+    throw new Error(uiMessage(msgInvalidDriveBackupFileMetadata))
   const { operationId, writerGeneration, deviceId, localRevision, sha256 } =
     properties.data
   return {
@@ -219,7 +235,7 @@ export function parseDriveBackupFile(file: DriveFile, folderId: string) {
 async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
   const claimed = parseDriveBackupFile(file, folderId)
   if (claimed.size !== blob.size)
-    throw new Error('Drive backup size does not match the downloaded file.')
+    throw new Error(uiMessage(msgDriveBackupSizeDoesNotMatchTheDownloadedFile))
 
   const head = new Uint8Array(
     await blob.slice(0, maxFramingBytes).arrayBuffer(),
@@ -231,7 +247,7 @@ async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
   )
   const innerStart = markerAt + marker.length
   if (markerAt < 0 || innerStart + 1 > maxFramingBytes)
-    throw new Error('Invalid Drive backup framing.')
+    throw new Error(uiMessage(msgInvalidDriveBackupFraming))
   const prefix = head.subarray(0, innerStart)
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
   const prefixText = decoder.decode(prefix)
@@ -241,7 +257,7 @@ async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
   // Canonical framing rejects duplicate envelope keys. The inner JSON remains
   // byte-for-byte independent of this header and is never reserialized.
   if (!parsed.success || prefixText !== envelopePrefix(parsed.data))
-    throw new Error('Invalid Drive backup envelope metadata.')
+    throw new Error(uiMessage(msgInvalidDriveBackupEnvelopeMetadata))
   const metadata = parsed.data
   if (
     metadata.operationId !== claimed.operationId ||
@@ -249,11 +265,13 @@ async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
     metadata.deviceId !== claimed.deviceId ||
     metadata.localRevision !== claimed.localRevision
   )
-    throw new Error('Drive file properties do not match the backup envelope.')
+    throw new Error(
+      uiMessage(msgDriveFilePropertiesDoNotMatchTheBackupEnvelope),
+    )
   const end = innerStart + metadata.backupByteLength
   const suffix = new Uint8Array(await blob.slice(-1).arrayBuffer())
   if (end + 1 !== blob.size || suffix[0] !== 0x7d)
-    throw new Error('Drive backup byte length does not match its envelope.')
+    throw new Error(uiMessage(msgDriveBackupByteLengthDoesNotMatchItsEnvelope))
 
   const outerHash = createUtf8Sha256()
   const innerHash = createUtf8Sha256()
@@ -271,7 +289,9 @@ async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
     text += decoder.decode()
   } catch {
     await reader.cancel().catch(() => {})
-    throw new Error('Drive backup contains invalid UTF-8 or unreadable bytes.')
+    throw new Error(
+      uiMessage(msgDriveBackupContainsInvalidUTF8OrUnreadableBytes),
+    )
   } finally {
     reader.releaseLock()
   }
@@ -281,7 +301,7 @@ async function readEnvelope(blob: Blob, file: DriveFile, folderId: string) {
     outerSha256 !== claimed.outerSha256 ||
     innerHash.digestHex() !== metadata.backupSha256
   )
-    throw new Error('Drive backup checksum mismatch.')
+    throw new Error(uiMessage(msgDriveBackupChecksumMismatch))
   return { input: parseJson(text), metadata, outerSha256 }
 }
 
@@ -302,7 +322,7 @@ export async function verifyDriveBackupEnvelope(
     folderId,
   )
   if (!innerVersionSchema.safeParse(input).success)
-    throw new Error('Drive backups require a version 7 backup.')
+    throw new Error(uiMessage(msgDriveBackupsRequireAVersion7Backup))
   try {
     return {
       file: verifiedFile,
@@ -311,7 +331,7 @@ export async function verifyDriveBackupEnvelope(
       prepared: await prepareFullBackupRestore(input),
     }
   } catch {
-    throw new Error('Drive backup failed version 7 restore validation.')
+    throw new Error(uiMessage(msgDriveBackupFailedVersion7RestoreValidation))
   }
 }
 

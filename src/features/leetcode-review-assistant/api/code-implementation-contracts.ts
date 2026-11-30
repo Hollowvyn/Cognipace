@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAssessmentFeedbackIsInconsistent,
+  msgImplementationMustReferenceItsOriginalAssessmentWithAFresh,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { hintProblemSchema } from './code-hint-contracts'
 import {
@@ -32,13 +37,14 @@ export const generateLeetCodeImplementationRequestSchema = z
     )
       ctx.addIssue({
         code: 'custom',
-        message:
-          'Implementation must reference its original assessment with a fresh request ID.',
+        message: uiMessage(
+          msgImplementationMustReferenceItsOriginalAssessmentWithAFresh,
+        ),
       })
     if (!isCodeFeedbackConsistent(request.feedback))
       ctx.addIssue({
         code: 'custom',
-        message: 'Assessment feedback is inconsistent.',
+        message: uiMessage(msgAssessmentFeedbackIsInconsistent),
       })
   })
 export type GenerateLeetCodeImplementationRequest = z.infer<

@@ -209,7 +209,7 @@ describe('PerformanceCard', () => {
       'method',
     )
     expect(screen.getByText('67.74358974358974')).toBeVisible()
-    expect(screen.getByText('13210 / 195')).toBeVisible()
+    expect(screen.getByText('13,210 / 195')).toBeVisible()
   })
 
   it('keeps cohort state independent of Time and distinguishes unavailable, measured zero, and held rows', async () => {
@@ -242,7 +242,9 @@ describe('PerformanceCard', () => {
   })
 
   it('preserves pooled rates, raw difficulty evidence, mix fields and all four mapped persistent goal drafts', async () => {
-    const save = vi.fn().mockRejectedValue(new Error('synthetic-private-goals-storage-detail'))
+    const save = vi
+      .fn()
+      .mockRejectedValue(new Error('synthetic-private-goals-storage-detail'))
     render(
       <PerformanceCard
         view={view([
@@ -362,7 +364,9 @@ describe('PerformanceCard', () => {
     )
     await details('goals')
     expect(screen.getByRole('spinbutton')).toHaveValue(80)
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     expect(save).toHaveBeenCalledExactlyOnceWith({ targetRecall: 0.8 })
   })
 })
@@ -449,7 +453,7 @@ it('retains every cumulative interval through the final page and resets rows for
     !within(table).queryByRole('columnheader', { name: 'Weighted points' })
   )
     await userEvent.click(previousFields)
-  expect(table).toHaveTextContent('13210')
+  expect(table).toHaveTextContent('13,210')
   await userEvent.click(
     screen.getByRole('button', {
       name: 'Next Performance Intervals exact values fields',

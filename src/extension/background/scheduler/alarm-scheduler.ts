@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgDuplicateAlarmJob, msgUnknownAlarmJob } from '@/lib/i18n/messages'
 import { browser, type Browser } from 'wxt/browser'
 
 export type AlarmInfo = Browser.alarms.AlarmCreateInfo
@@ -48,7 +50,7 @@ export function createAlarmScheduler(
     },
     register(job: AlarmJob) {
       if (jobs.has(job.name)) {
-        throw new Error(`Duplicate alarm job: ${job.name}`)
+        throw new Error(uiMessage(msgDuplicateAlarmJob, { name: job.name }))
       }
 
       jobs.set(job.name, job)
@@ -83,7 +85,7 @@ export function createAlarmScheduler(
       return
     }
 
-    throw new Error(`Unknown alarm job: ${name}`)
+    throw new Error(uiMessage(msgUnknownAlarmJob, { name: name }))
   }
 }
 

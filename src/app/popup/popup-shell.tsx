@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPace,
+  msgCogniPaceOpenOverview,
+  msgCogniPacePractice,
+  msgLoadingSavedPractice,
+  msgOpenSettings,
+  msgPracticeDataIsUnavailableTryAgainToLoadYour,
+  msgPracticeDataRecovery,
+  msgRetryLoadingPractice,
+} from '@/lib/i18n/messages'
 import { Settings } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -35,10 +46,13 @@ export function PopupShell({
       theme={data.settings.appearance.themeMode}
     >
       <header className="flex items-center justify-between gap-3">
-        <h1 aria-label="CogniPace practice" className="m-0 min-w-0">
+        <h1
+          aria-label={uiMessage(msgCogniPacePractice)}
+          className="m-0 min-w-0"
+        >
           <button
-            aria-label="CogniPace, open Overview"
-            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-[var(--cp-control-radius)] border-0 bg-transparent p-0 text-left text-[length:var(--cp-title-font-size)] font-extrabold leading-tight text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            aria-label={uiMessage(msgCogniPaceOpenOverview)}
+            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-[var(--cp-control-radius)] border-0 bg-transparent p-0 text-start text-[length:var(--cp-title-font-size)] font-extrabold leading-tight text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={actions.openOverview}
             type="button"
           >
@@ -46,15 +60,28 @@ export function PopupShell({
               aria-hidden="true"
               className="grid size-7 shrink-0 place-items-center rounded-[var(--cp-radius-md)] bg-primary text-[0.8125rem] font-extrabold leading-none text-primary-foreground"
             >
-              C
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <path d="M16 6a7 7 0 1 0 0 12" />
+              </svg>
             </span>
-            <span className="min-w-0 break-words">CogniPace</span>
+            <span className="min-w-0 break-words">
+              {uiMessage(msgCogniPace)}
+            </span>
           </button>
         </h1>
         <IconButton
-          label="Open Settings"
+          label={uiMessage(msgOpenSettings)}
           onClick={actions.openSettings}
-          tooltip="Open Settings"
+          tooltip={uiMessage(msgOpenSettings)}
           variant="ghost"
         >
           <Settings aria-hidden="true" />
@@ -88,14 +115,17 @@ export function PopupShell({
           />
         </>
       ) : controller.loadState === 'error' ? (
-        <section aria-label="Practice data recovery" className="grid gap-3">
-          <p>
-            Practice data is unavailable. Try again to load your saved progress.
-          </p>
-          <Button onClick={actions.retryLoad}>Retry loading practice</Button>
+        <section
+          aria-label={uiMessage(msgPracticeDataRecovery)}
+          className="grid gap-3"
+        >
+          <p>{uiMessage(msgPracticeDataIsUnavailableTryAgainToLoadYour)}</p>
+          <Button onClick={actions.retryLoad}>
+            {uiMessage(msgRetryLoadingPractice)}
+          </Button>
         </section>
       ) : (
-        <p role="status">Loading saved practice…</p>
+        <p role="status">{uiMessage(msgLoadingSavedPractice)}</p>
       )}
     </SurfaceRoot>
   )

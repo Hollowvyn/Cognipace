@@ -1,3 +1,9 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgDockPositionBottom,
+  msgDockPositionFromTop,
+  msgDockPositionTop,
+} from '@/lib/i18n/messages'
 import {
   useCallback,
   useEffect,
@@ -132,10 +138,14 @@ export function useDockedOverlayDrag() {
     canMoveDown: position.offsetY < 0,
     positionDescription:
       position.offsetY === 0
-        ? 'Dock position: bottom.'
+        ? uiMessage(msgDockPositionBottom)
         : position.offsetY === position.minOffsetY
-          ? 'Dock position: top.'
-          : `Dock position: ${percent}% from top.`,
+          ? uiMessage(msgDockPositionTop)
+          : uiMessage(msgDockPositionFromTop, {
+              percent: displayPercent(percent / 100, {
+                maximumFractionDigits: 0,
+              }),
+            }),
     moveUp: () => moveBy(-positionStepPx),
     moveDown: () => moveBy(positionStepPx),
     handlePointerCancel,

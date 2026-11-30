@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgClose, msgModalContent } from '@/lib/i18n/messages'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   useCallback,
@@ -15,7 +17,7 @@ import { cn } from '@/utils/cn'
 
 export function RouteModal({
   children,
-  closeLabel = 'Close',
+  closeLabel = uiMessage(msgClose),
   closeTo,
   description,
   dismissDisabled = false,
@@ -147,7 +149,9 @@ export function RouteModal({
           ) : null}
           {children ? (
             <div
-              aria-label={isFormVariant ? 'Modal content' : undefined}
+              aria-label={
+                isFormVariant ? uiMessage(msgModalContent) : undefined
+              }
               role={isFormVariant ? 'region' : undefined}
               className={cn(
                 'text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground',

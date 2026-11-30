@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceIsStillSyncingThisProblem,
+  msgFailedAttemptSavedAsAgain,
+  msgFailedToOpenDashboardSettings,
+  msgFastSolveSavedAsEasy,
+  msgLatestReviewUpdated,
+  msgReviewCanBeSubmittedWithoutSolveTime,
+  msgReviewCouldNotBeConfirmedRetryToConfirmIt,
+  msgReviewSaved02b73e,
+  msgReviewSavedButTheNextRecommendationDidNotLoad,
+  msgSavedReviewDidNotIncludeItsCurrentGeneration,
+  msgStrictTimingSavedThisOvertimeAttemptAsAgain,
+} from '@/lib/i18n/messages'
 import { useRef } from 'react'
 
 import {
@@ -123,7 +137,7 @@ export function useOverlayReviewActions({
 
       dispatch({
         type: 'next-step-error',
-        message: 'Review saved, but the next recommendation did not load.',
+        message: uiMessage(msgReviewSavedButTheNextRecommendationDidNotLoad),
       })
     }
   }
@@ -149,7 +163,7 @@ export function useOverlayReviewActions({
     const problem = currentContext?.problem
 
     if (!problem) {
-      setOverlayError('CogniPace is still syncing this problem.')
+      setOverlayError(uiMessage(msgCogniPaceIsStillSyncingThisProblem))
       return
     }
 
@@ -169,7 +183,7 @@ export function useOverlayReviewActions({
     })
 
     if (decision.status === 'blocked') {
-      setOverlayError('Review can be submitted without solve time.')
+      setOverlayError(uiMessage(msgReviewCanBeSubmittedWithoutSolveTime))
       return
     }
 
@@ -181,7 +195,7 @@ export function useOverlayReviewActions({
     const problem = currentContext?.problem
 
     if (!currentContext || !problem) {
-      setOverlayError('CogniPace is still syncing this problem.')
+      setOverlayError(uiMessage(msgCogniPaceIsStillSyncingThisProblem))
       return
     }
 
@@ -202,7 +216,7 @@ export function useOverlayReviewActions({
     })
 
     if (decision.status === 'blocked') {
-      setOverlayError('Review can be submitted without solve time.')
+      setOverlayError(uiMessage(msgReviewCanBeSubmittedWithoutSolveTime))
       return
     }
 
@@ -214,7 +228,7 @@ export function useOverlayReviewActions({
     const problem = currentContext?.problem
 
     if (!currentContext || !problem) {
-      setOverlayError('CogniPace is still syncing this problem.')
+      setOverlayError(uiMessage(msgCogniPaceIsStillSyncingThisProblem))
       return
     }
 
@@ -234,7 +248,7 @@ export function useOverlayReviewActions({
     })
 
     if (decision.status === 'blocked') {
-      setOverlayError('Review can be submitted without solve time.')
+      setOverlayError(uiMessage(msgReviewCanBeSubmittedWithoutSolveTime))
       return
     }
 
@@ -248,7 +262,7 @@ export function useOverlayReviewActions({
     const problem = currentContext?.problem
 
     if (!currentContext || !problem) {
-      setOverlayError('CogniPace is still syncing this problem.')
+      setOverlayError(uiMessage(msgCogniPaceIsStillSyncingThisProblem))
       return false
     }
 
@@ -280,7 +294,7 @@ export function useOverlayReviewActions({
     )
 
     if (decision.status === 'blocked') {
-      setOverlayError('Review can be submitted without solve time.')
+      setOverlayError(uiMessage(msgReviewCanBeSubmittedWithoutSolveTime))
       return false
     }
 
@@ -306,7 +320,7 @@ export function useOverlayReviewActions({
       return false
     const generation = currentContext.practice?.generation
     if (!generation) {
-      setOverlayError('CogniPace is still syncing this problem.')
+      setOverlayError(uiMessage(msgCogniPaceIsStillSyncingThisProblem))
       return false
     }
     const command: OverlayAcceptedCommand = {
@@ -362,7 +376,10 @@ export function useOverlayReviewActions({
         operation: 'update',
         syncToken: syncTokenRef.current,
         lockReason: submittedSession.lockReason,
-        feedback: { tone: 'success', message: 'Latest review updated.' },
+        feedback: {
+          tone: 'success',
+          message: uiMessage(msgLatestReviewUpdated),
+        },
         request: {
           surface: 'content-script',
           commandId: crypto.randomUUID(),
@@ -446,7 +463,7 @@ export function useOverlayReviewActions({
         type: 'mutation-failed',
         message: readErrorMessage(
           error,
-          'Review could not be confirmed. Retry to confirm it is saved.',
+          uiMessage(msgReviewCouldNotBeConfirmedRetryToConfirmIt),
         ),
       })
       return false
@@ -490,7 +507,7 @@ export function useOverlayReviewActions({
       await openDashboardViaRuntime('settings')
     } catch (error) {
       setOverlayError(
-        readErrorMessage(error, 'Failed to open dashboard settings.'),
+        readErrorMessage(error, uiMessage(msgFailedToOpenDashboardSettings)),
       )
     }
   }
@@ -555,7 +572,7 @@ function createSubmittedSnapshot(
   const acknowledgement = result.acknowledgement
   const generation = result.current.generation
   if (!generation)
-    throw new Error('Saved review did not include its current generation.')
+    throw new Error(uiMessage(msgSavedReviewDidNotIncludeItsCurrentGeneration))
   return {
     reviewAttemptId: acknowledgement.reviewAttemptId,
     revision: acknowledgement.revision,
@@ -574,14 +591,14 @@ function formatAssessmentFeedback(
   if (decision.lockReason === 'hard-mode-overtime') {
     return {
       tone: 'warning',
-      message: 'Strict timing saved this overtime attempt as Again.',
+      message: uiMessage(msgStrictTimingSavedThisOvertimeAttemptAsAgain),
     }
   }
 
   if (decision.lockReason === 'failed') {
     return {
       tone: 'warning',
-      message: 'Failed attempt saved as Again.',
+      message: uiMessage(msgFailedAttemptSavedAsAgain),
     }
   }
 
@@ -591,12 +608,12 @@ function formatAssessmentFeedback(
   ) {
     return {
       tone: 'success',
-      message: 'Fast solve — saved as Easy.',
+      message: uiMessage(msgFastSolveSavedAsEasy),
     }
   }
 
   return {
     tone: 'success',
-    message: 'Review saved.',
+    message: uiMessage(msgReviewSaved02b73e),
   }
 }

@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompletedCountCannotExceedTotalCount,
+  msgPercentMustMatchCompletedCountAndTotalCount,
+  msgProblemCanOnlyAppearOnceInATrack,
+} from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
@@ -44,7 +50,7 @@ export const serializedTrackProgressSchema = z
     if (progress.completedCount > progress.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'completedCount cannot exceed totalCount',
+        message: uiMessage(msgCompletedCountCannotExceedTotalCount),
         path: ['completedCount'],
       })
     }
@@ -57,7 +63,7 @@ export const serializedTrackProgressSchema = z
     if (progress.percent !== expectedPercent) {
       context.addIssue({
         code: 'custom',
-        message: 'percent must match completedCount and totalCount',
+        message: uiMessage(msgPercentMustMatchCompletedCountAndTotalCount),
         path: ['percent'],
       })
     }
@@ -286,7 +292,9 @@ function addDuplicateProblemSlugIssues(
       if (seenProblemSlugs.has(normalizedSlug)) {
         context.addIssue({
           code: 'custom',
-          message: `Problem "${normalizedSlug}" can only appear once in a track.`,
+          message: uiMessage(msgProblemCanOnlyAppearOnceInATrack, {
+            normalizedSlug: normalizedSlug,
+          }),
           path: ['groups', groupIndex, 'problemSlugs', problemIndex],
         })
 

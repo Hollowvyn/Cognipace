@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgFailedToLoadExtraPractice,
+  msgFailedToLoadOverview,
+  msgLoadingOverview,
+  msgRetry49ce3f,
+} from '@/lib/i18n/messages'
 import { RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
@@ -42,7 +50,7 @@ export function OverviewScreen({
     return (
       <OverviewFrame>
         <Surface className="w-full">
-          <InlineStatus>Loading overview...</InlineStatus>
+          <InlineStatus>{uiMessage(msgLoadingOverview)}</InlineStatus>
         </Surface>
       </OverviewFrame>
     )
@@ -53,7 +61,7 @@ export function OverviewScreen({
       <OverviewFrame>
         <Surface className="grid w-full gap-3">
           <InlineStatus role="alert" tone="danger">
-            Failed to load Overview.
+            {uiMessage(msgFailedToLoadOverview)}
           </InlineStatus>
           <div>
             <Button
@@ -63,8 +71,9 @@ export function OverviewScreen({
               size="sm"
               variant="outline"
             >
-              <RefreshCw aria-hidden="true" />
-              Retry
+              {uiMessageParts(msgRetry49ce3f, {
+                refreshCw: <RefreshCw aria-hidden="true" />,
+              })}
             </Button>
           </div>
         </Surface>
@@ -89,7 +98,7 @@ export function OverviewScreen({
             hasRequestedExtraPractice && extraPracticeRequest.isError
               ? readErrorMessage(
                   extraPracticeRequest.error,
-                  'Failed to load extra practice.',
+                  uiMessage(msgFailedToLoadExtraPractice),
                 )
               : null,
         }}

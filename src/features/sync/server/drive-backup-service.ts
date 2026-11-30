@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgCogniPaceBackup } from '@/lib/i18n/messages'
 import type {
   BackupFile,
   BackupReplacementResult,
@@ -416,7 +418,9 @@ export function createDriveBackupService(deps: DriveBackupDependencies) {
         localRevision: snapshot.revision,
         size: envelope.blob.size,
         sha256: envelope.appProperties.sha256,
-        name: `CogniPace Backup ${envelope.metadata.createdAt}`,
+        name: uiMessage(msgCogniPaceBackup, {
+          createdAt: envelope.metadata.createdAt,
+        }),
         purpose,
         appProperties: envelope.appProperties,
       },

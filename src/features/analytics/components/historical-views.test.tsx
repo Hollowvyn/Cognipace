@@ -272,7 +272,7 @@ describe('Phase 2 historical analytics views', () => {
       screen.queryByText('Scroll to see all topics'),
     ).not.toBeInTheDocument()
     await user.click(screen.getByText('Calculation details'))
-    expect(screen.getByText(/Sparse.*1 valid ratings/)).toBeVisible()
+    expect(screen.getByText(/Sparse.*1 valid rating/)).toBeVisible()
   })
   it.each([0, 1])(
     'preserves a measured %s boundary, its goal and unclipped label without overflow',

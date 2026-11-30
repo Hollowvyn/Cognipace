@@ -1,3 +1,20 @@
+import { displayPresentationLabel } from '@/lib/i18n/presentation-labels'
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msgExactValues,
+  msgFields,
+  msgMoreValues,
+  msgNextFields,
+  msgNextFields4e919f,
+  msgNoExactValuesAvailable,
+  msgOf2b07a2,
+  msgPreviousFields,
+  msgPreviousFieldsb3ba49,
+  msgText14115f,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { clampAnalyticsPage } from './analytics-card-controls'
@@ -47,7 +64,7 @@ export function AnalyticsExactTable<Row>({
   pageSize,
   onPageChange,
   resetKey,
-  emptyMessage = 'No exact values available.',
+  emptyMessage = uiMessage(msgNoExactValuesAvailable),
 }: AnalyticsExactTableProps<Row>) {
   const size = Math.max(1, Math.floor(pageSize))
   const currentPage = clampAnalyticsPage(page, rows.length, size)
@@ -72,7 +89,7 @@ export function AnalyticsExactTable<Row>({
     : [
         {
           key: 'values',
-          label: 'Exact values',
+          label: uiMessage(msgExactValues),
           fieldKeys: fields.map((field) => field.key),
         },
       ]
@@ -83,7 +100,7 @@ export function AnalyticsExactTable<Row>({
   if (missing.length)
     sourceGroups.push({
       key: 'more-values',
-      label: 'More values',
+      label: uiMessage(msgMoreValues),
       fieldKeys: missing.map((field) => field.key),
     })
   const fittedGroups = sourceGroups.flatMap((group) => {
@@ -99,7 +116,10 @@ export function AnalyticsExactTable<Row>({
         )
         return {
           key: `${group.key}-${index}`,
-          label: `${group.label}: ${visibleFields.map((field) => field.label).join(', ')}`,
+          label: uiMessage(msgText14115f, {
+            label: group.label,
+            join: visibleFields.map((field) => field.label).join(', '),
+          }),
           fields: visibleFields,
         }
       },
@@ -117,12 +137,12 @@ export function AnalyticsExactTable<Row>({
     <div className="cp-analytics-exact-values">
       {fittedGroups.length > 1 ? (
         <nav
-          aria-label={`${label} fields`}
+          aria-label={uiMessage(msgFields, { label: label })}
           className="cp-analytics-exact-fields"
         >
           <div className="cp-analytics-exact-field-actions">
             <Button
-              aria-label={`Previous ${label} fields`}
+              aria-label={uiMessage(msgPreviousFields, { label: label })}
               className="cp-analytics-card-control"
               disabled={selectedGroupIndex === 0}
               onClick={() =>
@@ -131,13 +151,16 @@ export function AnalyticsExactTable<Row>({
               size="sm"
               variant="ghost"
             >
-              Previous fields
+              {uiMessage(msgPreviousFieldsb3ba49)}
             </Button>
             <span>
-              {selectedGroupIndex + 1} of {fittedGroups.length}
+              {uiMessageParts(msgOf2b07a2, {
+                value: selectedGroupIndex + 1,
+                length: fittedGroups.length,
+              })}
             </span>
             <Button
-              aria-label={`Next ${label} fields`}
+              aria-label={uiMessage(msgNextFields, { label: label })}
               className="cp-analytics-card-control"
               disabled={selectedGroupIndex === fittedGroups.length - 1}
               onClick={() =>
@@ -146,7 +169,7 @@ export function AnalyticsExactTable<Row>({
               size="sm"
               variant="ghost"
             >
-              Next fields
+              {uiMessage(msgNextFields4e919f)}
             </Button>
           </div>
           <p aria-live="polite">{selectedGroup?.label}</p>
@@ -162,11 +185,11 @@ export function AnalyticsExactTable<Row>({
         <thead role="rowgroup">
           <tr role="row">
             <th role="columnheader" scope="col">
-              {rowLabelHeading}
+              <bdi>{displayPresentationLabel(rowLabelHeading)}</bdi>
             </th>
             {selectedGroup?.fields.map((field) => (
               <th key={field.key} role="columnheader" scope="col">
-                {field.label}
+                <bdi>{displayPresentationLabel(field.label)}</bdi>
               </th>
             ))}
           </tr>
@@ -179,11 +202,16 @@ export function AnalyticsExactTable<Row>({
                 <th role="rowheader" scope="row">
                   {rowLabel(row)}
                 </th>
-                {selectedGroup?.fields.map((field) => (
-                  <td key={field.key} role="cell">
-                    {field.value(row) ?? '—'}
-                  </td>
-                ))}
+                {selectedGroup?.fields.map((field) => {
+                  const value = field.value(row)
+                  return (
+                    <td key={field.key} role="cell">
+                      {typeof value === 'number'
+                        ? displayNumber(value)
+                        : (value ?? '—')}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
         </tbody>

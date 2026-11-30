@@ -1,3 +1,45 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAssessmentFinalRatingDoesNotMatch,
+  msgAttemptCardProblemOwnershipDoesNotMatch,
+  msgAttemptLogRatingTimeDoesNotMatch,
+  msgCanonicalProfile,
+  msgCardApplicationSequence,
+  msgCardProblemDoesNotExist,
+  msgDuplicate,
+  msgEveryAttemptRequiresMatchingCardEvidence,
+  msgEvidenceAttempt,
+  msgExpectedACanonicalISODate,
+  msgGenerationForIsRequired,
+  msgGenerationKeyMustBeCanonicalJSON,
+  msgGenerationProblemDoesNotExist,
+  msgGenerationScope,
+  msgInvalidCanonicalPracticeGenerationKey,
+  msgInvalidFSRSCardSnapshot,
+  msgInvalidPracticeGenerationScope,
+  msgInvalidPracticeStorage,
+  msgLocalGenerationIsRequired,
+  msgOrphanReviewEvidence,
+  msgPracticeProblem,
+  msgPracticeProblemDoesNotExist,
+  msgPreCardJSONMustBeCanonical,
+  msgPreCardLastReviewIsAfterTheEvent,
+  msgProblemGeneration,
+  msgProfileJSONMustBeCanonical,
+  msgReceiptAcknowledgementIdentityDoesNotMatch,
+  msgReceiptDoesNotMatchItsRetainedEvent,
+  msgReceiptKey,
+  msgReceiptLogRatingTimeDoesNotMatch,
+  msgReceiptMustContainItsOwnPostReviewCard,
+  msgReceiptRatingTimeAssociationDoesNotMatch,
+  msgReceiptStatusIsInconsistentWithItsCardRating,
+  msgSaveReceiptTargetRevisionIsInvalid,
+  msgTrustedReceiptRequiresARetainedProfileAndLog,
+  msgTrustedSchedulingEvidenceRequiresProfilePreCardAndLog,
+  msgUnknownReceiptCannotClaimAProfile,
+  msgUnknownSchedulingEvidenceCannotClaimContext,
+  msgUpdateReceiptTargetRevisionIsInvalid,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import {
@@ -35,7 +77,7 @@ const opaqueId = z.string().min(1)
 const isoDate = z.string().refine((value) => {
   const date = new Date(value)
   return Number.isFinite(date.getTime()) && date.toISOString() === value
-}, 'Expected a canonical ISO date.')
+}, uiMessage(msgExpectedACanonicalISODate))
 const nonNegativeInteger = z
   .number()
   .int()
@@ -67,7 +109,7 @@ export function parsePracticeGenerationKey(
 ): PracticeGenerationContext {
   const pair = generationPairSchema.parse(JSON.parse(key))
   if (JSON.stringify(pair) !== key)
-    fail('generation key must be canonical JSON.')
+    fail(uiMessage(msgGenerationKeyMustBeCanonicalJSON))
   return { localGenerationToken: pair[0], problemGenerationToken: pair[1] }
 }
 
@@ -100,7 +142,7 @@ export const practiceGenerationRecordSchema = z
     (row) =>
       row.scopeId ===
       (row.problemSlug === null ? 'local' : `problem:${row.problemSlug}`),
-    'Invalid Practice generation scope.',
+    uiMessage(msgInvalidPracticeGenerationScope),
   )
 
 export const practiceReceiptCommandSummarySchema = z.strictObject({
@@ -131,7 +173,7 @@ const serializedCardSchema = z
     } catch {
       return false
     }
-  }, 'Invalid FSRS card snapshot.')
+  }, uiMessage(msgInvalidFSRSCardSnapshot))
 
 const reviewLogSchema = z.strictObject({
   rating: z.enum(reviewRatings),
@@ -172,7 +214,7 @@ export const practiceCommandReceiptRecordSchema = z.strictObject({
     } catch {
       return false
     }
-  }, 'Invalid canonical Practice generation key.'),
+  }, uiMessage(msgInvalidCanonicalPracticeGenerationKey)),
   commandId: opaqueId,
   payloadFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   operation: z.enum(practiceReceiptOperations),
@@ -291,19 +333,19 @@ export function validatePracticeStorageData(
 ): PracticeStorageData {
   const storage = practiceStorageDataSchema.parse(input)
   const problems = uniqueSet(references.problemSlugs, 'problem')
-  uniqueSet(references.practiceProblemSlugs, 'Practice problem')
+  uniqueSet(references.practiceProblemSlugs, uiMessage(msgPracticeProblem))
   const cards = uniqueMap(references.cards, (row) => row.id, 'card')
   const attempts = uniqueMap(references.attempts, (row) => row.id, 'attempt')
   const evidence = uniqueMap(
     storage.reviewEvidence,
     (row) => row.reviewAttemptId,
-    'evidence attempt',
+    uiMessage(msgEvidenceAttempt),
   )
   uniqueSet(
     storage.reviewEvidence.map((row) =>
       JSON.stringify([row.cardId, row.applicationSequence]),
     ),
-    'card application sequence',
+    uiMessage(msgCardApplicationSequence),
   )
   const profiles = uniqueMap(
     storage.schedulerProfiles,
@@ -312,21 +354,22 @@ export function validatePracticeStorageData(
   )
   uniqueSet(
     storage.schedulerProfiles.map((row) => row.profileJson),
-    'canonical profile',
+    uiMessage(msgCanonicalProfile),
   )
   const parsedProfiles = new Map<string, FsrsSchedulerProfile>()
   for (const row of profiles.values()) {
     const profile = parseSerializedFsrsSchedulerProfile(row.profileJson)
     if (serializeFsrsSchedulerProfile(profile) !== row.profileJson)
-      fail('profile JSON must be canonical.')
+      fail(uiMessage(msgProfileJSONMustBeCanonical))
     parsedProfiles.set(row.id, profile)
   }
   for (const card of cards.values()) {
-    if (!problems.has(card.problemSlug)) fail('card problem does not exist.')
+    if (!problems.has(card.problemSlug))
+      fail(uiMessage(msgCardProblemDoesNotExist))
     toSerializableFsrsCardSnapshot(card.card)
   }
   for (const slug of references.practiceProblemSlugs) {
-    if (!problems.has(slug)) fail('Practice problem does not exist.')
+    if (!problems.has(slug)) fail(uiMessage(msgPracticeProblemDoesNotExist))
   }
   for (const attempt of attempts.values()) {
     const card = cards.get(attempt.cardId)
@@ -335,12 +378,12 @@ export function validatePracticeStorageData(
       card.problemSlug !== attempt.problemSlug ||
       !problems.has(attempt.problemSlug)
     )
-      fail('attempt card/problem ownership does not match.')
+      fail(uiMessage(msgAttemptCardProblemOwnershipDoesNotMatch))
     z.enum(reviewRatings).parse(attempt.rating)
     isoDate.parse(attempt.reviewedAt)
     const row = evidence.get(attempt.id)
     if (!row || row.cardId !== attempt.cardId)
-      fail('every attempt requires matching card evidence.')
+      fail(uiMessage(msgEveryAttemptRequiresMatchingCardEvidence))
     const log =
       attempt.fsrsReviewLog === null
         ? null
@@ -349,57 +392,60 @@ export function validatePracticeStorageData(
       log &&
       (log.rating !== attempt.rating || log.reviewedAt !== attempt.reviewedAt)
     )
-      fail('attempt log rating/time does not match.')
+      fail(uiMessage(msgAttemptLogRatingTimeDoesNotMatch))
     if (row.assessmentEvidenceJson !== null) {
       const assessment = practiceAssessmentEvidenceSchema.parse(
         JSON.parse(row.assessmentEvidenceJson),
       )
       if (assessment.finalRating !== attempt.rating)
-        fail('assessment final rating does not match.')
+        fail(uiMessage(msgAssessmentFinalRatingDoesNotMatch))
     }
     if (row.schedulingEvidenceKind === 'unknown') {
       if (row.schedulerProfileId !== null || row.preCardJson !== null)
-        fail('unknown scheduling evidence cannot claim context.')
+        fail(uiMessage(msgUnknownSchedulingEvidenceCannotClaimContext))
     } else {
       const profile =
         row.schedulerProfileId === null
           ? null
           : parsedProfiles.get(row.schedulerProfileId)
       if (!profile || row.preCardJson === null || log === null)
-        fail('trusted scheduling evidence requires profile, pre-card and log.')
+        fail(
+          uiMessage(msgTrustedSchedulingEvidenceRequiresProfilePreCardAndLog),
+        )
       const preCard = parseSerializedFsrsCardSnapshot(row.preCardJson)
       if (serializeFsrsCardSnapshot(preCard) !== row.preCardJson)
-        fail('pre-card JSON must be canonical.')
+        fail(uiMessage(msgPreCardJSONMustBeCanonical))
       if (
         preCard.lastReviewAt &&
         preCard.lastReviewAt.getTime() > new Date(attempt.reviewedAt).getTime()
       )
-        fail('pre-card last review is after the event.')
+        fail(uiMessage(msgPreCardLastReviewIsAfterTheEvent))
       assertFsrsReviewLogMatchesPreCard(log, preCard, profile)
     }
   }
   for (const row of evidence.values()) {
-    if (!attempts.has(row.reviewAttemptId)) fail('orphan review evidence.')
+    if (!attempts.has(row.reviewAttemptId))
+      fail(uiMessage(msgOrphanReviewEvidence))
   }
   const generations = uniqueMap(
     storage.generations,
     (row) => row.scopeId,
-    'generation scope',
+    uiMessage(msgGenerationScope),
   )
   uniqueSet(
     storage.generations
       .filter((row) => row.problemSlug !== null)
       .map((row) => row.problemSlug!),
-    'problem generation',
+    uiMessage(msgProblemGeneration),
   )
   if (
     (generations.size > 0 || options.requireActiveGenerations) &&
     !generations.has('local')
   )
-    fail('local generation is required.')
+    fail(uiMessage(msgLocalGenerationIsRequired))
   for (const row of generations.values()) {
     if (row.problemSlug !== null && !problems.has(row.problemSlug))
-      fail('generation problem does not exist.')
+      fail(uiMessage(msgGenerationProblemDoesNotExist))
   }
   if (options.requireActiveGenerations) {
     const required = new Set([
@@ -409,14 +455,14 @@ export function validatePracticeStorageData(
     ])
     for (const slug of required) {
       if (!generations.has(`problem:${slug}`))
-        fail(`generation for ${slug} is required.`)
+        fail(uiMessage(msgGenerationForIsRequired, { slug: slug }))
     }
   }
   uniqueSet(
     storage.commandReceipts.map((row) =>
       JSON.stringify([row.generationKey, row.commandId]),
     ),
-    'receipt key',
+    uiMessage(msgReceiptKey),
   )
   for (const row of storage.commandReceipts) {
     const attempt = attempts.get(row.reviewAttemptId)
@@ -429,7 +475,7 @@ export function validatePracticeStorageData(
       row.applicationSequence !== event.applicationSequence ||
       row.revision > event.revision
     )
-      fail('receipt does not match its retained event.')
+      fail(uiMessage(msgReceiptDoesNotMatchItsRetainedEvent))
     const summary = practiceReceiptCommandSummarySchema.parse(
       JSON.parse(row.commandSummaryJson),
     )
@@ -444,20 +490,20 @@ export function validatePracticeStorageData(
       acknowledgement.applicationSequence !== row.applicationSequence ||
       acknowledgement.revision !== row.revision
     )
-      fail('receipt acknowledgement identity does not match.')
+      fail(uiMessage(msgReceiptAcknowledgementIdentityDoesNotMatch))
     if (
       summary.rating !== acknowledgement.rating ||
       summary.reviewedAt !== acknowledgement.reviewedAt ||
       acknowledgement.reviewedAt !== attempt.reviewedAt
     )
-      fail('receipt rating/time association does not match.')
+      fail(uiMessage(msgReceiptRatingTimeAssociationDoesNotMatch))
     if (row.operation === 'save') {
       if (
         summary.targetAttemptId !== null ||
         summary.expectedRevision !== null ||
         acknowledgement.revision !== 0
       )
-        fail('save receipt target/revision is invalid.')
+        fail(uiMessage(msgSaveReceiptTargetRevisionIsInvalid))
     } else {
       const target =
         summary.targetAttemptId === null
@@ -471,7 +517,7 @@ export function validatePracticeStorageData(
         summary.expectedRevision >= Number.MAX_SAFE_INTEGER ||
         acknowledgement.revision !== summary.expectedRevision + 1
       )
-        fail('update receipt target/revision is invalid.')
+        fail(uiMessage(msgUpdateReceiptTargetRevisionIsInvalid))
     }
     const card = parseFsrsCardSnapshot(acknowledgement.card)
     if (
@@ -480,28 +526,28 @@ export function validatePracticeStorageData(
       acknowledgement.dueAt !== acknowledgement.card.dueAt ||
       acknowledgement.card.lastReviewAt !== acknowledgement.reviewedAt
     )
-      fail('receipt must contain its own post-review card.')
+      fail(uiMessage(msgReceiptMustContainItsOwnPostReviewCard))
     if (
       acknowledgement.status !== 'suspended' &&
       acknowledgement.status !== statusFromReview(acknowledgement.rating, card)
     )
-      fail('receipt status is inconsistent with its card/rating.')
+      fail(uiMessage(msgReceiptStatusIsInconsistentWithItsCardRating))
     const log = acknowledgement.fsrsReviewLog
     if (
       log &&
       (log.rating !== acknowledgement.rating ||
         log.reviewedAt !== acknowledgement.reviewedAt)
     )
-      fail('receipt log rating/time does not match.')
+      fail(uiMessage(msgReceiptLogRatingTimeDoesNotMatch))
     if (acknowledgement.schedulingEvidenceKind === 'unknown') {
       if (acknowledgement.schedulerProfileId !== null)
-        fail('unknown receipt cannot claim a profile.')
+        fail(uiMessage(msgUnknownReceiptCannotClaimAProfile))
     } else if (
       acknowledgement.schedulerProfileId === null ||
       !profiles.has(acknowledgement.schedulerProfileId) ||
       log === null
     ) {
-      fail('trusted receipt requires a retained profile and log.')
+      fail(uiMessage(msgTrustedReceiptRequiresARetainedProfileAndLog))
     }
   }
   return storage
@@ -511,13 +557,13 @@ function compareCodeUnits(a: string, b: string) {
   return a < b ? -1 : a > b ? 1 : 0
 }
 function fail(message: string): never {
-  throw new Error(`Invalid Practice storage: ${message}`)
+  throw new Error(uiMessage(msgInvalidPracticeStorage, { message: message }))
 }
 function uniqueSet(values: readonly string[], label: string): Set<string> {
   const result = new Set<string>()
   for (const value of values) {
     opaqueId.parse(value)
-    if (result.has(value)) fail(`duplicate ${label}.`)
+    if (result.has(value)) fail(uiMessage(msgDuplicate, { label: label }))
     result.add(value)
   }
   return result

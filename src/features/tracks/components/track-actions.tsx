@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgClearActive,
+  msgDeleteTrack,
+  msgDeleteTrack304046,
+  msgResetProgress,
+  msgResetTrackProgress,
+  msgThisClearsCompletedProgressForThisTrack,
+  msgThisClearsCompletedProgressForThisTrackAndTurns,
+  msgThisPermanentlyDeletesThisTrackAndItsGroups,
+  msgTrackActionFailed,
+} from '@/lib/i18n/messages'
 import { CircleOff, RefreshCw, Trash2, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
@@ -62,7 +74,7 @@ export function TrackActions({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Track action failed.',
+          : uiMessage(msgTrackActionFailed),
       )
     }
   }
@@ -71,7 +83,7 @@ export function TrackActions({
     <TrackActionButton
       disabled={isPending}
       icon={CircleOff}
-      label="Clear Active"
+      label={uiMessage(msgClearActive)}
       onClick={() => {
         void runAction(() =>
           clearActiveTrack.mutateAsync({ surface: 'dashboard' }),
@@ -97,24 +109,24 @@ export function TrackActions({
         <TrackActionButton
           disabled={isPending}
           icon={RefreshCw}
-          label="Reset Progress"
+          label={uiMessage(msgResetProgress)}
           onClick={() => openConfirmation('reset-progress')}
         />
         <TrackActionButton
           className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           disabled={isPending}
           icon={Trash2}
-          label="Delete Track"
+          label={uiMessage(msgDeleteTrack)}
           onClick={() => openConfirmation('delete')}
         />
       </div>
       {confirmation === 'reset-progress' ? (
         <TrackConfirmationDialog
-          confirmLabel="Reset Progress"
+          confirmLabel={uiMessage(msgResetProgress)}
           description={
             track.allowExternalProgress
-              ? 'This clears completed progress for this track and turns off external progress. Your practice history is kept.'
-              : 'This clears completed progress for this track.'
+              ? uiMessage(msgThisClearsCompletedProgressForThisTrackAndTurns)
+              : uiMessage(msgThisClearsCompletedProgressForThisTrack)
           }
           error={error}
           onCancel={closeConfirmation}
@@ -127,13 +139,15 @@ export function TrackActions({
             )
           }}
           pending={isPending}
-          title="Reset track progress?"
+          title={uiMessage(msgResetTrackProgress)}
         />
       ) : null}
       {confirmation === 'delete' ? (
         <TrackConfirmationDialog
-          confirmLabel="Delete Track"
-          description="This permanently deletes this track and its groups."
+          confirmLabel={uiMessage(msgDeleteTrack)}
+          description={uiMessage(
+            msgThisPermanentlyDeletesThisTrackAndItsGroups,
+          )}
           error={error}
           onCancel={closeConfirmation}
           onConfirm={() => {
@@ -145,7 +159,7 @@ export function TrackActions({
             )
           }}
           pending={isPending}
-          title="Delete track?"
+          title={uiMessage(msgDeleteTrack304046)}
         />
       ) : null}
     </>

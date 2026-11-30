@@ -117,7 +117,9 @@ describe('PopupShell', () => {
     const action = screen.getByRole('button', { name: 'Start freestyle mode' })
     await userEvent.setup().click(action)
     rerender(
-      <PopupShell controller={createController({ isUpdatingStudyMode: true })} />,
+      <PopupShell
+        controller={createController({ isUpdatingStudyMode: true })}
+      />,
     )
     expect(action).toBeEnabled()
     expect(action).toHaveAttribute('aria-disabled', 'true')
@@ -175,7 +177,7 @@ describe('PopupShell', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'CogniPace practice' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Track progress:')).toBeInTheDocument()
+    expect(screen.getByText('Track progress: 0% complete')).toBeInTheDocument()
     expect(
       screen.queryByLabelText('Track progress 0 percent complete'),
     ).not.toBeInTheDocument()
@@ -276,7 +278,7 @@ describe('PopupShell', () => {
     expect(
       within(activeTrack).getByText('Arrays and Hashing'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Track progress:')).toBeInTheDocument()
+    expect(screen.getByText('Track progress: 0% complete')).toBeInTheDocument()
     expect(within(activeTrack).getByText('Two Sum')).toBeInTheDocument()
     expect(within(activeTrack).getByText('Continue track')).toBeVisible()
     expect(
@@ -481,9 +483,7 @@ describe('PopupShell', () => {
 
   it('guards the mode action while saving and keeps it keyboard focusable', async () => {
     const controller = createController({ isUpdatingStudyMode: true })
-    render(
-      <PopupShell controller={controller} />,
-    )
+    render(<PopupShell controller={controller} />)
     const action = screen.getByRole('button', { name: 'Start freestyle mode' })
     expect(action).toBeEnabled()
     expect(action).toHaveAttribute('aria-disabled', 'true')

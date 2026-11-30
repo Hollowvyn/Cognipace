@@ -1,3 +1,24 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAddAPasswordInGooglePasswordManagerOrYour,
+  msgAutomaticPasswordManagerSavingAndAutofillAreUnavailableOn,
+  msgCopiedb8ad49,
+  msgCopy371625,
+  msgCopy9d30f2,
+  msgCopyTheKeyBeforeSavingItInCogniPaceSaving,
+  msgCouldNotCopyTryAgainOrCopyTheField,
+  msgEnterOrPasteTheKeyAboveToCopyIt,
+  msgKeyNotEntered,
+  msgNotes,
+  msgOpenGooglePasswordManager,
+  msgOpenGooglePasswordManagerFromChromeSPasswordsAnd,
+  msgPassword,
+  msgSaveInYourPasswordManager,
+  msgUseTheKeyEnteredAbove,
+  msgUsername,
+  msgWebsite,
+} from '@/lib/i18n/messages'
 import { Copy, ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 
@@ -24,10 +45,10 @@ export function PasswordManagerHelper({
   const [pending, setPending] = useState(false)
   const enteredPassword = password.trim()
   const fields = [
-    { label: 'Website', value: website },
-    { label: 'Username', value: username },
-    { label: 'Password', value: enteredPassword },
-    { label: 'Notes', value: notes },
+    { label: uiMessage(msgWebsite), value: website },
+    { label: uiMessage(msgUsername), value: username },
+    { label: uiMessage(msgPassword), value: enteredPassword },
+    { label: uiMessage(msgNotes), value: notes },
   ]
 
   async function copyField(label: string, value: string) {
@@ -36,10 +57,13 @@ export function PasswordManagerHelper({
     setFeedback(null)
     try {
       await navigator.clipboard.writeText(value)
-      setFeedback({ message: `${label} copied.`, failed: false })
+      setFeedback({
+        message: uiMessage(msgCopiedb8ad49, { label: label }),
+        failed: false,
+      })
     } catch {
       setFeedback({
-        message: 'Could not copy. Try again or copy the field manually.',
+        message: uiMessage(msgCouldNotCopyTryAgainOrCopyTheField),
         failed: true,
       })
     } finally {
@@ -55,8 +79,7 @@ export function PasswordManagerHelper({
       await openGooglePasswordManager()
     } catch {
       setFeedback({
-        message:
-          'Open Google Password Manager from Chrome’s Passwords and autofill menu.',
+        message: uiMessage(msgOpenGooglePasswordManagerFromChromeSPasswordsAnd),
         failed: true,
       })
     } finally {
@@ -70,17 +93,15 @@ export function PasswordManagerHelper({
       className="min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background text-[length:var(--cp-badge-font-size)]"
     >
       <summary className="cursor-pointer rounded-[var(--cp-control-radius)] px-3 py-2 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        Save in your password manager
+        {uiMessage(msgSaveInYourPasswordManager)}
       </summary>
       <div className="grid min-w-0 gap-3 border-t border-border p-3">
         <p className="m-0 text-muted-foreground">
-          Add a password in Google Password Manager or your preferred manager.
-          Use the fields below and save the entry there. Paste saved values back
-          here when you need them.
+          {uiMessage(msgAddAPasswordInGooglePasswordManagerOrYour)}
         </p>
         <div>
           <Button
-            className="h-auto min-h-[var(--cp-control-height-sm)] whitespace-normal py-2 text-left"
+            className="h-auto min-h-[var(--cp-control-height-sm)] whitespace-normal py-2 text-start"
             disabled={disabled || pending}
             onClick={() => {
               void openManager()
@@ -89,8 +110,9 @@ export function PasswordManagerHelper({
             type="button"
             variant="outline"
           >
-            <ExternalLink aria-hidden="true" />
-            Open Google Password Manager
+            {uiMessageParts(msgOpenGooglePasswordManager, {
+              externalLink: <ExternalLink aria-hidden="true" />,
+            })}
           </Button>
         </div>
         <dl className="m-0 grid min-w-0 gap-2">
@@ -101,15 +123,17 @@ export function PasswordManagerHelper({
             >
               <dt className="col-start-1 font-semibold">{label}</dt>
               <dd className="col-start-1 row-start-2 m-0 min-w-0 whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
-                {label === 'Password'
-                  ? enteredPassword
-                    ? 'Use the key entered above'
-                    : 'Key not entered'
-                  : value}
+                <bdi>
+                  {label === 'Password'
+                    ? enteredPassword
+                      ? uiMessage(msgUseTheKeyEnteredAbove)
+                      : uiMessage(msgKeyNotEntered)
+                    : value}
+                </bdi>
               </dd>
               <dd className="col-start-2 row-span-2 row-start-1 m-0">
                 <Button
-                  aria-label={`Copy ${label}`}
+                  aria-label={uiMessage(msgCopy371625, { label: label })}
                   disabled={disabled || pending || !value}
                   onClick={() => {
                     void copyField(label, value)
@@ -118,19 +142,23 @@ export function PasswordManagerHelper({
                   type="button"
                   variant="ghost"
                 >
-                  <Copy aria-hidden="true" />
-                  Copy
+                  {uiMessageParts(msgCopy9d30f2, {
+                    copy: <Copy aria-hidden="true" />,
+                  })}
                 </Button>
               </dd>
             </div>
           ))}
         </dl>
         <p className="m-0 text-muted-foreground">
-          {enteredPassword
-            ? 'Copy the key before saving it in CogniPace. Saving here clears the key field.'
-            : 'Enter or paste the key above to copy it. Already saved keys cannot be read back here.'}{' '}
-          Automatic password-manager saving and autofill are unavailable on this
-          extension page.
+          {uiMessageParts(
+            msgAutomaticPasswordManagerSavingAndAutofillAreUnavailableOn,
+            {
+              value: enteredPassword
+                ? uiMessage(msgCopyTheKeyBeforeSavingItInCogniPaceSaving)
+                : uiMessage(msgEnterOrPasteTheKeyAboveToCopyIt),
+            },
+          )}
         </p>
         {feedback ? (
           <InlineStatus

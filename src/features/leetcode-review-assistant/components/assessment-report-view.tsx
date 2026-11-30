@@ -1,3 +1,31 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIGeneratedUntested,
+  msgApproach,
+  msgAssumptions,
+  msgAuxiliarySpace,
+  msgChanges,
+  msgCodeStyle,
+  msgComplexity,
+  msgConsider,
+  msgCopied,
+  msgCopyCode,
+  msgCopyFailedSelectTheCodeAndCopyIt,
+  msgCurrent,
+  msgCurrentComplexity,
+  msgEfficiency,
+  msgKeyIdea,
+  msgNoSuggestionsProvided,
+  msgReadability,
+  msgScore,
+  msgStructure,
+  msgSuggested,
+  msgSuggestedComplexity,
+  msgSuggestedImplementation,
+  msgSuggestions,
+  msgTime,
+  msgUnavailable,
+} from '@/lib/i18n/messages'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 import type { CodeFeedbackReport } from '../domain/code-feedback-schema'
@@ -10,7 +38,7 @@ const button =
 const text = 'min-w-0 break-words'
 
 function scoreLabel(score: number | null) {
-  return score === null ? 'Unavailable' : `${score}/5`
+  return score === null ? uiMessage(msgUnavailable) : `${score}/5`
 }
 
 export function AssessmentReportView({
@@ -22,13 +50,15 @@ export function AssessmentReportView({
 }) {
   return (
     <div className="grid min-w-0 gap-3 break-words">
-      <p className={cn(text, 'text-foreground')}>{report.summary}</p>
+      <p dir="auto" className={cn(text, 'text-foreground')}>
+        {report.summary}
+      </p>
       <div className="flex min-w-0 flex-wrap gap-1.5">
         {(
           [
-            ['Approach', report.approach.score],
-            ['Efficiency', report.efficiency.score],
-            ['Code Style', report.codeStyle.score],
+            [uiMessage(msgApproach), report.approach.score],
+            [uiMessage(msgEfficiency), report.efficiency.score],
+            [uiMessage(msgCodeStyle), report.codeStyle.score],
           ] as const
         ).map(([label, score]) => (
           <span
@@ -40,56 +70,62 @@ export function AssessmentReportView({
         ))}
       </div>
       <div className="grid min-w-0 gap-2 break-words">
-        <Disclosure title="Approach">
+        <Disclosure title={uiMessage(msgApproach)}>
           <ScoreRationale
             score={report.approach.score}
             rationale={report.approach.rationale}
           />
-          <DetailRow label="Current">
+          <DetailRow label={uiMessage(msgCurrent)}>
             {report.approach.current.join(' / ')}
           </DetailRow>
-          <DetailRow label="Suggested">
+          <DetailRow label={uiMessage(msgSuggested)}>
             {report.approach.suggested.join(' / ')}
           </DetailRow>
-          <DetailRow label="Key idea">{report.approach.keyIdea}</DetailRow>
+          <DetailRow label={uiMessage(msgKeyIdea)}>
+            {report.approach.keyIdea}
+          </DetailRow>
           {report.approach.consider !== null ? (
-            <DetailRow label="Consider">{report.approach.consider}</DetailRow>
+            <DetailRow label={uiMessage(msgConsider)}>
+              {report.approach.consider}
+            </DetailRow>
           ) : null}
         </Disclosure>
-        <Disclosure title="Efficiency">
+        <Disclosure title={uiMessage(msgEfficiency)}>
           <ScoreRationale
             score={report.efficiency.score}
             rationale={report.efficiency.rationale}
           />
           <ComplexitySection
-            title="Current complexity"
+            title={uiMessage(msgCurrentComplexity)}
             complexity={report.efficiency.current}
           />
           <ComplexitySection
-            title="Suggested complexity"
+            title={uiMessage(msgSuggestedComplexity)}
             complexity={report.efficiency.suggested}
             timeComparison={report.efficiency.timeComparison}
             spaceComparison={report.efficiency.spaceComparison}
           />
-          <DetailRow label="Suggestions">
+          <DetailRow label={uiMessage(msgSuggestions)}>
             <Suggestions items={report.efficiency.suggestions} />
           </DetailRow>
         </Disclosure>
-        <Disclosure title="Code Style">
+        <Disclosure title={uiMessage(msgCodeStyle)}>
           <ScoreRationale
             score={report.codeStyle.score}
             rationale={report.codeStyle.rationale}
           />
-          <DetailRow label="Readability">
+          <DetailRow label={uiMessage(msgReadability)}>
             {report.codeStyle.readability}
           </DetailRow>
-          <DetailRow label="Structure">{report.codeStyle.structure}</DetailRow>
-          <DetailRow label="Suggestions">
+          <DetailRow label={uiMessage(msgStructure)}>
+            {report.codeStyle.structure}
+          </DetailRow>
+          <DetailRow label={uiMessage(msgSuggestions)}>
             <Suggestions items={report.codeStyle.suggestions} />
           </DetailRow>
         </Disclosure>
         {suggestedImplementation != null ? (
-          <Disclosure title="Suggested implementation">
+          <Disclosure title={uiMessage(msgSuggestedImplementation)}>
             {suggestedImplementation}
           </Disclosure>
         ) : null}
@@ -147,15 +183,17 @@ function ScoreRationale({
 }) {
   return (
     <>
-      <DetailRow label="Score">{scoreLabel(score)}</DetailRow>
-      <p className={cn(text, 'text-foreground')}>{rationale}</p>
+      <DetailRow label={uiMessage(msgScore)}>{scoreLabel(score)}</DetailRow>
+      <p dir="auto" className={cn(text, 'text-foreground')}>
+        {rationale}
+      </p>
     </>
   )
 }
 
 function Suggestions({ items }: { items: readonly string[] }) {
   return items.length === 0 ? (
-    <span className={text}>No suggestions provided</span>
+    <span className={text}>{uiMessage(msgNoSuggestionsProvided)}</span>
   ) : (
     <TextList items={items} />
   )
@@ -165,7 +203,11 @@ function TextList({ items }: { items: readonly string[] }) {
   return (
     <ul className="grid min-w-0 gap-1 break-words">
       {items.map((item, index) => (
-        <li className="min-w-0 list-inside list-disc break-words" key={index}>
+        <li
+          dir="auto"
+          className="min-w-0 list-inside list-disc break-words"
+          key={index}
+        >
           {item}
         </li>
       ))}
@@ -197,21 +239,23 @@ function ComplexitySection({
         {title}
       </h4>
       {complexity === null ? (
-        <p className={cn(text, 'text-muted-foreground')}>Unavailable</p>
+        <p dir="auto" className={cn(text, 'text-muted-foreground')}>
+          {uiMessage(msgUnavailable)}
+        </p>
       ) : (
         <>
-          <DetailRow label="Time">
+          <DetailRow label={uiMessage(msgTime)}>
             <span className={cn(text, comparisonClass(timeComparison))}>
               {complexity.time}
             </span>
           </DetailRow>
-          <DetailRow label="Auxiliary space">
+          <DetailRow label={uiMessage(msgAuxiliarySpace)}>
             <span className={cn(text, comparisonClass(spaceComparison))}>
               {complexity.space}
             </span>
           </DetailRow>
           {complexity.assumptions.length > 0 ? (
-            <DetailRow label="Assumptions">
+            <DetailRow label={uiMessage(msgAssumptions)}>
               <TextList items={complexity.assumptions} />
             </DetailRow>
           ) : null}
@@ -241,10 +285,10 @@ export function SuggestedImplementationView({
     setIsCopying(true)
     try {
       await navigator.clipboard.writeText(implementation.code)
-      if (mounted.current) setCopyFeedback('Copied')
+      if (mounted.current) setCopyFeedback(uiMessage(msgCopied))
     } catch {
       if (mounted.current)
-        setCopyFeedback('Copy failed. Select the code and copy it.')
+        setCopyFeedback(uiMessage(msgCopyFailedSelectTheCodeAndCopyIt))
     } finally {
       if (mounted.current) setIsCopying(false)
     }
@@ -252,8 +296,8 @@ export function SuggestedImplementationView({
 
   return (
     <div className="grid min-w-0 gap-2 break-words">
-      <p className={cn(text, 'text-muted-foreground')}>
-        AI-generated · Untested
+      <p dir="auto" className={cn(text, 'text-muted-foreground')}>
+        {uiMessage(msgAIGeneratedUntested)}
       </p>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <span className={cn(text, 'font-mono text-muted-foreground')}>
@@ -265,26 +309,30 @@ export function SuggestedImplementationView({
           onClick={() => void copyCode()}
           type="button"
         >
-          Copy code
+          {uiMessage(msgCopyCode)}
         </button>
       </div>
       {copyFeedback !== null ? (
-        <p className={cn(text, 'text-muted-foreground')} role="status">
+        <p
+          dir="auto"
+          className={cn(text, 'text-muted-foreground')}
+          role="status"
+        >
           {copyFeedback}
         </p>
       ) : null}
       <pre className="min-w-0 max-w-full overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs leading-relaxed">
         <code>{implementation.code}</code>
       </pre>
-      <DetailRow label="Changes">
+      <DetailRow label={uiMessage(msgChanges)}>
         <Suggestions items={implementation.changes} />
       </DetailRow>
       <ComplexitySection
-        title="Complexity"
+        title={uiMessage(msgComplexity)}
         complexity={implementation.complexity}
       />
       {implementation.assumptions.length > 0 ? (
-        <DetailRow label="Assumptions">
+        <DetailRow label={uiMessage(msgAssumptions)}>
           <TextList items={implementation.assumptions} />
         </DetailRow>
       ) : null}

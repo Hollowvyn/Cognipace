@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAIConnection,
+  msgFailedToLoadSettings,
+  msgLoadingSettings,
+  msgPrivacyAndData,
+  msgPrivacyPolicy,
+  msgRetry49ce3f,
+  msgReviewTheLocalDataOptionalBackupsAndAIServices,
+  msgSettingsPreferences,
+} from '@/lib/i18n/messages'
 import { RefreshCw } from 'lucide-react'
 import type { FormEvent, ReactNode } from 'react'
 
@@ -31,7 +43,7 @@ export function SettingsScreen({
   if (controller.isInitialLoading) {
     return (
       <Surface className="max-w-[64rem]">
-        <InlineStatus>Loading settings…</InlineStatus>
+        <InlineStatus>{uiMessage(msgLoadingSettings)}</InlineStatus>
       </Surface>
     )
   }
@@ -40,7 +52,7 @@ export function SettingsScreen({
     return (
       <Surface className="grid max-w-[64rem] gap-3">
         <InlineStatus role="alert" tone="danger">
-          {controller.loadError ?? 'Failed to load settings.'}
+          {controller.loadError ?? uiMessage(msgFailedToLoadSettings)}
         </InlineStatus>
         <div>
           <Button
@@ -48,8 +60,9 @@ export function SettingsScreen({
             size="sm"
             variant="outline"
           >
-            <RefreshCw aria-hidden="true" />
-            Retry
+            {uiMessageParts(msgRetry49ce3f, {
+              refreshCw: <RefreshCw aria-hidden="true" />,
+            })}
           </Button>
         </div>
       </Surface>
@@ -82,24 +95,25 @@ export function SettingsScreen({
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold"
           id="privacy-policy-title"
         >
-          Privacy and data
+          {uiMessage(msgPrivacyAndData)}
         </h2>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Review the local data, optional backups and AI services described in
-          the{' '}
-          <a
-            className="text-primary underline underline-offset-4"
-            href={privacyPolicyUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Privacy policy
-          </a>
-          .
+          {uiMessageParts(msgReviewTheLocalDataOptionalBackupsAndAIServices, {
+            a: (
+              <a
+                className="text-primary underline underline-offset-4"
+                href={privacyPolicyUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {uiMessage(msgPrivacyPolicy)}
+              </a>
+            ),
+          })}
         </p>
       </Surface>
       <form
-        aria-label="Settings preferences"
+        aria-label={uiMessage(msgSettingsPreferences)}
         className="grid min-w-0 gap-[var(--cp-surface-gap)]"
         onSubmit={handleSubmit}
       >
@@ -159,7 +173,7 @@ export function SettingsScreen({
         <SettingsToast status={controller.status} />
       </form>
       <form
-        aria-label="AI connection"
+        aria-label={uiMessage(msgAIConnection)}
         onSubmit={(event) => {
           event.preventDefault()
           void aiController.actions.submit()

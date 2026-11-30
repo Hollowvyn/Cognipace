@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDueNotificationTitle,
+  msgDueNotificationMessage,
+} from '@/lib/i18n/messages'
 import { toPracticeDateKey } from '@/features/practice'
 import type { UserSettings } from '@/features/settings/domain'
 import { browser } from 'wxt/browser'
@@ -103,8 +108,8 @@ export function createDueNotification(deps: DueNotificationDeps) {
       dueToday > 0
     ) {
       await deps.notify(
-        'Reviews due',
-        `You have ${dueToday} review${dueToday === 1 ? '' : 's'} due.`,
+        uiMessage(msgDueNotificationTitle),
+        uiMessage(msgDueNotificationMessage, { count: dueToday }),
       )
       await deps.writeState(today)
     }

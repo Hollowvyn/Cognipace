@@ -1,3 +1,5 @@
+import { displayNumber } from '@/lib/i18n'
+
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import * as RechartsPrimitive from 'recharts'
@@ -381,7 +383,9 @@ export const ChartTooltipContent = React.forwardRef<
               const formattedName = isTuple ? formatted[1] : undefined
               const displayValue = formatter
                 ? value
-                : item.value?.toLocaleString()
+                : typeof item.value === 'number'
+                  ? displayNumber(item.value)
+                  : item.value
               const displayName =
                 formatter && isTuple
                   ? formattedName

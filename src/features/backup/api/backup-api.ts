@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgBackupChunkSequenceDoesNotMatch,
+  msgBackupDownloadDigestDoesNotMatch,
+  msgBackupDownloadIsUnavailable,
+  msgBackupExportCleanupFailedRetryExportOrSelectA,
+  msgBackupNeedsConfirmationBeforeRestoring,
+  msgBackupTransferCleanupFailedSelectAFileAgainTo,
+} from '@/lib/i18n/messages'
 import { backupRestorePreviewSchema } from './backup-contracts'
 import { splitUtf8Text, type TransferHandle } from './backup-transfer-contracts'
 export interface SelectedBackupTransfer extends TransferHandle {
@@ -155,13 +164,13 @@ export async function exportFullBackupViaRuntime(): Promise<BackupDownload> {
         sequence,
       })
       if (chunk.sequence !== sequence)
-        throw new Error('Backup chunk sequence does not match.')
+        throw new Error(uiMessage(msgBackupChunkSequenceDoesNotMatch))
       const bytes = encoder.encode(chunk.text)
       hash.updateBytes(bytes)
       chunks.push(new Blob([bytes]))
     }
     if (hash.digestHex() !== session.digest)
-      throw new Error('Backup download digest does not match.')
+      throw new Error(uiMessage(msgBackupDownloadDigestDoesNotMatch))
     const blob = new Blob(chunks, { type: 'application/json' })
     download = { blob, exportedAt: new Date().toISOString() }
   } catch (error) {
@@ -178,12 +187,12 @@ export async function exportFullBackupViaRuntime(): Promise<BackupDownload> {
   } catch (error) {
     failed = true
     failure = new Error(
-      'Backup export cleanup failed. Retry export or select a file to retry cleanup.',
+      uiMessage(msgBackupExportCleanupFailedRetryExportOrSelectA),
       { cause: error },
     )
   }
   if (failed) throw failure
-  if (!download) throw new Error('Backup download is unavailable.')
+  if (!download) throw new Error(uiMessage(msgBackupDownloadIsUnavailable))
   return download
 }
 export async function cancelBackupTransfer(handle: TransferHandle) {
@@ -294,7 +303,7 @@ export async function validateFullBackupViaRuntime(file: File) {
       await cancelBackupTransfer(session)
     } catch (cleanupError) {
       throw new Error(
-        'Backup transfer cleanup failed. Select a file again to retry cleanup.',
+        uiMessage(msgBackupTransferCleanupFailedSelectAFileAgainTo),
         { cause: cleanupError },
       )
     }
@@ -313,7 +322,7 @@ export function restoreFullBackupViaRuntime(input: {
     confirmationToken: input.confirmationToken,
   }).then((result) => {
     if ('confirmationToken' in result)
-      throw new Error('Backup needs confirmation before restoring.')
+      throw new Error(uiMessage(msgBackupNeedsConfirmationBeforeRestoring))
     return result
   })
 }

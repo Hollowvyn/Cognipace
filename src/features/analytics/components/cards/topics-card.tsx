@@ -1,3 +1,70 @@
+import { displayPercent, displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msg0,
+  msg100,
+  msg100Points,
+  msg50,
+  msgATopicIsNotAnAdditiveContributionToThe,
+  msgAdditionalLowEvidenceTopicsQualificationRequires10ValidRatings,
+  msgAllAssessmentsUseTheSharedWeightedRubricAgain0,
+  msgAllTime,
+  msgAsOf,
+  msgAtOrAboveTarget,
+  msgBelowQualifyingEvidenceGate,
+  msgBelowTarget,
+  msgCurrentDirectCatalogTopicAssignmentsApplyToRetainedSelected,
+  msgDays25b74d,
+  msgDetails,
+  msgDifficulty2e3033,
+  msgEditReviewSuccessGoal,
+  msgEveryQualifyingTopicRemainsInSourceOrderUnroundedWeighted,
+  msgEvidence,
+  msgEvidenceIncludesTheAlphabeticalFirstFiveLowEvidenceTopics,
+  msgFallback,
+  msgGoalAppliesToRawReviewSuccess,
+  msgGoalStatus,
+  msgGoodEasyValidRatingsDistinctProblemsEvidence,
+  msgInspectTopic,
+  msgMethod,
+  msgNoTopicsMeetThe10Rating3ProblemEvidence,
+  msgOverview,
+  msgQualifyingTopics,
+  msgRatings,
+  msgReviewSuccessGoal,
+  msgReviewSuccessGoalsAreManagedInSettings,
+  msgReviewSuccessTargetReviewSuccess,
+  msgScores,
+  msgSelectedPeriodAsOfTimezone,
+  msgText3d63ca,
+  msgTheReviewSuccessGoalAppliesOnlyToTheRaw,
+  msgThrough,
+  msgTimezonec8f220,
+  msgTopic,
+  msgTopicPerformance,
+  msgTopicRatings,
+  msgTopicSelectedPeriod,
+  msgTopicsDetailSection,
+  msgTopicsDetails,
+  msgTopicsExactValues,
+  msgTopicsInspectionPages,
+  msgTopicsMethodPages,
+  msgTopicsOverview,
+  msgTopicsOverview66e395,
+  msgTopicsRows,
+  msgUnavailable,
+  msgWeakestToStrongestFullDirectMemberships,
+  msgWeightedPointsWeightedUnits,
+  msgWeightedScore100,
+  msgWeightedScoreOutOf100WeightedPointsWeightedUnits,
+  msgWeightedScoreWeightedPointsWeightedUnitsOnAFixed,
+  msgWeightedScoresAcrossAllAssessments,
+  msgWeightedTopicsFixed0To100Points,
+} from '@/lib/i18n/messages'
+
+import { displayEnumLabel, displayGrouping } from '@/lib/i18n/enum-labels'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { AnalyticsTargets } from '@/features/settings'
@@ -35,8 +102,7 @@ type ExactRow = {
 }
 const difficulties = ['easy', 'medium', 'hard', 'unknown'] as const
 const ratings = ['again', 'hard', 'good', 'easy'] as const
-const capitalize = (value: string) => value[0]!.toUpperCase() + value.slice(1)
-const percent = (value: number) => `${value * 100}%`
+const percent = (value: number) => displayPercent(value)
 function overviewSize(geometry: AnalyticsCardGeometry, rows: Topic[]) {
   const chars = Math.max(14, Math.floor((geometry.width - 54) / 7))
   const lines = Math.max(
@@ -107,8 +173,21 @@ export function TopicsCard({
   const [inspectionPage, setInspectionPage] = useState(0)
   const tooltipId = useId()
   const selected = view.rows[Math.min(inspection.index, view.rows.length - 1)]
-  const period = `${timeFrame.buckets[0]?.startKey ?? getAnalyticsDateKey(new Date(timeFrame.periodStart), timeFrame.timeZone)} through ${timeFrame.buckets.at(-1)?.endKey ?? getAnalyticsDateKey(new Date(timeFrame.asOf), timeFrame.timeZone)}`
-  const context = `${historicalReportContext(timeFrame)} · Selected period ${period} · As of ${timeFrame.asOf} · Timezone ${timeFrame.timeZone}${timeFrame.timeZoneFallback ? ' (fallback)' : ''}`
+  const period = uiMessage(msgThrough, {
+    value:
+      timeFrame.buckets[0]?.startKey ??
+      getAnalyticsDateKey(new Date(timeFrame.periodStart), timeFrame.timeZone),
+    value2:
+      timeFrame.buckets.at(-1)?.endKey ??
+      getAnalyticsDateKey(new Date(timeFrame.asOf), timeFrame.timeZone),
+  })
+  const context = uiMessage(msgSelectedPeriodAsOfTimezone, {
+    historicalReportContext: historicalReportContext(timeFrame),
+    period: period,
+    asOf: timeFrame.asOf,
+    timeZone: timeFrame.timeZone,
+    value: timeFrame.timeZoneFallback ? uiMessage(msgFallback) : '',
+  })
   useEffect(() => {
     if (!inspection.visible) return
     const dismiss = (event: KeyboardEvent) => {
@@ -152,48 +231,35 @@ export function TopicsCard({
     }))
   const goalStatus = (row: Topic) =>
     row.reviewSuccess < targets.targetReviewSuccess
-      ? 'Below target'
-      : 'At or above target'
+      ? uiMessage(msgBelowTarget)
+      : uiMessage(msgAtOrAboveTarget)
   const methodPages = [
     <div key="rubric" className="cp-topics-copy">
-      <p>
-        All assessments use the shared weighted rubric: Again 0, Hard 50, Good
-        80, Easy 100 points. Difficulty influence is Easy 1, Medium 2, Hard 3,
-        Unknown 1.
-      </p>
-      <p>
-        Weighted score = weighted points / weighted units, on a fixed 0–100
-        axis. Valid ratings count raw evidence, not weighted units.
-      </p>
+      <p>{uiMessage(msgAllAssessmentsUseTheSharedWeightedRubricAgain0)}</p>
+      <p>{uiMessage(msgWeightedScoreWeightedPointsWeightedUnitsOnAFixed)}</p>
     </div>,
     <div key="membership" className="cp-topics-copy">
       <p>
-        Current direct catalog topic assignments apply to retained
-        selected-period history. Memberships can overlap, without ancestor
-        rollups.
+        {uiMessage(
+          msgCurrentDirectCatalogTopicAssignmentsApplyToRetainedSelected,
+        )}
       </p>
-      <p>
-        A topic is not an additive contribution to the page score. At least 10
-        valid ratings across 3 distinct valid-reviewed problems qualify. Low
-        evidence is listed separately.
-      </p>
+      <p>{uiMessage(msgATopicIsNotAnAdditiveContributionToThe)}</p>
     </div>,
     <div key="ranking" className="cp-topics-copy">
       <p>
-        Every qualifying topic remains in source order: unrounded weighted score
-        ascending, valid count descending, then normalized name.
+        {uiMessage(
+          msgEveryQualifyingTopicRemainsInSourceOrderUnroundedWeighted,
+        )}
       </p>
-      <p>
-        The Review Success goal applies only to the raw Good + Easy percentage
-        in Ratings. It changes no weighted score or observations.
-      </p>
+      <p>{uiMessage(msgTheReviewSuccessGoalAppliesOnlyToTheRaw)}</p>
     </div>,
     <div key="context" className="cp-topics-copy">
       <p>{context}</p>
       <p>
-        Evidence includes the alphabetical first five low-evidence topics and
-        the exact additional count. Their scores are not promoted into the
-        qualifying rank.
+        {uiMessage(
+          msgEvidenceIncludesTheAlphabeticalFirstFiveLowEvidenceTopics,
+        )}
       </p>
     </div>,
   ]
@@ -205,7 +271,7 @@ export function TopicsCard({
           values: {
             'Valid ratings': row.validRatings,
             'Distinct problems': row.distinctProblems,
-            Evidence: 'Below qualifying evidence gate',
+            Evidence: uiMessage(msgBelowQualifyingEvidenceGate),
             'Required valid ratings': 10,
             'Required distinct problems': 3,
             'Additional low-evidence topics': view.additionalLowEvidenceTopics,
@@ -219,11 +285,16 @@ export function TopicsCard({
             'Period end (exclusive)': timeFrame.periodEnd,
             'Requested range':
               timeFrame.requestedDays === null
-                ? 'All time'
-                : `${timeFrame.requestedDays} days`,
+                ? uiMessage(msgAllTime)
+                : uiMessage(msgDays25b74d, {
+                    requestedDays: timeFrame.requestedDays,
+                  }),
             Grouping: timeFrame.grouping
-              ? `${timeFrame.grouping.step} ${timeFrame.grouping.unit}`
-              : 'Unavailable',
+              ? displayGrouping(
+                  timeFrame.grouping.step,
+                  timeFrame.grouping.unit,
+                )
+              : uiMessage(msgUnavailable),
           },
         }))
       : view.rows.map((row) => {
@@ -251,15 +322,23 @@ export function TopicsCard({
                     'Period end (exclusive)': timeFrame.periodEnd,
                     'Requested range':
                       timeFrame.requestedDays === null
-                        ? 'All time'
-                        : `${timeFrame.requestedDays} days`,
+                        ? uiMessage(msgAllTime)
+                        : uiMessage(msgDays25b74d, {
+                            requestedDays: timeFrame.requestedDays,
+                          }),
                     Grouping: timeFrame.grouping
-                      ? `${timeFrame.grouping.step} ${timeFrame.grouping.unit}`
-                      : 'Unavailable',
+                      ? displayGrouping(
+                          timeFrame.grouping.step,
+                          timeFrame.grouping.unit,
+                        )
+                      : uiMessage(msgUnavailable),
                     ...Object.fromEntries(
                       difficulties.flatMap((d) =>
                         ratings.map((r) => [
-                          `${capitalize(d)} difficulty · ${capitalize(r)}`,
+                          uiMessage(msgDifficulty2e3033, {
+                            capitalize: displayEnumLabel(d),
+                            capitalize2: displayEnumLabel(r),
+                          }),
                           row.ratingCountsByDifficulty[d][r],
                         ]),
                       ),
@@ -270,7 +349,7 @@ export function TopicsCard({
                 : {
                     'Weighted score':
                       stats.score === null
-                        ? 'Unavailable'
+                        ? uiMessage(msgUnavailable)
                         : `${stats.score} /100`,
                     'Weighted points': stats.weightedPoints,
                     'Weighted units': stats.weightedUnits,
@@ -286,15 +365,22 @@ export function TopicsCard({
                     'Period end (exclusive)': timeFrame.periodEnd,
                     'Requested range':
                       timeFrame.requestedDays === null
-                        ? 'All time'
-                        : `${timeFrame.requestedDays} days`,
+                        ? uiMessage(msgAllTime)
+                        : uiMessage(msgDays25b74d, {
+                            requestedDays: timeFrame.requestedDays,
+                          }),
                     Grouping: timeFrame.grouping
-                      ? `${timeFrame.grouping.step} ${timeFrame.grouping.unit}`
-                      : 'Unavailable',
+                      ? displayGrouping(
+                          timeFrame.grouping.step,
+                          timeFrame.grouping.unit,
+                        )
+                      : uiMessage(msgUnavailable),
                   },
           }
         })
-  const label = `Topics ${capitalize(section)} exact values`
+  const label = uiMessage(msgTopicsExactValues, {
+    capitalize: displayEnumLabel(section),
+  })
   const fields = Object.keys(rows[0]?.values ?? {}).map((key) => ({
     key,
     label: key,
@@ -318,8 +404,8 @@ export function TopicsCard({
         historical
         className="cp-topics-card"
         id="analytics-topics"
-        title="Topic performance"
-        description="Weighted scores across all assessments"
+        title={uiMessage(msgTopicPerformance)}
+        description={uiMessage(msgWeightedScoresAcrossAllAssessments)}
         mode={mode}
         headerAction={
           <Button
@@ -328,24 +414,32 @@ export function TopicsCard({
             size="sm"
             variant="ghost"
             aria-label={
-              mode === 'overview' ? 'Topics Details' : 'Topics Overview'
+              mode === 'overview'
+                ? uiMessage(msgTopicsDetails)
+                : uiMessage(msgTopicsOverview)
             }
             onClick={changeMode}
           >
-            {mode === 'overview' ? 'Details' : 'Overview'}
+            {mode === 'overview'
+              ? uiMessage(msgDetails)
+              : uiMessage(msgOverview)}
           </Button>
         }
         hero={
           <div className="cp-topics-hero">
-            <strong>{view.rows.length} qualifying topics</strong>
-            <span>Weakest to strongest · full direct memberships</span>
+            <strong>
+              {uiMessageParts(msgQualifyingTopics, {
+                length: view.rows.length,
+              })}
+            </strong>
+            <span>{uiMessage(msgWeakestToStrongestFullDirectMemberships)}</span>
           </div>
         }
         footer={(geometry) =>
           mode === 'overview' && inspection.visible ? (
             <AnalyticsCardPager
               key="inspection"
-              label="Topics inspection pages"
+              label={uiMessage(msgTopicsInspectionPages)}
               page={inspectionPage}
               pageSize={1}
               rowCount={3}
@@ -354,7 +448,7 @@ export function TopicsCard({
           ) : mode === 'overview' ? (
             <AnalyticsCardPager
               key="overview"
-              label="Topics overview"
+              label={uiMessage(msgTopicsOverview66e395)}
               page={pages.overview}
               pageSize={overviewSize(geometry, view.rows)}
               rowCount={view.rows.length}
@@ -364,11 +458,13 @@ export function TopicsCard({
               }}
             />
           ) : mode === 'goals' ? (
-            <span>Goal applies to raw Review Success.</span>
+            <span>{uiMessage(msgGoalAppliesToRawReviewSuccess)}</span>
           ) : (
             <AnalyticsCardPager
               label={
-                section === 'method' ? 'Topics method pages' : 'Topics rows'
+                section === 'method'
+                  ? uiMessage(msgTopicsMethodPages)
+                  : uiMessage(msgTopicsRows)
               }
               page={section === 'method' ? pages.method : pages.rows}
               pageSize={1}
@@ -391,12 +487,12 @@ export function TopicsCard({
                   {view.rows.length ? (
                     <div
                       className="cp-topics-plot"
-                      aria-label="Weighted topics, fixed 0 to 100 points"
+                      aria-label={uiMessage(msgWeightedTopicsFixed0To100Points)}
                     >
                       <div className="cp-topics-axis">
-                        <span>0</span>
-                        <span>50</span>
-                        <span>100 points</span>
+                        <span>{uiMessage(msg0)}</span>
+                        <span>{uiMessage(msg50)}</span>
+                        <span>{uiMessage(msg100Points)}</span>
                       </div>
                       {view.rows
                         .slice(start, start + size)
@@ -414,7 +510,9 @@ export function TopicsCard({
                               }}
                               type="button"
                               className="cp-topic-mark"
-                              aria-label={`Inspect topic ${row.topic}`}
+                              aria-label={uiMessage(msgInspectTopic, {
+                                topic: row.topic,
+                              })}
                               aria-describedby={
                                 inspection.visible && inspection.index === index
                                   ? tooltipId
@@ -487,7 +585,9 @@ export function TopicsCard({
                                 )
                               }}
                             >
-                              <span className="cp-topic-name">{row.topic}</span>
+                              <span className="cp-topic-name">
+                                <bdi>{row.topic}</bdi>
+                              </span>
                               <span className="cp-topic-bar-row">
                                 <span className="cp-topic-track">
                                   <span
@@ -497,7 +597,16 @@ export function TopicsCard({
                                   />
                                 </span>
                                 <span>
-                                  {stats.score?.toFixed(1) ?? '—'} /100
+                                  {uiMessageParts(msg100, {
+                                    value:
+                                      stats.score === null ||
+                                      stats.score === undefined
+                                        ? '—'
+                                        : displayNumber(stats.score, {
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1,
+                                          }),
+                                  })}
                                 </span>
                               </span>
                             </button>
@@ -506,7 +615,7 @@ export function TopicsCard({
                     </div>
                   ) : (
                     <p>
-                      No topics meet the 10-rating / 3-problem evidence gate.
+                      {uiMessage(msgNoTopicsMeetThe10Rating3ProblemEvidence)}
                     </p>
                   )}
                   {inspection.visible && selected ? (
@@ -517,81 +626,132 @@ export function TopicsCard({
                     >
                       {inspectionPage === 0 ? (
                         <>
-                          <strong>{selected.topic}</strong>
+                          <strong>
+                            <bdi>{selected.topic}</bdi>
+                          </strong>
                           <p>
-                            Weighted score:{' '}
-                            {
-                              aggregatePerformance(
+                            {uiMessageParts(msgWeightedScore100, {
+                              score: aggregatePerformance(
                                 selected.ratingCountsByDifficulty,
-                              ).score
-                            }{' '}
-                            /100
+                              ).score,
+                            })}
                           </p>
                           <p>
-                            Weighted points:{' '}
-                            {
-                              aggregatePerformance(
+                            {uiMessageParts(msgWeightedPointsWeightedUnits, {
+                              weightedPoints: aggregatePerformance(
                                 selected.ratingCountsByDifficulty,
-                              ).weightedPoints
-                            }{' '}
-                            · Weighted units:{' '}
-                            {
-                              aggregatePerformance(
+                              ).weightedPoints,
+                              weightedUnits: aggregatePerformance(
                                 selected.ratingCountsByDifficulty,
-                              ).weightedUnits
-                            }
+                              ).weightedUnits,
+                            })}
                           </p>
                         </>
                       ) : inspectionPage === 1 ? (
                         <>
                           <strong>
-                            Topic {inspection.index + 1} · Ratings
+                            {uiMessageParts(msgTopicRatings, {
+                              value: inspection.index + 1,
+                            })}
                           </strong>
                           <p>
-                            Review Success:{' '}
-                            {Number((selected.reviewSuccess * 100).toFixed(1))}%
-                            · Target Review Success:{' '}
-                            {percent(targets.targetReviewSuccess)}
+                            {uiMessageParts(
+                              msgReviewSuccessTargetReviewSuccess,
+                              {
+                                number: displayPercent(selected.reviewSuccess, {
+                                  maximumFractionDigits: 1,
+                                }),
+                                percent: percent(targets.targetReviewSuccess),
+                              },
+                            )}
                           </p>
-                          <p>Goal status: {goalStatus(selected)}</p>
                           <p>
-                            Good + Easy: {selected.goodEasy} · Valid ratings:{' '}
-                            {selected.validRatings} · Distinct problems:{' '}
-                            {selected.distinctProblems} · Evidence:{' '}
-                            {selected.evidence}
+                            {uiMessageParts(msgGoalStatus, {
+                              goalStatus: goalStatus(selected),
+                            })}
+                          </p>
+                          <p>
+                            {uiMessageParts(
+                              msgGoodEasyValidRatingsDistinctProblemsEvidence,
+                              {
+                                goodEasy: selected.goodEasy,
+                                validRatings: selected.validRatings,
+                                distinctProblems: selected.distinctProblems,
+                                evidence: selected.evidence,
+                              },
+                            )}
                           </p>
                         </>
                       ) : (
                         <>
                           <strong>
-                            Topic {inspection.index + 1} · Selected period
+                            {uiMessageParts(msgTopicSelectedPeriod, {
+                              value: inspection.index + 1,
+                            })}
                           </strong>
                           <p>
-                            {period} ·{' '}
-                            {timeFrame.requestedDays === null
-                              ? 'All time'
-                              : `${timeFrame.requestedDays} days`}
+                            {uiMessageParts(msgText3d63ca, {
+                              period: period,
+                              value:
+                                timeFrame.requestedDays === null
+                                  ? uiMessage(msgAllTime)
+                                  : uiMessage(msgDays25b74d, {
+                                      requestedDays: timeFrame.requestedDays,
+                                    }),
+                            })}
                           </p>
-                          <p>As of {timeFrame.asOf}</p>
                           <p>
-                            Timezone: {timeFrame.timeZone}
-                            {timeFrame.timeZoneFallback ? ' (fallback)' : ''}
+                            {uiMessageParts(msgAsOf, { asOf: timeFrame.asOf })}
+                          </p>
+                          <p>
+                            {uiMessageParts(msgTimezonec8f220, {
+                              timeZone: timeFrame.timeZone,
+                              value: timeFrame.timeZoneFallback
+                                ? uiMessage(msgFallback)
+                                : '',
+                            })}
                           </p>
                         </>
                       )}
                     </div>
                   ) : null}
                   <span aria-live="polite" className="sr-only" role="status">
-                    {inspection.announce && inspection.visible && selected
-                      ? `${selected.topic}. Weighted score ${aggregatePerformance(selected.ratingCountsByDifficulty).score} out of 100. Weighted points ${aggregatePerformance(selected.ratingCountsByDifficulty).weightedPoints}. Weighted units ${aggregatePerformance(selected.ratingCountsByDifficulty).weightedUnits}. Review Success ${percent(selected.reviewSuccess)}. Target Review Success ${percent(targets.targetReviewSuccess)}. ${goalStatus(selected)}. Good plus Easy ${selected.goodEasy}. ${selected.validRatings} valid ratings across ${selected.distinctProblems} distinct problems. ${selected.evidence}. Selected period ${period}. As of ${timeFrame.asOf}. Timezone ${timeFrame.timeZone}.`
-                      : ''}
+                    <bdi>
+                      {inspection.announce && inspection.visible && selected
+                        ? uiMessage(
+                            msgWeightedScoreOutOf100WeightedPointsWeightedUnits,
+                            {
+                              topic: selected.topic,
+                              score: aggregatePerformance(
+                                selected.ratingCountsByDifficulty,
+                              ).score,
+                              weightedPoints: aggregatePerformance(
+                                selected.ratingCountsByDifficulty,
+                              ).weightedPoints,
+                              weightedUnits: aggregatePerformance(
+                                selected.ratingCountsByDifficulty,
+                              ).weightedUnits,
+                              percent: percent(selected.reviewSuccess),
+                              percent2: percent(targets.targetReviewSuccess),
+                              goalStatus: goalStatus(selected),
+                              goodEasy: selected.goodEasy,
+                              validRatings: selected.validRatings,
+                              distinctProblems: selected.distinctProblems,
+                              evidence: selected.evidence,
+                              period: period,
+                              asOf: timeFrame.asOf,
+                              timeZone: timeFrame.timeZone,
+                            },
+                          )
+                        : ''}
+                    </bdi>
                   </span>
                 </>
               ) : mode !== 'goals' ? (
                 <>
                   <select
                     className="cp-analytics-adapter-select"
-                    aria-label="Topics detail section"
+                    aria-label={uiMessage(msgTopicsDetailSection)}
                     value={section}
                     onChange={(event) => {
                       if (event.target.value === section) return
@@ -600,10 +760,10 @@ export function TopicsCard({
                       setPage('method', 0)
                     }}
                   >
-                    <option value="scores">Scores</option>
-                    <option value="ratings">Ratings</option>
-                    <option value="evidence">Evidence</option>
-                    <option value="method">Method</option>
+                    <option value="scores">{uiMessage(msgScores)}</option>
+                    <option value="ratings">{uiMessage(msgRatings)}</option>
+                    <option value="evidence">{uiMessage(msgEvidence)}</option>
+                    <option value="method">{uiMessage(msgMethod)}</option>
                   </select>
                   {section === 'ratings' ? (
                     <Button
@@ -611,20 +771,26 @@ export function TopicsCard({
                       className="cp-analytics-card-control cp-topics-goal-trigger"
                       size="sm"
                       variant="ghost"
-                      aria-label="Edit Review Success goal"
+                      aria-label={uiMessage(msgEditReviewSuccessGoal)}
                       onClick={() => {
                         setGoalOpen(true)
                         setMode('goals')
                       }}
                     >
-                      Review Success goal {percent(targets.targetReviewSuccess)}
+                      {uiMessageParts(msgReviewSuccessGoal, {
+                        percent: percent(targets.targetReviewSuccess),
+                      })}
                     </Button>
                   ) : null}
                   {section === 'evidence' ? (
                     <p>
-                      {view.additionalLowEvidenceTopics} additional low-evidence
-                      topics. Qualification requires 10 valid ratings over 3
-                      distinct problems.
+                      {uiMessageParts(
+                        msgAdditionalLowEvidenceTopicsQualificationRequires10ValidRatings,
+                        {
+                          additionalLowEvidenceTopics:
+                            view.additionalLowEvidenceTopics,
+                        },
+                      )}
                     </p>
                   ) : null}
                   {section === 'method' ? (
@@ -636,7 +802,7 @@ export function TopicsCard({
                       rows={rows}
                       rowKey={(row) => row.id}
                       rowLabel={(row) => row.label}
-                      rowLabelHeading="Topic"
+                      rowLabelHeading={uiMessage(msgTopic)}
                       fields={fields}
                       width={geometry.width}
                       page={pages.rows}
@@ -667,7 +833,7 @@ export function TopicsCard({
                     }}
                   />
                 ) : (
-                  <p>Review Success goals are managed in Settings.</p>
+                  <p>{uiMessage(msgReviewSuccessGoalsAreManagedInSettings)}</p>
                 )}
               </div>
             </div>

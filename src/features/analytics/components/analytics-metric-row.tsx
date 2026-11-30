@@ -1,3 +1,24 @@
+import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import {
+  msgAwaitingReport,
+  msgDaysWithRecordedPractice,
+  msgHMf8d2b0,
+  msgMetrice051f0,
+  msgNoRecordedResultsYet,
+  msgObservedCorrectness,
+  msgOfAssessed,
+  msgOfSuccessfulAttemptsTimed,
+  msgQuestionsSolved,
+  msgRecordedSeconds,
+  msgRecordedSolveTime,
+  msgReportUnavailable,
+  msgReviewDays,
+  msgReviewDays0152c4,
+  msgSelectedPeriodSummary,
+  msgUnavailable,
+  msgUniqueQuestionsMarkedCorrect,
+  msgUntimed,
+} from '@/lib/i18n/messages'
 import { Surface } from '@/components/ui/surface'
 import type { SerializedAnalyticsSummary } from '../api/analytics-contracts'
 
@@ -15,43 +36,59 @@ export function AnalyticsMetricRow({
       activity.knownCorrectnessAssessments > 0)
   const metrics = [
     {
-      label: 'Review days',
-      accessibleLabel: 'Review Days',
+      label: uiMessage(msgReviewDays),
+      accessibleLabel: uiMessage(msgReviewDays0152c4),
       value: activity?.assessmentDays ?? '—',
-      caption: 'Days with recorded practice',
+      caption: uiMessage(msgDaysWithRecordedPractice),
     },
     {
-      label: 'Questions solved',
+      label: uiMessage(msgQuestionsSolved),
       value: activity
-        ? (activity.distinctSuccessfulProblems ?? 'Unavailable')
+        ? (activity.distinctSuccessfulProblems ?? uiMessage(msgUnavailable))
         : '—',
-      caption: 'Unique questions marked correct',
+      caption: uiMessage(msgUniqueQuestionsMarkedCorrect),
     },
     {
-      label: 'Observed correctness',
+      label: uiMessage(msgObservedCorrectness),
       value: !activity
         ? '—'
         : activity.observedCorrectness === null
-          ? 'Unavailable'
-          : `${Math.round(activity.observedCorrectness * 100)}%`,
+          ? uiMessage(msgUnavailable)
+          : displayPercent(activity.observedCorrectness, {
+              maximumFractionDigits: 0,
+            }),
       caption: activity?.knownCorrectnessAssessments
-        ? `${activity.successfulAssessments} of ${activity.knownCorrectnessAssessments} assessed`
-        : 'No recorded results yet',
+        ? uiMessage(msgOfAssessed, {
+            successfulAssessments: activity.successfulAssessments,
+            knownCorrectnessAssessments: activity.knownCorrectnessAssessments,
+          })
+        : uiMessage(msgNoRecordedResultsYet),
     },
     {
-      label: 'Recorded solve time',
+      label: uiMessage(msgRecordedSolveTime),
       value: !activity
         ? '—'
         : activity.successfulRecordedSeconds === null
-          ? 'Unavailable'
+          ? uiMessage(msgUnavailable)
           : formatSolveTime(activity.successfulRecordedSeconds),
       caption:
         activity && successKnown
-          ? `${activity.timedSuccessfulAssessments} of ${activity.successfulAssessments} successful attempts timed${activity.untimedSuccessfulAssessments ? ` · ${activity.untimedSuccessfulAssessments} untimed` : ''}`
-          : 'No recorded results yet',
+          ? uiMessage(msgOfSuccessfulAttemptsTimed, {
+              timedSuccessfulAssessments: activity.timedSuccessfulAssessments,
+              successfulAssessments: activity.successfulAssessments,
+              value: activity.untimedSuccessfulAssessments
+                ? uiMessage(msgUntimed, {
+                    untimedSuccessfulAssessments:
+                      activity.untimedSuccessfulAssessments,
+                  })
+                : '',
+            })
+          : uiMessage(msgNoRecordedResultsYet),
       exactValue:
         activity && activity.successfulRecordedSeconds !== null
-          ? `${activity.successfulRecordedSeconds} recorded seconds`
+          ? uiMessage(msgRecordedSeconds, {
+              successfulRecordedSeconds: activity.successfulRecordedSeconds,
+            })
           : undefined,
     },
   ]
@@ -60,12 +97,14 @@ export function AnalyticsMetricRow({
     <div
       className="cp-analytics-summary-grid"
       role="group"
-      aria-label="Selected period summary"
+      aria-label={uiMessage(msgSelectedPeriodSummary)}
     >
       {metrics.map((metric) => (
         <Surface
           key={metric.label}
-          aria-label={`${metric.accessibleLabel ?? metric.label} metric`}
+          aria-label={uiMessage(msgMetrice051f0, {
+            value: metric.accessibleLabel ?? metric.label,
+          })}
           className="cp-analytics-summary-card"
         >
           <h2>{metric.label}</h2>
@@ -74,8 +113,8 @@ export function AnalyticsMetricRow({
             {activity
               ? metric.caption
               : state === 'error'
-                ? 'Report unavailable'
-                : 'Awaiting report'}
+                ? uiMessage(msgReportUnavailable)
+                : uiMessage(msgAwaitingReport)}
           </p>
         </Surface>
       ))}
@@ -87,5 +126,7 @@ function formatSolveTime(seconds: number): string {
   if (seconds > 0 && seconds < 60) return `${seconds}s`
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)
-  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`
+  return hours
+    ? uiMessage(msgHMf8d2b0, { hours: hours, value: minutes % 60 })
+    : `${minutes}m`
 }

@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgLibraryProblems,
+  msgLibraryProblemsPagination,
+} from '@/lib/i18n/messages'
 import type { ProblemDataConfirmation } from '../problem-row/use-problem-data-confirmation'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { MouseEvent } from 'react'
@@ -48,8 +53,8 @@ export function ProblemLibraryTable({
   return (
     <>
       <div className="overflow-x-auto border-t border-border bg-card">
-        <table className="w-full min-w-[58rem] border-collapse text-left text-[length:var(--cp-copy-font-size)]">
-          <caption className="sr-only">Library problems</caption>
+        <table className="w-full min-w-[58rem] border-collapse text-start text-[length:var(--cp-copy-font-size)]">
+          <caption className="sr-only">{uiMessage(msgLibraryProblems)}</caption>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
@@ -76,7 +81,7 @@ export function ProblemLibraryTable({
         </table>
       </div>
       <TablePagination
-        label="Library problems pagination"
+        label={uiMessage(msgLibraryProblemsPagination)}
         pageSizeOptions={[20, 30, 50]}
         bulkActions={
           <ProblemBulkActionBar
@@ -115,7 +120,7 @@ function SortableHeader({
     >
       {header.isPlaceholder ? null : canSort ? (
         <button
-          className="inline-flex items-center gap-1 rounded-[var(--cp-radius-sm)] text-left uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex items-center gap-1 rounded-[var(--cp-radius-sm)] text-start uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={header.column.getToggleSortingHandler()}
           type="button"
         >

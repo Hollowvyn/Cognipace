@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgThisNoteIsTooLargeOrDeeplyNestedFor } from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 export const maxNotePreviewInputBytes = 1024 * 1024
@@ -5,8 +7,9 @@ export const maxNotePreviewOutputBytes = 4 * 1024 * 1024
 export const maxNotePreviewTokens = 100_000
 export const maxNotePreviewDepth = 64
 export const maxNotePreviewAttributeBytes = 2048
-export const notePreviewLimitMessage =
-  'This note is too large or deeply nested for Markdown preview. Its full text remains available in Write; saved notes are unchanged.'
+export const notePreviewLimitMessage = uiMessage(
+  msgThisNoteIsTooLargeOrDeeplyNestedFor,
+)
 
 export const notePreviewTagSchema = z.enum([
   'h1',

@@ -1,3 +1,166 @@
+import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import {
+  msgAgain,
+  msgAgain0Hard50Good80Easy100Points,
+  msgAllRetainedSelectedPeriodAssessmentsIndependentOfPerformancePopulation,
+  msgAssessmentDaysRecordedDistinctProblems,
+  msgAssessmentShare,
+  msgAssessments,
+  msgBacklog,
+  msgBreakdown,
+  msgChange64fbd9,
+  msgCompare,
+  msgCompletedConfidently,
+  msgCompletedEasily,
+  msgCompletedWithDifficulty,
+  msgContext,
+  msgCount,
+  msgCumulativeScore,
+  msgCumulativeValid,
+  msgCumulativeValidPointsUnits,
+  msgDescription,
+  msgDifficulty,
+  msgDifficultyMixMeasure,
+  msgDifficultyOutcomeDisplay,
+  msgDifficultyOutcomes,
+  msgEasy,
+  msgEnd,
+  msgEvidence,
+  msgEvidenceUnavailable,
+  msgExactRecordedSuccessfulSeconds,
+  msgExactValues,
+  msgExactWeightedScore,
+  msgFirstAttempts,
+  msgFixedPoints,
+  msgFollowUpPractice,
+  msgGoals,
+  msgGood,
+  msgGoodEasy,
+  msgGoodEasyValidInvalidExcluded,
+  msgGuidance,
+  msgHard,
+  msgHardGoodEasy,
+  msgHeld,
+  msgHintsRetriesAndEarlierExposureAreUnknownFollowUp,
+  msgInfluence,
+  msgInterval,
+  msgIntervalDifficulty,
+  msgIntervalScore,
+  msgIntervalWeightedPoints,
+  msgIntervalWeightedUnits,
+  msgIntervals,
+  msgInvalidExcluded,
+  msgLastUpdate,
+  msgLastUpdate282b26,
+  msgLastUpdatee9e836,
+  msgMemoryStrength,
+  msgMethod,
+  msgMix,
+  msgMixDisplay,
+  msgMixMeasure,
+  msgMixSettings,
+  msgMore,
+  msgNeedsMorePractice,
+  msgNewProblems,
+  msgNewProblemsUsesTheEarliestRetainedRawAssessmentPer,
+  msgNewValid,
+  msgNewValidIntervalScore,
+  msgNoNewRatings,
+  msgNoPreviousPeriod,
+  msgNoPreviousPeriodForAllTime,
+  msgNoValidRatingsInThisPeriodInvalidRecordedRatings,
+  msgNoValidRatingsYet,
+  msgNone,
+  msgNumeratorValid,
+  msgOutcomeMeasure,
+  msgOutcomeMeasure1794f8,
+  msgOutcomeSettings,
+  msgOverview,
+  msgPartial,
+  msgPerformance,
+  msgPerformanceCumulativeChart,
+  msgPerformanceDetailSection,
+  msgPerformanceDetails,
+  msgPerformanceDifficultyExactValues,
+  msgPerformanceDifficultyOutcomesExactValues,
+  msgPerformanceEvidenceExactValues,
+  msgPerformanceEvidenceScope,
+  msgPerformanceGoal,
+  msgPerformanceIntervalsExactValues,
+  msgPerformanceMethodPages,
+  msgPerformanceMixExactValues,
+  msgPerformanceOverview,
+  msgPerformancePooledOutcomesExactValues,
+  msgPerformancePopulation,
+  msgPerformanceRatingsExactValues,
+  msgPerformanceRows,
+  msgPoints,
+  msgPoints537e4e,
+  msgPooledOutcomeDisplay,
+  msgPooledOutcomes,
+  msgPopulation,
+  msgPractice,
+  msgPriorAgain,
+  msgPriorEasy,
+  msgPriorGood,
+  msgPriorHard,
+  msgPriorInvalid,
+  msgPriorPeriod,
+  msgPriorRate,
+  msgPriorRecorded,
+  msgPriorScore,
+  msgPriorValid,
+  msgPriorValidComparison,
+  msgRating,
+  msgRatings,
+  msgRawOutcomeBridgesCrossMissingEvidenceWithoutCreatingObservations,
+  msgReadyShorterView,
+  msgRecall,
+  msgRecorded,
+  msgRecordedInvalidExcluded,
+  msgRecordedSeconds1d052a,
+  msgRecordedTimeShare,
+  msgReportAsOf,
+  msgReportContext,
+  msgSavedGoalsApplyToRawOutcomes,
+  msgScore,
+  msgScore0100,
+  msgSelectedActivity,
+  msgSelectedPeriod,
+  msgSelectedRange,
+  msgShare,
+  msgSparseComparison,
+  msgStart,
+  msgState,
+  msgStatus,
+  msgSumRatingPointsInfluenceThenDivideByValidWeighted,
+  msgText2c38b4,
+  msgText3753af,
+  msgText64684f,
+  msgText93e13c,
+  msgTimezone,
+  msgTopics,
+  msgTrend,
+  msgTrendVisibilityPreservesDatesAndScalesCompareAlwaysShows,
+  msgUnavailable,
+  msgUnclassified,
+  msgUpdated,
+  msgUpdatedIntervalsAddValidRatingsHeldIntervalsAddNone,
+  msgUseReadyDayViewfb1079,
+  msgValid,
+  msgValidRatings,
+  msgValue,
+  msgWeightedAssessmentScore,
+  msgWeightedContribution,
+  msgWeightedCumulativeAssessmentScore0100ValidRatingsInvalid,
+  msgWeightedPoints,
+  msgWeightedPointsUnits,
+  msgWeightedUnits,
+} from '@/lib/i18n/messages'
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
@@ -71,10 +234,10 @@ type DetailRow = {
 }
 type Field = { key: string; label: string }
 const ratingDescriptions = {
-  again: 'Needs more practice',
-  hard: 'Completed with difficulty',
-  good: 'Completed confidently',
-  easy: 'Completed easily',
+  again: uiMessage(msgNeedsMorePractice),
+  hard: uiMessage(msgCompletedWithDifficulty),
+  good: uiMessage(msgCompletedConfidently),
+  easy: uiMessage(msgCompletedEasily),
 }
 const ratings = Object.keys(performanceRatingPoints) as Array<
   keyof typeof performanceRatingPoints
@@ -86,7 +249,7 @@ const goalMetrics: TargetMetric[] = [
   'reviewSuccess',
 ]
 const scoreText = (score: number | null) =>
-  score === null ? 'Unavailable' : String(score)
+  score === null ? uiMessage(msgUnavailable) : String(score)
 const fieldsFor = (labels: readonly string[]): Field[] =>
   labels.map((label) => ({ key: label, label }))
 const pageSizeFor = (geometry: AnalyticsCardGeometry) =>
@@ -204,9 +367,9 @@ export function PerformanceCard({
   let tableLabel = ''
   let rowHeading = ''
   if (section === 'evidence') {
-    tableLabel = 'Performance Evidence exact values'
-    rowHeading = 'Evidence'
-    labels = ['Value']
+    tableLabel = uiMessage(msgPerformanceEvidenceExactValues)
+    rowHeading = uiMessage(msgEvidence)
+    labels = [uiMessage(msgValue)]
     const evidence =
       evidenceScope === 'activity'
         ? activity
@@ -215,12 +378,14 @@ export function PerformanceCard({
     if (evidenceScope === 'activity') {
       entries.push(
         [
-          'Population',
-          'All retained selected-period assessments, independent of Performance population.',
+          uiMessage(msgPopulation),
+          uiMessage(
+            msgAllRetainedSelectedPeriodAssessmentsIndependentOfPerformancePopulation,
+          ),
         ],
         [
-          'Exact recorded successful seconds',
-          activity?.successfulRecordedSeconds ?? 'Unavailable',
+          uiMessage(msgExactRecordedSuccessfulSeconds),
+          activity?.successfulRecordedSeconds ?? uiMessage(msgUnavailable),
         ],
       )
     } else if (
@@ -229,19 +394,21 @@ export function PerformanceCard({
     ) {
       const recommendation = historicalReadiness.recommendedRange
       entries.push([
-        'Ready shorter view',
+        uiMessage(msgReadyShorterView),
         <Link
           search={(previous) => ({ ...previous, range: recommendation })}
           to="/analytics"
         >
-          Use ready {recommendation}-day view
+          {uiMessageParts(msgUseReadyDayViewfb1079, {
+            recommendation: recommendation,
+          })}
         </Link>,
       ])
     }
     if (evidence && typeof evidence === 'object') {
       if ('failingReasons' in evidence)
         getAnalyticsReadinessMessages(evidence).forEach((message, index) =>
-          entries.push([`Guidance ${index + 1}`, message]),
+          entries.push([uiMessage(msgGuidance, { value: index + 1 }), message]),
         )
       entries.push(
         ...Object.entries(evidence).map(([key, value]): [string, ReactNode] => [
@@ -249,11 +416,15 @@ export function PerformanceCard({
           typeof value === 'object' ? JSON.stringify(value) : String(value),
         ]),
       )
-    } else entries.push(['Status', 'Evidence unavailable'])
+    } else
+      entries.push([uiMessage(msgStatus), uiMessage(msgEvidenceUnavailable)])
     entries.push(
-      ['Report context', context],
-      ['Report as of', timeFrame?.asOf ?? 'Unavailable'],
-      ['Timezone', timeFrame?.timeZone ?? 'Unavailable'],
+      [uiMessage(msgReportContext), context],
+      [uiMessage(msgReportAsOf), timeFrame?.asOf ?? uiMessage(msgUnavailable)],
+      [
+        uiMessage(msgTimezone),
+        timeFrame?.timeZone ?? uiMessage(msgUnavailable),
+      ],
     )
     exactRows = entries.map(([label, value]) => ({
       id: label,
@@ -261,12 +432,17 @@ export function PerformanceCard({
       values: { Value: value },
     }))
   } else if (section === 'ratings') {
-    tableLabel = 'Performance Ratings exact values'
-    rowHeading = 'Rating'
-    labels = ['Description', 'Count', 'Fixed points', 'Weighted contribution']
+    tableLabel = uiMessage(msgPerformanceRatingsExactValues)
+    rowHeading = uiMessage(msgRating)
+    labels = [
+      uiMessage(msgDescription),
+      uiMessage(msgCount),
+      uiMessage(msgFixedPoints),
+      uiMessage(msgWeightedContribution),
+    ]
     exactRows = ratings.map((rating) => ({
       id: rating,
-      label: rating[0]!.toUpperCase() + rating.slice(1),
+      label: displayEnumLabel(rating),
       values: {
         Description: ratingDescriptions[rating],
         Count: mixDifficulties.reduce(
@@ -285,28 +461,28 @@ export function PerformanceCard({
       },
     }))
   } else if (section === 'difficulty') {
-    tableLabel = 'Performance Difficulty exact values'
-    rowHeading = 'Difficulty'
+    tableLabel = uiMessage(msgPerformanceDifficultyExactValues)
+    rowHeading = uiMessage(msgDifficulty)
     labels = [
-      'Recorded',
-      'Valid',
-      'Invalid excluded',
-      'Influence',
-      'Score',
-      'Again',
-      'Hard',
-      'Good',
-      'Easy',
-      'Prior valid',
-      'Prior score',
-      'Change',
-      'Prior period',
-      'Prior recorded',
-      'Prior invalid',
-      'Prior Again',
-      'Prior Hard',
-      'Prior Good',
-      'Prior Easy',
+      uiMessage(msgRecorded),
+      uiMessage(msgValid),
+      uiMessage(msgInvalidExcluded),
+      uiMessage(msgInfluence),
+      uiMessage(msgScore),
+      uiMessage(msgAgain),
+      uiMessage(msgHard),
+      uiMessage(msgGood),
+      uiMessage(msgEasy),
+      uiMessage(msgPriorValid),
+      uiMessage(msgPriorScore),
+      uiMessage(msgChange64fbd9),
+      uiMessage(msgPriorPeriod),
+      uiMessage(msgPriorRecorded),
+      uiMessage(msgPriorInvalid),
+      uiMessage(msgPriorAgain),
+      uiMessage(msgPriorHard),
+      uiMessage(msgPriorGood),
+      uiMessage(msgPriorEasy),
     ]
     exactRows = mixDifficulties.map(({ key, label }) => {
       const current = totals.difficulties[key],
@@ -315,15 +491,15 @@ export function PerformanceCard({
         previousScore = prior ? difficultyScore(prior) : null
       const change =
         prior === null
-          ? 'No previous period'
+          ? uiMessage(msgNoPreviousPeriod)
           : current.validRatings < 10 || prior.validRatings < 10
-            ? 'Sparse comparison'
+            ? uiMessage(msgSparseComparison)
             : score === null || previousScore === null
-              ? 'Unavailable'
-              : `${score - previousScore} points`
+              ? uiMessage(msgUnavailable)
+              : uiMessage(msgPoints, { value: score - previousScore })
       return {
         id: key,
-        label: key === 'unknown' ? 'Unclassified' : label,
+        label: key === 'unknown' ? uiMessage(msgUnclassified) : label,
         values: {
           Recorded: current.recordedAssessments,
           Valid: current.validRatings,
@@ -334,42 +510,44 @@ export function PerformanceCard({
           Hard: current.hard,
           Good: current.good,
           Easy: current.easy,
-          'Prior valid': prior?.validRatings ?? 'Unavailable',
+          'Prior valid': prior?.validRatings ?? uiMessage(msgUnavailable),
           'Prior score': scoreText(previousScore),
           Change: change,
           'Prior period': priorPeriod(view),
-          'Prior recorded': prior?.recordedAssessments ?? 'Unavailable',
-          'Prior invalid': prior?.excludedInvalidRatings ?? 'Unavailable',
-          'Prior Again': prior?.again ?? 'Unavailable',
-          'Prior Hard': prior?.hard ?? 'Unavailable',
-          'Prior Good': prior?.good ?? 'Unavailable',
-          'Prior Easy': prior?.easy ?? 'Unavailable',
+          'Prior recorded':
+            prior?.recordedAssessments ?? uiMessage(msgUnavailable),
+          'Prior invalid':
+            prior?.excludedInvalidRatings ?? uiMessage(msgUnavailable),
+          'Prior Again': prior?.again ?? uiMessage(msgUnavailable),
+          'Prior Hard': prior?.hard ?? uiMessage(msgUnavailable),
+          'Prior Good': prior?.good ?? uiMessage(msgUnavailable),
+          'Prior Easy': prior?.easy ?? uiMessage(msgUnavailable),
         },
       }
     })
   } else if (section === 'intervals') {
-    tableLabel = 'Performance Intervals exact values'
-    rowHeading = 'Interval'
+    tableLabel = uiMessage(msgPerformanceIntervalsExactValues)
+    rowHeading = uiMessage(msgInterval)
     labels = [
       'ID',
-      'Start',
-      'End',
-      'Partial',
-      'Interval score',
-      'New valid',
-      'Cumulative valid',
-      'Weighted points',
-      'Weighted units',
-      'Cumulative score',
-      'State',
-      'Last update',
-      'Recorded',
-      'Invalid excluded',
-      'Interval weighted points',
-      'Interval weighted units',
-      'Context',
-      'Report as of',
-      'Timezone',
+      uiMessage(msgStart),
+      uiMessage(msgEnd),
+      uiMessage(msgPartial),
+      uiMessage(msgIntervalScore),
+      uiMessage(msgNewValid),
+      uiMessage(msgCumulativeValid),
+      uiMessage(msgWeightedPoints),
+      uiMessage(msgWeightedUnits),
+      uiMessage(msgCumulativeScore),
+      uiMessage(msgState),
+      uiMessage(msgLastUpdate),
+      uiMessage(msgRecorded),
+      uiMessage(msgInvalidExcluded),
+      uiMessage(msgIntervalWeightedPoints),
+      uiMessage(msgIntervalWeightedUnits),
+      uiMessage(msgContext),
+      uiMessage(msgReportAsOf),
+      uiMessage(msgTimezone),
     ]
     exactRows = presentation.rows.map((row) => ({
       id: row.id,
@@ -388,7 +566,7 @@ export function PerformanceCard({
         State: row.state,
         'Last update': row.lastUpdatedInterval
           ? `${row.lastUpdatedInterval.id}: ${row.lastUpdatedInterval.bucketStart}–${row.lastUpdatedInterval.bucketEnd}`
-          : 'None',
+          : uiMessage(msgNone),
         Recorded: mixDifficulties.reduce(
           (sum, { key }) => sum + row.difficulties[key].recordedAssessments,
           0,
@@ -400,30 +578,30 @@ export function PerformanceCard({
         'Interval weighted points': row.intervalStats.weightedPoints,
         'Interval weighted units': row.intervalStats.weightedUnits,
         Context: historicalIntervalContext(row, timeFrame),
-        'Report as of': timeFrame?.asOf ?? 'Unavailable',
-        Timezone: timeFrame?.timeZone ?? 'Unavailable',
+        'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+        Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
       },
     }))
   } else if (section === 'pooled' && pooledDisplay === 'values') {
-    tableLabel = 'Performance Pooled outcomes exact values'
-    rowHeading = 'Interval'
+    tableLabel = uiMessage(msgPerformancePooledOutcomesExactValues)
+    rowHeading = uiMessage(msgInterval)
     const successGoal = problemGoal(view, cohort, 'successRate'),
       goodGoal = problemGoal(view, cohort, 'goodEasyRate')
     labels = [
-      'Recorded',
-      'Valid',
-      'Invalid excluded',
-      'Again',
-      'Hard',
-      'Good',
-      'Easy',
-      'Hard + Good + Easy',
-      'Good + Easy',
+      uiMessage(msgRecorded),
+      uiMessage(msgValid),
+      uiMessage(msgInvalidExcluded),
+      uiMessage(msgAgain),
+      uiMessage(msgHard),
+      uiMessage(msgGood),
+      uiMessage(msgEasy),
+      uiMessage(msgHardGoodEasy),
+      uiMessage(msgGoodEasy),
       successGoal.label,
       goodGoal.label,
-      'Context',
-      'Report as of',
-      'Timezone',
+      uiMessage(msgContext),
+      uiMessage(msgReportAsOf),
+      uiMessage(msgTimezone),
     ]
     exactRows = pooledRows.map((row) => ({
       id: row.id,
@@ -441,26 +619,33 @@ export function PerformanceCard({
         [successGoal.label]: outcomeText(successGoal.value),
         [goodGoal.label]: outcomeText(goodGoal.value),
         Context: historicalIntervalContext(row, timeFrame),
-        'Report as of': timeFrame?.asOf ?? 'Unavailable',
-        Timezone: timeFrame?.timeZone ?? 'Unavailable',
+        'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+        Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
       },
     }))
   } else if (section === 'difficultyOutcomes' && outcomeDisplay === 'values') {
-    tableLabel = 'Performance Difficulty outcomes exact values'
+    tableLabel = uiMessage(msgPerformanceDifficultyOutcomesExactValues)
     rowHeading =
-      outcomeMode === 'trend' ? 'Interval · difficulty' : 'Difficulty'
+      outcomeMode === 'trend'
+        ? uiMessage(msgIntervalDifficulty)
+        : uiMessage(msgDifficulty)
     labels = [
-      'Recorded',
-      'Valid',
-      'Invalid excluded',
+      uiMessage(msgRecorded),
+      uiMessage(msgValid),
+      uiMessage(msgInvalidExcluded),
       outcomeLabel(measure),
-      'Numerator / valid',
+      uiMessage(msgNumeratorValid),
       goal.label,
-      'Context',
-      'Report as of',
-      'Timezone',
+      uiMessage(msgContext),
+      uiMessage(msgReportAsOf),
+      uiMessage(msgTimezone),
       ...(outcomeMode === 'compare'
-        ? ['Prior rate', 'Prior valid', 'Change', 'Prior period']
+        ? [
+            uiMessage(msgPriorRate),
+            uiMessage(msgPriorValid),
+            uiMessage(msgChange64fbd9),
+            uiMessage(msgPriorPeriod),
+          ]
         : []),
     ]
     const rows =
@@ -495,34 +680,36 @@ export function PerformanceCard({
         [goal.label]: outcomeText(goal.value),
         Context: interval
           ? historicalIntervalContext(interval, timeFrame)
-          : 'Selected period',
-        'Report as of': timeFrame?.asOf ?? 'Unavailable',
-        Timezone: timeFrame?.timeZone ?? 'Unavailable',
+          : uiMessage(msgSelectedPeriod),
+        'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+        Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
         'Prior rate':
           prior && view.previousPeriod
             ? outcomeText(prior[measure])
-            : 'Unavailable',
+            : uiMessage(msgUnavailable),
         'Prior valid':
-          prior && view.previousPeriod ? prior.validRatings : 'Unavailable',
+          prior && view.previousPeriod
+            ? prior.validRatings
+            : uiMessage(msgUnavailable),
         Change:
           view.previousPeriod === null
-            ? 'No previous period'
+            ? uiMessage(msgNoPreviousPeriod)
             : prior
               ? comparisonText(stats, prior, measure)
-              : 'Unavailable',
+              : uiMessage(msgUnavailable),
         'Prior period': priorPeriod(view),
       },
     }))
   } else if (section === 'mix' && mixDisplay === 'values') {
-    tableLabel = 'Performance Mix exact values'
-    rowHeading = 'Interval · difficulty'
+    tableLabel = uiMessage(msgPerformanceMixExactValues)
+    rowHeading = uiMessage(msgIntervalDifficulty)
     labels = [
-      'Assessments',
-      'Recorded seconds',
-      'Share',
-      'Context',
-      'Report as of',
-      'Timezone',
+      uiMessage(msgAssessments),
+      uiMessage(msgRecordedSeconds1d052a),
+      uiMessage(msgShare),
+      uiMessage(msgContext),
+      uiMessage(msgReportAsOf),
+      uiMessage(msgTimezone),
     ]
     const period = {
       id: 'selected-period',
@@ -534,20 +721,26 @@ export function PerformanceCard({
     exactRows = [period, ...selected.rows].flatMap((row) =>
       mixDifficulties.map(({ key, label }, index) => ({
         id: `${row.id}:${key}`,
-        label: `${row.id === 'selected-period' ? 'Selected period' : formatHistoricalBucket(row, timeFrame)} · ${key === 'unknown' ? 'Unclassified' : label}`,
+        label: uiMessage(msgText64684f, {
+          value:
+            row.id === 'selected-period'
+              ? uiMessage(msgSelectedPeriod)
+              : formatHistoricalBucket(row, timeFrame),
+          value2: key === 'unknown' ? uiMessage(msgUnclassified) : label,
+        }),
         values: {
           Assessments: row.difficulties[key].recordedAssessments,
           'Recorded seconds': row.difficulties[key].time.all.totalSeconds,
           Share:
             mixShares(row, mixMeasure)[index] === null
               ? '—'
-              : `${mixShares(row, mixMeasure)[index]! * 100}%`,
+              : displayPercent(mixShares(row, mixMeasure)[index]!),
           Context:
             row.id === 'selected-period'
-              ? 'Selected period'
+              ? uiMessage(msgSelectedPeriod)
               : historicalIntervalContext(row, timeFrame),
-          'Report as of': timeFrame?.asOf ?? 'Unavailable',
-          Timezone: timeFrame?.timeZone ?? 'Unavailable',
+          'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+          Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
         },
       })),
     )
@@ -557,67 +750,67 @@ export function PerformanceCard({
   const methodPages = [
     <div className="cp-performance-method" key="evidence">
       <p>
-        Exact weighted score: <strong>{scoreText(totals.score)}</strong>
+        {uiMessageParts(msgExactWeightedScore, {
+          strong: <strong>{scoreText(totals.score)}</strong>,
+        })}
       </p>
       <p>
-        <strong>
-          {totals.weightedPoints} / {totals.weightedUnits}
-        </strong>{' '}
-        weighted points / units.
+        {uiMessageParts(msgWeightedPointsUnits, {
+          strong: (
+            <strong>
+              {uiMessageParts(msgText93e13c, {
+                weightedPoints: totals.weightedPoints,
+                weightedUnits: totals.weightedUnits,
+              })}
+            </strong>
+          ),
+        })}
       </p>
       <p>
-        {totals.assessmentDays} assessment days · {totals.recordedAssessments}{' '}
-        recorded · {totals.distinctProblems} distinct problems.
+        {uiMessageParts(msgAssessmentDaysRecordedDistinctProblems, {
+          assessmentDays: totals.assessmentDays,
+          recordedAssessments: totals.recordedAssessments,
+          distinctProblems: totals.distinctProblems,
+        })}
       </p>
       <p>
-        Good + Easy: {totals.goodEasy}/{totals.validRatings} valid (
-        {outcomeText(totals.goodEasyRate)}). {totals.excludedInvalidRatings}{' '}
-        invalid excluded.
+        {uiMessageParts(msgGoodEasyValidInvalidExcluded, {
+          goodEasy: totals.goodEasy,
+          validRatings: totals.validRatings,
+          outcomeText: outcomeText(totals.goodEasyRate),
+          excludedInvalidRatings: totals.excludedInvalidRatings,
+        })}
       </p>
       <p>
-        Prior valid:{' '}
-        {presentation.comparison.previousStats?.validRatings ?? 'Unavailable'};
-        comparison: {presentation.comparison.state}
-        {presentation.comparison.differencePoints === null
-          ? ''
-          : `, ${presentation.comparison.differencePoints} points`}
-        .
+        {uiMessageParts(msgPriorValidComparison, {
+          value:
+            presentation.comparison.previousStats?.validRatings ??
+            uiMessage(msgUnavailable),
+          state: presentation.comparison.state,
+          value2:
+            presentation.comparison.differencePoints === null
+              ? ''
+              : uiMessage(msgPoints537e4e, {
+                  differencePoints: presentation.comparison.differencePoints,
+                }),
+        })}
       </p>
     </div>,
     <div className="cp-performance-method" key="rubric">
-      <p>
-        Again 0, Hard 50, Good 80, Easy 100 points. Current catalog difficulty
-        weights Easy 1, Medium 2, Hard 3, Unclassified 1.
-      </p>
-      <p>
-        Sum rating points × influence, then divide by valid weighted units.
-        Count pooling preserves every valid rating; it does not average
-        difficulty or interval scores. Unclassified uses base influence without
-        becoming Easy.
-      </p>
+      <p>{uiMessage(msgAgain0Hard50Good80Easy100Points)}</p>
+      <p>{uiMessage(msgSumRatingPointsInfluenceThenDivideByValidWeighted)}</p>
     </div>,
     <div className="cp-performance-method" key="cohort">
-      <p>
-        New problems uses the earliest retained raw assessment per problem
-        across cards and modes, before validity, period, difficulty or timing
-        filters. Invalid first ratings do not promote later records.
-      </p>
-      <p>
-        Hints, retries and earlier exposure are unknown. Follow-up practice uses
-        every later raw assessment and differs from FSRS-paired Recall. Invalid
-        ratings remain in recorded counts and Mix.
-      </p>
+      <p>{uiMessage(msgNewProblemsUsesTheEarliestRetainedRawAssessmentPer)}</p>
+      <p>{uiMessage(msgHintsRetriesAndEarlierExposureAreUnknownFollowUp)}</p>
     </div>,
     <div className="cp-performance-method" key="holds">
+      <p>{uiMessage(msgUpdatedIntervalsAddValidRatingsHeldIntervalsAddNone)}</p>
       <p>
-        Updated intervals add valid ratings. Held intervals add none and carry
-        the prior cumulative score and last update; they receive no update
-        marker. Leading unavailable intervals have no score or fill.
-      </p>
-      <p>
-        Raw outcome bridges cross missing evidence without creating
-        observations. Raw outcome goals are independent aspirations; Performance
-        has no score goal or grade. {context}
+        {uiMessageParts(
+          msgRawOutcomeBridgesCrossMissingEvidenceWithoutCreatingObservations,
+          { context: context },
+        )}
       </p>
     </div>,
   ]
@@ -627,14 +820,16 @@ export function PerformanceCard({
       className="cp-historical-view cp-historical-problem-solving"
       historical
       id="analytics-performance"
-      title="Performance"
-      description="Weighted assessment score"
+      title={uiMessage(msgPerformance)}
+      description={uiMessage(msgWeightedAssessmentScore)}
       mode={mode}
       headerAction={
         <Button
           ref={headerRef}
           aria-label={
-            mode === 'overview' ? 'Performance Details' : 'Performance Overview'
+            mode === 'overview'
+              ? uiMessage(msgPerformanceDetails)
+              : uiMessage(msgPerformanceOverview)
           }
           className="cp-analytics-card-control"
           size="sm"
@@ -649,32 +844,45 @@ export function PerformanceCard({
             )
           }
         >
-          {mode === 'overview' ? 'Breakdown' : 'Overview'}
+          {mode === 'overview'
+            ? uiMessage(msgBreakdown)
+            : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-performance-hero">
           <strong data-testid="performance-score">
             {totals.score === null
-              ? 'Unavailable'
+              ? uiMessage(msgUnavailable)
               : `${Math.round(totals.score)}/100`}
           </strong>
-          <span>{totals.validRatings} valid ratings</span>
+          <span>
+            {uiMessageParts(msgValidRatings, {
+              validRatings: totals.validRatings,
+            })}
+          </span>
         </div>
       }
       footer={(geometry) =>
         mode === 'overview' ? (
           <>
-            <span className="cp-performance-hold-key">No new ratings</span>
+            <span className="cp-performance-hold-key">
+              {uiMessage(msgNoNewRatings)}
+            </span>
             <span>
               {lastUpdate
-                ? `Last update ${formatHistoricalBucket(lastUpdate, timeFrame)}`
-                : 'No valid ratings yet'}
+                ? uiMessage(msgLastUpdate282b26, {
+                    historicalBucket: formatHistoricalBucket(
+                      lastUpdate,
+                      timeFrame,
+                    ),
+                  })
+                : uiMessage(msgNoValidRatingsYet)}
             </span>
           </>
         ) : section === 'method' ? (
           <AnalyticsCardPager
-            label="Performance method pages"
+            label={uiMessage(msgPerformanceMethodPages)}
             page={methodPage}
             pageSize={1}
             rowCount={methodPages.length}
@@ -682,7 +890,7 @@ export function PerformanceCard({
           />
         ) : isTable ? (
           <AnalyticsCardPager
-            label="Performance rows"
+            label={uiMessage(msgPerformanceRows)}
             page={page}
             pageSize={pageSizeFor(geometry)}
             rowCount={exactRows.length}
@@ -691,8 +899,11 @@ export function PerformanceCard({
         ) : (
           <span>
             {section === 'goals'
-              ? 'Saved goals apply to raw outcomes.'
-              : `${totals.recordedAssessments} recorded · ${totals.excludedInvalidRatings} invalid excluded`}
+              ? uiMessage(msgSavedGoalsApplyToRawOutcomes)
+              : uiMessage(msgRecordedInvalidExcluded, {
+                  recordedAssessments: totals.recordedAssessments,
+                  excludedInvalidRatings: totals.excludedInvalidRatings,
+                })}
           </span>
         )
       }
@@ -702,7 +913,7 @@ export function PerformanceCard({
           {mode === 'overview' ? (
             <>
               <label className="sr-only" htmlFor="performance-population">
-                Performance population
+                {uiMessage(msgPerformancePopulation)}
               </label>
               <select
                 id="performance-population"
@@ -712,13 +923,16 @@ export function PerformanceCard({
                   setCohort(event.target.value as ProblemCohort)
                 }
               >
-                <option value="newProblems">New problems</option>
-                <option value="followupPractice">Follow-up practice</option>
+                <option value="newProblems">{uiMessage(msgNewProblems)}</option>
+                <option value="followupPractice">
+                  {uiMessage(msgFollowUpPractice)}
+                </option>
               </select>
               {totals.score === null ? (
-                <p className="m-0 text-sm text-muted-foreground">
-                  No valid ratings in this period. Invalid recorded ratings are
-                  excluded from the score.
+                <p className="m-0 text-base text-muted-foreground">
+                  {uiMessage(
+                    msgNoValidRatingsInThisPeriodInvalidRecordedRatings,
+                  )}
                 </p>
               ) : (
                 <HistoricalChart
@@ -729,12 +943,20 @@ export function PerformanceCard({
                   cumulativeAsOf
                   rows={presentation.rows}
                   config={{}}
-                  name="Performance cumulative chart"
-                  description={`Weighted cumulative assessment score, 0–100. ${totals.validRatings} valid ratings; ${totals.excludedInvalidRatings} invalid excluded; ${totals.unclassifiedRatings} Unclassified valid ratings at base influence. Held intervals add no evidence. ${context}`}
+                  name={uiMessage(msgPerformanceCumulativeChart)}
+                  description={uiMessage(
+                    msgWeightedCumulativeAssessmentScore0100ValidRatingsInvalid,
+                    {
+                      validRatings: totals.validRatings,
+                      excludedInvalidRatings: totals.excludedInvalidRatings,
+                      unclassifiedRatings: totals.unclassifiedRatings,
+                      context: context,
+                    },
+                  )}
                   timeFrame={timeFrame}
                   yAxes={[
                     {
-                      label: 'Score (0–100)',
+                      label: uiMessage(msgScore0100),
                       scale: { domain: [0, 100], ticks: [0, 50, 100] },
                       format: String,
                     },
@@ -742,33 +964,47 @@ export function PerformanceCard({
                   tooltip={(row) => (
                     <div className="rounded border border-border bg-popover p-2 text-xs shadow-md">
                       <p className="m-0">
-                        {formatHistoricalBucket(row, timeFrame)} ·{' '}
-                        {row.state === 'held'
-                          ? 'Held'
-                          : row.state === 'updated'
-                            ? 'Updated'
-                            : 'Unavailable'}
+                        {uiMessageParts(msgText3753af, {
+                          historicalBucket: formatHistoricalBucket(
+                            row,
+                            timeFrame,
+                          ),
+                          value:
+                            row.state === 'held'
+                              ? uiMessage(msgHeld)
+                              : row.state === 'updated'
+                                ? uiMessage(msgUpdated)
+                                : uiMessage(msgUnavailable),
+                        })}
                       </p>
                       <p className="m-0">
-                        {row.intervalStats.validRatings} new valid; interval
-                        score {scoreText(row.intervalStats.score)}.
+                        {uiMessageParts(msgNewValidIntervalScore, {
+                          validRatings: row.intervalStats.validRatings,
+                          scoreText: scoreText(row.intervalStats.score),
+                        })}
                       </p>
                       <p className="m-0">
-                        Cumulative {scoreText(row.cumulativeStats.score)};{' '}
-                        {row.cumulativeStats.validRatings} valid;{' '}
-                        {row.cumulativeStats.weightedPoints} points /{' '}
-                        {row.cumulativeStats.weightedUnits} units.
+                        {uiMessageParts(msgCumulativeValidPointsUnits, {
+                          scoreText: scoreText(row.cumulativeStats.score),
+                          validRatings: row.cumulativeStats.validRatings,
+                          weightedPoints: row.cumulativeStats.weightedPoints,
+                          weightedUnits: row.cumulativeStats.weightedUnits,
+                        })}
                       </p>
                       <p className="m-0">
-                        Last update{' '}
-                        {row.lastUpdatedInterval
-                          ? formatHistoricalBucket(
-                              row.lastUpdatedInterval,
-                              timeFrame,
-                            )
-                          : 'None'}
-                        . {historicalIntervalContext(row, timeFrame)} ·{' '}
-                        {context}
+                        {uiMessageParts(msgLastUpdatee9e836, {
+                          value: row.lastUpdatedInterval
+                            ? formatHistoricalBucket(
+                                row.lastUpdatedInterval,
+                                timeFrame,
+                              )
+                            : uiMessage(msgNone),
+                          historicalIntervalContext: historicalIntervalContext(
+                            row,
+                            timeFrame,
+                          ),
+                          context: context,
+                        })}
                       </p>
                     </div>
                   )}
@@ -792,53 +1028,65 @@ export function PerformanceCard({
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Performance detail section"
+                aria-label={uiMessage(msgPerformanceDetailSection)}
                 value={section}
                 onChange={(event) =>
                   chooseSection(event.target.value as Section)
                 }
               >
-                <optgroup label="Evidence">
-                  <option value="ratings">Ratings</option>
-                  <option value="difficulty">Difficulty</option>
-                  <option value="mix">Mix</option>
-                  <option value="intervals">Intervals</option>
+                <optgroup label={uiMessage(msgEvidence)}>
+                  <option value="ratings">{uiMessage(msgRatings)}</option>
+                  <option value="difficulty">{uiMessage(msgDifficulty)}</option>
+                  <option value="mix">{uiMessage(msgMix)}</option>
+                  <option value="intervals">{uiMessage(msgIntervals)}</option>
                 </optgroup>
-                <optgroup label="More">
-                  <option value="pooled">Pooled outcomes</option>
+                <optgroup label={uiMessage(msgMore)}>
+                  <option value="pooled">{uiMessage(msgPooledOutcomes)}</option>
                   <option value="difficultyOutcomes">
-                    Difficulty outcomes
+                    {uiMessage(msgDifficultyOutcomes)}
                   </option>
-                  <option value="goals">Goals</option>
-                  <option value="evidence">Evidence</option>
-                  <option value="method">Method</option>
+                  <option value="goals">{uiMessage(msgGoals)}</option>
+                  <option value="evidence">{uiMessage(msgEvidence)}</option>
+                  <option value="method">{uiMessage(msgMethod)}</option>
                 </optgroup>
               </select>
               {section === 'evidence' ? (
                 <select
                   className="cp-analytics-adapter-select"
-                  aria-label="Performance evidence scope"
+                  aria-label={uiMessage(msgPerformanceEvidenceScope)}
                   value={evidenceScope}
                   onChange={(event) =>
                     setEvidenceScope(event.target.value as typeof evidenceScope)
                   }
                 >
-                  <option value="requested">Selected range</option>
-                  <option value="firstAttemptOutcomes">First attempts</option>
-                  <option value="recallQuality">Recall</option>
-                  <option value="practiceRhythm">Practice</option>
-                  <option value="ratingsMix">Ratings</option>
-                  <option value="topics">Topics</option>
-                  <option value="stability">Memory strength</option>
-                  <option value="overdueBacklog">Backlog</option>
-                  <option value="activity">Selected activity</option>
+                  <option value="requested">
+                    {uiMessage(msgSelectedRange)}
+                  </option>
+                  <option value="firstAttemptOutcomes">
+                    {uiMessage(msgFirstAttempts)}
+                  </option>
+                  <option value="recallQuality">{uiMessage(msgRecall)}</option>
+                  <option value="practiceRhythm">
+                    {uiMessage(msgPractice)}
+                  </option>
+                  <option value="ratingsMix">{uiMessage(msgRatings)}</option>
+                  <option value="topics">{uiMessage(msgTopics)}</option>
+                  <option value="stability">
+                    {uiMessage(msgMemoryStrength)}
+                  </option>
+                  <option value="overdueBacklog">
+                    {uiMessage(msgBacklog)}
+                  </option>
+                  <option value="activity">
+                    {uiMessage(msgSelectedActivity)}
+                  </option>
                 </select>
               ) : null}
               {section === 'pooled' ? (
                 <div className="cp-performance-pooled-controls">
                   <select
                     className="cp-analytics-adapter-select"
-                    aria-label="Pooled outcome display"
+                    aria-label={uiMessage(msgPooledOutcomeDisplay)}
                     value={pooledDisplay}
                     onChange={(event) => {
                       setPooledDisplay(
@@ -847,8 +1095,8 @@ export function PerformanceCard({
                       setPage(0)
                     }}
                   >
-                    <option value="trend">Trend</option>
-                    <option value="values">Exact values</option>
+                    <option value="trend">{uiMessage(msgTrend)}</option>
+                    <option value="values">{uiMessage(msgExactValues)}</option>
                   </select>
                   {pooledDisplay === 'trend' ? (
                     <div className="cp-performance-series">
@@ -864,7 +1112,7 @@ export function PerformanceCard({
                             }))
                           }
                         >
-                          {outcomeLabel(key)}
+                          <bdi>{outcomeLabel(key)}</bdi>
                         </button>
                       ))}
                     </div>
@@ -874,7 +1122,7 @@ export function PerformanceCard({
               {section === 'difficultyOutcomes' ? (
                 <select
                   className="cp-analytics-adapter-select"
-                  aria-label="Difficulty outcome display"
+                  aria-label={uiMessage(msgDifficultyOutcomeDisplay)}
                   value={outcomeDisplay}
                   onChange={(event) => {
                     const next = event.target.value as typeof outcomeDisplay
@@ -884,25 +1132,27 @@ export function PerformanceCard({
                     setPage(0)
                   }}
                 >
-                  <option value="trend">Trend</option>
-                  <option value="compare">Compare</option>
-                  <option value="values">Exact values</option>
-                  <option value="settings">Outcome settings</option>
+                  <option value="trend">{uiMessage(msgTrend)}</option>
+                  <option value="compare">{uiMessage(msgCompare)}</option>
+                  <option value="values">{uiMessage(msgExactValues)}</option>
+                  <option value="settings">
+                    {uiMessage(msgOutcomeSettings)}
+                  </option>
                 </select>
               ) : null}
               {section === 'mix' ? (
                 <select
                   className="cp-analytics-adapter-select"
-                  aria-label="Mix display"
+                  aria-label={uiMessage(msgMixDisplay)}
                   value={mixDisplay}
                   onChange={(event) => {
                     setMixDisplay(event.target.value as typeof mixDisplay)
                     setPage(0)
                   }}
                 >
-                  <option value="values">Exact values</option>
-                  <option value="trend">Trend</option>
-                  <option value="settings">Mix settings</option>
+                  <option value="values">{uiMessage(msgExactValues)}</option>
+                  <option value="trend">{uiMessage(msgTrend)}</option>
+                  <option value="settings">{uiMessage(msgMixSettings)}</option>
                 </select>
               ) : null}
               {isTable ? (
@@ -965,18 +1215,25 @@ export function PerformanceCard({
               outcomeDisplay === 'settings' ? (
                 <div className="cp-performance-method">
                   <label>
-                    Outcome measure
-                    <select
-                      className="cp-analytics-adapter-select"
-                      aria-label="Outcome measure"
-                      value={measure}
-                      onChange={(event) =>
-                        setMeasure(event.target.value as OutcomeMeasure)
-                      }
-                    >
-                      <option value="successRate">Hard + Good + Easy</option>
-                      <option value="goodEasyRate">Good + Easy</option>
-                    </select>
+                    {uiMessageParts(msgOutcomeMeasure1794f8, {
+                      select: (
+                        <select
+                          className="cp-analytics-adapter-select"
+                          aria-label={uiMessage(msgOutcomeMeasure)}
+                          value={measure}
+                          onChange={(event) =>
+                            setMeasure(event.target.value as OutcomeMeasure)
+                          }
+                        >
+                          <option value="successRate">
+                            {uiMessage(msgHardGoodEasy)}
+                          </option>
+                          <option value="goodEasyRate">
+                            {uiMessage(msgGoodEasy)}
+                          </option>
+                        </select>
+                      ),
+                    })}
                   </label>
                   <div className="cp-performance-series">
                     {difficulties.map(({ key, label }) => (
@@ -996,26 +1253,37 @@ export function PerformanceCard({
                     ))}
                   </div>
                   <p>
-                    Trend visibility preserves dates and scales. Compare always
-                    shows all three difficulties. {goal.label}:{' '}
-                    {outcomeText(goal.value)}.
+                    {uiMessageParts(
+                      msgTrendVisibilityPreservesDatesAndScalesCompareAlwaysShows,
+                      {
+                        label: goal.label,
+                        outcomeText: outcomeText(goal.value),
+                      },
+                    )}
                   </p>
                 </div>
               ) : null}
               {section === 'mix' && mixDisplay === 'settings' ? (
                 <label>
-                  Mix measure
-                  <select
-                    className="cp-analytics-adapter-select"
-                    aria-label="Difficulty Mix measure"
-                    value={mixMeasure}
-                    onChange={(event) =>
-                      setMixMeasure(event.target.value as typeof mixMeasure)
-                    }
-                  >
-                    <option value="assessments">Assessment share</option>
-                    <option value="time">Recorded-time share</option>
-                  </select>
+                  {uiMessageParts(msgMixMeasure, {
+                    select: (
+                      <select
+                        className="cp-analytics-adapter-select"
+                        aria-label={uiMessage(msgDifficultyMixMeasure)}
+                        value={mixMeasure}
+                        onChange={(event) =>
+                          setMixMeasure(event.target.value as typeof mixMeasure)
+                        }
+                      >
+                        <option value="assessments">
+                          {uiMessage(msgAssessmentShare)}
+                        </option>
+                        <option value="time">
+                          {uiMessage(msgRecordedTimeShare)}
+                        </option>
+                      </select>
+                    ),
+                  })}
                 </label>
               ) : null}
               {section === 'mix' && mixDisplay === 'trend' ? (
@@ -1034,22 +1302,26 @@ export function PerformanceCard({
                 <>
                   <select
                     className="cp-analytics-adapter-select"
-                    aria-label="Performance goal"
+                    aria-label={uiMessage(msgPerformanceGoal)}
                     value={goalMetric}
                     onChange={(event) =>
                       setGoalMetric(event.target.value as TargetMetric)
                     }
                   >
                     {goalMetrics.map((metric) => (
-                      <option value={metric} key={metric}>
+                      <option dir="auto" value={metric} key={metric}>
                         {targetMetrics[metric].label}
                       </option>
                     ))}
                   </select>
                   {!onSaveTarget ? (
-                    <p className="m-0 text-sm">
-                      {targetMetrics[goalMetric].label}:{' '}
-                      {outcomeText(view.targets[targetMetrics[goalMetric].key])}
+                    <p className="m-0 text-base">
+                      {uiMessageParts(msgText2c38b4, {
+                        label: targetMetrics[goalMetric].label,
+                        outcomeText: outcomeText(
+                          view.targets[targetMetrics[goalMetric].key],
+                        ),
+                      })}
                     </p>
                   ) : null}
                 </>
@@ -1084,5 +1356,5 @@ export function PerformanceCard({
 function priorPeriod(view: ProblemView) {
   return view.previousPeriod
     ? `${view.previousPeriod.start}–${view.previousPeriod.asOf}`
-    : 'No previous period for All time'
+    : uiMessage(msgNoPreviousPeriodForAllTime)
 }

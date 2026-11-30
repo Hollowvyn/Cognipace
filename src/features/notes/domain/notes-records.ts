@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgInvalidArchivePayload } from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
@@ -169,7 +171,7 @@ export const notesArchiveSchema = z.strictObject({
     z
       .custom<
         z.infer<typeof notesPayloadSchema>
-      >((value) => notesPayloadSchema.safeParse(value).success, 'Invalid archive payload.')
+      >((value) => notesPayloadSchema.safeParse(value).success, uiMessage(msgInvalidArchivePayload))
       .transform((value) =>
         value.kind === 'submitted-code' ? { ...value } : structuredClone(value),
       ),

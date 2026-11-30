@@ -1,3 +1,25 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCancel,
+  msgChooseWhichFieldsToReplaceForSelectedProblems,
+  msgCompanies,
+  msgCompany71b211,
+  msgDifficulty,
+  msgEditSelectedMetadata,
+  msgFree,
+  msgNoCompaniesSelectedThisWillClearCompanies,
+  msgNoTopicsSelectedThisWillClearTopics,
+  msgPremium,
+  msgReplaceCompanies,
+  msgReplaceTopics,
+  msgSetDifficulty,
+  msgSetPremium,
+  msgTopicb415e1,
+  msgTopics,
+  msgUpdateProblems,
+} from '@/lib/i18n/messages'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -121,26 +143,27 @@ export function ProblemBulkMetadataDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id="problem-bulk-metadata-title"
           >
-            Edit selected metadata
+            {uiMessage(msgEditSelectedMetadata)}
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id="problem-bulk-metadata-description"
           >
-            Choose which fields to replace for {selectedCount} selected
-            problems.
+            {uiMessageParts(msgChooseWhichFieldsToReplaceForSelectedProblems, {
+              selectedCount: selectedCount,
+            })}
           </p>
         </div>
 
         <div className="grid gap-4">
           <BulkFieldToggle
             checked={enabledFields.difficulty}
-            label="Set difficulty"
+            label={uiMessage(msgSetDifficulty)}
             onChange={(checked) => setEnabled('difficulty', checked)}
           />
           <label className="grid gap-1">
             <span className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
-              Difficulty
+              {uiMessage(msgDifficulty)}
             </span>
             <select
               className={bulkFieldClassName}
@@ -160,12 +183,12 @@ export function ProblemBulkMetadataDialog({
 
           <BulkFieldToggle
             checked={enabledFields.premium}
-            label="Set premium"
+            label={uiMessage(msgSetPremium)}
             onChange={(checked) => setEnabled('premium', checked)}
           />
           <label className="grid gap-1">
             <span className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
-              Premium
+              {uiMessage(msgPremium)}
             </span>
             <select
               className={bulkFieldClassName}
@@ -173,28 +196,28 @@ export function ProblemBulkMetadataDialog({
               onChange={(event) => setIsPremium(event.target.value === 'true')}
               value={String(isPremium)}
             >
-              <option value="false">Free</option>
-              <option value="true">Premium</option>
+              <option value="false">{uiMessage(msgFree)}</option>
+              <option value="true">{uiMessage(msgPremium)}</option>
             </select>
           </label>
 
           <BulkFieldToggle
             checked={enabledFields.topics}
-            label="Replace topics"
+            label={uiMessage(msgReplaceTopics)}
             onChange={(checked) => setEnabled('topics', checked)}
           />
           {enabledFields.topics ? (
             <div className="grid gap-2">
               <ProblemLabelInput
-                itemName="topic"
-                label="Topics"
+                itemName={uiMessage(msgTopicb415e1)}
+                label={uiMessage(msgTopics)}
                 labels={topicLabels}
                 onChange={setTopicLabels}
                 options={options.topics}
               />
               {topicLabels.length === 0 ? (
-                <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                  No topics selected; this will clear topics.
+                <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+                  {uiMessage(msgNoTopicsSelectedThisWillClearTopics)}
                 </p>
               ) : null}
             </div>
@@ -202,21 +225,21 @@ export function ProblemBulkMetadataDialog({
 
           <BulkFieldToggle
             checked={enabledFields.companies}
-            label="Replace companies"
+            label={uiMessage(msgReplaceCompanies)}
             onChange={(checked) => setEnabled('companies', checked)}
           />
           {enabledFields.companies ? (
             <div className="grid gap-2">
               <ProblemLabelInput
-                itemName="company"
-                label="Companies"
+                itemName={uiMessage(msgCompany71b211)}
+                label={uiMessage(msgCompanies)}
                 labels={companyLabels}
                 onChange={setCompanyLabels}
                 options={options.companies}
               />
               {companyLabels.length === 0 ? (
-                <p className="m-0 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                  No companies selected; this will clear companies.
+                <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
+                  {uiMessage(msgNoCompaniesSelectedThisWillClearCompanies)}
                 </p>
               ) : null}
             </div>
@@ -231,10 +254,10 @@ export function ProblemBulkMetadataDialog({
             size="sm"
             variant="ghost"
           >
-            Cancel
+            {uiMessage(msgCancel)}
           </Button>
           <Button disabled={!canSubmit || pending} onClick={submit} size="sm">
-            Update Problems
+            {uiMessage(msgUpdateProblems)}
           </Button>
         </div>
       </section>
@@ -268,5 +291,5 @@ const bulkFieldClassName =
   'h-[var(--cp-control-height-lg)] rounded-[var(--cp-control-radius)] border border-border bg-background px-3 text-[length:var(--cp-control-font-size)] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60'
 
 function formatDifficulty(difficulty: ProblemDifficulty) {
-  return difficulty.charAt(0).toUpperCase() + difficulty.slice(1)
+  return displayEnumLabel(difficulty)
 }

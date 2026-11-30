@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPace,
+  msgHistory,
+  msgNotes,
+  msgOverview,
+  msgSubmission,
+} from '@/lib/i18n/messages'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 
@@ -48,12 +56,16 @@ export function DashboardRouteEffects() {
       const detail =
         route.metadata?.title === 'Problem details'
           ? route.location.search.submissionId
-            ? 'Submission'
+            ? uiMessage(msgSubmission)
             : route.location.search.view === 'history'
-              ? 'History'
-              : 'Notes'
+              ? uiMessage(msgHistory)
+              : uiMessage(msgNotes)
           : null
-      document.title = [title || 'Overview', detail, 'CogniPace']
+      document.title = [
+        title || uiMessage(msgOverview),
+        detail,
+        uiMessage(msgCogniPace),
+      ]
         .filter(Boolean)
         .join(' · ')
       const replacedOwnedHeading =

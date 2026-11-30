@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCancel,
+  msgRetrySaving,
+  msgSavingIsIncompleteRetrySavingOrOpenSettingsData,
+} from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
 import { useRef } from 'react'
 
@@ -70,19 +76,18 @@ export function ProblemConfirmationDialog({
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            {description}
+            <bdi>{description}</bdi>
           </p>
         </div>
         {savingPending ? (
           <p role="status">
-            Saving is incomplete. Retry saving, or open Settings → Data
-            Management to recover.
+            {uiMessage(msgSavingIsIncompleteRetrySavingOrOpenSettingsData)}
           </p>
         ) : null}
         {error ? <p role="alert">{error}</p> : null}
@@ -94,7 +99,7 @@ export function ProblemConfirmationDialog({
             size="sm"
             variant="ghost"
           >
-            Cancel
+            {uiMessage(msgCancel)}
           </Button>
           <Button
             disabled={pending}
@@ -108,7 +113,9 @@ export function ProblemConfirmationDialog({
                 className="animate-spin motion-reduce:animate-none"
               />
             ) : null}
-            {savingPending ? 'Retry saving' : confirmLabel}
+            <bdi>
+              {savingPending ? uiMessage(msgRetrySaving) : confirmLabel}
+            </bdi>
           </Button>
         </div>
       </section>

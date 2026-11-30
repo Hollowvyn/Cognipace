@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgChromeStorageLocalIsNotAvailable,
+  msgSecretValueIsRequired,
+  msgTrustedSecretStorageCouldNotBeInitializedPleaseRetry,
+  msgTrustedSecretStorageIsUnavailablePleaseRetry,
+} from '@/lib/i18n/messages'
 import {
   secretStatusSchema,
   storedSecretSchema,
@@ -25,7 +32,7 @@ export async function restrictSecretStorageAccess() {
       .then(async () => {
         if (typeof localStorage.setAccessLevel !== 'function') {
           throw new Error(
-            'Trusted secret storage is unavailable. Please retry.',
+            uiMessage(msgTrustedSecretStorageIsUnavailablePleaseRetry),
           )
         }
         await localStorage.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
@@ -33,7 +40,7 @@ export async function restrictSecretStorageAccess() {
       .catch(() => {
         storageReadiness.delete(localStorage)
         throw new Error(
-          'Trusted secret storage could not be initialized. Please retry.',
+          uiMessage(msgTrustedSecretStorageCouldNotBeInitializedPleaseRetry),
         )
       })
     storageReadiness.set(localStorage, ready)
@@ -51,7 +58,7 @@ export async function saveSecret(
   const normalizedValue = value.trim()
 
   if (!normalizedValue) {
-    throw new Error('Secret value is required.')
+    throw new Error(uiMessage(msgSecretValueIsRequired))
   }
 
   const storedSecret = storedSecretSchema.parse({
@@ -125,7 +132,7 @@ function readChromeLocalStorage(): ChromeStorageLocal {
     typeof chrome.storage === 'undefined' ||
     typeof chrome.storage.local === 'undefined'
   ) {
-    throw new Error('chrome.storage.local is not available.')
+    throw new Error(uiMessage(msgChromeStorageLocalIsNotAvailable))
   }
 
   return chrome.storage.local

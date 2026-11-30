@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgChange,
+  msgChangeGroupFor,
+  msgMoveToGroup,
+  msgUntitledGroup,
+} from '@/lib/i18n/messages'
 import { ChevronDown } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, type KeyboardEvent } from 'react'
 
@@ -185,7 +193,7 @@ export function TrackQuestionGroupMenu({
         aria-controls={isOpen ? menuId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={`Change group for ${title}`}
+        aria-label={uiMessage(msgChangeGroupFor, { title: title })}
         onClick={() => onOpenChange(!isOpen)}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown') {
@@ -198,12 +206,13 @@ export function TrackQuestionGroupMenu({
         type="button"
         variant="outline"
       >
-        Change
-        <ChevronDown aria-hidden="true" className="size-3" />
+        {uiMessageParts(msgChange, {
+          chevronDown: <ChevronDown aria-hidden="true" className="size-3" />,
+        })}
       </Button>
       {isOpen ? (
         <div
-          aria-label={`Move ${title} to group`}
+          aria-label={uiMessage(msgMoveToGroup, { title: title })}
           className="fixed z-50 grid overflow-y-auto overscroll-contain rounded-[var(--cp-control-radius)] border border-border bg-popover p-1 text-popover-foreground shadow-lg"
           id={menuId}
           onKeyDown={handleMenuKeyDown}
@@ -212,14 +221,14 @@ export function TrackQuestionGroupMenu({
         >
           {destinations.map((group) => (
             <button
-              className="min-w-0 whitespace-normal break-words rounded-[var(--cp-control-radius)] px-3 py-2 text-left text-[length:var(--cp-control-font-size)] hover:bg-muted focus:bg-muted focus:outline-none"
+              className="min-w-0 whitespace-normal break-words rounded-[var(--cp-control-radius)] px-3 py-2 text-start text-[length:var(--cp-control-font-size)] hover:bg-muted focus:bg-muted focus:outline-none"
               key={group.key}
               onClick={() => onMove(group.key)}
               role="menuitem"
               tabIndex={-1}
               type="button"
             >
-              {group.title.trim() || 'Untitled group'}
+              <bdi>{group.title.trim() || uiMessage(msgUntitledGroup)}</bdi>
             </button>
           ))}
         </div>

@@ -1,9 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIRequestTimedOut,
+  msgAIRequestWasCancelled,
+} from '@/lib/i18n/messages'
 export class AiDeadlineError extends Error {
   constructor(readonly code: 'timeout' | 'cancelled') {
     super(
       code === 'timeout'
-        ? 'AI request timed out.'
-        : 'AI request was cancelled.',
+        ? uiMessage(msgAIRequestTimedOut)
+        : uiMessage(msgAIRequestWasCancelled),
     )
     this.name = 'AiDeadlineError'
   }

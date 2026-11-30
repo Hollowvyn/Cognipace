@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgBrowserStorageIsUnavailableKeepThisTabOpenUntil,
+  msgLoadingSelectedLibraryProblems,
+  msgNoSelectedLibraryProblemsAreStillAvailable,
+  msgReturnToLibrary,
+  msgSelectTheProblemsAgainInLibraryKeepThisTab,
+  msgSelectedLibraryProblemsCouldNotBeLoaded,
+  msgSomeSelectedProblemsAreNoLongerAvailable,
+  msgTrackSelectionDraftWasNotFound,
+} from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
 import { useMemo } from 'react'
 
@@ -38,7 +50,7 @@ export function LibrarySelectionTrackForm({
   if (!draft) {
     return (
       <RecoverableDraftError
-        message="Track selection draft was not found."
+        message={uiMessage(msgTrackSelectionDraftWasNotFound)}
         onReturn={onCancel}
       />
     )
@@ -47,8 +59,9 @@ export function LibrarySelectionTrackForm({
   if (libraryQuery.isPending) {
     return (
       <InlineStatus>
-        <Loader2 aria-hidden="true" className="animate-spin" />
-        Loading selected Library problems…
+        {uiMessageParts(msgLoadingSelectedLibraryProblems, {
+          loader2: <Loader2 aria-hidden="true" className="animate-spin" />,
+        })}
       </InlineStatus>
     )
   }
@@ -56,7 +69,7 @@ export function LibrarySelectionTrackForm({
   if (libraryQuery.isError || !libraryQuery.data) {
     return (
       <RecoverableDraftError
-        message="Selected Library problems could not be loaded."
+        message={uiMessage(msgSelectedLibraryProblemsCouldNotBeLoaded)}
         onReturn={onCancel}
       />
     )
@@ -65,7 +78,7 @@ export function LibrarySelectionTrackForm({
   if (resolvedProblemRows.length === 0) {
     return (
       <RecoverableDraftError
-        message="No selected Library problems are still available."
+        message={uiMessage(msgNoSelectedLibraryProblemsAreStillAvailable)}
         onReturn={onCancel}
       />
     )
@@ -75,13 +88,12 @@ export function LibrarySelectionTrackForm({
     <div className="grid gap-4">
       {isLibrarySelectionTrackDraftTemporary(draft.id) ? (
         <InlineStatus tone="warning">
-          Browser storage is unavailable. Keep this tab open until you save the
-          track. After reloading, select the problems again in Library.
+          {uiMessage(msgBrowserStorageIsUnavailableKeepThisTabOpenUntil)}
         </InlineStatus>
       ) : null}
       {resolvedProblemRows.length < draft.problemSlugs.length ? (
         <InlineStatus tone="warning">
-          Some selected problems are no longer available.
+          {uiMessage(msgSomeSelectedProblemsAreNoLongerAvailable)}
         </InlineStatus>
       ) : null}
       <TrackForm
@@ -130,12 +142,11 @@ function RecoverableDraftError({
         {message}
       </InlineStatus>
       <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-        Select the problems again in Library. Keep this tab open if browser
-        storage is unavailable.
+        {uiMessage(msgSelectTheProblemsAgainInLibraryKeepThisTab)}
       </p>
       <div>
         <Button onClick={onReturn} type="button" variant="outline">
-          Return to Library
+          {uiMessage(msgReturnToLibrary)}
         </Button>
       </div>
     </div>

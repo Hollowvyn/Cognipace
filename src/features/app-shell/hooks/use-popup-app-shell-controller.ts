@@ -1,3 +1,18 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFailedToLoadExtraPractice,
+  msgFailedToLoadPopupData,
+  msgFailedToOpenDashboard,
+  msgFailedToOpenProblem,
+  msgFailedToUpdateStudyMode,
+  msgLoadingPopupData,
+  msgLoadingRecommendation,
+  msgLoadingTrack,
+  msgReviewsDue,
+  msgStreak,
+  msgTheQueueServiceIsNotConnectedYet,
+  msgTheTrackServiceIsNotConnectedYet,
+} from '@/lib/i18n/messages'
 import { useMemo, useState } from 'react'
 import { browser } from 'wxt/browser'
 
@@ -65,12 +80,12 @@ const fallbackData = {
   surface: 'popup',
   generatedAt: new Date(0).toISOString(),
   metrics: [
-    { label: 'Reviews Due', value: '--' },
-    { label: 'Streak', value: '--' },
+    { label: uiMessage(msgReviewsDue), value: '--' },
+    { label: uiMessage(msgStreak), value: '--' },
   ],
   recommendation: {
-    title: 'Loading recommendation',
-    detail: 'The queue service is not connected yet.',
+    title: uiMessage(msgLoadingRecommendation),
+    detail: uiMessage(msgTheQueueServiceIsNotConnectedYet),
     category: null,
     reason: null,
     isOverdue: false,
@@ -80,7 +95,7 @@ const fallbackData = {
   activeTrack: {
     state: 'no-active-track',
     trackId: null,
-    title: 'Loading track',
+    title: uiMessage(msgLoadingTrack),
     description: null,
     groupTitle: null,
     dueAt: null,
@@ -89,7 +104,7 @@ const fallbackData = {
       totalCount: 0,
       percent: 0,
     },
-    detail: 'The track service is not connected yet.',
+    detail: uiMessage(msgTheTrackServiceIsNotConnectedYet),
     nextProblem: null,
   },
   settings: {
@@ -142,7 +157,7 @@ export function usePopupAppShellController(): PopupAppShellController {
     } catch (error) {
       setStatus({
         scope: 'surface',
-        message: readErrorMessage(error, 'Failed to open dashboard.'),
+        message: readErrorMessage(error, uiMessage(msgFailedToOpenDashboard)),
         isError: true,
       })
     }
@@ -159,7 +174,7 @@ export function usePopupAppShellController(): PopupAppShellController {
     } catch (error) {
       setStatus({
         scope,
-        message: readErrorMessage(error, 'Failed to open problem.'),
+        message: readErrorMessage(error, uiMessage(msgFailedToOpenProblem)),
         isError: true,
       })
     }
@@ -180,7 +195,7 @@ export function usePopupAppShellController(): PopupAppShellController {
     } catch (error) {
       setStatus({
         scope: 'track',
-        message: readErrorMessage(error, 'Failed to update study mode.'),
+        message: readErrorMessage(error, uiMessage(msgFailedToUpdateStudyMode)),
         isError: true,
       })
     }
@@ -206,7 +221,7 @@ export function usePopupAppShellController(): PopupAppShellController {
         hasRequestedExtraPractice && extraPracticeRequest.isError
           ? readErrorMessage(
               extraPracticeRequest.error,
-              'Failed to load extra practice.',
+              uiMessage(msgFailedToLoadExtraPractice),
             )
           : null,
     },
@@ -267,7 +282,10 @@ function readShellQueryStatus(input: {
   if (input.isError) {
     return {
       scope: 'surface',
-      message: readErrorMessage(input.error, 'Failed to load popup data.'),
+      message: readErrorMessage(
+        input.error,
+        uiMessage(msgFailedToLoadPopupData),
+      ),
       isError: true,
     }
   }
@@ -275,7 +293,7 @@ function readShellQueryStatus(input: {
   if (input.isPending) {
     return {
       scope: 'surface',
-      message: 'Loading popup data...',
+      message: uiMessage(msgLoadingPopupData),
       isError: false,
     }
   }

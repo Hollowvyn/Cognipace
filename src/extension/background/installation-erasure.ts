@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnotherLocalReplacementMustFinishBeforeErasure,
+  msgCloseOtherCogniPacePagesThenRetryErasureToClear,
+  msgInstallationErasureCommandIdentityDoesNotMatch,
+  msgInstallationErasureFreshDataIsUnavailable,
+  msgInstallationErasureStillNeedsSavingRetryErasure,
+  msgLocalInstallationStorageIsUnavailable,
+} from '@/lib/i18n/messages'
 import { browser } from 'wxt/browser'
 import { sendMessage } from '@/extension/messaging'
 import { createLocalIdbStore } from '@/platform/db/local-idb'
@@ -29,7 +38,7 @@ export function createBackgroundInstallationErasure(
   preflight: () => Promise<void>,
 ) {
   if (typeof indexedDB === 'undefined')
-    throw new Error('Local installation storage is unavailable.')
+    throw new Error(uiMessage(msgLocalInstallationStorageIsUnavailable))
   const local = createLocalIdbStore(indexedDB, 'cognipace-local-v1', {
     allowErasure: true,
   })
@@ -69,7 +78,7 @@ export function createBackgroundInstallationErasure(
             problemDataRequestFingerprint({ kind: 'reset', problemSlugs: [] })
         ) {
           throw new Error(
-            'Installation erasure command identity does not match.',
+            uiMessage(msgInstallationErasureCommandIdentityDoesNotMatch),
           )
         }
       }
@@ -81,12 +90,12 @@ export function createBackgroundInstallationErasure(
             prepared?.descriptor.replacementId) !== commandId
         )
           throw new Error(
-            'Another local replacement must finish before erasure.',
+            uiMessage(msgAnotherLocalReplacementMustFinishBeforeErasure),
           )
         const result = await coordinator.retry()
         if (result.status !== 'durable' || result.syncMetadataPending)
           throw new Error(
-            'Installation erasure still needs saving. Retry erasure.',
+            uiMessage(msgInstallationErasureStillNeedsSavingRetryErasure),
           )
       } else if (completed === undefined) {
         const result = await coordinator.run({
@@ -102,12 +111,12 @@ export function createBackgroundInstallationErasure(
         })
         if (result.status !== 'durable' || result.syncMetadataPending)
           throw new Error(
-            'Installation erasure still needs saving. Retry erasure.',
+            uiMessage(msgInstallationErasureStillNeedsSavingRetryErasure),
           )
       }
       const head = await local.readHead()
       if (!head || head.replacementId !== commandId)
-        throw new Error('Installation erasure fresh data is unavailable.')
+        throw new Error(uiMessage(msgInstallationErasureFreshDataIsUnavailable))
       await verifyBackgroundReplacementAdoption({
         key: 'replacement-continuation',
         kind: 'reset',
@@ -155,7 +164,7 @@ async function broadcastInstallationErased(epoch: string) {
   } catch {
     if (contexts.length > 0)
       throw new Error(
-        'Close other CogniPace pages, then retry erasure to clear their drafts.',
+        uiMessage(msgCloseOtherCogniPacePagesThenRetryErasureToClear),
       )
   }
   const tabs = await browser.tabs.query({

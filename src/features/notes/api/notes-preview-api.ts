@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgMarkdownPreviewTimedOut } from '@/lib/i18n/messages'
 import { sendMessage } from '@/extension/runtime-client'
 import {
   maxNotePreviewInputBytes,
@@ -18,7 +20,7 @@ export async function parseNotesPreviewViaRuntime(input: NotesPreviewRequest) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error('Markdown preview timed out.')),
+      () => reject(new Error(uiMessage(msgMarkdownPreviewTimedOut))),
       10_000,
     )
   })

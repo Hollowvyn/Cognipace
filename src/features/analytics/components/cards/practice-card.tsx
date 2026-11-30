@@ -1,3 +1,56 @@
+import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import {
+  msgAssociationNotCausationCompletedReviewsUseThePracticeSource,
+  msgBucket,
+  msgChallengingReviews,
+  msgComparison,
+  msgCountRatingShares,
+  msgCounte85784,
+  msgCounts,
+  msgDetails,
+  msgEquivalentPriorPeriodWithSufficientEvidence,
+  msgEvidence,
+  msgExactValues,
+  msgFullHeightNeutralStripesMeanUnavailableCompositionOrNo,
+  msgGoalDoesNotMoveEitherAxis,
+  msgGoals,
+  msgGoalsAreManagedInSettings,
+  msgHardAgain,
+  msgHardAgainComparisonRequiresSupportedEquivalentPriorEvidenceAll,
+  msgInProgress,
+  msgInsufficientComparableEvidence,
+  msgIntervals,
+  msgMethod,
+  msgNoCompletedReviewsOrValidRatingsAreAvailableIn,
+  msgNoPreviousPeriodForAllTime,
+  msgOutcomes,
+  msgOverview,
+  msgPopulation,
+  msgPp,
+  msgPractice,
+  msgPracticeAndRatingsHaveIndependentSelectedHistoryReadinessEvery,
+  msgPracticeDetailSection,
+  msgPracticeDetails,
+  msgPracticeExactValues,
+  msgPracticeMethodPages,
+  msgPracticeOverview,
+  msgPracticeRows,
+  msgRatingMixAndCompletedReviews,
+  msgRatingSharesUseOnlyTheRatingsSourceEasyGood,
+  msgRatings,
+  msgReviews8c5aa7,
+  msgShare44370e,
+  msgSourceField,
+  msgTargetReviewSuccessa8c238,
+  msgTextb721e4,
+  msgTextca0511,
+  msgTheExactIntervalUnionMatchesIDStartAndEnd,
+  msgUnavailable,
+} from '@/lib/i18n/messages'
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import type {
   AnalyticsReadiness,
   AnalyticsViews,
@@ -44,7 +97,9 @@ type Section =
   | 'method'
 type ExactRow = { id: string; label: string; values: Record<string, ReactNode> }
 const exactPercent = (value: number | null | undefined) =>
-  value === null || value === undefined ? 'Unavailable' : `${value * 100}%`
+  value === null || value === undefined
+    ? uiMessage(msgUnavailable)
+    : displayPercent(value)
 const pageSize = (geometry: AnalyticsCardGeometry) =>
   Math.min(geometry.tablePageSize, geometry.width >= 480 ? 2 : 1)
 const categories = ['easy', 'good', 'hard', 'again'] as const
@@ -104,7 +159,7 @@ export function PracticeCard({
       const count = ratingsView.rows.reduce((sum, row) => sum + row[key], 0)
       return {
         id: key,
-        label: key[0]!.toUpperCase() + key.slice(1),
+        label: displayEnumLabel(key),
         values: {
           Count: count,
           Share: exactPercent(
@@ -122,34 +177,39 @@ export function PracticeCard({
     exactRows = [
       {
         id: 'comparison',
-        label: 'Hard + Again',
+        label: uiMessage(msgHardAgain),
         values: {
           'Selected count': ratingsView.selectedHardAgain,
           'Selected valid ratings': ratingsView.selectedValidRatings,
           'Selected share': exactPercent(share),
           'Prior share': priorSupported
             ? exactPercent(comparison.previousHardAgainShare)
-            : 'Unavailable',
+            : uiMessage(msgUnavailable),
           'Prior valid ratings': priorSupported
             ? comparison.previousValidRatings
-            : 'Unavailable',
-          Direction: priorSupported ? comparison.direction : 'Unavailable',
+            : uiMessage(msgUnavailable),
+          Direction: priorSupported
+            ? comparison.direction
+            : uiMessage(msgUnavailable),
           Difference: priorSupported
-            ? `${comparison.difference! >= 0 ? '+' : ''}${comparison.difference! * 100} pp`
-            : 'Unavailable',
+            ? uiMessage(msgPp, {
+                value: comparison.difference! >= 0 ? '+' : '',
+                value2: comparison.difference! * 100,
+              })
+            : uiMessage(msgUnavailable),
           'Comparison support': priorSupported
-            ? 'Equivalent prior period with sufficient evidence'
+            ? uiMessage(msgEquivalentPriorPeriodWithSufficientEvidence)
             : timeFrame?.requestedDays === null
-              ? 'No previous period for All time'
-              : 'Insufficient comparable evidence',
+              ? uiMessage(msgNoPreviousPeriodForAllTime)
+              : uiMessage(msgInsufficientComparableEvidence),
           'Period context': historicalReportContext(timeFrame),
         },
       },
     ]
   else if (section === 'evidence')
     exactRows = [
-      ['Practice', practiceReadiness] as const,
-      ['Ratings', ratingsReadiness] as const,
+      [uiMessage(msgPractice), practiceReadiness] as const,
+      [uiMessage(msgRatings), ratingsReadiness] as const,
     ].flatMap(([name, readiness]) =>
       Object.entries(
         readiness ?? {
@@ -157,7 +217,7 @@ export function PracticeCard({
         },
       ).map(([key, value]) => ({
         id: `${name}:${key}`,
-        label: `${name} ${key}`,
+        label: uiMessage(msgTextca0511, { name: name, key: key }),
         values: {
           Value:
             typeof value === 'object' ? JSON.stringify(value) : String(value),
@@ -167,49 +227,62 @@ export function PracticeCard({
   else
     exactRows = rows.map((row) => ({
       id: row.id,
-      label: `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? ' (in progress)' : ''}`,
+      label: uiMessage(msgTextb721e4, {
+        historicalBucket: formatHistoricalBucket(row, timeFrame),
+        value: row.isPartial ? uiMessage(msgInProgress) : '',
+      }),
       values: {
-        'Completed reviews': row.completedReviews ?? 'Unavailable',
+        'Completed reviews': row.completedReviews ?? uiMessage(msgUnavailable),
         ...Object.fromEntries(
           categories.map((key) => [
-            key[0]!.toUpperCase() + key.slice(1),
+            displayEnumLabel(key),
             row.ratings
               ? `${row.ratings[key]} (${exactPercent(row.ratings.validRatings ? row.ratings[`${key}Share`] : null)})`
-              : 'Unavailable',
+              : uiMessage(msgUnavailable),
           ]),
         ),
         'Good + Easy': row.practice
           ? `${row.practice.goodEasy} / ${row.practice.validRatings}`
-          : 'Unavailable',
+          : uiMessage(msgUnavailable),
         'Review Success': exactPercent(row.practice?.reviewSuccess),
         'Target Review Success': exactPercent(targets.targetReviewSuccess),
-        'Valid ratings': row.ratings?.validRatings ?? 'Unavailable',
-        'Challenging reviews': row.ratings?.challengingReviews ?? 'Unavailable',
-        'Practice evidence': row.practice?.evidence ?? 'Unavailable',
-        'Ratings evidence': row.ratings?.evidence ?? 'Unavailable',
+        'Valid ratings': row.ratings?.validRatings ?? uiMessage(msgUnavailable),
+        'Challenging reviews':
+          row.ratings?.challengingReviews ?? uiMessage(msgUnavailable),
+        'Practice evidence':
+          row.practice?.evidence ?? uiMessage(msgUnavailable),
+        'Ratings evidence': row.ratings?.evidence ?? uiMessage(msgUnavailable),
         'Period context': historicalIntervalContext(row, timeFrame),
         ID: row.id,
-        'Practice ID': row.practice?.id ?? 'Unavailable',
-        'Ratings ID': row.ratings?.id ?? 'Unavailable',
+        'Practice ID': row.practice?.id ?? uiMessage(msgUnavailable),
+        'Ratings ID': row.ratings?.id ?? uiMessage(msgUnavailable),
         Start: row.bucketStart,
         End: row.bucketEnd,
         Partial: String(row.isPartial),
         'Practice partial': row.practice
           ? String(row.practice.isPartial)
-          : 'Unavailable',
+          : uiMessage(msgUnavailable),
         'Ratings partial': row.ratings
           ? String(row.ratings.isPartial)
-          : 'Unavailable',
-        'Practice valid ratings': row.practice?.validRatings ?? 'Unavailable',
-        'Practice Good + Easy': row.practice?.goodEasy ?? 'Unavailable',
+          : uiMessage(msgUnavailable),
+        'Practice valid ratings':
+          row.practice?.validRatings ?? uiMessage(msgUnavailable),
+        'Practice Good + Easy':
+          row.practice?.goodEasy ?? uiMessage(msgUnavailable),
         ...Object.fromEntries(
           categories.flatMap((key) => [
-            [`${key} count`, row.ratings?.[key] ?? 'Unavailable'],
-            [`${key} share`, row.ratings?.[`${key}Share`] ?? 'Unavailable'],
+            [
+              uiMessage(msgCounte85784, { key: key }),
+              row.ratings?.[key] ?? uiMessage(msgUnavailable),
+            ],
+            [
+              uiMessage(msgShare44370e, { key: key }),
+              row.ratings?.[`${key}Share`] ?? uiMessage(msgUnavailable),
+            ],
           ]),
         ),
-        'Report as of': timeFrame?.asOf ?? 'Unavailable',
-        Timezone: timeFrame?.timeZone ?? 'Unavailable',
+        'Report as of': timeFrame?.asOf ?? uiMessage(msgUnavailable),
+        Timezone: timeFrame?.timeZone ?? uiMessage(msgUnavailable),
       },
     }))
   const fields = Object.keys(exactRows[0]?.values ?? {}).map((label) => ({
@@ -220,51 +293,44 @@ export function PracticeCard({
   const methodPages = [
     <div key="association" className="cp-practice-method">
       <p>
-        Association, not causation. Completed reviews use the Practice source
-        and a separate right count axis. Count-line crossings with the target
-        have no percentage meaning.
+        {uiMessage(
+          msgAssociationNotCausationCompletedReviewsUseThePracticeSource,
+        )}
       </p>
-      <p>
-        Rating shares use only the Ratings source. Easy, Good, Hard and Again
-        stack from bottom to top; the Good + Easy boundary represents Review
-        Success.
-      </p>
+      <p>{uiMessage(msgRatingSharesUseOnlyTheRatingsSourceEasyGood)}</p>
     </div>,
     <div key="missing" className="cp-practice-method">
+      <p>{uiMessage(msgTheExactIntervalUnionMatchesIDStartAndEnd)}</p>
       <p>
-        The exact interval union matches ID, start and end, preserving source
-        identity, partial edges and internal gaps. Missing counterparts are
-        unavailable. Known completed zero and finite 0% Review Success are
-        measured.
-      </p>
-      <p>
-        Full-height neutral stripes mean unavailable composition or no valid
-        ratings. A measured zero category has zero height. Labels appear only
-        when they fit and avoid the count line and target.
+        {uiMessage(msgFullHeightNeutralStripesMeanUnavailableCompositionOrNo)}
       </p>
     </div>,
     <div key="readiness" className="cp-practice-method">
       <p>
-        Practice and Ratings have independent selected-history readiness. Every
-        supplied readiness field and failure reason is available in Evidence.
+        {uiMessage(
+          msgPracticeAndRatingsHaveIndependentSelectedHistoryReadinessEvery,
+        )}
       </p>
       <p>
-        Hard + Again comparison requires supported equivalent prior evidence.
-        All time has no prior delta. Goals preserve the fixed 0–100% share axis
-        and separate count fit. {historicalReportContext(timeFrame)}
+        {uiMessageParts(
+          msgHardAgainComparisonRequiresSupportedEquivalentPriorEvidenceAll,
+          { historicalReportContext: historicalReportContext(timeFrame) },
+        )}
       </p>
     </div>,
   ]
   const isTable = !['method', 'goals'].includes(section)
-  const tableLabel = `Practice ${section[0]!.toUpperCase() + section.slice(1)} exact values`
+  const tableLabel = uiMessage(msgPracticeExactValues, {
+    value: displayEnumLabel(section),
+  })
   return (
     <AnalyticsChartPanel
       compact
       historical
       className="cp-historical-view cp-historical-practice-ratings cp-practice-card"
       id="analytics-practice"
-      title="Practice"
-      description="Rating mix and completed reviews"
+      title={uiMessage(msgPractice)}
+      description={uiMessage(msgRatingMixAndCompletedReviews)}
       mode={mode}
       headerAction={
         <Button
@@ -273,7 +339,9 @@ export function PracticeCard({
           size="sm"
           variant="ghost"
           aria-label={
-            mode === 'overview' ? 'Practice Details' : 'Practice Overview'
+            mode === 'overview'
+              ? uiMessage(msgPracticeDetails)
+              : uiMessage(msgPracticeOverview)
           }
           onClick={() =>
             setMode(
@@ -285,22 +353,27 @@ export function PracticeCard({
             )
           }
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-practice-hero">
-          <strong>{completed} reviews</strong>
+          <strong>
+            {uiMessageParts(msgReviews8c5aa7, { completed: completed })}
+          </strong>
           <span>
-            {ratingsView.selectedHardAgain} / {ratingsView.selectedValidRatings}{' '}
-            Challenging reviews · {formatPercent(share)}
+            {uiMessageParts(msgChallengingReviews, {
+              selectedHardAgain: ratingsView.selectedHardAgain,
+              selectedValidRatings: ratingsView.selectedValidRatings,
+              percent: formatPercent(share),
+            })}
           </span>
         </div>
       }
       footer={(geometry) =>
         mode === 'overview' ? (
           <>
-            <span>Count · rating shares</span>
+            <span>{uiMessage(msgCountRatingShares)}</span>
             <Button
               className="cp-analytics-card-control"
               size="sm"
@@ -310,12 +383,14 @@ export function PracticeCard({
                 setMode('goals')
               }}
             >
-              Target Review Success {formatPercent(targets.targetReviewSuccess)}
+              {uiMessageParts(msgTargetReviewSuccessa8c238, {
+                percent: formatPercent(targets.targetReviewSuccess),
+              })}
             </Button>
           </>
         ) : section === 'method' ? (
           <AnalyticsCardPager
-            label="Practice method pages"
+            label={uiMessage(msgPracticeMethodPages)}
             page={methodPage}
             pageSize={1}
             rowCount={methodPages.length}
@@ -323,14 +398,14 @@ export function PracticeCard({
           />
         ) : isTable ? (
           <AnalyticsCardPager
-            label="Practice rows"
+            label={uiMessage(msgPracticeRows)}
             page={page}
             pageSize={pageSize(geometry)}
             rowCount={exactRows.length}
             onPageChange={setPage}
           />
         ) : (
-          <span>Goal does not move either axis.</span>
+          <span>{uiMessage(msgGoalDoesNotMoveEitherAxis)}</span>
         )
       }
     >
@@ -364,8 +439,7 @@ export function PracticeCard({
                 />
               ) : (
                 <p>
-                  No completed reviews or valid ratings are available in this
-                  period.
+                  {uiMessage(msgNoCompletedReviewsOrValidRatingsAreAvailableIn)}
                 </p>
               )}
               <div className="cp-practice-legend" ref={legendRef}>
@@ -380,7 +454,7 @@ export function PracticeCard({
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Practice detail section"
+                aria-label={uiMessage(msgPracticeDetailSection)}
                 value={section}
                 onChange={(event) => {
                   const next = event.target.value as Section
@@ -389,12 +463,12 @@ export function PracticeCard({
                   setMethodPage(0)
                 }}
               >
-                <option value="ratings">Ratings</option>
-                <option value="intervals">Intervals</option>
-                <option value="comparison">Comparison</option>
-                <option value="evidence">Evidence</option>
-                <option value="goals">Goals</option>
-                <option value="method">Method</option>
+                <option value="ratings">{uiMessage(msgRatings)}</option>
+                <option value="intervals">{uiMessage(msgIntervals)}</option>
+                <option value="comparison">{uiMessage(msgComparison)}</option>
+                <option value="evidence">{uiMessage(msgEvidence)}</option>
+                <option value="goals">{uiMessage(msgGoals)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {isTable ? (
                 <AnalyticsExactTable
@@ -404,10 +478,10 @@ export function PracticeCard({
                   rowLabel={(row) => row.label}
                   rowLabelHeading={
                     section === 'intervals'
-                      ? 'Bucket'
+                      ? uiMessage(msgBucket)
                       : section === 'evidence'
-                        ? 'Source · field'
-                        : 'Population'
+                        ? uiMessage(msgSourceField)
+                        : uiMessage(msgPopulation)
                   }
                   fields={fields}
                   groups={
@@ -415,7 +489,7 @@ export function PracticeCard({
                       ? [
                           {
                             key: 'ratings',
-                            label: 'Ratings',
+                            label: uiMessage(msgRatings),
                             fieldKeys: [
                               'Easy',
                               'Good',
@@ -427,7 +501,7 @@ export function PracticeCard({
                           },
                           {
                             key: 'counts',
-                            label: 'Counts',
+                            label: uiMessage(msgCounts),
                             fieldKeys: [
                               'Completed reviews',
                               'Practice valid ratings',
@@ -436,7 +510,7 @@ export function PracticeCard({
                           },
                           {
                             key: 'outcomes',
-                            label: 'Outcomes',
+                            label: uiMessage(msgOutcomes),
                             fieldKeys: [
                               'Good + Easy',
                               'Review Success',
@@ -445,7 +519,7 @@ export function PracticeCard({
                           },
                           {
                             key: 'evidence',
-                            label: 'Evidence',
+                            label: uiMessage(msgEvidence),
                             fieldKeys: [
                               'Practice evidence',
                               'Ratings evidence',
@@ -466,7 +540,7 @@ export function PracticeCard({
                       : [
                           {
                             key: 'values',
-                            label: 'Exact values',
+                            label: uiMessage(msgExactValues),
                             fieldKeys: fields.map((field) => field.key),
                           },
                         ]
@@ -498,7 +572,7 @@ export function PracticeCard({
                 }}
               />
             ) : (
-              <p>Goals are managed in Settings.</p>
+              <p>{uiMessage(msgGoalsAreManagedInSettings)}</p>
             )}
           </div>
         </div>

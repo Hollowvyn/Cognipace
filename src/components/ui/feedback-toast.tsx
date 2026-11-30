@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgDismissFeedback, msgFeedback } from '@/lib/i18n/messages'
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -19,8 +21,8 @@ interface FeedbackToastProps {
 
 export function FeedbackToast({
   autoHideMs = FEEDBACK_TOAST_AUTO_HIDE_MS,
-  dismissLabel = 'Dismiss feedback',
-  label = 'Feedback',
+  dismissLabel = uiMessage(msgDismissFeedback),
+  label = uiMessage(msgFeedback),
   status,
 }: FeedbackToastProps) {
   const [dismissedStatus, setDismissedStatus] =
@@ -57,7 +59,7 @@ export function FeedbackToast({
       <span className="min-w-0 flex-1">{status.message}</span>
       <button
         aria-label={dismissLabel}
-        className="-mr-1 grid size-6 shrink-0 place-items-center rounded-[var(--cp-radius-sm)] text-current opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-me-1 grid size-6 shrink-0 place-items-center rounded-[var(--cp-radius-sm)] text-current opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={() => {
           setDismissedStatus(status)
         }}

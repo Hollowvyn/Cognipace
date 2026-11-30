@@ -1,3 +1,39 @@
+import { getDateFormatter, message as uiMessage } from '@/lib/i18n'
+import {
+  msg100CurrentDifficultyTarget,
+  msgAssessmentPopulation,
+  msgCalculationDetails,
+  msgCompareShowsAllThreeDifficultiesPreviousPeriodSparseComparison,
+  msgDifficultyMix,
+  msgDifficultyMixExactValues,
+  msgDifficultyMixLegend,
+  msgDifficultyMixMeasure,
+  msgDividesByAllValidRatingsIncludingAgainCurrentCatalog,
+  msgLaterRawAssessmentsCanDifferFromFSRSPairedRecall,
+  msgMedianWith13TimedObservationsMiddle50Requires,
+  msgMin265925,
+  msgNewProblemsSelectsTheFirstRecordedAssessmentInRetained,
+  msgNoPreviousPeriodForAllTime,
+  msgOutcomeMeasure,
+  msgRecordedAssessmentTimeExcludesPausedTimeCanIncludeRunning8d3c1a,
+  msgRecordedAssessmentTimeMin,
+  msgRecordedAssessmentTimeOfCurrentTarget,
+  msgRecordedTimeByDifficulty,
+  msgRecordedTimeByDifficultyExactValues,
+  msgSelectedPeriod,
+  msgSelectedPopulationAssessmentDaysAssessmentsDistinctProblemsGoodEasy,
+  msgSharedByBothTrendPlots,
+  msgSuccessByDifficulty,
+  msgSuccessByDifficultyExactValues,
+  msgThePairedPlotsIncludeEasyMediumAndHardOnly,
+  msgTimeUnits,
+  msgTimingPopulation,
+  msgTrendDifficulties,
+  msgView,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -119,13 +155,13 @@ export function NewProblemSuccessView({
   const period = formatPriorPeriod(view, timeFrame)
   const timeAxis =
     units === 'minutes'
-      ? 'Recorded assessment time (min)'
-      : 'Recorded assessment time (% of current target)'
+      ? uiMessage(msgRecordedAssessmentTimeMin)
+      : uiMessage(msgRecordedAssessmentTimeOfCurrentTarget)
   return (
     <div className="cp-historical-view cp-historical-problem-solving grid min-w-0 gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <Choice
-          label="Assessment population"
+          label={uiMessage(msgAssessmentPopulation)}
           value={cohort}
           onChange={setCohort}
           options={[
@@ -134,7 +170,7 @@ export function NewProblemSuccessView({
           ]}
         />
         <Choice
-          label="View"
+          label={uiMessage(msgView)}
           value={mode}
           onChange={setMode}
           options={[
@@ -143,24 +179,28 @@ export function NewProblemSuccessView({
           ]}
         />
       </div>
-      <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-        Selected population: {formatCount(totals.assessmentDays)} assessment
-        days · {formatCount(totals.recordedAssessments)} assessments ·{' '}
-        {formatCount(totals.distinctProblems)} distinct problems · Good + Easy{' '}
-        {formatCount(totals.goodEasy)}/{formatCount(totals.validRatings)} valid
-        ({outcomeText(totals.goodEasyRate)}) ·{' '}
-        {formatCount(totals.excludedInvalidRatings)} invalid ratings excluded
-        from outcomes.
+      <p className="m-0 text-base leading-relaxed text-muted-foreground">
+        {uiMessageParts(
+          msgSelectedPopulationAssessmentDaysAssessmentsDistinctProblemsGoodEasy,
+          {
+            count: totals.assessmentDays,
+            count2: totals.recordedAssessments,
+            count3: totals.distinctProblems,
+            count4: formatCount(totals.goodEasy),
+            count5: formatCount(totals.validRatings),
+            outcomeText: outcomeText(totals.goodEasyRate),
+            count6: totals.excludedInvalidRatings,
+          },
+        )}
       </p>
       {cohort === 'followupPractice' ? (
-        <p className="m-0 text-xs text-muted-foreground">
-          Later raw assessments can differ from FSRS-paired Recall. Recall and
-          Review Success goals are rating aspirations for this population.
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessage(msgLaterRawAssessmentsCanDifferFromFSRSPairedRecall)}
         </p>
       ) : null}
       {mode === 'trend' ? (
         <div
-          aria-label="Trend difficulties"
+          aria-label={uiMessage(msgTrendDifficulties)}
           className="flex flex-wrap gap-2"
           role="group"
         >
@@ -181,19 +221,20 @@ export function NewProblemSuccessView({
             </button>
           ))}
           <span className="self-center text-xs text-muted-foreground">
-            Shared by both Trend plots
+            {uiMessage(msgSharedByBothTrendPlots)}
           </span>
         </div>
       ) : (
-        <p className="m-0 text-xs text-muted-foreground">
-          Compare shows all three difficulties. Previous period:{' '}
-          {formatPriorPeriod(view, timeFrame)}. Sparse comparison means fewer
-          than 10 valid ratings in either period.
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(
+            msgCompareShowsAllThreeDifficultiesPreviousPeriodSparseComparison,
+            { priorPeriod: formatPriorPeriod(view, timeFrame) },
+          )}
         </p>
       )}
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Plot
-          title="Success by Difficulty"
+          title={uiMessage(msgSuccessByDifficulty)}
           paired
           controls={
             <div className="grid min-w-0 justify-items-end gap-2">
@@ -210,7 +251,7 @@ export function NewProblemSuccessView({
                 </span>
               )}
               <Choice
-                label="Outcome measure"
+                label={uiMessage(msgOutcomeMeasure)}
                 value={measure}
                 onChange={setMeasure}
                 options={[
@@ -236,7 +277,7 @@ export function NewProblemSuccessView({
             }
             table={
               <HistoricalTable
-                caption="Success by Difficulty exact values"
+                caption={uiMessage(msgSuccessByDifficultyExactValues)}
                 headers={
                   mode === 'trend'
                     ? [
@@ -293,12 +334,12 @@ export function NewProblemSuccessView({
           />
         </Plot>
         <Plot
-          title="Recorded Time by Difficulty"
+          title={uiMessage(msgRecordedTimeByDifficulty)}
           paired
           controls={
             <div className="grid min-w-0 justify-items-end gap-2">
               <Choice
-                label="Time units"
+                label={uiMessage(msgTimeUnits)}
                 value={units}
                 onChange={setUnits}
                 options={[
@@ -307,7 +348,7 @@ export function NewProblemSuccessView({
                 ]}
               />
               <Choice
-                label="Timing population"
+                label={uiMessage(msgTimingPopulation)}
                 value={timing}
                 onChange={setTiming}
                 options={[
@@ -317,14 +358,18 @@ export function NewProblemSuccessView({
                 select
               />
               <span className="text-xs text-muted-foreground">
-                {units === 'targetPercent'
-                  ? '100% = current difficulty target'
-                  : difficulties
-                      .map(
-                        ({ key, label }) =>
-                          `${label} ${view.timeTargetsMinutes[key]} min`,
-                      )
-                      .join(' · ')}
+                <bdi>
+                  {units === 'targetPercent'
+                    ? uiMessage(msg100CurrentDifficultyTarget)
+                    : difficulties
+                        .map(({ key, label }) =>
+                          uiMessage(msgMin265925, {
+                            label: label,
+                            value: view.timeTargetsMinutes[key],
+                          }),
+                        )
+                        .join(' · ')}
+                </bdi>
               </span>
             </div>
           }
@@ -344,7 +389,7 @@ export function NewProblemSuccessView({
             }
             table={
               <HistoricalTable
-                caption="Recorded Time by Difficulty exact values"
+                caption={uiMessage(msgRecordedTimeByDifficultyExactValues)}
                 headers={[
                   'Interval · difficulty',
                   'Raw recorded',
@@ -386,23 +431,24 @@ export function NewProblemSuccessView({
                     stats.totalSeconds,
                     row.interval
                       ? historicalIntervalContext(row.interval, timeFrame)
-                      : 'Selected period',
+                      : uiMessage(msgSelectedPeriod),
                   ]
                 }}
               />
             }
           />
-          <p className="m-0 text-xs text-muted-foreground">
-            {timeAxis}. Median with 1–3 timed observations; middle 50% requires
-            at least 4. Isolate one difficulty in Trend to see its quartiles.
+          <p className="m-0 text-base text-muted-foreground">
+            {uiMessageParts(msgMedianWith13TimedObservationsMiddle50Requires, {
+              timeAxis: timeAxis,
+            })}
           </p>
         </Plot>
       </div>
       <Plot
-        title="Difficulty Mix"
+        title={uiMessage(msgDifficultyMix)}
         controls={
           <Choice
-            label="Difficulty Mix measure"
+            label={uiMessage(msgDifficultyMixMeasure)}
             value={mixMeasure}
             onChange={setMixMeasure}
             options={[
@@ -413,7 +459,7 @@ export function NewProblemSuccessView({
         }
       >
         <div
-          aria-label="Difficulty Mix legend"
+          aria-label={uiMessage(msgDifficultyMixLegend)}
           className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
         >
           {mixDifficulties.map(({ key, color, label, symbol }) => (
@@ -436,7 +482,7 @@ export function NewProblemSuccessView({
           }
           table={
             <HistoricalTable
-              caption="Difficulty Mix exact values"
+              caption={uiMessage(msgDifficultyMixExactValues)}
               headers={[
                 'Interval · difficulty',
                 'Assessments',
@@ -464,36 +510,26 @@ export function NewProblemSuccessView({
           }
         />
       </Plot>
-      <p className="m-0 text-xs text-muted-foreground">
-        The paired plots include Easy, Medium and Hard only; Unknown remains in
-        the summary and Difficulty Mix. {historicalReportContext(timeFrame)}
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgThePairedPlotsIncludeEasyMediumAndHardOnly, {
+          historicalReportContext: historicalReportContext(timeFrame),
+        })}
       </p>
       <details className="text-xs leading-relaxed text-muted-foreground">
-        <summary>Calculation details</summary>
+        <summary>{uiMessage(msgCalculationDetails)}</summary>
         <p>
-          New problems selects the first recorded assessment in retained history
-          per problem across cards and modes, before rating, period, difficulty
-          or time filters. Follow-up practice contains every later raw
-          assessment. Invalid earliest ratings are excluded from outcomes
-          without promoting a later record. Hints, retries and prior exposure
-          are unknown.
+          {uiMessage(msgNewProblemsSelectsTheFirstRecordedAssessmentInRetained)}
         </p>
         <p>
-          {outcomeLabel(measure)} divides by all valid ratings, including Again.
-          Current catalog difficulty classifies historical assessments. Unknown
-          is included in Mix and excluded from the three outcome and time
-          series. Mix counts all raw assessments, including invalid ratings;
-          recorded-time share uses positive saved durations.
+          {uiMessageParts(
+            msgDividesByAllValidRatingsIncludingAgainCurrentCatalog,
+            { outcomeLabel: outcomeLabel(measure) },
+          )}
         </p>
         <p>
-          Recorded assessment time excludes paused time, can include running
-          idle time, and cannot recover earlier unsaved work. Only positive
-          finite saved durations count. Successful timing requires Hard, Good or
-          Easy. Current time targets are references, not historical timing
-          compliance or a speed score; Strict Timing can turn an accepted
-          overtime solution into Again. Period rates use summed counts.
-          Long-dash bridges cross missing evidence without creating
-          observations.
+          {uiMessage(
+            msgRecordedAssessmentTimeExcludesPausedTimeCanIncludeRunning8d3c1a,
+          )}
         </p>
       </details>
     </div>
@@ -523,7 +559,7 @@ function Choice<T extends string>({
         value={value}
       >
         {options.map(([key, title]) => (
-          <option key={key} value={key}>
+          <option dir="auto" key={key} value={key}>
             {title}
           </option>
         ))}
@@ -543,7 +579,7 @@ function Choice<T extends string>({
           onClick={() => onChange(key)}
           className={`rounded px-2.5 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${value === key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
         >
-          {title}
+          <bdi>{title}</bdi>
         </button>
       ))}
     </div>
@@ -572,7 +608,9 @@ function Plot({
             : 'flex min-w-0 flex-wrap items-start justify-between gap-2'
         }
       >
-        <h3 className="m-0 text-sm font-semibold">{title}</h3>
+        <h3 className="m-0 text-base font-semibold">
+          <bdi>{title}</bdi>
+        </h3>
         {controls}
       </div>
       {children}
@@ -583,8 +621,9 @@ function formatPriorPeriod(
   view: ProblemView,
   timeFrame?: HistoricalChartTimeFrame,
 ) {
-  if (view.previousPeriod === null) return 'No previous period for All time'
-  const formatter = new Intl.DateTimeFormat('en-US', {
+  if (view.previousPeriod === null)
+    return uiMessage(msgNoPreviousPeriodForAllTime)
+  const formatter = getDateFormatter({
     dateStyle: 'medium',
     timeZone: timeFrame?.timeZone ?? 'UTC',
   })

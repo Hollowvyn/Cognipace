@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCollapseOverlay,
+  msgOpenReview,
+  msgReadingPage,
+  msgShowOverlay,
+} from '@/lib/i18n/messages'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import type { ThemeMode } from '@/features/settings'
@@ -35,7 +42,7 @@ export function OverlayShell({
     metadata?.title ??
     context?.problem?.title ??
     location?.slug ??
-    'Reading page'
+    uiMessage(msgReadingPage)
   const helpSearchQuery = selectOverlayHelpSearchQuery({
     metadataTitle: metadata?.source !== 'fallback' ? metadata?.title : null,
     problemTitle: context?.problem?.title,
@@ -59,10 +66,10 @@ export function OverlayShell({
     previousMode.current = overlay.visualMode
     const label =
       overlay.visualMode === 'expanded'
-        ? 'Collapse Overlay'
+        ? uiMessage(msgCollapseOverlay)
         : overlay.visualMode === 'docked'
-          ? 'Show Overlay'
-          : 'Open Review'
+          ? uiMessage(msgShowOverlay)
+          : uiMessage(msgOpenReview)
     frameRef.current
       ?.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
       ?.focus()

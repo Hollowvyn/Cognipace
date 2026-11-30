@@ -1,3 +1,6 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import { msgCouldNotBeLoaded, msgReloadAnalytics } from '@/lib/i18n/messages'
 import { Component, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -69,13 +72,15 @@ class CardBoundary extends Component<
         aria-label={this.props.label}
       >
         <h2>{this.props.label}</h2>
-        <p role="alert">{this.props.label} could not be loaded.</p>
+        <p role="alert">
+          {uiMessageParts(msgCouldNotBeLoaded, { label: this.props.label })}
+        </p>
         <Button
           variant="outline"
           size="sm"
           onClick={() => window.location.reload()}
         >
-          Reload Analytics
+          {uiMessage(msgReloadAnalytics)}
         </Button>
       </section>
     )

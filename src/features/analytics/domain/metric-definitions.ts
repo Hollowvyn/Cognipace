@@ -1,3 +1,50 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgATargetIsShownOnlyWhenTheCurrentFSRS,
+  msgAnalyticsCharts,
+  msgAnalyticsTrends,
+  msgAreHardAndAgainRatingsBecomingLessCommon,
+  msgAssociationNotCausation,
+  msgCorrect,
+  msgDays5548ae,
+  msgEstimatedRetrievability,
+  msgFSRSStabilityTheApproximateNumberOfDaysTheModel,
+  msgHardAgain,
+  msgHowDidPracticeVolumeAndObservedCorrectnessMoveTogether,
+  msgHowIsYourObservedRecallComparingWithTheFSRS,
+  msgIsTheTimeYourMemoriesRemainDurableGettingLonger,
+  msgMemoryStrength,
+  msgNoRatingsWereRecordedInThisPeriod,
+  msgNoValidPostReviewFSRSStabilityRecordsAreAvailable,
+  msgNoValidReviewHistoryIsAvailableToEstimateRetrievability,
+  msgNotEnoughAssessedReviewsAcrossTheSelectedAdaptiveTime,
+  msgNotEnoughAssessedReviewsYetReviewsWithoutAPersisted,
+  msgNotEnoughValidReviewHistoryToDrawTheSelected,
+  msgObservedCorrectness,
+  msgObservedCorrectnessForTheSelectedPeriod,
+  msgOfRatings,
+  msgPracticeRhythm,
+  msgPredictedRecall,
+  msgProportionsOfAgainHardGoodAndEasyRatingsAcross,
+  msgRatingProportionsAppearAfterTheNextReview,
+  msgRatingsMix,
+  msgRecallQuality,
+  msgRecallQualityIsHiddenUntilEnoughAssessmentsExist,
+  msgReviewTrendsForTheSelectedPeriod,
+  msgReviewVolumePerSelectedAdaptiveTimeBucketAndObserved,
+  msgReviewsPerAdaptiveBucket,
+  msgTargetRetention,
+  msgTargetRetrievability,
+  msgTheFSRSModelEstimateOfRetrievabilityImmediatelyBeforeA,
+  msgTheSelectedPeriodShareOfRatingsThatSignalFriction,
+  msgTheShareOfPersistedReviewAssessmentsMarkedCorrectThe,
+  msgTopicsAreRankedByObservedCorrectnessSoLowerPerforming,
+  msgTopicsNeedLabeledReviewsWithPersistedCorrectnessObservations,
+  msgWhatCanYourReviewHistoryShow,
+  msgWhereToFocus,
+  msgWhichTopicsHaveTheWeakestObservedRecall,
+  msgYourConfiguredFSRSSchedulingTargetNotAGradeOr,
+} from '@/lib/i18n/messages'
 export interface AnalyticsMetricDefinition {
   label: string
   question?: string
@@ -9,89 +56,102 @@ export interface AnalyticsMetricDefinition {
 
 export const metricDefinitions = {
   analyticsCharts: {
-    label: 'Analytics charts',
-    question: 'What can your review history show?',
-    explanation: 'Review trends for the selected period.',
-    unit: 'analytics trends',
-    lowSampleOrEmptyState:
-      'Not enough valid review history to draw the selected analytics charts yet. Keep reviewing to build a useful trend.',
+    label: uiMessage(msgAnalyticsCharts),
+    question: uiMessage(msgWhatCanYourReviewHistoryShow),
+    explanation: uiMessage(msgReviewTrendsForTheSelectedPeriod),
+    unit: uiMessage(msgAnalyticsTrends),
+    lowSampleOrEmptyState: uiMessage(
+      msgNotEnoughValidReviewHistoryToDrawTheSelected,
+    ),
   },
   observedCorrectness: {
-    label: 'Observed correctness',
-    explanation:
-      'The share of persisted review assessments marked correct. The current history does not identify retries or hints.',
-    unit: '% correct',
-    lowSampleOrEmptyState:
-      'Not enough assessed reviews yet. Reviews without a persisted correctness value do not count.',
+    label: uiMessage(msgObservedCorrectness),
+    explanation: uiMessage(
+      msgTheShareOfPersistedReviewAssessmentsMarkedCorrectThe,
+    ),
+    unit: uiMessage(msgCorrect),
+    lowSampleOrEmptyState: uiMessage(
+      msgNotEnoughAssessedReviewsYetReviewsWithoutAPersisted,
+    ),
   },
   predictedRecall: {
-    label: 'Predicted recall',
-    explanation:
-      'The FSRS model estimate of retrievability immediately before a review, not an observed result or guarantee.',
-    unit: '% estimated retrievability',
-    lowSampleOrEmptyState:
-      'No valid review history is available to estimate retrievability.',
+    label: uiMessage(msgPredictedRecall),
+    explanation: uiMessage(
+      msgTheFSRSModelEstimateOfRetrievabilityImmediatelyBeforeA,
+    ),
+    unit: uiMessage(msgEstimatedRetrievability),
+    lowSampleOrEmptyState: uiMessage(
+      msgNoValidReviewHistoryIsAvailableToEstimateRetrievability,
+    ),
   },
   recallQuality: {
-    label: 'Recall quality',
-    question: 'How is your observed recall comparing with the FSRS prediction?',
-    explanation: 'Observed correctness for the selected period.',
-    unit: '% correct',
-    lowSampleOrEmptyState:
-      'Recall quality is hidden until enough assessments exist.',
-    warning:
-      'The FSRS model estimate of retrievability immediately before a review, not an observed result or guarantee.',
+    label: uiMessage(msgRecallQuality),
+    question: uiMessage(msgHowIsYourObservedRecallComparingWithTheFSRS),
+    explanation: uiMessage(msgObservedCorrectnessForTheSelectedPeriod),
+    unit: uiMessage(msgCorrect),
+    lowSampleOrEmptyState: uiMessage(
+      msgRecallQualityIsHiddenUntilEnoughAssessmentsExist,
+    ),
+    warning: uiMessage(
+      msgTheFSRSModelEstimateOfRetrievabilityImmediatelyBeforeA,
+    ),
   },
   memoryStrength: {
-    label: 'Memory strength',
-    question: 'Is the time your memories remain durable getting longer?',
-    explanation:
-      'FSRS stability: the approximate number of days the model expects memory to remain durable.',
-    unit: 'days',
-    lowSampleOrEmptyState:
-      'No valid post-review FSRS stability records are available.',
+    label: uiMessage(msgMemoryStrength),
+    question: uiMessage(msgIsTheTimeYourMemoriesRemainDurableGettingLonger),
+    explanation: uiMessage(msgFSRSStabilityTheApproximateNumberOfDaysTheModel),
+    unit: uiMessage(msgDays5548ae),
+    lowSampleOrEmptyState: uiMessage(
+      msgNoValidPostReviewFSRSStabilityRecordsAreAvailable,
+    ),
   },
   hardAgain: {
-    label: 'Hard + Again',
-    explanation:
-      'The selected-period share of ratings that signal friction or failure, compared with the immediately preceding comparable period.',
-    unit: '% of ratings',
-    lowSampleOrEmptyState: 'No ratings were recorded in this period.',
+    label: uiMessage(msgHardAgain),
+    explanation: uiMessage(
+      msgTheSelectedPeriodShareOfRatingsThatSignalFriction,
+    ),
+    unit: uiMessage(msgOfRatings),
+    lowSampleOrEmptyState: uiMessage(msgNoRatingsWereRecordedInThisPeriod),
   },
   practiceRhythm: {
-    label: 'Practice rhythm',
-    question: 'How did practice volume and observed correctness move together?',
-    explanation:
-      'Review volume per selected adaptive time bucket and observed correctness shown together for association only; this does not establish causation.',
-    unit: 'reviews per adaptive bucket',
-    lowSampleOrEmptyState:
-      'Not enough assessed reviews across the selected adaptive time buckets exist for a useful comparison.',
-    warning: 'Association, not causation.',
+    label: uiMessage(msgPracticeRhythm),
+    question: uiMessage(
+      msgHowDidPracticeVolumeAndObservedCorrectnessMoveTogether,
+    ),
+    explanation: uiMessage(
+      msgReviewVolumePerSelectedAdaptiveTimeBucketAndObserved,
+    ),
+    unit: uiMessage(msgReviewsPerAdaptiveBucket),
+    lowSampleOrEmptyState: uiMessage(
+      msgNotEnoughAssessedReviewsAcrossTheSelectedAdaptiveTime,
+    ),
+    warning: uiMessage(msgAssociationNotCausation),
   },
   ratingsMix: {
-    label: 'Ratings mix',
-    question: 'Are Hard and Again ratings becoming less common?',
-    explanation:
-      'Proportions of Again, Hard, Good, and Easy ratings across selected time buckets, with the selected-period Hard + Again share summarized below.',
-    unit: '% of ratings',
-    lowSampleOrEmptyState: 'Rating proportions appear after the next review.',
+    label: uiMessage(msgRatingsMix),
+    question: uiMessage(msgAreHardAndAgainRatingsBecomingLessCommon),
+    explanation: uiMessage(msgProportionsOfAgainHardGoodAndEasyRatingsAcross),
+    unit: uiMessage(msgOfRatings),
+    lowSampleOrEmptyState: uiMessage(
+      msgRatingProportionsAppearAfterTheNextReview,
+    ),
   },
   weakestTopics: {
-    label: 'Where to focus',
-    question: 'Which topics have the weakest observed recall?',
-    explanation:
-      'Topics are ranked by observed correctness so lower-performing areas are easier to focus on first.',
-    unit: '% correct',
-    lowSampleOrEmptyState:
-      'Topics need labeled reviews with persisted correctness observations.',
+    label: uiMessage(msgWhereToFocus),
+    question: uiMessage(msgWhichTopicsHaveTheWeakestObservedRecall),
+    explanation: uiMessage(
+      msgTopicsAreRankedByObservedCorrectnessSoLowerPerforming,
+    ),
+    unit: uiMessage(msgCorrect),
+    lowSampleOrEmptyState: uiMessage(
+      msgTopicsNeedLabeledReviewsWithPersistedCorrectnessObservations,
+    ),
   },
   targetRetention: {
-    label: 'Target retention',
-    explanation:
-      'Your configured FSRS scheduling target, not a grade or a guarantee.',
-    unit: '% target retrievability',
-    lowSampleOrEmptyState:
-      'A target is shown only when the current FSRS setting is available.',
+    label: uiMessage(msgTargetRetention),
+    explanation: uiMessage(msgYourConfiguredFSRSSchedulingTargetNotAGradeOr),
+    unit: uiMessage(msgTargetRetrievability),
+    lowSampleOrEmptyState: uiMessage(msgATargetIsShownOnlyWhenTheCurrentFSRS),
   },
 } satisfies Record<string, AnalyticsMetricDefinition>
 

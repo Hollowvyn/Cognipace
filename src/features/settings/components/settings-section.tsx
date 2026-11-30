@@ -19,7 +19,7 @@ export function SettingsSection({ children, id, title }: SettingsSectionProps) {
           className="m-0 text-[1.125rem] font-extrabold leading-tight text-foreground text-pretty"
           id={titleId}
         >
-          {title}
+          <bdi>{title}</bdi>
         </h2>
       </header>
       <div className="divide-y divide-border">{children}</div>

@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAtLeastOneBulkUpdateFieldIsRequired,
+  msgDueCountCannotExceedTotalCount,
+  msgFilteredCountCannotExceedTotalCount,
+  msgSuspendedCountCannotExceedTotalCount,
+} from '@/lib/i18n/messages'
 import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
@@ -103,7 +110,7 @@ export const problemLibrarySummarySchema = z
     if (summary.filteredCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'filteredCount cannot exceed totalCount',
+        message: uiMessage(msgFilteredCountCannotExceedTotalCount),
         path: ['filteredCount'],
       })
     }
@@ -111,7 +118,7 @@ export const problemLibrarySummarySchema = z
     if (summary.dueCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'dueCount cannot exceed totalCount',
+        message: uiMessage(msgDueCountCannotExceedTotalCount),
         path: ['dueCount'],
       })
     }
@@ -119,7 +126,7 @@ export const problemLibrarySummarySchema = z
     if (summary.suspendedCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'suspendedCount cannot exceed totalCount',
+        message: uiMessage(msgSuspendedCountCannotExceedTotalCount),
         path: ['suspendedCount'],
       })
     }
@@ -239,7 +246,7 @@ const problemsBulkUpdateSetSchema = z
     companyLabels: z.array(z.string().trim().min(1)).optional(),
   })
   .refine((set) => Object.keys(set).length > 0, {
-    message: 'At least one bulk update field is required.',
+    message: uiMessage(msgAtLeastOneBulkUpdateFieldIsRequired),
   })
 
 export const problemsBulkUpdateProblemsRequestSchema = z.object({

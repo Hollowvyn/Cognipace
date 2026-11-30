@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgPracticeMetrics } from '@/lib/i18n/messages'
 import { Surface } from '@/components/ui/surface'
 import type { PopupAppShellData } from '@/features/app-shell'
 
@@ -8,7 +10,7 @@ export function MetricTiles({
 }) {
   return (
     <section
-      aria-label="Practice Metrics"
+      aria-label={uiMessage(msgPracticeMetrics)}
       data-cp-popup-metrics=""
       className="grid grid-cols-2 gap-[var(--cp-space-2)]"
     >

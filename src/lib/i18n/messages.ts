@@ -659,8 +659,6 @@ export const msgBadCredentials = 'bad credentials'
 
 export const msgBasedOnCodeWhenRequested = 'Based on code when requested'
 
-export const msgBearerRedacted = 'Bearer [redacted]'
-
 export const msgBelow5 = 'Below 5'
 
 export const msgBelow5Days = 'Below 5 days'
@@ -708,8 +706,6 @@ export const msgBytes = {
 } as const
 
 export const msgBytesf726fa = ' bytes'
-
-export const msgC = 'C'
 
 export const msgCalculationDetails = 'Calculation details'
 
@@ -2140,9 +2136,6 @@ export const msgFixedScheduleSnapshotForTodayPlusTheNext13 =
   'Fixed schedule snapshot for today plus the next 13 local dates.'
 
 export const msgFixHighlightedSettings = 'Fix highlighted settings'
-
-export const msgFocusVisibleOutlineNoneFocusVisibleRing2Focus =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export const msgFollowUpAssessments = 'follow-up assessments'
 

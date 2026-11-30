@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgEdit8fbb11,
+  msgImportTracks,
+  msgNewTrack,
+} from '@/lib/i18n/messages'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -17,7 +23,7 @@ export function ImportTracksModalPage() {
       closeTo={dashboardModalRouteMeta.trackImport.closeTo}
       description={dashboardModalRouteMeta.trackImport.description}
       dismissDisabled={!canDismiss}
-      title="Import tracks"
+      title={uiMessage(msgImportTracks)}
       variant="form"
     >
       <div className="pb-[var(--cp-panel-padding)]">
@@ -36,7 +42,7 @@ export function NewTrackModalPage() {
   return (
     <RouteModal
       closeTo={dashboardModalRouteMeta.trackNew.closeTo}
-      title="New Track"
+      title={uiMessage(msgNewTrack)}
       variant="form"
     >
       <TrackForm
@@ -64,7 +70,9 @@ export function EditTrackModalPage() {
       <TrackForm
         mode="edit"
         onCancel={closeToTracks}
-        onLoaded={(track) => setTitle(`Edit: ${track.title}`)}
+        onLoaded={(track) =>
+          setTitle(uiMessage(msgEdit8fbb11, { title: track.title }))
+        }
         onSaved={closeToTracks}
         trackId={params.trackId}
       />
@@ -79,7 +87,7 @@ export function NewLibrarySelectionTrackModalPage() {
   return (
     <RouteModal
       closeTo={dashboardModalRouteMeta.libraryTrackNew.closeTo}
-      title="New Track"
+      title={uiMessage(msgNewTrack)}
       variant="form"
     >
       <LibrarySelectionTrackForm

@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgFailedToLoadThisProblem,
+  msgLoadingProblem,
+} from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
@@ -108,8 +114,9 @@ function EditProblemForm({
   if (editQuery.isPending) {
     return (
       <InlineStatus>
-        <Loader2 aria-hidden="true" className="animate-spin" />
-        Loading problem…
+        {uiMessageParts(msgLoadingProblem, {
+          loader2: <Loader2 aria-hidden="true" className="animate-spin" />,
+        })}
       </InlineStatus>
     )
   }
@@ -117,7 +124,7 @@ function EditProblemForm({
   if (editQuery.isError || !editQuery.data) {
     return (
       <InlineStatus role="alert" tone="danger">
-        Failed to load this problem.
+        {uiMessage(msgFailedToLoadThisProblem)}
       </InlineStatus>
     )
   }

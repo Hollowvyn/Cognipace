@@ -1,3 +1,66 @@
+import { msgCardDetails } from '@/lib/i18n/messages'
+import {
+  getSystemTimeZone,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgAllTime,
+  msgAnalyticsReportStatus,
+  msgAwaitingReport,
+  msgAwaitingReport7c54d4,
+  msgBacklog,
+  msgBreakdown,
+  msgCurrentFSRSMemoryLandscape,
+  msgCurrentState,
+  msgDailyOverdueLast30Days,
+  msgDaysOfAvailableHistory,
+  msgDaysb6d8d6,
+  msgDetails,
+  msgFailedToLoadAnalytics,
+  msgFallback,
+  msgLast30Days,
+  msgLoadingAnalytics,
+  msgMedianTimeByDifficulty,
+  msgMemorySignals,
+  msgMemorySignals1ff4fd,
+  msgMemoryStrength,
+  msgNext14Days,
+  msgObservedRecallAndFSRSEstimate,
+  msgOverdueBacklog,
+  msgPerformance,
+  msgPeriod,
+  msgPostReviewFSRSStability,
+  msgPractice,
+  msgProblemsThatNeedAttention,
+  msgRangePeriodAwaitingReportTimeZoneAsOfAwaiting,
+  msgRangeTimeZoneAsOf,
+  msgRatingMixAndCompletedReviews,
+  msgRecall,
+  msgRefreshFailedShowingTheLastReport,
+  msgReportReady,
+  msgReportUnavailable,
+  msgRetentionMap,
+  msgRetentionMapfb4076,
+  msgRetry49ce3f,
+  msgScheduledReviewsNext14Days,
+  msgSelectedPairedHistory,
+  msgSelectedPeriod,
+  msgText1b9379,
+  msgTime,
+  msgTimeVsTarget,
+  msgTopicPerformance,
+  msgTopics,
+  msgUnknownDate,
+  msgUpcoming,
+  msgUpcomingReviews,
+  msgUpdatingAnalytics,
+  msgWeightedAssessmentScore,
+  msgWeightedScoresAcrossAllAssessments,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { RefreshCw } from 'lucide-react'
 import { lazy } from 'react'
 
@@ -67,11 +130,11 @@ const UpcomingCard = lazy(() =>
 type ReportState = 'loading' | 'error' | 'ready' | 'updating' | 'refresh-failed'
 
 const reportMessages: Record<ReportState, string> = {
-  loading: 'Loading analytics...',
-  error: 'Failed to load Analytics.',
-  ready: 'Report ready.',
-  updating: 'Updating analytics...',
-  'refresh-failed': 'Refresh failed. Showing the last report.',
+  loading: uiMessage(msgLoadingAnalytics),
+  error: uiMessage(msgFailedToLoadAnalytics),
+  ready: uiMessage(msgReportReady),
+  updating: uiMessage(msgUpdatingAnalytics),
+  'refresh-failed': uiMessage(msgRefreshFailedShowingTheLastReport),
 }
 
 export function AnalyticsScreen({
@@ -108,7 +171,7 @@ export function AnalyticsScreen({
           <p
             role="status"
             aria-live="polite"
-            aria-label="Analytics report status"
+            aria-label={uiMessage(msgAnalyticsReportStatus)}
           >
             {reportMessages[state]}
           </p>
@@ -123,8 +186,9 @@ export function AnalyticsScreen({
             size="sm"
             variant="outline"
           >
-            <RefreshCw aria-hidden="true" />
-            Retry
+            {uiMessageParts(msgRetry49ce3f, {
+              refreshCw: <RefreshCw aria-hidden="true" />,
+            })}
           </Button>
         </div>
       </div>
@@ -231,73 +295,73 @@ function AnalyticsCards({ data }: { data: SerializedAnalyticsSummary }) {
 const pendingCards = [
   [
     'performance',
-    'Performance',
-    'Weighted assessment score',
-    'Performance',
-    'Selected period',
+    uiMessage(msgPerformance),
+    uiMessage(msgWeightedAssessmentScore),
+    uiMessage(msgPerformance),
+    uiMessage(msgSelectedPeriod),
   ],
   [
     'time-target',
-    'Time vs target',
-    'Median time by difficulty',
-    'Time',
-    'Selected period',
+    uiMessage(msgTimeVsTarget),
+    uiMessage(msgMedianTimeByDifficulty),
+    uiMessage(msgTime),
+    uiMessage(msgSelectedPeriod),
   ],
   [
     'practice',
-    'Practice',
-    'Rating mix and completed reviews',
-    'Practice',
-    'Selected period',
+    uiMessage(msgPractice),
+    uiMessage(msgRatingMixAndCompletedReviews),
+    uiMessage(msgPractice),
+    uiMessage(msgSelectedPeriod),
   ],
   [
     'topics',
-    'Topic performance',
-    'Weighted scores across all assessments',
-    'Topics',
-    'Selected period',
+    uiMessage(msgTopicPerformance),
+    uiMessage(msgWeightedScoresAcrossAllAssessments),
+    uiMessage(msgTopics),
+    uiMessage(msgSelectedPeriod),
   ],
   [
     'recall',
-    'Recall',
-    'Observed recall and FSRS estimate',
-    'Recall',
-    'Selected paired history',
+    uiMessage(msgRecall),
+    uiMessage(msgObservedRecallAndFSRSEstimate),
+    uiMessage(msgRecall),
+    uiMessage(msgSelectedPairedHistory),
   ],
   [
     'memory-strength',
-    'Memory strength',
-    'Post-review FSRS stability',
-    'Memory strength',
-    'Selected period',
+    uiMessage(msgMemoryStrength),
+    uiMessage(msgPostReviewFSRSStability),
+    uiMessage(msgMemoryStrength),
+    uiMessage(msgSelectedPeriod),
   ],
   [
     'retention-map',
-    'Retention map',
-    'Current FSRS memory landscape',
-    'Retention Map',
-    'Current state',
+    uiMessage(msgRetentionMap),
+    uiMessage(msgCurrentFSRSMemoryLandscape),
+    uiMessage(msgRetentionMapfb4076),
+    uiMessage(msgCurrentState),
   ],
   [
     'memory-signals',
-    'Memory signals',
-    'Problems that need attention',
-    'Memory Signals',
-    'Current state',
+    uiMessage(msgMemorySignals),
+    uiMessage(msgProblemsThatNeedAttention),
+    uiMessage(msgMemorySignals1ff4fd),
+    uiMessage(msgCurrentState),
   ],
   [
     'backlog',
-    'Overdue backlog',
-    'Daily overdue · last 30 days',
-    'Backlog',
-    'Last 30 days',
+    uiMessage(msgOverdueBacklog),
+    uiMessage(msgDailyOverdueLast30Days),
+    uiMessage(msgBacklog),
+    uiMessage(msgLast30Days),
   ],
   [
     'upcoming',
-    'Upcoming reviews',
-    'Scheduled reviews · next 14 days',
-    'Upcoming',
-    'Next 14 days',
+    uiMessage(msgUpcomingReviews),
+    uiMessage(msgScheduledReviewsNext14Days),
+    uiMessage(msgUpcoming),
+    uiMessage(msgNext14Days),
   ],
 ] as const
 
@@ -323,23 +387,29 @@ function AnalyticsCardPlaceholder({
       headerAction={
         <Button
           disabled
-          aria-label={`${control} Details`}
+          aria-label={uiMessage(msgCardDetails, { control })}
           className="cp-analytics-card-control"
           size="sm"
           variant="ghost"
         >
-          {id === 'performance' ? 'Breakdown' : 'Details'}
+          {id === 'performance'
+            ? uiMessage(msgBreakdown)
+            : uiMessage(msgDetails)}
         </Button>
       }
       hero={
         <strong className="text-2xl font-semibold text-muted-foreground">
-          —
+          {uiMessage(msgText1b9379)}
         </strong>
       }
-      footer={<span>{scope} · awaiting report</span>}
+      footer={
+        <span>{uiMessageParts(msgAwaitingReport7c54d4, { scope: scope })}</span>
+      }
     >
-      <div className="grid h-full place-items-center text-sm text-muted-foreground">
-        {failed ? 'Report unavailable' : 'Awaiting report'}
+      <div className="grid h-full place-items-center text-base text-muted-foreground">
+        {failed
+          ? uiMessage(msgReportUnavailable)
+          : uiMessage(msgAwaitingReport)}
       </div>
     </AnalyticsChartPanel>
   )
@@ -355,33 +425,50 @@ function AnalyticsScopeMetadata({
   if (!data)
     return (
       <p className="cp-analytics-scope">
-        Range: {range === 'all' ? 'All time' : `${range} days`} · Period:
-        awaiting report · Time zone:{' '}
-        {Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'} · As of:
-        awaiting report
+        {uiMessageParts(msgRangePeriodAwaitingReportTimeZoneAsOfAwaiting, {
+          value:
+            range === 'all'
+              ? uiMessage(msgAllTime)
+              : uiMessage(msgDaysb6d8d6, { range: range }),
+          value2: getSystemTimeZone(),
+        })}
       </p>
     )
   const finalBucketEndKey = data.timeFrame.buckets.at(-1)?.endKey
   return (
     <p className="cp-analytics-scope">
-      Range: {data.range === 'all' ? 'All time' : `${data.range} days`}
-      {finalBucketEndKey
-        ? ` · Period: ${formatScopeDateTime(data.timeFrame.periodStart, data.timeFrame.timeZone)}–${formatScopeDateKey(finalBucketEndKey)}`
-        : ''}
-      {data.timeFrame.history
-        ? ` · ${data.timeFrame.history.availableDays} days of available history`
-        : ''}
-      {' · Time zone: '}
-      {data.timeFrame.timeZone}
-      {data.timeFrame.timeZoneFallback ? ' (fallback)' : ''}
-      {' · As of: '}
-      {formatScopeAsOf(data.timeFrame.asOf, data.timeFrame.timeZone)}
+      {uiMessageParts(msgRangeTimeZoneAsOf, {
+        value:
+          data.range === 'all'
+            ? uiMessage(msgAllTime)
+            : uiMessage(msgDaysb6d8d6, { range: data.range }),
+        value2: finalBucketEndKey
+          ? uiMessage(msgPeriod, {
+              scopeDateTime: formatScopeDateTime(
+                data.timeFrame.periodStart,
+                data.timeFrame.timeZone,
+              ),
+              scopeDateKey: formatScopeDateKey(finalBucketEndKey),
+            })
+          : '',
+        value3: data.timeFrame.history
+          ? uiMessage(msgDaysOfAvailableHistory, {
+              availableDays: data.timeFrame.history.availableDays,
+            })
+          : '',
+        timeZone: data.timeFrame.timeZone,
+        value4: data.timeFrame.timeZoneFallback ? uiMessage(msgFallback) : '',
+        scopeAsOf: formatScopeAsOf(
+          data.timeFrame.asOf,
+          data.timeFrame.timeZone,
+        ),
+      })}
     </p>
   )
 }
 
 function formatScopeDateTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat('en-US', {
+  return getDateFormatter({
     day: '2-digit',
     month: '2-digit',
     timeZone,
@@ -389,7 +476,7 @@ function formatScopeDateTime(value: string, timeZone: string) {
   }).format(new Date(value))
 }
 function formatScopeDateKey(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
+  return getDateFormatter({
     day: '2-digit',
     month: '2-digit',
     timeZone: 'UTC',
@@ -398,8 +485,8 @@ function formatScopeDateKey(value: string) {
 }
 function formatScopeAsOf(value: string, timeZone: string) {
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return 'Unknown date'
-  return new Intl.DateTimeFormat(undefined, {
+  if (Number.isNaN(date.getTime())) return uiMessage(msgUnknownDate)
+  return getDateFormatter({
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone,

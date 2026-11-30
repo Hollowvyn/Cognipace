@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDailyReminder,
+  msgEnterAReminderTime,
+  msgReminderTime,
+  msgReminders,
+  msgSendsALocalNotificationAtTheSetTimeOn,
+} from '@/lib/i18n/messages'
 import type { UserSettings } from '../../domain'
 import type { SettingsDraftActions } from '../../hooks/use-settings-draft'
 import { SwitchControl } from '../settings-controls'
@@ -17,12 +25,12 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
   const hasTimeError = enabled && time === ''
 
   return (
-    <SettingsSection id="reminders-settings" title="Reminders">
+    <SettingsSection id="reminders-settings" title={uiMessage(msgReminders)}>
       <SettingsRow
         controlClassName="w-full md:max-w-28"
-        hint="Sends a local notification at the set time on days you have reviews due."
+        hint={uiMessage(msgSendsALocalNotificationAtTheSetTimeOn)}
         id="reminders-enabled-row"
-        label="Daily reminder"
+        label={uiMessage(msgDailyReminder)}
         labelFor="reminders-enabled"
       >
         <SwitchControl
@@ -34,7 +42,7 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
       </SettingsRow>
       <SettingsRow
         id="reminders-time-row"
-        label="Reminder time"
+        label={uiMessage(msgReminderTime)}
         labelFor="reminders-time"
       >
         <div className="grid gap-1">
@@ -56,7 +64,7 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
               id="reminders-time-error"
               role="alert"
             >
-              Enter a reminder time
+              {uiMessage(msgEnterAReminderTime)}
             </span>
           ) : null}
         </div>

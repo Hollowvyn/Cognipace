@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCannotCreateAProblemWithoutALeetCodeSlug,
+  msgCannotUpsertALeetCodeProblemWithoutASlug,
+  msgFailedToReadSavedLabel,
+  msgFailedToReadSavedProblem,
+  msgFailedToReadSavedProblem62d967,
+  msgTopicReadModelIsRequiredForTopicLabels,
+} from '@/lib/i18n/messages'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 
 import {
@@ -68,7 +77,7 @@ export class ProblemsRepository {
     const slug = normalizeLeetCodeSlug(input.slug)
 
     if (!slug) {
-      throw new Error('Cannot upsert a LeetCode problem without a slug.')
+      throw new Error(uiMessage(msgCannotUpsertALeetCodeProblemWithoutASlug))
     }
 
     await this.db.transaction(async (transactionDb) => {
@@ -108,7 +117,7 @@ export class ProblemsRepository {
     const savedProblem = await this.getBySlug(slug)
 
     if (!savedProblem) {
-      throw new Error(`Failed to read saved problem "${slug}".`)
+      throw new Error(uiMessage(msgFailedToReadSavedProblem, { slug: slug }))
     }
 
     return savedProblem
@@ -169,7 +178,7 @@ export class ProblemsRepository {
     const parsedInput = parseLeetCodeProblemInput(input.slugOrUrl)
 
     if (!parsedInput) {
-      throw new Error('Cannot create a problem without a LeetCode slug.')
+      throw new Error(uiMessage(msgCannotCreateAProblemWithoutALeetCodeSlug))
     }
 
     const slug = createLeetCodeProblemSlug(parsedInput.slug)
@@ -431,7 +440,11 @@ export class ProblemsRepository {
     const problemForEdit = await this.getForEdit(problemSlug)
 
     if (!problemForEdit) {
-      throw new Error(`Failed to read saved problem "${problemSlug}".`)
+      throw new Error(
+        uiMessage(msgFailedToReadSavedProblem62d967, {
+          problemSlug: problemSlug,
+        }),
+      )
     }
 
     return problemForEdit
@@ -680,7 +693,7 @@ async function readLabelsByProblem(
   }
 
   if (!topicReadModel) {
-    throw new Error('Topic read model is required for topic labels.')
+    throw new Error(uiMessage(msgTopicReadModelIsRequiredForTopicLabels))
   }
 
   return groupLabelsByProblem(
@@ -842,7 +855,7 @@ function sortLabelsByInput(
     const storedLabel = labelsByLabel.get(label)
 
     if (!storedLabel) {
-      throw new Error(`Failed to read saved label "${label}".`)
+      throw new Error(uiMessage(msgFailedToReadSavedLabel, { label: label }))
     }
 
     return storedLabel

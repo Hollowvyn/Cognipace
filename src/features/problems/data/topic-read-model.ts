@@ -1,3 +1,4 @@
+import { compareDisplayText } from '@/lib/i18n'
 import type { Db } from '@/platform/db'
 import { topicAliases, topicRelations, topics } from '@/platform/db/schema'
 
@@ -30,7 +31,10 @@ export async function readTopicReadModel(db: Pick<Db, 'select'>) {
   }
 
   const options: ProblemTopicOption[] = [...byId.values()]
-    .sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        compareDisplayText(a.label, b.label) || a.id.localeCompare(b.id),
+    )
     .map((topic) => ({
       ...topic,
       aliases: (aliasesById.get(topic.id) ?? []).sort(),
@@ -45,7 +49,8 @@ export async function readTopicReadModel(db: Pick<Db, 'select'>) {
         .ancestorsOf(id)
         .map((parentId) => byId.get(parentId)!)
         .sort(
-          (a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id),
+          (a, b) =>
+            compareDisplayText(a.label, b.label) || a.id.localeCompare(b.id),
         ),
   }
 }

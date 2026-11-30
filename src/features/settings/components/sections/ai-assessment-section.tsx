@@ -1,3 +1,49 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAIAssessmente109e5,
+  msgAIConnection,
+  msgAIConnectionFeedback,
+  msgAPIKey,
+  msgActiveProvider,
+  msgAnthropic,
+  msgConnectionActions,
+  msgDataPolicies,
+  msgDiscardConnectionChanges,
+  msgEnterAModelToSaveTheConnectionTheSuggestion,
+  msgEnterKey,
+  msgFreeModelsAreChosenAutomaticallyQualityAndResponseTime,
+  msgGemini,
+  msgGetAKeyInGoogleAIStudio,
+  msgGetAnOpenRouterAPIKey,
+  msgHideEnteredAPIKey,
+  msgLoadingActiveProvider,
+  msgMakeActive,
+  msgModel,
+  msgNoActiveProvider,
+  msgOpenAI,
+  msgOpenRouter,
+  msgOpenRouterForwardsYourSubmissionCodeAndProblemContextTo,
+  msgPrivacyPolicy,
+  msgProvider,
+  msgRemoveKey,
+  msgRetrySavedKeys,
+  msgSaveMakeActive,
+  msgSaveOrMakeThisConnectionActiveBeforeTesting,
+  msgSavedKeyEnterANewKeyToReplace,
+  msgSavingConfiguration,
+  msgSavingKey,
+  msgShowEnteredAPIKey,
+  msgStoredLocallyNotSyncedSentOnlyToTheSelected,
+  msgTestConnection,
+  msgTestConnectionSendsOneSmallRequestToTheActive,
+  msgTestingConnection,
+  msgTheActiveProviderHasNoSavedKey,
+  msgThisProviderIsUsedWhenAIAssessmentIsOn,
+  msgUseFreeModels,
+  msgWaitForTheCurrentSettingsOperation,
+  msgWhenOnCogniPaceAnalyzesCompletedLeetCodeSubmissionsForApproach,
+} from '@/lib/i18n/messages'
 import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -20,10 +66,10 @@ const providerOptions: ReadonlyArray<{
   label: string
   value: GenAiProviderId
 }> = [
-  { label: 'OpenAI', value: 'openai' },
-  { label: 'Anthropic', value: 'anthropic' },
-  { label: 'Gemini', value: 'gemini' },
-  { label: 'OpenRouter', value: 'openrouter' },
+  { label: uiMessage(msgOpenAI), value: 'openai' },
+  { label: uiMessage(msgAnthropic), value: 'anthropic' },
+  { label: uiMessage(msgGemini), value: 'gemini' },
+  { label: uiMessage(msgOpenRouter), value: 'openrouter' },
 ]
 
 const inputClassName =
@@ -35,8 +81,8 @@ const passwordManagerWebsites: Record<GenAiProviderId, string> = {
   openrouter: 'https://openrouter.ai',
 }
 const stepLabels = {
-  'saving-key': 'Saving key…',
-  'saving-settings': 'Saving configuration…',
+  'saving-key': uiMessage(msgSavingKey),
+  'saving-settings': uiMessage(msgSavingConfiguration),
 }
 
 export function AiAssessmentSection({
@@ -56,27 +102,32 @@ export function AiAssessmentSection({
   const keyVisible =
     revealedProvider === provider && Boolean(controller.keyInput)
   return (
-    <SettingsSection id="ai-assessment-settings" title="AI connection">
+    <SettingsSection
+      id="ai-assessment-settings"
+      title={uiMessage(msgAIConnection)}
+    >
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
-        hint="This provider is used when AI assessment is on."
+        hint={uiMessage(msgThisProviderIsUsedWhenAIAssessmentIsOn)}
         id="ai-active-provider-row"
-        label="Active provider"
+        label={uiMessage(msgActiveProvider)}
       >
         <div className="grid min-w-0 gap-1.5">
           <p
             aria-live="polite"
             className="m-0 text-[length:var(--cp-copy-font-size)] [overflow-wrap:anywhere]"
           >
-            {controller.activeConnectionPending
-              ? 'Loading active provider…'
-              : controller.activeConnection
-                ? `${aiProviderLabels[controller.activeConnection.provider]} · ${controller.activeConnection.model}`
-                : 'No active provider'}
+            <bdi>
+              {controller.activeConnectionPending
+                ? uiMessage(msgLoadingActiveProvider)
+                : controller.activeConnection
+                  ? `${aiProviderLabels[controller.activeConnection.provider]} · ${controller.activeConnection.model}`
+                  : uiMessage(msgNoActiveProvider)}
+            </bdi>
           </p>
           {controller.activeKeyMissing ? (
             <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              The active provider has no saved key.
+              {uiMessage(msgTheActiveProviderHasNoSavedKey)}
             </p>
           ) : null}
         </div>
@@ -84,11 +135,11 @@ export function AiAssessmentSection({
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
         id="ai-provider-row"
-        label="Provider"
+        label={uiMessage(msgProvider)}
       >
         <SegmentedControl
           ariaLabelledBy={readSettingsRowLabelId('ai-provider-row')}
-          label="Provider"
+          label={uiMessage(msgProvider)}
           name="ai-provider"
           onChange={actions.setProvider}
           options={providerOptions}
@@ -98,7 +149,7 @@ export function AiAssessmentSection({
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
         id="ai-model-row"
-        label="Model"
+        label={uiMessage(msgModel)}
         labelFor="ai-model"
       >
         <div className="grid gap-1.5">
@@ -121,29 +172,29 @@ export function AiAssessmentSection({
                 type="button"
                 variant="outline"
               >
-                Use free models
+                {uiMessage(msgUseFreeModels)}
               </Button>
             ) : null}
           </div>
           {model.trim() === '' ? (
             <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              Enter a model to save the connection. The suggestion is not saved.
+              {uiMessage(msgEnterAModelToSaveTheConnectionTheSuggestion)}
             </p>
           ) : null}
           {provider === 'openrouter' ? (
             <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              Free models are chosen automatically; quality and response time
-              may vary. Usage limits apply. You can enter a specific free or
-              paid model instead.
+              {uiMessage(
+                msgFreeModelsAreChosenAutomaticallyQualityAndResponseTime,
+              )}
             </p>
           ) : null}
         </div>
       </SettingsRow>
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
-        hint="Stored locally. Not synced. Sent only to the selected provider."
+        hint={uiMessage(msgStoredLocallyNotSyncedSentOnlyToTheSelected)}
         id="ai-key-row"
-        label={`${aiProviderLabels[provider]} API key`}
+        label={uiMessage(msgAPIKey, { value: aiProviderLabels[provider] })}
         labelFor="ai-key"
       >
         <div className="grid min-w-0 gap-2">
@@ -157,8 +208,8 @@ export function AiAssessmentSection({
               }
               placeholder={
                 controller.hasKey
-                  ? 'Saved key; enter a new key to replace'
-                  : 'Enter key'
+                  ? uiMessage(msgSavedKeyEnterANewKeyToReplace)
+                  : uiMessage(msgEnterKey)
               }
               spellCheck={false}
               type={keyVisible ? 'text' : 'password'}
@@ -173,7 +224,9 @@ export function AiAssessmentSection({
               type="button"
               variant="outline"
             >
-              {keyVisible ? 'Hide entered API key' : 'Show entered API key'}
+              {keyVisible
+                ? uiMessage(msgHideEnteredAPIKey)
+                : uiMessage(msgShowEnteredAPIKey)}
             </Button>
           </div>
           <PasswordManagerHelper
@@ -191,7 +244,7 @@ export function AiAssessmentSection({
               rel="noreferrer"
               target="_blank"
             >
-              Get a key in Google AI Studio
+              {uiMessage(msgGetAKeyInGoogleAIStudio)}
             </a>
           ) : null}
           {provider === 'openrouter' ? (
@@ -202,20 +255,24 @@ export function AiAssessmentSection({
                 rel="noreferrer"
                 target="_blank"
               >
-                Get an OpenRouter API key
+                {uiMessage(msgGetAnOpenRouterAPIKey)}
               </a>
               <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-                OpenRouter forwards your submission code and problem context to
-                a model provider. OpenRouter and provider{' '}
-                <a
-                  className="text-primary underline underline-offset-4"
-                  href="https://openrouter.ai/docs/guides/privacy/provider-logging"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  data policies
-                </a>{' '}
-                apply.
+                {uiMessageParts(
+                  msgOpenRouterForwardsYourSubmissionCodeAndProblemContextTo,
+                  {
+                    a: (
+                      <a
+                        className="text-primary underline underline-offset-4"
+                        href="https://openrouter.ai/docs/guides/privacy/provider-logging"
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {uiMessage(msgDataPolicies)}
+                      </a>
+                    ),
+                  },
+                )}
               </p>
             </>
           ) : null}
@@ -228,7 +285,7 @@ export function AiAssessmentSection({
                 type="button"
                 variant="outline"
               >
-                Retry saved keys
+                {uiMessage(msgRetrySavedKeys)}
               </Button>
             ) : null}
             {controller.hasKey ? (
@@ -241,7 +298,7 @@ export function AiAssessmentSection({
                 type="button"
                 variant="outline"
               >
-                Remove key
+                {uiMessage(msgRemoveKey)}
               </Button>
             ) : null}
           </div>
@@ -250,13 +307,11 @@ export function AiAssessmentSection({
       <SettingsRow
         controlClassName="w-full md:max-w-[34rem]"
         id="ai-actions-row"
-        label="Connection actions"
+        label={uiMessage(msgConnectionActions)}
       >
         <div className="grid gap-2">
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-            Test connection sends one small request to the active provider and
-            model. It does not save changes and works while AI assessment is
-            off.
+            {uiMessage(msgTestConnectionSendsOneSmallRequestToTheActive)}
           </p>
           <a
             className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
@@ -264,7 +319,7 @@ export function AiAssessmentSection({
             rel="noopener noreferrer"
             target="_blank"
           >
-            Privacy policy
+            {uiMessage(msgPrivacyPolicy)}
           </a>
           <div className="flex min-w-0 flex-wrap gap-2">
             <Button
@@ -277,18 +332,20 @@ export function AiAssessmentSection({
               variant="outline"
             >
               {controller.step === 'testing'
-                ? 'Testing connection…'
-                : 'Test connection'}
+                ? uiMessage(msgTestingConnection)
+                : uiMessage(msgTestConnection)}
             </Button>
             <Button disabled={!controller.canSubmit} size="sm" type="submit">
-              {controller.step === 'saving-key' ||
-              controller.step === 'saving-settings'
-                ? stepLabels[controller.step]
-                : controller.hasKey &&
-                    !controller.keyInput.trim() &&
-                    provider !== controller.activeConnection?.provider
-                  ? 'Make active'
-                  : 'Save & make active'}
+              <bdi>
+                {controller.step === 'saving-key' ||
+                controller.step === 'saving-settings'
+                  ? stepLabels[controller.step]
+                  : controller.hasKey &&
+                      !controller.keyInput.trim() &&
+                      provider !== controller.activeConnection?.provider
+                    ? uiMessage(msgMakeActive)
+                    : uiMessage(msgSaveMakeActive)}
+              </bdi>
             </Button>
             {controller.hasChanges ? (
               <Button
@@ -298,18 +355,18 @@ export function AiAssessmentSection({
                 type="button"
                 variant="ghost"
               >
-                Discard connection changes
+                {uiMessage(msgDiscardConnectionChanges)}
               </Button>
             ) : null}
           </div>
           {controller.hasChanges && !controller.canTestConnection ? (
             <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              Save or make this connection active before testing.
+              {uiMessage(msgSaveOrMakeThisConnectionActiveBeforeTesting)}
             </p>
           ) : null}
           {controller.feedback ? (
             <InlineStatus
-              aria-label="AI connection feedback"
+              aria-label={uiMessage(msgAIConnectionFeedback)}
               role={controller.feedback.tone === 'danger' ? 'alert' : 'status'}
               tone={controller.feedback.tone}
             >
@@ -320,9 +377,11 @@ export function AiAssessmentSection({
       </SettingsRow>
       <SettingsRow
         controlClassName="w-full md:max-w-28"
-        hint="When on, CogniPace analyzes completed LeetCode submissions for approach, efficiency, and code style."
+        hint={uiMessage(
+          msgWhenOnCogniPaceAnalyzesCompletedLeetCodeSubmissionsForApproach,
+        )}
         id="ai-enabled-row"
-        label="AI assessment"
+        label={uiMessage(msgAIAssessmente109e5)}
         labelFor="ai-enabled"
       >
         <SwitchControl
@@ -334,7 +393,7 @@ export function AiAssessmentSection({
           }
           disabledReason={
             controller.isBusy
-              ? 'Wait for the current settings operation.'
+              ? uiMessage(msgWaitForTheCurrentSettingsOperation)
               : controller.assessmentDisabledReason
           }
           id="ai-enabled"

@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAcceptedReviewIsMissingItsSchedulingEvidence,
+  msgPracticeStorageWasReplacedRefreshBeforeReviewing,
+  msgThisCommandIDWasAlreadyAcceptedWithDifferentReview,
+  msgThisPracticeScheduleChangedRefreshBeforeReviewing,
+} from '@/lib/i18n/messages'
 import { and, eq } from 'drizzle-orm'
 import { getSettings } from '@/features/settings/server/settings-service'
 import {
@@ -118,7 +125,7 @@ export async function executePracticeReviewCommand(
       if (local?.generationToken !== command.generation.localGenerationToken)
         throw new ReviewCommandConflictError(
           'stale-generation',
-          'Practice storage was replaced. Refresh before reviewing.',
+          uiMessage(msgPracticeStorageWasReplacedRefreshBeforeReviewing),
         )
       const [receipt] = await tx
         .select()
@@ -134,7 +141,7 @@ export async function executePracticeReviewCommand(
         if (receipt.payloadFingerprint !== payloadFingerprint)
           throw new ReviewCommandConflictError(
             'command-conflict',
-            'This command ID was already accepted with different review details.',
+            uiMessage(msgThisCommandIDWasAlreadyAcceptedWithDifferentReview),
           )
         return practiceReceiptAcknowledgementSchema.parse(
           JSON.parse(receipt.resultJson),
@@ -153,7 +160,7 @@ export async function executePracticeReviewCommand(
       )
         throw new ReviewCommandConflictError(
           'stale-generation',
-          'This Practice schedule changed. Refresh before reviewing.',
+          uiMessage(msgThisPracticeScheduleChangedRefreshBeforeReviewing),
         )
       const repository = createPracticeRepository(tx)
       const accepted = { ...command, reviewedAt: new Date(command.reviewedAt) }
@@ -202,7 +209,9 @@ export async function executePracticeReviewCommand(
         .where(eq(reviewAttempts.id, result.reviewAttemptId))
         .limit(1)
       if (!evidence || !attempt)
-        throw new Error('Accepted review is missing its scheduling evidence.')
+        throw new Error(
+          uiMessage(msgAcceptedReviewIsMissingItsSchedulingEvidence),
+        )
       const ack = practiceReceiptAcknowledgementSchema.parse({
         schemaVersion: 1,
         operation: command.operation,

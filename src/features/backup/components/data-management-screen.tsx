@@ -1,3 +1,34 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgBackUpRestoreImportOrClearLocalStudyData,
+  msgBackupExported,
+  msgBackupReadyToRestore,
+  msgBackupRestored,
+  msgBackupTransferCleanupFailedSelectAFileToRetry,
+  msgBackupValidationFailed,
+  msgClearLocalData,
+  msgClearLocalData221ba3,
+  msgClearingLocalDataStillNeedsSavingKeepThisExtension,
+  msgConfirmRestore,
+  msgDataManagement,
+  msgDataManagementFeedback,
+  msgDismissDataManagementFeedback,
+  msgFailedToClearLocalData,
+  msgFailedToExportBackup,
+  msgFailedToRestoreBackup,
+  msgFailedToSaveLocalData,
+  msgLocalDataCleared,
+  msgRestoreFullBackup083c67,
+  msgRetrySaving,
+  msgRetrySavingbb8d8f,
+  msgTheRestoreStillNeedsSavingKeepThisExtensionOpen,
+  msgThisOlderBackupContainsNoNotesArchiveRestoringReplaces,
+  msgThisRecoverableResetClearsActiveNotesSubmissionHistorySaved,
+  msgThisReplacesCurrentLocalCogniPaceDataIncludingNotesSubmission,
+  msgYourDataIsSavedSyncStatusStillNeedsSaving,
+  msgYourProblemDataChangeStillNeedsSavingKeepThis,
+} from '@/lib/i18n/messages'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 
@@ -79,13 +110,19 @@ export function DataManagementScreen({
       const backup = await exportBackup.mutateAsync()
       downloadBackupFile(backup)
       if (scope === 'backup') {
-        setBackupToast({ message: 'Backup exported.', tone: 'success' })
+        setBackupToast({
+          message: uiMessage(msgBackupExported),
+          tone: 'success',
+        })
         return
       }
 
-      setResetStatus('Backup exported.')
+      setResetStatus(uiMessage(msgBackupExported))
     } catch (error) {
-      setError(scope, readErrorMessage(error, 'Failed to export backup.'))
+      setError(
+        scope,
+        readErrorMessage(error, uiMessage(msgFailedToExportBackup)),
+      )
     }
   }
 
@@ -100,7 +137,7 @@ export function DataManagementScreen({
       setBackupError(
         readErrorMessage(
           error,
-          'Backup transfer cleanup failed. Select a file to retry.',
+          uiMessage(msgBackupTransferCleanupFailedSelectAFileToRetry),
         ),
       ),
     )
@@ -138,12 +175,14 @@ export function DataManagementScreen({
       setSelectedBackup(summary.transfer)
       setBackupSummary(summary)
       setBackupToast({
-        message: 'Backup ready to restore.',
+        message: uiMessage(msgBackupReadyToRestore),
         tone: 'success',
       })
     } catch (error) {
       if (epoch === fileSelectionEpoch.current.value)
-        setBackupError(readErrorMessage(error, 'Backup validation failed.'))
+        setBackupError(
+          readErrorMessage(error, uiMessage(msgBackupValidationFailed)),
+        )
     }
   }
 
@@ -166,7 +205,9 @@ export function DataManagementScreen({
       setRestoreDialogOpen(false)
       completeReplacement(result)
     } catch (error) {
-      setBackupError(readErrorMessage(error, 'Failed to restore backup.'))
+      setBackupError(
+        readErrorMessage(error, uiMessage(msgFailedToRestoreBackup)),
+      )
     }
   }
 
@@ -186,7 +227,9 @@ export function DataManagementScreen({
         setResetDialogOpen(false)
       completeReplacement(result)
     } catch (error) {
-      setResetError(readErrorMessage(error, 'Failed to clear local data.'))
+      setResetError(
+        readErrorMessage(error, uiMessage(msgFailedToClearLocalData)),
+      )
     }
   }
 
@@ -196,7 +239,9 @@ export function DataManagementScreen({
     try {
       completeReplacement(await retryReplacement.mutateAsync())
     } catch (error) {
-      setRecoveryError(readErrorMessage(error, 'Failed to save local data.'))
+      setRecoveryError(
+        readErrorMessage(error, uiMessage(msgFailedToSaveLocalData)),
+      )
     }
   }
 
@@ -211,11 +256,11 @@ export function DataManagementScreen({
       setSelectedBackupFileName(null)
       setBackupSummary(null)
       setBackupError(null)
-      setBackupToast({ message: 'Backup restored.', tone: 'success' })
+      setBackupToast({ message: uiMessage(msgBackupRestored), tone: 'success' })
     } else if (result.kind === 'reset') {
       setResetDialogOpen(false)
       setResetError(null)
-      setResetStatus('Local data cleared.')
+      setResetStatus(uiMessage(msgLocalDataCleared))
     }
   }
 
@@ -248,10 +293,10 @@ export function DataManagementScreen({
           className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
           id="data-management-title"
         >
-          Data Management
+          {uiMessage(msgDataManagement)}
         </h2>
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          Back up, restore, import, or clear local study data.
+          {uiMessage(msgBackUpRestoreImportOrClearLocalStudyData)}
         </p>
       </header>
 
@@ -260,12 +305,16 @@ export function DataManagementScreen({
           <InlineStatus>
             {replacementState.status === 'persistence-pending'
               ? replacementState.kind === 'reset'
-                ? 'Clearing local data still needs saving. Keep this extension open and choose Retry saving.'
+                ? uiMessage(
+                    msgClearingLocalDataStillNeedsSavingKeepThisExtension,
+                  )
                 : replacementState.kind === 'problem-reset' ||
                     replacementState.kind === 'problem-delete'
-                  ? 'Your problem data change still needs saving. Keep this extension open and choose Retry saving.'
-                  : 'The restore still needs saving. Keep this extension open and choose Retry saving.'
-              : 'Your data is saved. Sync status still needs saving.'}
+                  ? uiMessage(msgYourProblemDataChangeStillNeedsSavingKeepThis)
+                  : uiMessage(
+                      msgTheRestoreStillNeedsSavingKeepThisExtensionOpen,
+                    )
+              : uiMessage(msgYourDataIsSavedSyncStatusStillNeedsSaving)}
           </InlineStatus>
           {recoveryError ? (
             <InlineStatus role="alert" tone="danger">
@@ -280,13 +329,14 @@ export function DataManagementScreen({
               }}
               size="sm"
             >
-              {retryReplacement.isPending ? (
-                <Loader2
-                  aria-hidden="true"
-                  className="animate-spin motion-reduce:animate-none"
-                />
-              ) : null}
-              Retry saving
+              {uiMessageParts(msgRetrySavingbb8d8f, {
+                value: retryReplacement.isPending ? (
+                  <Loader2
+                    aria-hidden="true"
+                    className="animate-spin motion-reduce:animate-none"
+                  />
+                ) : null,
+              })}
             </Button>
           </div>
         </div>
@@ -312,8 +362,8 @@ export function DataManagementScreen({
         summary={backupSummary}
       />
       <FeedbackToast
-        dismissLabel="Dismiss data management feedback"
-        label="Data management feedback"
+        dismissLabel={uiMessage(msgDismissDataManagementFeedback)}
+        label={uiMessage(msgDataManagementFeedback)}
         status={backupToast}
       />
       {driveBackupPanel?.(isReplacementPending)}
@@ -334,11 +384,15 @@ export function DataManagementScreen({
 
       {restoreDialogOpen ? (
         <BackupConfirmationDialog
-          confirmLabel="Confirm restore"
+          confirmLabel={uiMessage(msgConfirmRestore)}
           description={
             backupSummary?.archiveAbsent
-              ? 'This older backup contains no Notes archive. Restoring replaces current local data and removes all current problem notes, submission history, and saved AI notes. Export a full backup first to keep them.'
-              : 'This replaces current local CogniPace data, including notes, submission history, and saved AI notes, with the selected backup.'
+              ? uiMessage(
+                  msgThisOlderBackupContainsNoNotesArchiveRestoringReplaces,
+                )
+              : uiMessage(
+                  msgThisReplacesCurrentLocalCogniPaceDataIncludingNotesSubmission,
+                )
           }
           error={backupError}
           isPending={restoreBackup.isPending}
@@ -350,16 +404,20 @@ export function DataManagementScreen({
           onConfirm={() => {
             void handleRestoreConfirm()
           }}
-          title="Restore full backup?"
+          title={uiMessage(msgRestoreFullBackup083c67)}
         />
       ) : null}
 
       {resetDialogOpen ? (
         <BackupConfirmationDialog
           confirmLabel={
-            isReplacementPending ? 'Retry saving' : 'Clear local data'
+            isReplacementPending
+              ? uiMessage(msgRetrySaving)
+              : uiMessage(msgClearLocalData)
           }
-          description="This recoverable reset clears active notes, submission history, saved AI, practice history, problems, tracks and settings, then restores the default catalog. It retains one local recovery copy and saved connection credentials. Use Erase installation data to remove those too. Export a backup first if you might need this data later."
+          description={uiMessage(
+            msgThisRecoverableResetClearsActiveNotesSubmissionHistorySaved,
+          )}
           error={resetError}
           savingPending={isReplacementPending}
           status={
@@ -392,7 +450,7 @@ export function DataManagementScreen({
           secondaryActionTone={
             resetStatus === 'Backup exported.' ? 'success' : undefined
           }
-          title="Clear local data?"
+          title={uiMessage(msgClearLocalData221ba3)}
         />
       ) : null}
     </section>

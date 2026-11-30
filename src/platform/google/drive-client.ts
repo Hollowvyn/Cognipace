@@ -1,3 +1,38 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAGoogleDriveFileAlreadyUsesThisID,
+  msgGoogleDriveAuthorizationIsRequired,
+  msgGoogleDriveCouldNotBeReached,
+  msgGoogleDriveIsTemporarilyLimitingRequests,
+  msgGoogleDriveIsTemporarilyUnavailable,
+  msgGoogleDriveRedirectsAreNotAccepted,
+  msgGoogleDriveRejectedTheRequest,
+  msgGoogleDriveResponseExceedsTheByteLimit,
+  msgGoogleDriveResponseLengthDoesNotMatchTheExpected,
+  msgGoogleDriveReturnedADifferentFileID,
+  msgGoogleDriveReturnedADuplicateFile,
+  msgGoogleDriveReturnedAnIncompleteDownload,
+  msgGoogleDriveReturnedAnIncompleteList,
+  msgGoogleDriveReturnedAnInvalidBackupFolder,
+  msgGoogleDriveReturnedAnInvalidResponse,
+  msgGoogleDriveReturnedAnInvalidResponseLength,
+  msgGoogleDriveReturnedAnInvalidUploadRange,
+  msgGoogleDriveReturnedAnInvalidUploadReceipt,
+  msgGoogleDriveReturnedAnInvalidUploadSession,
+  msgGoogleDriveReturnedAnUnexpectedFileInTheList,
+  msgGoogleDriveReturnedAnUnusableBackupEntry,
+  msgGoogleDriveReturnedInvalidJSON,
+  msgGoogleDriveStorageIsFull,
+  msgGoogleDriveUploadMetadataIsNotAvailableYet,
+  msgTheGoogleDriveBackupSizeIsInvalid,
+  msgTheGoogleDriveFileIDIsInvalid,
+  msgTheGoogleDriveRequestTimedOut,
+  msgTheGoogleDriveUploadCouldNotFinish,
+  msgTheGoogleDriveUploadMetadataOrSizeIsInvalid,
+  msgTheGoogleDriveUploadSessionExpired,
+  msgTheStoredGoogleDriveUploadSessionIsInvalid,
+} from '@/lib/i18n/messages'
+
 import { z } from 'zod'
 
 const googleApi = 'https://www.googleapis.com'
@@ -89,7 +124,10 @@ export class DriveClientError extends Error {
 
 export class DriveDataListingEntryError extends DriveClientError {
   constructor() {
-    super('invalid-response', 'Google Drive returned an unusable backup entry.')
+    super(
+      'invalid-response',
+      uiMessage(msgGoogleDriveReturnedAnUnusableBackupEntry),
+    )
     this.name = 'DriveDataListingEntryError'
   }
 }
@@ -131,14 +169,14 @@ function validatedFileId(value: string) {
   if (!fileIdSchema.safeParse(value).success) {
     throw new DriveClientError(
       'invalid-request',
-      'The Google Drive file ID is invalid.',
+      uiMessage(msgTheGoogleDriveFileIDIsInvalid),
     )
   }
   return value
 }
 
 function invalidResponse(
-  message = 'Google Drive returned an invalid response.',
+  message: string = uiMessage(msgGoogleDriveReturnedAnInvalidResponse),
 ) {
   return new DriveClientError('invalid-response', message)
 }
@@ -168,7 +206,9 @@ function contentLength(response: Response) {
   const header = response.headers.get('Content-Length')
   if (header === null) return null
   if (!/^\d{1,16}$/.test(header) || !Number.isSafeInteger(Number(header))) {
-    throw invalidResponse('Google Drive returned an invalid response length.')
+    throw invalidResponse(
+      uiMessage(msgGoogleDriveReturnedAnInvalidResponseLength),
+    )
   }
   return Number(header)
 }
@@ -186,7 +226,7 @@ async function boundedBody(
       (expectedSize !== undefined && expectedLength !== expectedSize))
   ) {
     throw invalidResponse(
-      'Google Drive response length does not match the expected size.',
+      uiMessage(msgGoogleDriveResponseLengthDoesNotMatchTheExpected),
     )
   }
   const reader = response.body?.getReader()
@@ -204,7 +244,9 @@ async function boundedBody(
         if (chunk.done) break
         size += chunk.value.byteLength
         if (size > byteLimit)
-          throw invalidResponse('Google Drive response exceeds the byte limit.')
+          throw invalidResponse(
+            uiMessage(msgGoogleDriveResponseExceedsTheByteLimit),
+          )
         for (let offset = 0; offset < chunk.value.byteLength; ) {
           const count = Math.min(
             buffer.byteLength - buffered,
@@ -232,7 +274,7 @@ async function boundedBody(
     (expectedLength !== null && size !== expectedLength)
   ) {
     throw invalidResponse(
-      'Google Drive response length does not match the expected size.',
+      uiMessage(msgGoogleDriveResponseLengthDoesNotMatchTheExpected),
     )
   }
   if (buffered) chunks.push(new Blob([buffer.subarray(0, buffered)]))
@@ -251,7 +293,7 @@ async function readJson(
       new TextDecoder('utf-8', { fatal: true }).decode(bytes),
     ) as unknown
   } catch {
-    throw invalidResponse('Google Drive returned invalid JSON.')
+    throw invalidResponse(uiMessage(msgGoogleDriveReturnedInvalidJSON))
   }
 }
 
@@ -260,7 +302,7 @@ async function statusError(response: Response, signal: AbortSignal) {
   if (status === 409) {
     return new DriveClientError(
       'conflict',
-      'A Google Drive file already uses this ID.',
+      uiMessage(msgAGoogleDriveFileAlreadyUsesThisID),
       status,
     )
   }
@@ -275,7 +317,7 @@ async function statusError(response: Response, signal: AbortSignal) {
     if (reasons.includes('storageQuotaExceeded')) {
       return new DriveClientError(
         'quota',
-        'Google Drive storage is full.',
+        uiMessage(msgGoogleDriveStorageIsFull),
         status,
       )
     }
@@ -287,7 +329,7 @@ async function statusError(response: Response, signal: AbortSignal) {
     ) {
       return new DriveClientError(
         'retryable',
-        'Google Drive is temporarily limiting requests.',
+        uiMessage(msgGoogleDriveIsTemporarilyLimitingRequests),
         status,
       )
     }
@@ -295,20 +337,20 @@ async function statusError(response: Response, signal: AbortSignal) {
   if (status === 401 || status === 403) {
     return new DriveClientError(
       'authorization',
-      'Google Drive authorization is required.',
+      uiMessage(msgGoogleDriveAuthorizationIsRequired),
       status,
     )
   }
   if (status === 408 || status === 429 || status >= 500) {
     return new DriveClientError(
       'retryable',
-      'Google Drive is temporarily unavailable.',
+      uiMessage(msgGoogleDriveIsTemporarilyUnavailable),
       status,
     )
   }
   return new DriveClientError(
     'invalid-response',
-    'Google Drive rejected the request.',
+    uiMessage(msgGoogleDriveRejectedTheRequest),
     status,
   )
 }
@@ -348,7 +390,9 @@ function readUploadSession(location: string | null) {
     location.length > 4096 ||
     /[\s\\#]/.test(location)
   ) {
-    throw invalidResponse('Google Drive returned an invalid upload session.')
+    throw invalidResponse(
+      uiMessage(msgGoogleDriveReturnedAnInvalidUploadSession),
+    )
   }
   const url = new URL(location)
   const keys = Array.from(url.searchParams.keys())
@@ -369,7 +413,9 @@ function readUploadSession(location: string | null) {
     (uploadType !== null && uploadType !== 'resumable') ||
     (requestedFields !== null && requestedFields !== fileFields)
   ) {
-    throw invalidResponse('Google Drive returned an invalid upload session.')
+    throw invalidResponse(
+      uiMessage(msgGoogleDriveReturnedAnInvalidUploadSession),
+    )
   }
   return session.data
 }
@@ -408,7 +454,7 @@ function acknowledgedOffset(
     offset > end ||
     offset >= total
   ) {
-    throw invalidResponse('Google Drive returned an invalid upload range.')
+    throw invalidResponse(uiMessage(msgGoogleDriveReturnedAnInvalidUploadRange))
   }
   return offset
 }
@@ -420,7 +466,7 @@ export function createDriveClient(
   if (!/^[\x21-\x7e]{1,4096}$/.test(accessToken)) {
     throw new DriveClientError(
       'authorization',
-      'Google Drive authorization is required.',
+      uiMessage(msgGoogleDriveAuthorizationIsRequired),
     )
   }
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis)
@@ -438,7 +484,7 @@ export function createDriveClient(
     let timer: ReturnType<typeof setTimeout> | undefined
     const deadlineError = new DriveClientError(
       'retryable',
-      'The Google Drive request timed out.',
+      uiMessage(msgTheGoogleDriveRequestTimedOut),
     )
     const deadline = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
@@ -468,7 +514,7 @@ export function createDriveClient(
           response.status < 400 &&
           (response.status !== 308 || response.headers.has('Location')))
       ) {
-        throw invalidResponse('Google Drive redirects are not accepted.')
+        throw invalidResponse(uiMessage(msgGoogleDriveRedirectsAreNotAccepted))
       }
       return handle(response, controller.signal)
     }
@@ -479,7 +525,7 @@ export function createDriveClient(
       if (error instanceof DriveClientError) throw error
       throw new DriveClientError(
         'retryable',
-        'Google Drive could not be reached.',
+        uiMessage(msgGoogleDriveCouldNotBeReached),
       )
     } finally {
       clearTimeout(timer)
@@ -523,14 +569,16 @@ export function createDriveClient(
       )
       const page = await requestJson(url, filePageSchema)
       if (page.incompleteSearch)
-        throw invalidResponse('Google Drive returned an incomplete list.')
+        throw invalidResponse(uiMessage(msgGoogleDriveReturnedAnIncompleteList))
       for (const row of page.files) {
         const parsed = fileSchema.safeParse(row)
         const file = parsed.success ? normalizeFile(parsed.data) : null
         const id = file?.id ?? entryIdSchema.safeParse(row).data?.id
         if (id) {
           if (ids.has(id))
-            throw invalidResponse('Google Drive returned a duplicate file.')
+            throw invalidResponse(
+              uiMessage(msgGoogleDriveReturnedADuplicateFile),
+            )
           ids.add(id)
         }
         if (file && includes(file)) files.push(file)
@@ -542,15 +590,15 @@ export function createDriveClient(
           throw new DriveDataListingEntryError()
         if (unusable && dataFileMode !== 'recovery')
           throw invalidResponse(
-            'Google Drive returned an unexpected file in the list.',
+            uiMessage(msgGoogleDriveReturnedAnUnexpectedFileInTheList),
           )
         return files
       }
       if (pageTokens.has(pageToken))
-        throw invalidResponse('Google Drive returned an incomplete list.')
+        throw invalidResponse(uiMessage(msgGoogleDriveReturnedAnIncompleteList))
       pageTokens.add(pageToken)
     }
-    throw invalidResponse('Google Drive returned an incomplete list.')
+    throw invalidResponse(uiMessage(msgGoogleDriveReturnedAnIncompleteList))
   }
 
   function jsonRequest(method: string, body: unknown): RequestInit {
@@ -572,7 +620,7 @@ export function createDriveClient(
         parseShape(fileSchema, await readJson(response, signal)),
       )
       if (file.id !== id)
-        throw invalidResponse('Google Drive returned a different file ID.')
+        throw invalidResponse(uiMessage(msgGoogleDriveReturnedADifferentFileID))
       return file
     })
   }
@@ -602,7 +650,7 @@ export function createDriveClient(
     ) {
       throw new DriveClientError(
         'invalid-request',
-        'The Google Drive upload metadata or size is invalid.',
+        uiMessage(msgTheGoogleDriveUploadMetadataOrSizeIsInvalid),
       )
     }
     const appProperties = properties.data
@@ -617,7 +665,7 @@ export function createDriveClient(
         )
       ) {
         throw invalidResponse(
-          'Google Drive returned an invalid upload receipt.',
+          uiMessage(msgGoogleDriveReturnedAnInvalidUploadReceipt),
         )
       }
       return file
@@ -680,7 +728,7 @@ export function createDriveClient(
           if (response.status === 404) {
             throw new DriveClientError(
               'retryable',
-              'The Google Drive upload session expired.',
+              uiMessage(msgTheGoogleDriveUploadSessionExpired),
               404,
             )
           }
@@ -690,7 +738,7 @@ export function createDriveClient(
             end !== total
           ) {
             throw invalidResponse(
-              'Google Drive returned an invalid upload receipt.',
+              uiMessage(msgGoogleDriveReturnedAnInvalidUploadReceipt),
             )
           }
           const payload = await readJson(response, signal)
@@ -700,7 +748,7 @@ export function createDriveClient(
           const minimal = minimalUploadReceiptSchema.safeParse(payload)
           if (!minimal.success || minimal.data.id !== id)
             throw invalidResponse(
-              'Google Drive returned an invalid upload receipt.',
+              uiMessage(msgGoogleDriveReturnedAnInvalidUploadReceipt),
             )
           return null
         },
@@ -712,7 +760,7 @@ export function createDriveClient(
       if (!file)
         throw new DriveClientError(
           'retryable',
-          'Google Drive upload metadata is not available yet.',
+          uiMessage(msgGoogleDriveUploadMetadataIsNotAvailableYet),
         )
       return checkedReceipt(file)
     }
@@ -738,7 +786,7 @@ export function createDriveClient(
       }
       throw new DriveClientError(
         'retryable',
-        'The Google Drive upload could not finish.',
+        uiMessage(msgTheGoogleDriveUploadCouldNotFinish),
       )
     }
 
@@ -748,7 +796,7 @@ export function createDriveClient(
       if (!stored.success)
         throw new DriveClientError(
           'invalid-request',
-          'The stored Google Drive upload session is invalid.',
+          uiMessage(msgTheStoredGoogleDriveUploadSessionIsInvalid),
         )
       session = stored.data
     }
@@ -806,7 +854,9 @@ export function createDriveClient(
         ),
       )
       if (!isDriveBackupFolder(file))
-        throw invalidResponse('Google Drive returned an invalid backup folder.')
+        throw invalidResponse(
+          uiMessage(msgGoogleDriveReturnedAnInvalidBackupFolder),
+        )
       return file
     },
     async listDataFiles(folderId: string, { recovery = false } = {}) {
@@ -833,7 +883,7 @@ export function createDriveClient(
       if (!isBackupSize(expectedSize))
         throw new DriveClientError(
           'invalid-request',
-          'The Google Drive backup size is invalid.',
+          uiMessage(msgTheGoogleDriveBackupSizeIsInvalid),
         )
       const url = driveUrl(`${filesPath}/${validatedFileId(id)}`, {
         alt: 'media',
@@ -845,7 +895,7 @@ export function createDriveClient(
           if (!response.ok) throw await statusError(response, signal)
           if (response.status !== 200)
             throw invalidResponse(
-              'Google Drive returned an incomplete download.',
+              uiMessage(msgGoogleDriveReturnedAnIncompleteDownload),
             )
           return boundedBody(response, signal, expectedSize, expectedSize)
         },

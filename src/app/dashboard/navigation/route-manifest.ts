@@ -1,3 +1,25 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAddAStudyPathFromAJSONFile,
+  msgAnalytics,
+  msgCreateACustomTrackFromExistingLibraryProblems,
+  msgCreateALeetCodeProblemInYourLibrary,
+  msgCreateATrackFromSelectedLibraryProblems,
+  msgDevSmoke,
+  msgEditProblem,
+  msgEditThisProblemSCoreLibraryMetadata,
+  msgEditThisProblemSCoreLibraryMetadataFromTracks,
+  msgEditThisTrackSMetadataGroupsAndOrderedProblems,
+  msgEditTrack,
+  msgImportTracks,
+  msgLibrary,
+  msgNewProblem3baf03,
+  msgNewTrack,
+  msgOverview,
+  msgProblemDetails,
+  msgSettings,
+  msgTracks,
+} from '@/lib/i18n/messages'
 import {
   dashboardNewProblemDetailsPath,
   dashboardProblemDetailsPath,
@@ -49,7 +71,7 @@ export const dashboardPaths = {
 export const dashboardProblemDetailsStaticData = {
   presentation: 'page',
   section: 'library',
-  title: 'Problem details',
+  title: uiMessage(msgProblemDetails),
 } as const satisfies DashboardRouteStaticData
 
 export type DashboardTopLevelPath =
@@ -86,46 +108,46 @@ export const dashboardRouteMeta = {
     activeExact: true,
     path: dashboardPaths.overview,
     staticData: {
-      navLabel: 'Overview',
+      navLabel: uiMessage(msgOverview),
       presentation: 'page',
       section: 'overview',
-      title: 'Overview',
+      title: uiMessage(msgOverview),
     },
   },
   tracks: {
     path: dashboardPaths.tracks,
     staticData: {
-      navLabel: 'Tracks',
+      navLabel: uiMessage(msgTracks),
       presentation: 'page',
       section: 'tracks',
-      title: 'Tracks',
+      title: uiMessage(msgTracks),
     },
   },
   library: {
     path: dashboardPaths.library,
     staticData: {
-      navLabel: 'Library',
+      navLabel: uiMessage(msgLibrary),
       presentation: 'page',
       section: 'library',
-      title: 'Library',
+      title: uiMessage(msgLibrary),
     },
   },
   analytics: {
     path: dashboardPaths.analytics,
     staticData: {
-      navLabel: 'Analytics',
+      navLabel: uiMessage(msgAnalytics),
       presentation: 'page',
       section: 'analytics',
-      title: 'Analytics',
+      title: uiMessage(msgAnalytics),
     },
   },
   settings: {
     path: dashboardPaths.settings,
     staticData: {
-      navLabel: 'Settings',
+      navLabel: uiMessage(msgSettings),
       presentation: 'page',
       section: 'settings',
-      title: 'Settings',
+      title: uiMessage(msgSettings),
     },
   },
 } as const satisfies Record<DashboardSection, DashboardTopLevelRoute>
@@ -144,7 +166,7 @@ export const dashboardHiddenRouteMeta = {
     staticData: {
       presentation: 'page',
       section: 'settings',
-      title: 'Dev Smoke',
+      title: uiMessage(msgDevSmoke),
     },
   },
 } as const satisfies Record<
@@ -158,72 +180,72 @@ export const dashboardHiddenRouteMeta = {
 export const dashboardModalRouteMeta = {
   trackImport: {
     closeTo: dashboardPaths.tracks,
-    description: 'Add a study path from a JSON file.',
+    description: uiMessage(msgAddAStudyPathFromAJSONFile),
     relativePath: 'import',
     staticData: {
       presentation: 'modal',
       section: 'tracks',
-      title: 'Import tracks',
+      title: uiMessage(msgImportTracks),
     },
   },
   trackNew: {
     closeTo: dashboardPaths.tracks,
-    description: 'Create a custom track from existing Library problems.',
+    description: uiMessage(msgCreateACustomTrackFromExistingLibraryProblems),
     relativePath: 'new',
     staticData: {
       presentation: 'modal',
       section: 'tracks',
-      title: 'New Track',
+      title: uiMessage(msgNewTrack),
     },
   },
   trackEdit: {
     closeTo: dashboardPaths.tracks,
-    description: "Edit this track's metadata, groups, and ordered problems.",
+    description: uiMessage(msgEditThisTrackSMetadataGroupsAndOrderedProblems),
     relativePath: '$trackId/edit',
     staticData: {
       presentation: 'modal',
       section: 'tracks',
-      title: 'Edit Track',
+      title: uiMessage(msgEditTrack),
     },
   },
   trackProblemEdit: {
     closeTo: dashboardPaths.tracks,
-    description: "Edit this problem's core Library metadata from Tracks.",
+    description: uiMessage(msgEditThisProblemSCoreLibraryMetadataFromTracks),
     relativePath: 'problems/$problemSlug/edit',
     staticData: {
       presentation: 'modal',
       section: 'tracks',
-      title: 'Edit Problem',
+      title: uiMessage(msgEditProblem),
     },
   },
   libraryTrackNew: {
     closeTo: dashboardPaths.library,
-    description: 'Create a track from selected Library problems.',
+    description: uiMessage(msgCreateATrackFromSelectedLibraryProblems),
     relativePath: 'tracks/new',
     staticData: {
       presentation: 'modal',
       section: 'library',
-      title: 'New Track',
+      title: uiMessage(msgNewTrack),
     },
   },
   problemNew: {
     closeTo: dashboardPaths.library,
-    description: 'Create a LeetCode problem in your Library.',
+    description: uiMessage(msgCreateALeetCodeProblemInYourLibrary),
     relativePath: 'problems/new',
     staticData: {
       presentation: 'modal',
       section: 'library',
-      title: 'New Problem',
+      title: uiMessage(msgNewProblem3baf03),
     },
   },
   problemEdit: {
     closeTo: dashboardPaths.library,
-    description: "Edit this problem's core Library metadata.",
+    description: uiMessage(msgEditThisProblemSCoreLibraryMetadata),
     relativePath: 'problems/$problemSlug/edit',
     staticData: {
       presentation: 'modal',
       section: 'library',
-      title: 'Edit Problem',
+      title: uiMessage(msgEditProblem),
     },
   },
 } as const satisfies Record<string, DashboardModalRoute>

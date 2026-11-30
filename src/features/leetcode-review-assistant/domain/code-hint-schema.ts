@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgHintHistoryHasAnInconsistentOrderedTransition } from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import {
@@ -59,7 +61,7 @@ export const codeHintHistorySchema = z
         ctx.addIssue({
           code: 'custom',
           path: [index, 'hint'],
-          message: 'Hint history has an inconsistent ordered transition.',
+          message: uiMessage(msgHintHistoryHasAnInconsistentOrderedTransition),
         })
       }
     }

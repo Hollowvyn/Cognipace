@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCheckingInstallationData,
+  msgDraftCleanupFailed,
+  msgErasedReloadPage,
+  msgReloadPage,
+} from '@/lib/i18n/messages'
 import { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
 import { useQueryClient } from '@tanstack/react-query'
 import { browser } from 'wxt/browser'
@@ -91,10 +98,10 @@ export function InstallationErasureBoundary({
     >
       <p className="m-0">
         {state === 'checking'
-          ? 'Checking local data…'
+          ? uiMessage(msgCheckingInstallationData)
           : state === 'error'
-            ? 'Local draft cleanup could not finish. Reopen CogniPace and retry.'
-            : 'Local installation data erased. Reload this page to start fresh.'}
+            ? uiMessage(msgDraftCleanupFailed)
+            : uiMessage(msgErasedReloadPage)}
       </p>
       {state !== 'checking' ? (
         <Button
@@ -102,7 +109,7 @@ export function InstallationErasureBoundary({
           size="sm"
           variant="outline"
         >
-          Reload this page
+          {uiMessage(msgReloadPage)}
         </Button>
       ) : null}
     </div>

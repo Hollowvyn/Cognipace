@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgDetails3ad680, msgSettingDetails } from '@/lib/i18n/messages'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Info } from 'lucide-react'
 
@@ -43,8 +45,8 @@ export function SettingsRow({
               <SettingsHint
                 label={
                   typeof label === 'string'
-                    ? `${label} details`
-                    : 'Setting details'
+                    ? uiMessage(msgDetails3ad680, { label: label })
+                    : uiMessage(msgSettingDetails)
                 }
               >
                 {hint}
@@ -140,7 +142,7 @@ export function SettingsHint({ children, label }: SettingsHintProps) {
           aria-hidden={!isOpen}
           className={cn(
             tooltipContentClassName,
-            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-left text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
+            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-start text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
             placement === 'bottom' ? 'top-full mt-2' : 'bottom-full mb-2',
           )}
           data-cp-tooltip-motion=""

@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgExpectedAppShellData } from '@/lib/i18n/messages'
 import { useQuery } from '@tanstack/react-query'
 
 import { sendMessage } from '@/extension/runtime-client'
@@ -75,7 +77,7 @@ function readAppShellSurface<TSurface extends AppShellData['surface']>(
   surface: TSurface,
 ): Extract<AppShellData, { surface: TSurface }> {
   if (!hasAppShellSurface(data, surface)) {
-    throw new Error(`Expected ${surface} app-shell data.`)
+    throw new Error(uiMessage(msgExpectedAppShellData, { surface: surface }))
   }
 
   return data

@@ -114,6 +114,13 @@ function previewElement(
     ? `h${Math.min(6, Number(token.tag[1]) + minimumHeadingLevel - 1)}`
     : token.tag
   const element = document.createElement(tag)
+  if (
+    ['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'th', 'td'].includes(
+      token.tag,
+    )
+  ) {
+    element.dir = 'auto'
+  }
   if (attributes.href) {
     element.setAttribute('href', attributes.href)
     element.setAttribute('rel', 'noreferrer noopener')
@@ -126,9 +133,10 @@ function previewElement(
     element.setAttribute('start', String(attributes.start))
   if (attributes.className) element.className = attributes.className
   if (token.tag === 'pre') {
+    element.dir = 'ltr'
     element.tabIndex = 0
     element.className =
-      'max-w-full overflow-x-auto rounded-md border border-border bg-muted p-2 text-xs whitespace-pre focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+      'max-w-full overflow-x-auto rounded-md border border-border bg-muted p-2 text-base whitespace-pre focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
   }
   return element
 }
