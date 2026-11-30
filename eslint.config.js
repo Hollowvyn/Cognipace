@@ -8,11 +8,14 @@ export default defineConfig([
   globalIgnores([
     '.claude',
     '.output',
+    '.private-source-maps',
     '.worktrees',
     '.wxt',
     'dist',
     'dist-ssr',
     'node_modules',
+    // Generated proof may contain immutable source archives, not maintained code.
+    'test-results',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

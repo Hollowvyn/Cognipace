@@ -87,3 +87,12 @@ changed unmapped assets fail. Pin the already installed
 vendor paths, unused map sources and a real emitted static management-import
 regression. A different reviewer must confirm both this gate and the resulting
 package, including the original failing fc5 control.
+
+## Generated evidence and lint collection
+
+The final local required check first failed with a Node heap error because
+ESLint traversed immutable source archives beneath Git-ignored `test-results`.
+The independent reviewer accepted excluding only that generated directory and
+`.private-source-maps` via globalIgnores. Maintained source, scripts and packaged
+tests stay included with unchanged lint assertions. Preserve the failed log and
+rerun the exact required check; do not mask it with a heap or threshold change.
