@@ -46,6 +46,8 @@ import {
   msgTextca0511,
   msgTheExactIntervalUnionMatchesIDStartAndEnd,
   msgUnavailable,
+  msgCountWithPercent,
+  msgCountRatio,
 } from '@/lib/i18n/messages'
 import { displayEnumLabel } from '@/lib/i18n/enum-labels'
 
@@ -189,7 +191,7 @@ export function PracticeCard({
             ? comparison.previousValidRatings
             : uiMessage(msgUnavailable),
           Direction: priorSupported
-            ? comparison.direction
+            ? displayEnumLabel(comparison.direction)
             : uiMessage(msgUnavailable),
           Difference: priorSupported
             ? uiMessage(msgPp, {
@@ -237,12 +239,22 @@ export function PracticeCard({
           categories.map((key) => [
             displayEnumLabel(key),
             row.ratings
-              ? `${row.ratings[key]} (${exactPercent(row.ratings.validRatings ? row.ratings[`${key}Share`] : null)})`
+              ? uiMessage(msgCountWithPercent, {
+                  count: row.ratings[key],
+                  percent: exactPercent(
+                    row.ratings.validRatings
+                      ? row.ratings[`${key}Share`]
+                      : null,
+                  ),
+                })
               : uiMessage(msgUnavailable),
           ]),
         ),
         'Good + Easy': row.practice
-          ? `${row.practice.goodEasy} / ${row.practice.validRatings}`
+          ? uiMessage(msgCountRatio, {
+              numerator: row.practice.goodEasy,
+              denominator: row.practice.validRatings,
+            })
           : uiMessage(msgUnavailable),
         'Review Success': exactPercent(row.practice?.reviewSuccess),
         'Target Review Success': exactPercent(targets.targetReviewSuccess),

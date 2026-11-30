@@ -57,6 +57,7 @@ import {
   msgTrackMetadata,
   msgTrackNotFound,
   msgTrackProblemSearch,
+  msgOrdinalProblemTitle,
 } from '@/lib/i18n/messages'
 import {
   Loader2,
@@ -905,7 +906,10 @@ function SelectedGroupProblems({
               const title = row?.problem.title ?? problemSlug
               return (
                 <li
-                  aria-label={`${index + 1}. ${title}`}
+                  aria-label={uiMessage(msgOrdinalProblemTitle, {
+                    position: index + 1,
+                    title,
+                  })}
                   className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
                   data-problem-slug={problemSlug}
                   key={problemSlug}

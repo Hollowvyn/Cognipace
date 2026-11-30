@@ -42,6 +42,7 @@ import {
   msgTrend,
   msgTrendDifficulties,
   msgView,
+  msgCompactCountRatio,
 } from '@/lib/i18n/messages'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
@@ -326,7 +327,10 @@ export function NewProblemSuccessView({
                   row.stats.validRatings,
                   row.stats.excludedInvalidRatings,
                   outcomeText(row.stats[measure]),
-                  `${outcomeNumerator(row.stats, measure)}/${row.stats.validRatings}`,
+                  uiMessage(msgCompactCountRatio, {
+                    numerator: outcomeNumerator(row.stats, measure),
+                    denominator: row.stats.validRatings,
+                  }),
                   outcomeText(goal.value),
                   ...(row.previous
                     ? [
@@ -432,7 +436,10 @@ export function NewProblemSuccessView({
                     row.stats.recordedAssessments,
                     row.stats.validRatings,
                     row.stats.excludedInvalidRatings,
-                    `${stats.timedAssessments}/${stats.eligibleAssessments}`,
+                    uiMessage(msgCompactCountRatio, {
+                      numerator: stats.timedAssessments,
+                      denominator: stats.eligibleAssessments,
+                    }),
                     value(stats.medianSeconds),
                     value(stats.q1Seconds),
                     value(stats.q3Seconds),

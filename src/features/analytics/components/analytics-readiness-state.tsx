@@ -23,6 +23,7 @@ import {
   msgReadiness,
   msgShowingOfUsableHistoryFromYourSelected,
   msgUseReadyDayView,
+  msgAnalyticsDayWindow,
 } from '@/lib/i18n/messages'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Link } from '@tanstack/react-router'
@@ -106,7 +107,9 @@ export function AnalyticsReadinessState({
         value:
           readiness.requestedDays === null
             ? uiMessage(msgAllTime)
-            : `${readiness.requestedDays}-day`,
+            : uiMessage(msgAnalyticsDayWindow, {
+                days: readiness.requestedDays,
+              }),
       })
 
   return (

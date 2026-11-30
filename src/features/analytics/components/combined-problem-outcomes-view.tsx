@@ -33,6 +33,7 @@ import {
   msgText1de91f,
   msgText51d584,
   msgUses,
+  msgOutcomePercentFraction,
 } from '@/lib/i18n/messages'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
@@ -255,8 +256,16 @@ export function CombinedProblemOutcomesView({
               row.hard,
               row.good,
               row.easy,
-              `${outcomeText(row.successRate)} (${row.hardGoodEasy}/${row.validRatings})`,
-              `${outcomeText(row.goodEasyRate)} (${row.goodEasy}/${row.validRatings})`,
+              uiMessage(msgOutcomePercentFraction, {
+                percent: outcomeText(row.successRate),
+                numerator: row.hardGoodEasy,
+                denominator: row.validRatings,
+              }),
+              uiMessage(msgOutcomePercentFraction, {
+                percent: outcomeText(row.goodEasyRate),
+                numerator: row.goodEasy,
+                denominator: row.validRatings,
+              }),
               outcomeText(view.targets[outcomes[0]!.target]),
               outcomeText(view.targets[outcomes[1]!.target]),
               `${historicalIntervalContext(row, timeFrame)} · ${context}`,

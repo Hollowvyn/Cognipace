@@ -686,8 +686,8 @@ function UpcomingMarks({
   const labels = [
     ...new Set(
       rows.flatMap((row) => [
-        String(row.dueCount),
-        String(row.overdueCount),
+        displayNumber(row.dueCount),
+        displayNumber(row.overdueCount),
         uiMessage(msgDue88edec, { dueCount: row.dueCount }),
         uiMessage(msgOverdue0dc9af, { overdueCount: row.overdueCount }),
         uiMessage(msgDueOverduee3cc13, {
@@ -740,18 +740,18 @@ function UpcomingMarks({
       top = yScale(row.overdueCount + row.dueCount) ?? middle
     const dueFits =
       row.dueCount > 0 &&
-      width >= widthOf(String(row.dueCount)) + 4 &&
-      middle - top >= heightOf(String(row.dueCount)) + 4
+      width >= widthOf(displayNumber(row.dueCount)) + 4 &&
+      middle - top >= heightOf(displayNumber(row.dueCount)) + 4
     const overdueFits =
       row.overdueCount > 0 &&
-      width >= widthOf(String(row.overdueCount)) + 4 &&
-      baseline - middle >= heightOf(String(row.overdueCount)) + 4
+      width >= widthOf(displayNumber(row.overdueCount)) + 4 &&
+      baseline - middle >= heightOf(displayNumber(row.overdueCount)) + 4
     const parts: string[] = []
     if (row.dueCount > 0 && !dueFits)
       parts.push(
         row.overdueCount > 0
           ? uiMessage(msgDue88edec, { dueCount: row.dueCount })
-          : String(row.dueCount),
+          : displayNumber(row.dueCount),
       )
     if (row.overdueCount > 0 && !overdueFits)
       parts.push(

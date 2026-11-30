@@ -14,6 +14,10 @@ import {
   msgTrackGuidanceDisabled,
   msgUnhandledAppShellValue,
   msgUnknownDifficulty,
+  msgNextProblemCategoryDifficulty,
+  msgDifficultyEasyLowercase,
+  msgDifficultyMediumLowercase,
+  msgDifficultyHardLowercase,
 } from '@/lib/i18n/messages'
 import { isAiAssessmentAvailable } from '@/features/genai/server/genai-settings-service'
 import { serializePracticeDisplaySummary } from '@/features/practice/api/practice-serializers'
@@ -244,7 +248,10 @@ function serializeOverlayNextStep(input: {
     return {
       kind: 'recommendation',
       title: recommendation.problem.title,
-      detail: `${formatQueueCategory(recommendation.category)} · ${formatDifficulty(recommendation.problem.difficulty)}`,
+      detail: uiMessage(msgNextProblemCategoryDifficulty, {
+        category: formatQueueCategory(recommendation.category),
+        difficulty: formatDifficulty(recommendation.problem.difficulty),
+      }),
       problem: recommendation.problem,
       category: recommendation.category,
       dueAt: recommendation.state.dueAt,
@@ -360,9 +367,9 @@ const queueCategoryLabelByCategory = {
 } as const satisfies Record<AppShellQueueItem['category'], string>
 
 const difficultyLabelByDifficulty = {
-  easy: 'easy',
-  medium: 'medium',
-  hard: 'hard',
+  easy: msgDifficultyEasyLowercase,
+  medium: msgDifficultyMediumLowercase,
+  hard: msgDifficultyHardLowercase,
   unknown: uiMessage(msgUnknownDifficulty),
 } as const satisfies Record<AppShellProblemSummary['difficulty'], string>
 
@@ -371,7 +378,7 @@ function formatQueueCategory(category: AppShellQueueItem['category']) {
 }
 
 function formatDifficulty(difficulty: AppShellProblemSummary['difficulty']) {
-  return difficultyLabelByDifficulty[difficulty]
+  return uiMessage(difficultyLabelByDifficulty[difficulty])
 }
 
 function assertNever(value: never): never {

@@ -42,6 +42,7 @@ import {
   msgUnavailable,
   msgUnavailableRatings,
   msgValidRatingsc88943,
+  msgNumericRange,
 } from '@/lib/i18n/messages'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
@@ -230,7 +231,7 @@ export function PracticeRatingsView({
       ratingsView.comparison.previousHardAgainShare !== null ? (
         <p className="m-0 text-base text-muted-foreground">
           {uiMessageParts(msgHardAgainIsPpFromTheEquivalentPriorPeriod, {
-            direction: ratingsView.comparison.direction,
+            direction: displayEnumLabel(ratingsView.comparison.direction),
             number: Number(
               (Math.abs(ratingsView.comparison.difference) * 100).toFixed(1),
             ),
@@ -286,7 +287,10 @@ export function PracticeRatingsPlot({
       description={uiMessage(msgEasyGoodHardAndAgainExactSuppliedRatingShares, {
         value: showReviews
           ? uiMessage(msgCompletedReviewsUseASeparateRightCountAxisKnown, {
-              join: view.countScale.domain.join('–'),
+              join: uiMessage(msgNumericRange, {
+                minimum: view.countScale.domain[0],
+                maximum: view.countScale.domain[1],
+              }),
             })
           : uiMessage(msgReviewVolumeIsHidden),
         percent: formatPercent(view.targetReviewSuccess),
@@ -831,3 +835,4 @@ function periodContext(
     .filter(Boolean)
     .join(' · ')
 }
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'

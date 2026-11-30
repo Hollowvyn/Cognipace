@@ -17,6 +17,9 @@ import {
   msgStreak,
   msgTimeToday,
   msgUniqueProblemsPracticed,
+  msgCompactMinutes,
+  msgCompactHours,
+  msgLessThanCompactMinutes,
 } from '@/lib/i18n/messages'
 import type {
   AppShellQueueItem,
@@ -140,17 +143,18 @@ function createMetricViews(
 }
 
 function formatRecordedTime(seconds: number) {
-  if (seconds === 0) return '0m'
+  if (seconds === 0) return uiMessage(msgCompactMinutes, { minutes: 0 })
 
   const totalMinutes = Math.floor(seconds / 60)
-  if (totalMinutes === 0) return '<1m'
+  if (totalMinutes === 0)
+    return uiMessage(msgLessThanCompactMinutes, { minutes: 1 })
 
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
 
-  if (hours === 0) return `${minutes}m`
+  if (hours === 0) return uiMessage(msgCompactMinutes, { minutes })
 
   return minutes === 0
-    ? `${hours}h`
+    ? uiMessage(msgCompactHours, { hours })
     : uiMessage(msgHM, { hours: hours, minutes: minutes })
 }

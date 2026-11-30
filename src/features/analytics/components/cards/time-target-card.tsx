@@ -88,6 +88,7 @@ import {
   msgUnderTarget,
   msgValid,
   msgVisibilityChangesTrendOnlyCompareRetainsAllThreeGroups,
+  msgCompactCountRatio,
 } from '@/lib/i18n/messages'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
@@ -263,7 +264,10 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           'Raw recorded': stats.recordedAssessments,
           Valid: stats.validRatings,
           Invalid: stats.excludedInvalidRatings,
-          'Timed / eligible': `${recorded.timedAssessments}/${recorded.eligibleAssessments}`,
+          'Timed / eligible': uiMessage(msgCompactCountRatio, {
+            numerator: recorded.timedAssessments,
+            denominator: recorded.eligibleAssessments,
+          }),
           Median: value(recorded.medianSeconds),
           Q1: value(recorded.q1Seconds),
           Q3: value(recorded.q3Seconds),
@@ -292,7 +296,10 @@ export function TimeTargetCard({ view, timeFrame }: TimeTargetCardProps) {
           'Difference percent':
             ratio === null ? uiMessage(msgUnavailable) : ratio - 100,
           'Prior timed / eligible': view.previousPeriod
-            ? `${prior.timedAssessments}/${prior.eligibleAssessments}`
+            ? uiMessage(msgCompactCountRatio, {
+                numerator: prior.timedAssessments,
+                denominator: prior.eligibleAssessments,
+              })
             : uiMessage(msgUnavailable),
           'Prior median seconds': view.previousPeriod
             ? (prior.medianSeconds ?? uiMessage(msgUnavailable))

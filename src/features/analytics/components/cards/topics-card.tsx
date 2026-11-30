@@ -61,6 +61,7 @@ import {
   msgWeightedScoreWeightedPointsWeightedUnitsOnAFixed,
   msgWeightedScoresAcrossAllAssessments,
   msgWeightedTopicsFixed0To100Points,
+  msgTopicScoreOutOfMaximum,
 } from '@/lib/i18n/messages'
 
 import { displayEnumLabel, displayGrouping } from '@/lib/i18n/enum-labels'
@@ -352,7 +353,10 @@ export function TopicsCard({
                     'Weighted score':
                       stats.score === null
                         ? uiMessage(msgUnavailable)
-                        : `${stats.score} /100`,
+                        : uiMessage(msgTopicScoreOutOfMaximum, {
+                            score: stats.score,
+                            maximum: 100,
+                          }),
                     'Weighted points': stats.weightedPoints,
                     'Weighted units': stats.weightedUnits,
                     'Valid ratings': row.validRatings,

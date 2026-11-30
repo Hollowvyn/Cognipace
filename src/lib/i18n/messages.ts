@@ -2591,6 +2591,44 @@ export const msgCompactMinutes = '{minutes}m'
 
 export const msgCompactSeconds = '{seconds}s'
 
+export const msgCompactHours = '{hours}h'
+
+export const msgLessThanCompactMinutes = '<{minutes}m'
+
+export const msgAnalyticsDayWindow = '{days}-day'
+
+export const msgCountWithPercent = '{count} ({percent})'
+
+export const msgCountRatio = '{numerator} / {denominator}'
+
+export const msgCompactCountRatio = '{numerator}/{denominator}'
+
+export const msgOutcomePercentFraction = '{percent} ({numerator}/{denominator})'
+
+export const msgScoreOutOfMaximum = '{score}/{maximum}'
+
+export const msgTopicScoreOutOfMaximum = '{score} /{maximum}'
+
+export const msgNumericRange = '{minimum}–{maximum}'
+
+export const msgOrdinalProblemTitle = '{position}. {title}'
+
+export const msgAssessmentScoreBadge = '{label} {score}'
+
+export const msgExcellent = 'Excellent'
+
+export const msgNeedsImprovement = 'Needs improvement'
+
+export const msgComparisonFlat = 'flat'
+
+export const msgNextProblemCategoryDifficulty = '{category} · {difficulty}'
+
+export const msgDifficultyEasyLowercase = 'easy'
+
+export const msgDifficultyMediumLowercase = 'medium'
+
+export const msgDifficultyHardLowercase = 'hard'
+
 export const msgHMf8d2b0 = '{hours}h {value}m'
 
 export const msgHistoricalBucketInProgress = '{bucket} (in progress)'
@@ -5078,8 +5116,11 @@ export const msgReviewsDue = 'Reviews Due'
 
 export const msgReviewsDueMetric = 'Reviews due metric'
 
-export const msgReviewsLatestMedian =
-  '{eligibleReviews} reviews · latest median'
+export const msgReviewsLatestMedian = {
+  plural: 'eligibleReviews',
+  one: '{eligibleReviews} review · latest median',
+  other: '{eligibleReviews} reviews · latest median',
+}
 
 export const msgReviewsPerAdaptiveBucket = 'reviews per adaptive bucket'
 

@@ -14,6 +14,11 @@ import {
   msgCurrent,
   msgCurrentComplexity,
   msgEfficiency,
+  msgExcellent,
+  msgGood,
+  msgNeedsImprovement,
+  msgAssessmentScoreBadge,
+  msgScoreOutOfMaximum,
   msgKeyIdea,
   msgNoSuggestionsProvided,
   msgReadability,
@@ -38,8 +43,17 @@ const button =
 const text = 'min-w-0 break-words'
 
 function scoreLabel(score: number | null) {
-  return score === null ? uiMessage(msgUnavailable) : `${score}/5`
+  return score === null
+    ? uiMessage(msgUnavailable)
+    : uiMessage(msgScoreOutOfMaximum, { score, maximum: 5 })
 }
+
+const qualityMessages = {
+  Excellent: msgExcellent,
+  Good: msgGood,
+  'Needs improvement': msgNeedsImprovement,
+  Unavailable: msgUnavailable,
+} satisfies Record<CodeFeedbackReport['codeStyle']['readability'], string>
 
 export function AssessmentReportView({
   report,
@@ -65,7 +79,10 @@ export function AssessmentReportView({
             className="min-w-0 break-words rounded-md border border-border bg-muted px-2 py-1 text-xs font-semibold"
             key={label}
           >
-            {label} {scoreLabel(score)}
+            {uiMessage(msgAssessmentScoreBadge, {
+              label,
+              score: scoreLabel(score),
+            })}
           </span>
         ))}
       </div>
@@ -115,10 +132,10 @@ export function AssessmentReportView({
             rationale={report.codeStyle.rationale}
           />
           <DetailRow label={uiMessage(msgReadability)}>
-            {report.codeStyle.readability}
+            {uiMessage(qualityMessages[report.codeStyle.readability])}
           </DetailRow>
           <DetailRow label={uiMessage(msgStructure)}>
-            {report.codeStyle.structure}
+            {uiMessage(qualityMessages[report.codeStyle.structure])}
           </DetailRow>
           <DetailRow label={uiMessage(msgSuggestions)}>
             <Suggestions items={report.codeStyle.suggestions} />

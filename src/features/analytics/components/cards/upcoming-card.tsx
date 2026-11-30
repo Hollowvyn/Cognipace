@@ -1,4 +1,4 @@
-import { message as uiMessage } from '@/lib/i18n'
+import { message as uiMessage, displayList, displayNumber } from '@/lib/i18n'
 import {
   msg14DayTotal,
   msgAsOf,
@@ -172,10 +172,14 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
               maximum: view.scale.domain[1],
             }),
           ],
-          [uiMessage(msgYTicks), view.scale.ticks.join(', ')],
+          [
+            uiMessage(msgYTicks),
+            displayList(view.scale.ticks.map((value) => displayNumber(value))),
+          ],
         ].map(([label, value]) => ({
           id: String(label),
-          label: String(label),
+          label:
+            typeof label === 'number' ? displayNumber(label) : String(label),
           values: { Value: value! },
         }))
       : view.rows.map((row) => ({

@@ -1,4 +1,4 @@
-import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import { message as uiMessage, displayPercent, displayNumber } from '@/lib/i18n'
 import {
   msgAgain,
   msgAgain0Hard50Good80Easy100Points,
@@ -156,6 +156,9 @@ import {
   msgWeightedPoints,
   msgWeightedPointsUnits,
   msgWeightedUnits,
+  msgOutcomePercentFraction,
+  msgCompactCountRatio,
+  msgScoreOutOfMaximum,
 } from '@/lib/i18n/messages'
 import { displayEnumLabel } from '@/lib/i18n/enum-labels'
 
@@ -249,7 +252,7 @@ const goalMetrics: TargetMetric[] = [
   'reviewSuccess',
 ]
 const scoreText = (score: number | null) =>
-  score === null ? uiMessage(msgUnavailable) : String(score)
+  score === null ? uiMessage(msgUnavailable) : displayNumber(score)
 const fieldsFor = (labels: readonly string[]): Field[] =>
   labels.map((label) => ({ key: label, label }))
 const pageSizeFor = (geometry: AnalyticsCardGeometry) =>
@@ -614,8 +617,16 @@ export function PerformanceCard({
         Hard: row.hard,
         Good: row.good,
         Easy: row.easy,
-        'Hard + Good + Easy': `${outcomeText(row.successRate)} (${row.hardGoodEasy}/${row.validRatings})`,
-        'Good + Easy': `${outcomeText(row.goodEasyRate)} (${row.goodEasy}/${row.validRatings})`,
+        'Hard + Good + Easy': uiMessage(msgOutcomePercentFraction, {
+          percent: outcomeText(row.successRate),
+          numerator: row.hardGoodEasy,
+          denominator: row.validRatings,
+        }),
+        'Good + Easy': uiMessage(msgOutcomePercentFraction, {
+          percent: outcomeText(row.goodEasyRate),
+          numerator: row.goodEasy,
+          denominator: row.validRatings,
+        }),
         [successGoal.label]: outcomeText(successGoal.value),
         [goodGoal.label]: outcomeText(goodGoal.value),
         Context: historicalIntervalContext(row, timeFrame),
@@ -676,7 +687,10 @@ export function PerformanceCard({
         Valid: stats.validRatings,
         'Invalid excluded': stats.excludedInvalidRatings,
         [outcomeLabel(measure)]: outcomeText(stats[measure]),
-        'Numerator / valid': `${outcomeNumerator(stats, measure)}/${stats.validRatings}`,
+        'Numerator / valid': uiMessage(msgCompactCountRatio, {
+          numerator: outcomeNumerator(stats, measure),
+          denominator: stats.validRatings,
+        }),
         [goal.label]: outcomeText(goal.value),
         Context: interval
           ? historicalIntervalContext(interval, timeFrame)
@@ -854,7 +868,10 @@ export function PerformanceCard({
           <strong data-testid="performance-score">
             {totals.score === null
               ? uiMessage(msgUnavailable)
-              : `${Math.round(totals.score)}/100`}
+              : uiMessage(msgScoreOutOfMaximum, {
+                  score: Math.round(totals.score),
+                  maximum: 100,
+                })}
           </strong>
           <span>
             {uiMessageParts(msgValidRatings, {

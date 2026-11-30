@@ -1,3 +1,4 @@
+import { msgComparisonFlat } from '@/lib/i18n/messages'
 import {
   msgPanDirectionLeft,
   msgPanDirectionRight,
@@ -46,6 +47,7 @@ const labels = {
   right: msgPanDirectionRight,
   up: msgPanDirectionUp,
   down: msgPanDirectionDown,
+  flat: msgComparisonFlat,
   again: msgAgain,
   comparison: msgComparison,
   easy: msgEasy,

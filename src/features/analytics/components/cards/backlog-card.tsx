@@ -1,5 +1,5 @@
 import { msgBelowFiveWatchStatus } from '@/lib/i18n/messages'
-import { message as uiMessage, displayNumber } from '@/lib/i18n'
+import { message as uiMessage, displayNumber, displayList } from '@/lib/i18n'
 import {
   msgAtOrAbove55,
   msgAtOrAbove5Days,
@@ -144,10 +144,14 @@ export function BacklogCard({ view }: BacklogCardProps) {
               maximum: view.scale.domain[1],
             }),
           ],
-          [uiMessage(msgYTicks), view.scale.ticks.join(', ')],
+          [
+            uiMessage(msgYTicks),
+            displayList(view.scale.ticks.map((value) => displayNumber(value))),
+          ],
         ].map(([label, value]) => ({
           id: String(label),
-          label: String(label),
+          label:
+            typeof label === 'number' ? displayNumber(label) : String(label),
           values: { Value: value! },
         }))
       : view.rows.map((row) => ({
