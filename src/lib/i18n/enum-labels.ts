@@ -1,4 +1,10 @@
 import {
+  msgPanDirectionLeft,
+  msgPanDirectionRight,
+  msgPanDirectionUp,
+  msgPanDirectionDown,
+} from './messages'
+import {
   msgGroupingDay,
   msgGroupingWeek,
   msgGroupingMonth,
@@ -36,6 +42,10 @@ import {
 
 // State values remain invariant. Only their rendered English labels use messages.
 const labels = {
+  left: msgPanDirectionLeft,
+  right: msgPanDirectionRight,
+  up: msgPanDirectionUp,
+  down: msgPanDirectionDown,
   again: msgAgain,
   comparison: msgComparison,
   easy: msgEasy,

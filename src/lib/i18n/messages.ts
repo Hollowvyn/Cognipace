@@ -6958,3 +6958,11 @@ export const msgZoomOut = 'Zoom out'
 
 export const msgRecoveryRequiredBeforeEditing =
   'Recovery required. Open Settings for local data recovery before making changes.'
+
+export const msgPanDirectionLeft = 'left'
+
+export const msgPanDirectionRight = 'right'
+
+export const msgPanDirectionUp = 'up'
+
+export const msgPanDirectionDown = 'down'

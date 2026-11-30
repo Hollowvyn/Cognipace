@@ -1,3 +1,4 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
 import { message as uiMessage } from '@/lib/i18n'
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 import {
@@ -94,7 +95,9 @@ export function RetentionMapControls({
             )
           return (
             <Button
-              aria-label={uiMessage(msgPanMap88e847, { direction: direction })}
+              aria-label={uiMessage(msgPanMap88e847, {
+                direction: displayEnumLabel(direction),
+              })}
               className="cp-analytics-card-control"
               disabled={unchanged}
               key={direction}
