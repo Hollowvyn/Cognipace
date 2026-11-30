@@ -116,17 +116,14 @@ export function useOverlayReviewActions({
         type: 'next-step-loaded',
         nextStep: nextContext.nextStep,
       })
-    } catch (error) {
+    } catch {
       if (!isCurrentSession()) {
         return
       }
 
       dispatch({
         type: 'next-step-error',
-        message:
-          error instanceof Error
-            ? `Review saved. ${error.message}`
-            : 'Review saved, but the next recommendation did not load.',
+        message: 'Review saved, but the next recommendation did not load.',
       })
     }
   }

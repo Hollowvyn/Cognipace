@@ -303,6 +303,18 @@ UI hook or surface action
   invalidation.
 - Broadcast invalidation tags for every query family affected by a write.
 
+The trusted worker's `onMessage` export contains both synchronous throws and
+rejected handlers before the messaging library serializes them. Failure replies
+contain only an allowlisted `code` and its controlled `message`; stacks, causes,
+request values and custom error properties never enter that reply. Known Notes
+archive-change and preview-limit guidance remains stable for client recovery.
+Worker diagnostics retain only the method, fixed failure category, bounded
+background bundle coordinates and allowlisted cause categories. They omit raw
+messages, URLs, paths and payloads. UI event listeners keep the lightweight raw
+transport; surface error helpers accept only declared public codes and otherwise
+use controlled local fallback copy. The common render boundary provides a
+surface-sized retry view without retaining or displaying the thrown exception.
+
 ### Content Import
 
 The `imports` feature owns the v1 content format and shared import workflow in

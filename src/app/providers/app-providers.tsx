@@ -18,7 +18,7 @@ export function AppProviders({ children, surface }: AppProvidersProps) {
   const [queryClient] = useState(createAppQueryClient)
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary surface={surface === 'content-script' ? 'overlay' : surface}>
       <QueryClientProvider client={queryClient}>
         <InstallationErasureBoundary surface={surface}>
           <CacheInvalidationListener />

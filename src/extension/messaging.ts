@@ -672,4 +672,21 @@ type MissingProtocolMethod = Exclude<
 const protocolMethodCoverageCheck: Record<MissingProtocolMethod, never> = {}
 void protocolMethodCoverageCheck
 
-export { onMessage, sendMessage } from './runtime-client'
+import { onMessage as rawOnMessage } from './runtime-client'
+import { guardBackgroundRpc } from './background/runtime-errors'
+
+// Only trusted worker imports reach this wrapper. UI event listeners retain
+// the small raw transport exported by runtime-client.
+export const onMessage: typeof rawOnMessage = (method, listener) =>
+  rawOnMessage(method, (message) => {
+    try {
+      const result = listener(message)
+      if (result === undefined) return
+      return guardBackgroundRpc(method, () => result)
+    } catch (error) {
+      return guardBackgroundRpc(method, () => {
+        throw error
+      })
+    }
+  })
+export { sendMessage } from './runtime-client'

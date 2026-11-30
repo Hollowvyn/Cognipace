@@ -169,7 +169,7 @@ export function useLeetCodePageSync({
         }
 
         setStatus('error')
-        setFeedback(error instanceof Error ? error.message : String(error))
+        setFeedback(readErrorMessage(error, 'Failed to load overlay data.'))
       }
     },
     [],
@@ -245,7 +245,7 @@ export function useLeetCodePageSync({
           }
 
           setStatus('error')
-          setFeedback(event.error.message)
+          setFeedback(readErrorMessage(event.error, 'Failed to load overlay data.'))
           return
       }
     }

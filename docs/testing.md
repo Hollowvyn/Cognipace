@@ -2635,6 +2635,30 @@ reset is a separate action; unsupported or corrupt snapshots require recovery.
 - Reload the dashboard tab.
 - Check the service worker console for runtime or database errors.
 
+### Controlled Runtime Failure Smoke
+
+Status: **human installed-extension smoke pending**. Use disposable synthetic
+data and attach the tested build SHA plus redacted screenshots or a recording.
+
+- [ ] Open Overview, the native toolbar popup and the overlay's Solve, AI and
+      Notes views. Successful reads and actions still complete normally.
+- [ ] In a test-only transport harness, reject an authorized request with an
+      exception containing a synthetic token, private note, stack, cause and
+      custom property. Inspect the reply: it contains only the controlled
+      `code` and `message`. Each affected surface displays controlled fallback
+      text and remains usable; no synthetic private fragment appears on screen.
+- [ ] Retry a temporary failure successfully. Preserve a stale Notes read and
+      an oversized preview case: they retain the archive-change and preview-limit
+      guidance, with the Markdown and editing draft unchanged.
+- [ ] Inspect the worker console. Its diagnostic includes only method, fixed
+      categories and bounded background bundle line/column coordinates, without
+      messages, URLs, paths, credentials or request content. In a render-failure
+      fixture for all three surfaces, confirm that Retry restores the view and
+      remains reachable with keyboard navigation and high zoom.
+
+Automated transport, hostile-error and render-boundary regressions are separate
+agent evidence and do not complete this human smoke gate.
+
 ### Overlay Does Not Appear On LeetCode
 
 - Confirm the tab is a LeetCode problem page.

@@ -352,7 +352,7 @@ describe('useSettingsDraft', () => {
       }
 
       if (method === 'settings.updateSettings') {
-        return Promise.reject(new Error('Write failed'))
+        return Promise.reject(new Error('synthetic-private-write-details'))
       }
 
       return Promise.reject(new Error(`Unexpected method ${method}`))
@@ -377,7 +377,7 @@ describe('useSettingsDraft', () => {
     expect(result.current.canSave).toBe(true)
     expect(result.current.status).toMatchObject({
       tone: 'danger',
-      message: 'Write failed',
+      message: 'Failed to save settings.',
     })
 
     vi.clearAllMocks()
@@ -394,7 +394,7 @@ describe('useSettingsDraft', () => {
       }
 
       if (method === 'settings.updateSettings') {
-        return Promise.reject(new Error('Reset failed'))
+        return Promise.reject(new Error('synthetic-private-reset-details'))
       }
 
       return Promise.reject(new Error(`Unexpected method ${method}`))
@@ -416,7 +416,7 @@ describe('useSettingsDraft', () => {
     expect(resetDraft.result.current.canResetDefaults).toBe(true)
     expect(resetDraft.result.current.status).toMatchObject({
       tone: 'danger',
-      message: 'Reset failed',
+      message: 'Failed to reset settings.',
     })
   })
 
