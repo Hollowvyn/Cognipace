@@ -31,3 +31,28 @@ design rules and accepted this concrete plan before implementation:
 
 Agent rendered/validator proof remains separate from the required human
 installed-extension happy-path and edge-case smoke with screenshots or recording.
+
+## Measured enlarged-text controls and axes
+
+The independent `d982dc39` replay confirms the 240px SVG/186px plot floor and
+observer convergence, but inner pan/zoom rows overflow the 196px content at
+font32/390px and a fixed 44px Y-axis clips the 65.52px 100-percent label.
+The prior plan deliberately kept a shorter Details/Selection card inside the
+stable wrapper; an independently accepted consistency amendment now gives every
+mode the same minimum while retaining bounded paging rules/caps and controller
+state. Constrain and wrap the inner groups without shrinking their targets.
+
+High's transient style probes (explicitly not immutable-package acceptance)
+compare 96rem and 80rem below 12rem of relative content width. At font32/390px,
+80rem reserves 2560px versus 2290.78px natural content; placeholder, overview,
+details, selection and error have the same stable bounds. Font16 keeps 56rem.
+Use the measured 80rem tier and independently replay the actual final package.
+
+Use Recharts 3's supported `YAxis width="auto"` for the existing ordinary ticks.
+Current [primary migration guidance](https://github.com/recharts/recharts/wiki/3.0-migration-guide)
+and installed 3.10.1 YAxis/CartesianAxis source confirm rendered tick measurement
+uses computed font size. Context7 retrieved the primary sources before this
+change. This avoids manual font heuristics and changes no map domain or data.
+High independently accepted this exact continuation before implementation;
+final SVG text bounds, wrapping controls and activation/error/mode geometry must
+still pass at fonts16/32 and narrow/desktop sizes.

@@ -586,7 +586,7 @@ export function RetentionMapCanvas({
             tickLine={false}
             ticks={recallTicks(viewport.recall)}
             type="number"
-            width={44}
+            width="auto"
           />
           <RetentionPlot
             activeSlug={activeSlug}

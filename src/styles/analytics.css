@@ -828,7 +828,13 @@
     }
   }
 
-  .cp-retention-card-reservation .cp-analytics-card[data-mode='overview'],
+  @container analytics-page (width < 12rem) {
+    .cp-retention-card-reservation {
+      --cp-retention-overview-min-height: 80rem;
+    }
+  }
+
+  .cp-retention-card-reservation .cp-analytics-card,
   .cp-retention-card-reservation .cp-analytics-deferred-error {
     height: auto;
     min-block-size: var(--cp-retention-overview-min-height);
@@ -1018,7 +1024,11 @@
     gap: var(--cp-space-1);
   }
 
-  .cp-retention-map-controls {
+  .cp-retention-map-controls,
+  .cp-retention-pan-actions,
+  .cp-retention-zoom-actions {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     flex-wrap: wrap;
   }
 
