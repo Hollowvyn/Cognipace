@@ -1,0 +1,122 @@
+{
+  "reviewer": "/root/final_independent",
+  "policySource": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "positiveReportSource": "a19ffc233f4ef681b6e71e4c5bc671a2b07f9288",
+  "positiveTests": {
+    "passed": 5128,
+    "failed": 0
+  },
+  "scope": "Independent actual CLI policy discrimination using the unchanged accepted a19 successful full reports and exact a19 production inventory, rebased paths only. This does not establish final3a2 full-coverage success; clean hosted final Check remains required.",
+  "finalLocalActualFailure": {
+    "failed": 15,
+    "passed": 5202
+  },
+  "cases": [
+    {
+      "name": "positive-a19-reference",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 0,
+      "expectedExit": 0,
+      "expectedMarker": "",
+      "passed": true
+    },
+    {
+      "name": "per-file-drop-despite-global-gain",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "COVERAGE_GATE:",
+      "passed": true
+    },
+    {
+      "name": "omitted-production-file",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "production files missing from collection",
+      "passed": true
+    },
+    {
+      "name": "failed-test-report",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "only a successful complete unit run",
+      "passed": true
+    },
+    {
+      "name": "new-uncovered-production-file",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "independent-uncovered-control.ts",
+      "passed": true
+    },
+    {
+      "name": "ci-baseline-record-refused",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs",
+        "--record"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "CI must never rewrite",
+      "passed": true
+    },
+    {
+      "name": "actual-final-local-failed-run",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 1,
+      "expectedExit": 1,
+      "expectedMarker": "only a successful complete unit run",
+      "passed": true
+    },
+    {
+      "name": "restored-positive",
+      "command": [
+        "rtk",
+        "proxy",
+        "node",
+        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+      ],
+      "exit": 0,
+      "expectedExit": 0,
+      "expectedMarker": "",
+      "passed": true
+    }
+  ],
+  "allPassed": true
+}

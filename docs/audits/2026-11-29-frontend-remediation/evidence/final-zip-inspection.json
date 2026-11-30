@@ -1,0 +1,8 @@
+{
+  "artifact": "dist/cognipace-2.3.1-chrome.zip",
+  "bytes": 1914052,
+  "sha256": "14bacc89c55f161d98630f54f3e022741eb4eda2de3db806cea0881e5b1b773e",
+  "entries": 94,
+  "forbiddenPublicEntries": [],
+  "buildValidation": "evidence/final-zip.json"
+}

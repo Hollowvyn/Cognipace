@@ -1,0 +1,16 @@
+/*! tailwindcss v4.3.0 | MIT License | https://tailwindcss.com */
+.\@container\/track-workspace {
+  container-type: inline-size;
+  container-name: track-workspace;
+}
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-cols-\[auto_minmax\(0\,1fr\)\] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.\@max-\[32rem\]\/track-workspace\:grid-cols-1 {
+  @container track-workspace (width < 32rem) {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}

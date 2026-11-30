@@ -1,0 +1,329 @@
+{
+  "note": "Bounded independent reports and implementation handoffs. Rejected/partial reports are historical; the final ledger determines acceptance. Markdown may be formatted. Raw profiles,maps,data exports,copied source and node_modules are excluded.",
+  "records": [
+    {
+      "original_evidence_path": "evidence/reviewer-artifacts-review.md",
+      "published_path": "reviews/evidence__reviewer-artifacts-review.md",
+      "original_sha256": "cc373c4985a7a7302681adb5f077f1fc3e2c360243902a25f1eaf62c5b7b3e6b",
+      "published_sha256": "cc373c4985a7a7302681adb5f077f1fc3e2c360243902a25f1eaf62c5b7b3e6b"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-capture-review.md",
+      "published_path": "reviews/evidence__reviewer-capture-review.md",
+      "original_sha256": "e8b94b46af35b7d2e22631d705f09021b477926a57cfacaac984a91f1bfd0187",
+      "published_sha256": "54d5d189def19d15f1ef115566f0b80196ba8f077f23ba89b578ca62c059d5fd"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-high-review.md",
+      "published_path": "reviews/evidence__reviewer-high-review.md",
+      "original_sha256": "6edb3c3b4d8506ee86be62dd54615f0dc3d8be1c10ea31b6381b2793ed9ad3d0",
+      "published_sha256": "6edb3c3b4d8506ee86be62dd54615f0dc3d8be1c10ea31b6381b2793ed9ad3d0"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-native-outline-pair-acceptance.md",
+      "published_path": "reviews/evidence__reviewer-native-outline-pair-acceptance.md",
+      "original_sha256": "278b67cd1da46448e5162b16ffdc054bc01cf7e975d1ffed77451c574b4d52c0",
+      "published_sha256": "278b67cd1da46448e5162b16ffdc054bc01cf7e975d1ffed77451c574b4d52c0"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-pl-review.md",
+      "published_path": "reviews/evidence__reviewer-pl-review.md",
+      "original_sha256": "47a5bdddd558b5472781e991c193f7c8687d98fc94b1ba3e684a64c30279c1d8",
+      "published_sha256": "f6e418862221eec63b7a8e85bc0f79329c267fee9a99cb4e77dbc44779bf2cc1"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-startup-13-34-acceptance.md",
+      "published_path": "reviews/evidence__reviewer-startup-13-34-acceptance.md",
+      "original_sha256": "b085f0c0a6c5ab77513990e210d0f35488be43976960e77bb4608652bb24a5f4",
+      "published_sha256": "b085f0c0a6c5ab77513990e210d0f35488be43976960e77bb4608652bb24a5f4"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-startup-graphs-review.md",
+      "published_path": "reviews/evidence__reviewer-startup-graphs-review.md",
+      "original_sha256": "4c2167ddd6f5deca12167e868126daea7994af7ff2a749dbbf4a3aabcd65f649",
+      "published_sha256": "4c2167ddd6f5deca12167e868126daea7994af7ff2a749dbbf4a3aabcd65f649"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-tdp-final-corrections-review.md",
+      "published_path": "reviews/evidence__reviewer-tdp-final-corrections-review.md",
+      "original_sha256": "c95cde8c12d23e070d8458f6c22a2f836583c8cb1e8edba07dabdc52de15a8ce",
+      "published_sha256": "c95cde8c12d23e070d8458f6c22a2f836583c8cb1e8edba07dabdc52de15a8ce"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-tdp-review.md",
+      "published_path": "reviews/evidence__reviewer-tdp-review.md",
+      "original_sha256": "d0bf9e7d5662beab6a092addf3c862292c1b7e0fafff3497c8adceef8559c5ef",
+      "published_sha256": "d0bf9e7d5662beab6a092addf3c862292c1b7e0fafff3497c8adceef8559c5ef"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-type-import-gate.md",
+      "published_path": "reviews/evidence__reviewer-type-import-gate.md",
+      "original_sha256": "3711b8d55f88f2900636054c9452468bc1e890ac3d4500c33e0e8380a6711b70",
+      "published_sha256": "3711b8d55f88f2900636054c9452468bc1e890ac3d4500c33e0e8380a6711b70"
+    },
+    {
+      "original_evidence_path": "evidence/reviewer-wave2-review.md",
+      "published_path": "reviews/evidence__reviewer-wave2-review.md",
+      "original_sha256": "e9bf80f5f093fdf193102e3d35e5402efc35a6beadd52b41a1375d16e6af3dcb",
+      "published_sha256": "e9bf80f5f093fdf193102e3d35e5402efc35a6beadd52b41a1375d16e6af3dcb"
+    },
+    {
+      "original_evidence_path": "reviews/coverage-a19ffc23-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__coverage-a19ffc23-gist-privacy__REVIEW.md",
+      "original_sha256": "e6b8317cd4ff2b3175567350409e4a4a4ef3b4c034d9babdb672bb8dca791318",
+      "published_sha256": "e6b8317cd4ff2b3175567350409e4a4a4ef3b4c034d9babdb672bb8dca791318"
+    },
+    {
+      "original_evidence_path": "reviews/css-e2ecdc2-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__css-e2ecdc2-gist-privacy__REVIEW.md",
+      "original_sha256": "23fe5341a75f89471e0a80b873a14694c977d5c267415de74383da7972115b20",
+      "published_sha256": "23fe5341a75f89471e0a80b873a14694c977d5c267415de74383da7972115b20"
+    },
+    {
+      "original_evidence_path": "reviews/dependencies-6bc3ba1c-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__dependencies-6bc3ba1c-gist-privacy__REVIEW.md",
+      "original_sha256": "3167c745bfa0186f4fe80dcc44b9c1097cb53ec9b694adb5c31579ef84991004",
+      "published_sha256": "3167c745bfa0186f4fe80dcc44b9c1097cb53ec9b694adb5c31579ef84991004"
+    },
+    {
+      "original_evidence_path": "reviews/dependencies-schema-376ee08b-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__dependencies-schema-376ee08b-gist-privacy__REVIEW.md",
+      "original_sha256": "fe32e503fcdfab92d7098666eece0998ad59d4366f4dec16a0eaa3afad48aea7",
+      "published_sha256": "fe32e503fcdfab92d7098666eece0998ad59d4366f4dec16a0eaa3afad48aea7"
+    },
+    {
+      "original_evidence_path": "reviews/final-a0d883e3-gist-privacy/REVIEW-PARTIAL.md",
+      "published_path": "reviews/reviews__final-a0d883e3-gist-privacy__REVIEW-PARTIAL.md",
+      "original_sha256": "eb9836a41e85e59644e5e8d8b540f4d29d509f9629bc280a1f856c219293eb91",
+      "published_sha256": "eb9836a41e85e59644e5e8d8b540f4d29d509f9629bc280a1f856c219293eb91"
+    },
+    {
+      "original_evidence_path": "reviews/final-a74b0125-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__final-a74b0125-gist-privacy__REVIEW.md",
+      "original_sha256": "4c2ba9b9c76052ffcafca43d06293da3acf4fc11629fbb4b09309ce42e37241c",
+      "published_sha256": "4c2ba9b9c76052ffcafca43d06293da3acf4fc11629fbb4b09309ce42e37241c"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/QUALITY-REVIEW.md",
+      "published_path": "reviews/reviews__final-independent__QUALITY-REVIEW.md",
+      "original_sha256": "739afa12306c2e785878c58ec1aefe4c06176aa5c15edd54ebe50eb48496de02",
+      "published_sha256": "739afa12306c2e785878c58ec1aefe4c06176aa5c15edd54ebe50eb48496de02"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/SPEC-REVIEW.md",
+      "published_path": "reviews/reviews__final-independent__SPEC-REVIEW.md",
+      "original_sha256": "2953af5db10c039ae7b65025c4eab4739d71b1c75ea8a725766680c2e8669262",
+      "published_sha256": "2953af5db10c039ae7b65025c4eab4739d71b1c75ea8a725766680c2e8669262"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/TRACK-OWNERSHIP-REVIEW.md",
+      "published_path": "reviews/reviews__final-independent__TRACK-OWNERSHIP-REVIEW.md",
+      "original_sha256": "c54d5b8d91365f5aa5a90eba3bd7654e2b3b40add40b145b1ea0534e2cfadd13",
+      "published_sha256": "c54d5b8d91365f5aa5a90eba3bd7654e2b3b40add40b145b1ea0534e2cfadd13"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/VISUAL-REVIEW.md",
+      "published_path": "reviews/reviews__final-independent__VISUAL-REVIEW.md",
+      "original_sha256": "a51e96b2309575b044bf210ba6b96b2af7eeafcce53479c11589083c23709eec",
+      "published_sha256": "a51e96b2309575b044bf210ba6b96b2af7eeafcce53479c11589083c23709eec"
+    },
+    {
+      "original_evidence_path": "reviews/i7-14979f97-gist-privacy/ACCEPTED-PARTIAL.md",
+      "published_path": "reviews/reviews__i7-14979f97-gist-privacy__ACCEPTED-PARTIAL.md",
+      "original_sha256": "c42606106901deeffee44606c4dfff5532dddda2e79b803ce9f3ebadfdb09551",
+      "published_sha256": "1049a266c62f70f410dc037a073f8161c2f57fc6f40caee88165e93871becd1c"
+    },
+    {
+      "original_evidence_path": "reviews/i7-2345cc85-gist-privacy/NUMERIC-TEMPLATE-OBJECTIONS.md",
+      "published_path": "reviews/reviews__i7-2345cc85-gist-privacy__NUMERIC-TEMPLATE-OBJECTIONS.md",
+      "original_sha256": "fe564dffe41a094e70a36fa9c068db7eb3998ca7128f217783f93a014db8db2a",
+      "published_sha256": "f252a3a1c2e4940fc12aa1931e7ade91b2e322dda74fe33c4e66427e11d05324"
+    },
+    {
+      "original_evidence_path": "reviews/i7-2345cc85-gist-privacy/RANK11-REVIEW.md",
+      "published_path": "reviews/reviews__i7-2345cc85-gist-privacy__RANK11-REVIEW.md",
+      "original_sha256": "a9bdb09a1eb25954b46417e29740f8879ead795a58102a39d4e0328a8d6f2c10",
+      "published_sha256": "a9bdb09a1eb25954b46417e29740f8879ead795a58102a39d4e0328a8d6f2c10"
+    },
+    {
+      "original_evidence_path": "reviews/i7-d982dc39-gist-privacy/I23-I53-REVIEW.md",
+      "published_path": "reviews/reviews__i7-d982dc39-gist-privacy__I23-I53-REVIEW.md",
+      "original_sha256": "52818883dda20940f4a4605e4d5df7aa287437664ad1d8d45a1b7e34b3727ae8",
+      "published_sha256": "52818883dda20940f4a4605e4d5df7aa287437664ad1d8d45a1b7e34b3727ae8"
+    },
+    {
+      "original_evidence_path": "reviews/mutation-e45438ae-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__mutation-e45438ae-gist-privacy__REVIEW.md",
+      "original_sha256": "b0ce1c8a0196189d666d9d307d33c4790050b40b17c7b1ac92995edf1de00d41",
+      "published_sha256": "b0ce1c8a0196189d666d9d307d33c4790050b40b17c7b1ac92995edf1de00d41"
+    },
+    {
+      "original_evidence_path": "reviews/notes-analytics-high-ui/analytics-review.md",
+      "published_path": "reviews/reviews__notes-analytics-high-ui__analytics-review.md",
+      "original_sha256": "ee14375881f4c03b7974e1fb48a0a1241b1955ff8f77cf43add3712f33677fd4",
+      "published_sha256": "185bc94fee317619ed7730df21b9478775f34829740db908f2e6c67c51f3fa45"
+    },
+    {
+      "original_evidence_path": "reviews/notes-analytics-high-ui/notes-review.md",
+      "published_path": "reviews/reviews__notes-analytics-high-ui__notes-review.md",
+      "original_sha256": "c1a0923a1ccaed2e768b2fc842a9ee87ba43bc693e879afbaa1e0c13a3ed65c9",
+      "published_sha256": "c1a0923a1ccaed2e768b2fc842a9ee87ba43bc693e879afbaa1e0c13a3ed65c9"
+    },
+    {
+      "original_evidence_path": "reviews/notes-analytics-high-ui/security-privacy-review.md",
+      "published_path": "reviews/reviews__notes-analytics-high-ui__security-privacy-review.md",
+      "original_sha256": "806027085ead4bec4bfdc2679c042e55a7ba01b49905f9fe72c1a87996bfa695",
+      "published_sha256": "806027085ead4bec4bfdc2679c042e55a7ba01b49905f9fe72c1a87996bfa695"
+    },
+    {
+      "original_evidence_path": "reviews/o-replay-2fb6a7c8-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__o-replay-2fb6a7c8-gist-privacy__REVIEW.md",
+      "original_sha256": "905d6143bc0eb23d0ecd35b7f02d8c5c1de43debf9619248a6d099fc63f11519",
+      "published_sha256": "16d5ae2770c841df7cd1ce194b058b4489e32907859788e54dc098762fdeff2c"
+    },
+    {
+      "original_evidence_path": "reviews/o-runtime-d1e34c35-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__o-runtime-d1e34c35-gist-privacy__REVIEW.md",
+      "original_sha256": "321adf20f1e1e2d6c5af072e963b3475a436e5387700b2f3c15d19a23658cfb8",
+      "published_sha256": "321adf20f1e1e2d6c5af072e963b3475a436e5387700b2f3c15d19a23658cfb8"
+    },
+    {
+      "original_evidence_path": "reviews/o-wave-cf7adba1-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__o-wave-cf7adba1-gist-privacy__REVIEW.md",
+      "original_sha256": "4c8d9d3a7114441ceb3e7792b0f21ad62bd75c89ccf15b500a54d74df4b28cf3",
+      "published_sha256": "94e8532092e17a2185a12021215c54f550dc3badb83ff77485adc980c2a44c96"
+    },
+    {
+      "original_evidence_path": "reviews/query-8ac0638-gist-privacy/REVIEW.md",
+      "published_path": "reviews/reviews__query-8ac0638-gist-privacy__REVIEW.md",
+      "original_sha256": "902cf341d2c179155cba81f40cf5899c98d362e8c320712558434af7e67a4f3b",
+      "published_sha256": "902cf341d2c179155cba81f40cf5899c98d362e8c320712558434af7e67a4f3b"
+    },
+    {
+      "original_evidence_path": "reviews/rank7-high-ui/review.md",
+      "published_path": "reviews/reviews__rank7-high-ui__review.md",
+      "original_sha256": "a8014b5d6d13808ffd4fd6622990e252adba0175777c47262fcfaeec6ea17669",
+      "published_sha256": "a8014b5d6d13808ffd4fd6622990e252adba0175777c47262fcfaeec6ea17669"
+    },
+    {
+      "original_evidence_path": "dashboard55-handoff.md",
+      "published_path": "implementation/dashboard55-handoff.md",
+      "original_sha256": "f31ff088b8731d5aefddddee11b97f4a74d4d510bf84cebed95bdfd3d03eca87",
+      "published_sha256": "f31ff088b8731d5aefddddee11b97f4a74d4d510bf84cebed95bdfd3d03eca87"
+    },
+    {
+      "original_evidence_path": "evidence/analytics-notes-implementation-handoff.md",
+      "published_path": "implementation/evidence__analytics-notes-implementation-handoff.md",
+      "original_sha256": "f70bcfc3bd4b8773bf5e56503704ef22edbbf578dc563f3155a39930d3d6a2b8",
+      "published_sha256": "58bdd83b4ed60ddc83b8da465bd15f7df300878f0ead03361c3781d008f34424"
+    },
+    {
+      "original_evidence_path": "evidence/erasure-handoff.md",
+      "published_path": "implementation/evidence__erasure-handoff.md",
+      "original_sha256": "3b21b34eb25ebacb9a37c555de9c509c7baa1ea91f73ce65819d6a1ee2086854",
+      "published_sha256": "3b21b34eb25ebacb9a37c555de9c509c7baa1ea91f73ce65819d6a1ee2086854"
+    },
+    {
+      "original_evidence_path": "evidence/overlay-esm-implementation-handoff.md",
+      "published_path": "implementation/evidence__overlay-esm-implementation-handoff.md",
+      "original_sha256": "868554c9d48aeee418bc2e0826843cb8b86ede5cea5df1165e21402a7bb8b8d0",
+      "published_sha256": "868554c9d48aeee418bc2e0826843cb8b86ede5cea5df1165e21402a7bb8b8d0"
+    },
+    {
+      "original_evidence_path": "evidence/p63-implementation-handoff.md",
+      "published_path": "implementation/evidence__p63-implementation-handoff.md",
+      "original_sha256": "cdee60583c5d764db768410d5d5111a8da3166435bd662bd84323ce49235ec06",
+      "published_sha256": "cdee60583c5d764db768410d5d5111a8da3166435bd662bd84323ce49235ec06"
+    },
+    {
+      "original_evidence_path": "evidence/p63-integration-handoff.md",
+      "published_path": "implementation/evidence__p63-integration-handoff.md",
+      "original_sha256": "f5c6b5837c3a54a6efbf89c828a5eb65e01e217073af98496df09b5576759725",
+      "published_sha256": "f5c6b5837c3a54a6efbf89c828a5eb65e01e217073af98496df09b5576759725"
+    },
+    {
+      "original_evidence_path": "evidence/q-cold-observer-followup-handoff.md",
+      "published_path": "implementation/evidence__q-cold-observer-followup-handoff.md",
+      "original_sha256": "9430a2173ffadbd6f164769388af752aa395e6a0e25b4e7a8cf6c61ce1247ca0",
+      "published_sha256": "9430a2173ffadbd6f164769388af752aa395e6a0e25b4e7a8cf6c61ce1247ca0"
+    },
+    {
+      "original_evidence_path": "evidence/q-final-3a2e2a46-author-handoff.md",
+      "published_path": "implementation/evidence__q-final-3a2e2a46-author-handoff.md",
+      "original_sha256": "8609e3abd49256839dce8100b9cfd16c890cf51dd1880f0152270c73d0974698",
+      "published_sha256": "7e8da62df20ada0b8ff757cd642c1347fff66ab3bdc70c34813d18102af81777"
+    },
+    {
+      "original_evidence_path": "evidence/q-source-freeze-handoff.md",
+      "published_path": "implementation/evidence__q-source-freeze-handoff.md",
+      "original_sha256": "70d34967ad496d98387b19d8c60cf08ef8d0f4793d7a5a0749dfa0d2107ceb13",
+      "published_sha256": "70d34967ad496d98387b19d8c60cf08ef8d0f4793d7a5a0749dfa0d2107ceb13"
+    },
+    {
+      "original_evidence_path": "evidence/rank7-disposal-handoff.md",
+      "published_path": "implementation/evidence__rank7-disposal-handoff.md",
+      "original_sha256": "1e299df0f1c838d8978ec309c420ef6142f258973d4ad6d6502356adf845b974",
+      "published_sha256": "1e299df0f1c838d8978ec309c420ef6142f258973d4ad6d6502356adf845b974"
+    },
+    {
+      "original_evidence_path": "h2-source-verification.md",
+      "published_path": "implementation/h2-source-verification.md",
+      "original_sha256": "f9fbdaddf7af7a33dda15be1fedf3a74db8e926317d02c24b3ec4f61ec43a8f9",
+      "published_sha256": "f9fbdaddf7af7a33dda15be1fedf3a74db8e926317d02c24b3ec4f61ec43a8f9"
+    },
+    {
+      "original_evidence_path": "i18n-affix-handoff.md",
+      "published_path": "implementation/i18n-affix-handoff.md",
+      "original_sha256": "cb2d7d373ba032c3950dcf044e02af202ecf3417fb64acb3c3a551b36645e7d0",
+      "published_sha256": "090dc6b3a92575afaa2966edd83b2e530cbb391c43fff58c72cf35e255e300ce"
+    },
+    {
+      "original_evidence_path": "i18n-final-numeric-handoff.md",
+      "published_path": "implementation/i18n-final-numeric-handoff.md",
+      "original_sha256": "5d18dedcccbb939a33688987dfc6759f1b02645af42b5ce1d1ae3a1c1f07c6fc",
+      "published_sha256": "5d18dedcccbb939a33688987dfc6759f1b02645af42b5ce1d1ae3a1c1f07c6fc"
+    },
+    {
+      "original_evidence_path": "i18n-final-objections-handoff.md",
+      "published_path": "implementation/i18n-final-objections-handoff.md",
+      "original_sha256": "352885f8692adb7e7aaeff6328e5d9830af61333a2984145dfa89f0df2b3dec6",
+      "published_sha256": "352885f8692adb7e7aaeff6328e5d9830af61333a2984145dfa89f0df2b3dec6"
+    },
+    {
+      "original_evidence_path": "i18n-summary-followup-handoff.md",
+      "published_path": "implementation/i18n-summary-followup-handoff.md",
+      "original_sha256": "db996b1124fc7849dfcd550c7f08a088270f59a83dd1dce843bacc8ef71cbef0",
+      "published_sha256": "db996b1124fc7849dfcd550c7f08a088270f59a83dd1dce843bacc8ef71cbef0"
+    },
+    {
+      "original_evidence_path": "i18n-verification.md",
+      "published_path": "implementation/i18n-verification.md",
+      "original_sha256": "9c9a24496ef4299f23a5a3596e4b0d16395c542603858b6c4c8df5ca0c86a1de",
+      "published_sha256": "4dd68f62a4633923f47bae3653a3ba3783ae0d52bf2b761732d18e21c99a42b3"
+    },
+    {
+      "original_evidence_path": "library-forms-verification.md",
+      "published_path": "implementation/library-forms-verification.md",
+      "original_sha256": "7cc411e661b35b64970b9877790998c05ae0c9506f4d953a5b3f77e7c0231c09",
+      "published_sha256": "7cc411e661b35b64970b9877790998c05ae0c9506f4d953a5b3f77e7c0231c09"
+    },
+    {
+      "original_evidence_path": "numeric-guard-handoff.md",
+      "published_path": "implementation/numeric-guard-handoff.md",
+      "original_sha256": "7ee988eb2494b5348f4a1017e3ee2426607bcb4e5960cdb8f5aa5e5d7478d25d",
+      "published_sha256": "7ee988eb2494b5348f4a1017e3ee2426607bcb4e5960cdb8f5aa5e5d7478d25d"
+    },
+    {
+      "original_evidence_path": "overlay-verification.md",
+      "published_path": "implementation/overlay-verification.md",
+      "original_sha256": "a4c9d2d65928fe584a247e772514ffc5048dc71e49454dbaf307b8af142ed4b0",
+      "published_sha256": "a4c9d2d65928fe584a247e772514ffc5048dc71e49454dbaf307b8af142ed4b0"
+    },
+    {
+      "original_evidence_path": "tracks-verification.md",
+      "published_path": "implementation/tracks-verification.md",
+      "original_sha256": "bdeb7f45c372ff8111049ddeeebed769b5c6c1b5471962cc1207af5b8e28e6bb",
+      "published_sha256": "bdeb7f45c372ff8111049ddeeebed769b5c6c1b5471962cc1207af5b8e28e6bb"
+    }
+  ]
+}

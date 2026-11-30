@@ -1,0 +1,13 @@
+{
+  "zipSha256": "6132379826a10b16c0dcb233cac5ac298afcc584b771af9fdb5307d6b4135955",
+  "files": 787,
+  "mismatches": [],
+  "actualAuditFiles": 1808,
+  "fileCountMatchesZip": false,
+  "portableZipScope": "787 portable audit records; original directory also retains documented external audit tooling inputs excluded from the ZIP.",
+  "extraFilesOutsidePortableZip": 1021,
+  "documentedExternalInputFiles": 1021,
+  "unexpectedExtraFiles": [],
+  "documentation": "Original EVIDENCE.md lines66,78-81,99 documents axe dependency install and official uBOLite download/unpack.",
+  "originalBlockerZipSha256": "bb9a7ef1babbd981259ef59bd12015462edc32161e6caf05b3c35b42a33108ff"
+}

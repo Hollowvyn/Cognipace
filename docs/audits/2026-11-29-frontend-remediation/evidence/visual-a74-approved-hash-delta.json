@@ -1,0 +1,11 @@
+{
+  "sourceRevision": "a74b01250e1475a0a8cdc41f56a7978f6567cb8c",
+  "count": 52,
+  "changed": [
+    "dark-1280-library-bulk-dialog.png",
+    "light-1280-library-bulk-dialog.png"
+  ],
+  "unchanged": 50,
+  "reviewedIntent": "Independently accepted footer/pagination backdrop wrapping; modal unchanged",
+  "report": "test-results/packaged-linux/run-1796009170028"
+}

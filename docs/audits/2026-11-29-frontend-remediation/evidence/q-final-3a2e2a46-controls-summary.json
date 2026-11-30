@@ -1,0 +1,70 @@
+{
+  "sourceRevision": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "package": "test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3",
+  "passedControls": ["a11y", "persistence", "visual", "bytes", "asset"],
+  "heldControl": {
+    "name": "startup",
+    "reason": "Positive dashboard prerequisite failed the unchanged 200ms interaction budget at205.7ms under Linux amd64/macOS arm64 emulation; the script stopped before the deliberate mutation. The hosted native-x64 matrix remains required.",
+    "negativeRun": false
+  },
+  "reports": {
+    "controls": {
+      "log": "test-results/frontend-remediation-2026-11-29/evidence/q-final-3a2e2a46-controls.log",
+      "report": "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/packaged-linux/run-1796010897704",
+      "results": [
+        {
+          "name": "a11y",
+          "rejected": true,
+          "positiveLog": "/work/test-results/packaged-controls/a11y-positive.log",
+          "negativeLog": "/work/test-results/packaged-controls/a11y-negative.log"
+        },
+        {
+          "name": "persistence",
+          "rejected": true,
+          "positiveLog": "/work/test-results/packaged-controls/persistence-positive.log",
+          "negativeLog": "/work/test-results/packaged-controls/persistence-negative.log"
+        }
+      ]
+    },
+    "visual-control": {
+      "log": "test-results/frontend-remediation-2026-11-29/evidence/q-final-3a2e2a46-visual-control.log",
+      "report": "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/packaged-linux/run-1796011057915",
+      "results": [
+        {
+          "name": "visual",
+          "rejected": true,
+          "positiveLog": "/work/test-results/packaged-controls/visual-positive.log",
+          "negativeLog": "/work/test-results/packaged-controls/visual-negative.log"
+        }
+      ]
+    },
+    "bytes-control": {
+      "log": "test-results/frontend-remediation-2026-11-29/evidence/q-final-3a2e2a46-bytes-control.log",
+      "report": "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/packaged-linux/run-1796011118472",
+      "results": [
+        {
+          "name": "bytes",
+          "rejected": true,
+          "positiveLog": "/work/test-results/packaged-controls/bytes-positive.log",
+          "negativeLog": "/work/test-results/packaged-controls/bytes-negative.log"
+        }
+      ]
+    },
+    "asset-control": {
+      "log": "test-results/frontend-remediation-2026-11-29/evidence/q-final-3a2e2a46-asset-control.log",
+      "report": "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/packaged-linux/run-1796011145614",
+      "results": [
+        {
+          "name": "asset",
+          "configured": "/icon-128.png",
+          "rejected": true,
+          "positiveLog": "/work/test-results/packaged-controls/asset-positive.log",
+          "negativeLog": "/work/test-results/packaged-controls/asset-negative.log"
+        }
+      ]
+    }
+  },
+  "authorReviewOnly": true,
+  "independentReviewer": "/root/final_independent",
+  "humanSmoke": "pending"
+}
