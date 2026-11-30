@@ -158,13 +158,38 @@ test('axe extension-owned overlay modes and keyboard mode handoffs @a11y', async
       .evaluate((host) => Boolean(host.shadowRoot)),
   ).toBe(true)
   await page.setViewportSize({ width: 1280, height: 800 })
-  await extension.worker.evaluate(async (url) => {
+  const zoom = await extension.worker.evaluate(async (url) => {
     const tab = (await chrome.tabs.query({})).find(
       (candidate) => candidate.url === url,
     )
+    if (tab?.id === undefined)
+      throw new Error('ZOOM_GATE: synthetic overlay tab not found')
     await chrome.tabs.setZoom(tab.id, 4)
+    return { tabId: tab.id, factor: await chrome.tabs.getZoom(tab.id) }
   }, page.url())
-  expect(await page.evaluate(() => innerWidth)).toBe(320)
+  // Chrome's zoom-level conversion can return 4 as the adjacent double.
+  expect(
+    Math.abs(zoom.factor - 4),
+    'ZOOM_GATE: actual tab zoom must be 400%',
+  ).toBeLessThanOrEqual(Number.EPSILON * 4)
+  await expect
+    .poll(
+      () => page.evaluate(() => ({ width: innerWidth, height: innerHeight })),
+      { message: 'ZOOM_GATE: actual 400% viewport must settle at 320x200' },
+    )
+    .toEqual({ width: 320, height: 200 })
+  await testInfo.attach('overlay-400-percent-zoom', {
+    body: Buffer.from(
+      JSON.stringify({
+        ...zoom,
+        ...(await page.evaluate(() => ({
+          width: innerWidth,
+          height: innerHeight,
+        }))),
+      }),
+    ),
+    contentType: 'application/json',
+  })
   await root.getByRole('button', { name: 'Open Review', exact: true }).click()
   await root.getByRole('tab', { name: 'Solve', exact: true }).click()
   const submit = root.getByRole('button', { name: 'Submit', exact: true })
