@@ -200,7 +200,44 @@ test('axe actual native popup recommendation, active-track, freestyle and extra-
       `Boolean(${nativeButton('Extra Practice')})`,
     )
     if (extra) {
+      await popup.evaluate(
+        `globalThis.__cpExtraPracticeTrigger = ${nativeButton('Extra Practice')}; void 0`,
+      )
       await popup.click(nativeButton('Extra Practice'))
+      await popup.evaluate(`globalThis.__cpExtraPracticeState = () => {
+        const trigger = globalThis.__cpExtraPracticeTrigger;
+        const action = ${nativeButton('Open Extra Practice')};
+        const style = trigger ? getComputedStyle(trigger) : null;
+        const animations = trigger?.getAnimations() ?? [];
+        return {
+          sameTrigger: Boolean(trigger?.isConnected && trigger === ${nativeButton('Extra Practice')}),
+          triggerEnabled: Boolean(trigger && !trigger.disabled && trigger.getAttribute('aria-disabled') !== 'true'),
+          actionEnabled: Boolean(action && !action.disabled && action.getAttribute('aria-disabled') !== 'true'),
+          unfinishedAnimations: animations.filter(animation => animation.playState !== 'finished').length,
+          opacity: style?.opacity,
+          color: style?.color,
+          background: style?.backgroundColor,
+          animations: animations.map(animation => ({playState: animation.playState, currentTime: animation.currentTime})),
+        };
+      }; void 0`)
+      // Disabled can clear before its opacity transition has finished. Wait for
+      // the same requested UI state, then let unchanged axe judge its colors.
+      await expect
+        .poll(() => popup.evaluate('__cpExtraPracticeState()'))
+        .toMatchObject({
+          sameTrigger: true,
+          triggerEnabled: true,
+          actionEnabled: true,
+          unfinishedAnimations: 0,
+        })
+      await testInfo.attach('native-extra-practice-settled', {
+        body: JSON.stringify(
+          await popup.evaluate('__cpExtraPracticeState()'),
+          null,
+          2,
+        ),
+        contentType: 'application/json',
+      })
       await auditNative(popup, 'popup-extra-practice', testInfo)
     } else {
       // Fail a missing supported state rather than silently reducing coverage.
