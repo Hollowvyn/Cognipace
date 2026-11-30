@@ -30,9 +30,11 @@ describe('Retention map controls', () => {
     render(<Controls />)
     await user.click(screen.getByRole('button', { name: 'Pan map right' }))
     expect(current).toEqual(panViewport(initial, full, 0.25, 0))
-    expect(screen.getByLabelText('Retention map viewport')).toHaveTextContent(
-      /Durability.*estimated recall/i,
-    )
+    const viewportStatus = screen.getByRole('status', {
+      name: 'Retention map viewport',
+    })
+    expect(viewportStatus).toHaveAttribute('aria-atomic', 'true')
+    expect(viewportStatus).toHaveTextContent(/Durability.*estimated recall/i)
     for (let index = 0; index < 20; index++)
       await user.click(screen.getByRole('button', { name: 'Pan map up' }))
     expect(current.recall[1]).toBe(1)

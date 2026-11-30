@@ -13,6 +13,7 @@ const reportedAttributes = [
     ['y1', 'y2', 'x', 'y', 'width', 'height', 'radius'],
   ],
   ['text.recharts-text', ['offset', 'height', 'orientation', 'width']],
+  ['path.recharts-line-curve', ['name', 'height', 'width']],
 ] as const
 
 function repairReportedAttributes(root: Element) {

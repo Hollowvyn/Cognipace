@@ -24,7 +24,11 @@ describe('Recharts markup compatibility', () => {
           <CartesianGrid />
           <XAxis dataKey="day" />
           <YAxis />
-          <Line dataKey="count" isAnimationActive={false} />
+          <Line
+            dataKey="count"
+            name="Synthetic review series"
+            isAnimationActive={false}
+          />
         </LineChart>
       </ChartContainer>,
     )
@@ -40,10 +44,48 @@ describe('Recharts markup compatibility', () => {
       expect(container.querySelector('text.recharts-text')).not.toHaveAttribute(
         'orientation',
       )
+      const curve = container.querySelector('path.recharts-line-curve')
+      expect(curve).toBeInTheDocument()
+      expect(curve).not.toHaveAttribute('name')
+      expect(curve).not.toHaveAttribute('width')
+      expect(curve).not.toHaveAttribute('height')
+      expect(curve).toHaveAttribute('d')
     })
     expect(container.querySelector('line')).toHaveAttribute('x1')
     expect(container.querySelector('svg')).toHaveAttribute('viewBox')
     unmount()
+  })
+
+  it('repairs reapplied line metadata while preserving path geometry, events and accessibility', async () => {
+    const host = fixture()
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('class', 'recharts-line-curve')
+    path.setAttribute('d', 'M1,2L3,4')
+    path.setAttribute('clip-path', 'url(#series-clip)')
+    path.setAttribute('stroke', 'purple')
+    path.setAttribute('aria-hidden', 'true')
+    let clicks = 0
+    path.addEventListener('click', () => clicks++)
+    host.querySelector('svg')!.append(path)
+    const stop = observeRechartsMarkup(host)
+    act(() => {
+      path.setAttribute('name', 'Private series title')
+      path.setAttribute('width', '300')
+      path.setAttribute('height', '100')
+    })
+    await waitFor(() => {
+      expect(path).not.toHaveAttribute('name')
+      expect(path).not.toHaveAttribute('width')
+      expect(path).not.toHaveAttribute('height')
+    })
+    expect(path).toHaveAttribute('d', 'M1,2L3,4')
+    expect(path).toHaveAttribute('clip-path', 'url(#series-clip)')
+    expect(path).toHaveAttribute('stroke', 'purple')
+    expect(path).toHaveAttribute('aria-hidden', 'true')
+    path.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(clicks).toBe(1)
+    stop()
+    host.remove()
   })
 
   it('removes only the reported vendor attributes and preserves valid geometry and accessibility', () => {

@@ -112,7 +112,9 @@ export function RetentionMapControls({
       </div>
       <p
         className="sr-only"
+        role="status"
         aria-live="polite"
+        aria-atomic="true"
         aria-label={uiMessage(msgRetentionMapViewport)}
       >
         {uiMessageParts(msgDurabilityToEstimatedRecallTo, {

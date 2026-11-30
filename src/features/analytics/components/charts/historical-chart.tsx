@@ -169,9 +169,7 @@ export function HistoricalChart<Row extends HistoricalChartRow>({
         margin={{ bottom: 6, left: 0, right: 0, top: 32 }}
         role="img"
       >
-        <desc unicodeBidi="plaintext" id={descriptionId}>
-          {description}
-        </desc>
+        <desc id={descriptionId}>{description}</desc>
         <HistoricalXAxis
           compact={compact !== undefined}
           cumulativeAsOf={cumulativeAsOf}
@@ -347,7 +345,7 @@ function HistoricalGrid({ axes }: { axes: readonly HistoricalYAxis[] }) {
       })}
       {axes.map((axis, index) => (
         <text
-          unicodeBidi="plaintext"
+          className="cp-historical-axis-label"
           fill="var(--color-muted-foreground)"
           fontSize="0.75rem"
           fontWeight={600}

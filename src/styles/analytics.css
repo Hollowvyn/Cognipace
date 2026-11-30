@@ -78,6 +78,10 @@
     min-width: 0;
   }
 
+  .cp-historical-axis-label {
+    unicode-bidi: plaintext;
+  }
+
   .cp-analytics-summary-card {
     min-height: 9.25rem;
     display: grid;

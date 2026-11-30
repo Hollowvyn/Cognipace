@@ -123,6 +123,13 @@ export const ChartContainer = React.forwardRef<
       <ChartContext.Provider value={{ config }}>
         <div
           {...props}
+          role={
+            props.role ??
+            (accessibleName || props['aria-label'] || props['aria-labelledby']
+              ? 'group'
+              : undefined)
+          }
+          aria-label={props['aria-label'] ?? accessibleName}
           ref={assignRef}
           data-chart-animation={prefersReducedMotion ? 'disabled' : 'enabled'}
           data-chart={chartId}
