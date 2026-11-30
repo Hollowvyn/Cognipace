@@ -40,14 +40,14 @@ export function TablePagination<TData>({
       <div className="min-w-0 flex-1">{bulkActions}</div>
       <nav
         aria-label={label}
-        className="flex flex-wrap items-center justify-end gap-3"
+        className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-3"
       >
         {pageSizeOptions ? (
-          <label className="inline-flex items-center gap-2">
+          <label className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
             <span>{uiMessage(msgRowsPerPage)}</span>
             <select
               aria-label={uiMessage(msgRowsPerPageaf2f9c)}
-              className="h-8 rounded-[var(--cp-control-radius)] border border-border bg-background px-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="h-8 min-w-0 max-w-full rounded-[var(--cp-control-radius)] border border-border bg-background px-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               onChange={(event) => {
                 table.setPageSize(Number(event.target.value))
               }}
@@ -68,7 +68,7 @@ export function TablePagination<TData>({
         <span
           aria-atomic="true"
           aria-live="polite"
-          className="min-w-28 text-end tabular-nums"
+          className="min-w-[min(7rem,100%)] max-w-full text-end tabular-nums [overflow-wrap:anywhere]"
           role="status"
         >
           {uiMessageParts(msgOf, {
@@ -78,7 +78,7 @@ export function TablePagination<TData>({
           })}
         </span>
         {table.getPageCount() > 1 ? (
-          <div className="inline-flex items-center gap-1">
+          <div className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-1">
             <Button
               aria-label={uiMessage(msgPreviousPage)}
               disabled={!table.getCanPreviousPage()}

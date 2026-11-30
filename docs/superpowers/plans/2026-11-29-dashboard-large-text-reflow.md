@@ -100,3 +100,17 @@ Tracks, a long Next title, actual nonzero summary text widths, bounded table
 scrollers and provider labels at fonts16/32 and widths320/390/1280. Retain
 the actual failing and transient probes; only immutable package evidence can
 close the dashboard pair.
+
+## Final static reading leaves
+
+The immutable 42459 replay has no document/action overflow in all fifteen
+font32 route samples, but the Progress label still exceeds its 92px text
+column and shared TablePagination retains a 224px status minimum inside
+142px of padded content. Gist independently accepted applying anywhere
+wrapping to both summary text owners and bounding/wrapping the pager's nav,
+page-size label/native select, preferred status minimum and icon group. Keep
+actual 88px enlarged targets, all text/values/fonts, and each table's own
+horizontal scroller. Exact owners are active-track-workspace.tsx and
+table-pagination.tsx. The final immutable replay must inspect static leaf
+rectangles and status content plus actual native select, pagination clicks
+and focus, not merely document width.

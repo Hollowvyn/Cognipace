@@ -259,7 +259,7 @@ function ProgressSummaryPanel({
       className="cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
     >
       <ProgressRing percent={progress.percent} />
-      <div className="min-w-0">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
           {uiMessage(msgProgress)}
         </div>
@@ -305,7 +305,7 @@ function TargetSummaryPanel({
       >
         <CalendarClock className="size-4" />
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
           {uiMessage(msgTarget61ad50)}
         </div>
