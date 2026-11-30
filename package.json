@@ -32,12 +32,15 @@
     "typecheck": "npm run prepare:wxt && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "npm run db:check && npm run typecheck && npm run lint && npm run lint:css && npm run lint:css:controls && npm run test && npm run test:mutation",
+    "check": "npm run db:check && npm run typecheck && npm run lint && npm run lint:css && npm run lint:css:controls && npm run test:coverage && npm run test:coverage:gate && npm run test:mutation",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "lint:css": "stylelint \"src/**/*.css\" --config stylelint.config.mjs --max-warnings 0",
     "lint:css:controls": "node scripts/verify-css-lint.mjs",
-    "test:mutation": "node scripts/verify-mutations.mjs"
+    "test:mutation": "node scripts/verify-mutations.mjs",
+    "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile=test-results/coverage/test-results.json",
+    "test:coverage:gate": "node scripts/verify-coverage.mjs",
+    "test:coverage:record": "node scripts/verify-coverage.mjs --record"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.71",
