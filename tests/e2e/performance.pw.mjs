@@ -27,7 +27,10 @@ for (const surface of ['dashboard', 'popup', 'overlay']) {
         const resourceOrigins = new Set()
         if (surface === 'popup') {
           const anchor = await extension.context.newPage()
-          popup = await extension.popup(anchor, { reloadForClock: false })
+          popup = await extension.popup(anchor, {
+            reloadForClock: false,
+            captureStartup: true,
+          })
           const shell = await popup.evaluate(
             `chrome.runtime.sendMessage({ id: 8822, type: 'app.getShellData', data: { surface: 'popup' }, timestamp: Date.now() })`,
           )
@@ -41,6 +44,11 @@ for (const surface of ['dashboard', 'popup', 'overlay']) {
           for (const origin of popup.resourceOrigins)
             resourceOrigins.add(origin)
           resources.push(...popup.resourcePaths)
+          expect(
+            resources.some((filename) => filename.endsWith('.js')) &&
+              resources.some((filename) => filename.endsWith('.css')),
+            'INITIAL_GRAPH_GATE:popup; cold native JS and CSS must be observed',
+          ).toBe(true)
           const before = await popup.evaluate(
             'document.querySelector("#popup-recommendation-title").textContent',
           )

@@ -81,7 +81,11 @@ for (const theme of ['light', 'dark']) {
         for (const card of await dashboard
           .locator('[data-analytics-card-state="active"]')
           .all()) {
-          await expect(card.locator('.cp-analytics-card-control')).toBeEnabled()
+          const headerAction = card.locator(
+            '.cp-analytics-card-header .cp-analytics-card-control',
+          )
+          await expect(headerAction).toHaveCount(1)
+          await expect(headerAction).toBeEnabled()
         }
         await screenshot('analytics')
 

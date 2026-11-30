@@ -112,6 +112,21 @@ test('an actual oversized startup file fails its numeric gate', async () => {
 test('missing/transversal dependencies and unbudgeted real startup resources fail closed', async () => {
   await fixture(async (directory, config) => {
     const report = await measurePackage(directory, config)
+    assert.doesNotThrow(() =>
+      assertInitialResources('popup', ['popup.js', 'shared.js'], report),
+    )
+    assert.throws(
+      () => assertInitialResources('popup', [], report),
+      /INITIAL_GRAPH_GATE:popup startup javascript was not observed/,
+    )
+    assert.throws(
+      () => assertInitialResources('dashboard', ['dashboard.js'], report),
+      /INITIAL_GRAPH_GATE:dashboard startup css was not observed/,
+    )
+    assert.throws(
+      () => assertInitialResources('dashboard', ['dashboard.css'], report),
+      /INITIAL_GRAPH_GATE:dashboard startup javascript was not observed/,
+    )
     assert.throws(
       () => assertInitialResources('popup', ['new-initial.js'], report),
       /INITIAL_GRAPH_GATE/,

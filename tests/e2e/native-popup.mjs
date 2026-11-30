@@ -1,12 +1,24 @@
 import { expect } from '@playwright/test'
+import { observeNativePopupStartup } from './native-popup-startup.mjs'
 
 /** The Chrome action is a separate native target, not a popup.html tab. */
 export async function attachNativePopup(
   extension,
   anchor,
-  { reloadForClock = true } = {},
+  { reloadForClock = true, captureStartup = false } = {},
 ) {
   await anchor.bringToFront()
+  const startup = captureStartup
+    ? await observeNativePopupStartup(extension)
+    : null
+  try {
+    return await attachNativePopupTarget(extension, reloadForClock, startup)
+  } finally {
+    await startup?.abort()
+  }
+}
+
+async function attachNativePopupTarget(extension, reloadForClock, startup) {
   await extension.worker.evaluate(() => chrome.action.openPopup())
   let target
   await expect
@@ -172,6 +184,12 @@ export async function attachNativePopup(
       ),
     )
     .toBe(true)
+  if (startup) {
+    for (const resource of await startup.finish(target.targetId)) {
+      resourcePaths.push(resource.path)
+      resourceOrigins.add(resource.origin)
+    }
+  }
   return popup
 }
 

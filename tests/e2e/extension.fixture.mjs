@@ -153,12 +153,19 @@ export async function launchExtension({
       ignoreDefaultArgs: ['--disable-extensions'],
       args: [
         '--enable-unsafe-extension-debugging',
+        '--remote-debugging-address=127.0.0.1',
+        '--remote-debugging-port=0',
         '--disable-sync',
         '--disable-background-networking',
         '--window-size=1280,900',
         '--force-device-scale-factor=1',
       ],
     })
+    const [debuggerPort, debuggerPath] = (
+      await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')
+    )
+      .trim()
+      .split('\n')
     context.setDefaultTimeout(12_000)
     await context.addInitScript(installFixedClock, fixedTime)
     const failures = []
@@ -287,6 +294,7 @@ export async function launchExtension({
     const extension = {
       context,
       cdp,
+      debuggerEndpoint: `ws://127.0.0.1:${debuggerPort}${debuggerPath}`,
       worker,
       id,
       origin: `chrome-extension://${id}`,

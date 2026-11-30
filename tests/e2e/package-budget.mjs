@@ -225,6 +225,20 @@ export function assertBudgets(report, configuration = budgets) {
 }
 
 export function assertInitialResources(name, observed, report) {
+  for (const [kind, pattern] of [
+    ['javascript', /\.js(?:$|[?#])/],
+    ['css', /\.css(?:$|[?#])/],
+  ]) {
+    if (
+      report.entries[name].resources.some(
+        (resource) => resource.kind === kind,
+      ) &&
+      !observed.some((filename) => pattern.test(filename))
+    )
+      throw new Error(
+        `INITIAL_GRAPH_GATE:${name} startup ${kind} was not observed`,
+      )
+  }
   const expected = new Set(
     report.entries[name].resources.map((resource) => resource.path),
   )
