@@ -60,3 +60,20 @@ imports and accepted this concrete continuation before implementation:
    the immutable next commit and inspect actual final mappings before considering
    a deeper contract change. Independent review must confirm the final startup
    graphs and all original dashboard/popup finding pairs.
+
+## Proven remaining type-import side effect
+
+At `3f86603c` the exact mapping gate shows the Notes UI is gone but a shared
+chunk still retains scheduling and backup initialization. The independent
+reviewer traced `app-shell-api.ts`'s all-inline-type named import. Installed
+Vite/Oxc with the actual absolute filename and tsconfig resolution emits a bare
+side-effect import of the full contracts for that spelling; declaration-level
+`import type` erases it. Both transform outputs are recorded in
+`reviewer-inline-type-import-transform.json`.
+
+The reviewer explicitly recommends this one proven declaration-only correction
+before any bundling or contract surgery. Change that exact import, retain all
+runtime transport/validation behavior, run focused App Shell/architecture tests
+and remeasure actual final startup mappings at the resulting commit. The existing
+strict emitted-graph gate is the meaningful failing-before regression; do not
+replace it with a test that merely checks import spelling.

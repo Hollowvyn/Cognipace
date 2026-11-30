@@ -7,7 +7,7 @@ import type { DashboardRoute } from '@/platform/chrome/extension-pages'
 import { queryKeys } from '@/platform/query/query-keys'
 import { timeOverlayStartup } from '@/lib/performance/overlay-startup-timing'
 
-import { type AppShellData, type AppShellRequest } from './app-shell-contracts'
+import type { AppShellData, AppShellRequest } from './app-shell-contracts'
 
 export const appShellQueryKeys = queryKeys.appShell
 
