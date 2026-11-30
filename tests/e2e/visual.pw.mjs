@@ -147,6 +147,16 @@ for (const theme of ['light', 'dark']) {
           await waitForNativeAction(
             control ? 'Start study mode' : 'Start freestyle mode',
           )
+          if (!control) {
+            await popup.evaluate(`(() => {
+              const heading = document.getElementById('popup-study-mode-title');
+              const card = document.querySelector('[aria-labelledby="popup-study-mode-title"]');
+              if (heading?.textContent.trim() !== 'Synthetic packaged track' || !card)
+                throw Error('The seeded active-track card must be present');
+              card.scrollIntoView({ block: 'center' });
+            })()`)
+            await waitForNativeAction('Continue track')
+          }
           expect(
             await popup.screenshot(),
             `VISUAL_GATE:popup-${name}`,
