@@ -42,7 +42,11 @@ export async function auditPage(
       ? document.querySelector('cognipace-overlay').shadowRoot
       : document
     return [...scope.querySelectorAll('h1,h2,h3,h4,h5,h6')]
-      .filter((heading) => getComputedStyle(heading).display !== 'none')
+      .filter(
+        (heading) =>
+          heading.getClientRects().length > 0 &&
+          getComputedStyle(heading).visibility !== 'hidden',
+      )
       .map((heading) => ({
         level: Number(heading.tagName.slice(1)),
         text: heading.textContent,

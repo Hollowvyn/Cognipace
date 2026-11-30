@@ -45,7 +45,7 @@ test('axe dashboard routes, editors, Library dialogs and keyboard containment @a
     await page.goto(`${extension.origin}/dashboard.html#${route}`)
     if (name === 'track-import')
       await page
-        .getByRole('heading', { name: 'Import Tracks', exact: true })
+        .getByRole('heading', { name: 'Import tracks', exact: true })
         .waitFor()
     else await page.getByRole('dialog').waitFor()
     if (name !== 'track-import')
