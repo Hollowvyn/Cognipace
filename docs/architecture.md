@@ -283,6 +283,9 @@ views; all stored scheduling evidence, receipts and logs remain in Practice.
   Dashboard shell retains its document-scoped draft lifetime without importing
   Notes preview, detail or history UI. These provider/presentation entries remain
   separate from the hooks-only `client.ts` entrypoints.
+- `features/sync/header` exposes only DashboardSyncActions. Header UI keeps the
+  existing confirmation/write safeguards without evaluating the Sync root
+  barrel's full transfer schemas during Overview startup.
 - Sender and method authorization lives in
   `src/extension/background/runtime-policy.ts`.
 - Public runtime errors preserve only explicit controlled codes and messages.

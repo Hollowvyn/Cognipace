@@ -77,3 +77,14 @@ runtime transport/validation behavior, run focused App Shell/architecture tests
 and remeasure actual final startup mappings at the resulting commit. The existing
 strict emitted-graph gate is the meaningful failing-before regression; do not
 replace it with a test that merely checks import spelling.
+
+## Final measured Sync header edge
+
+The exact `d982dc39` mapping gate confirms popup no longer retains forbidden
+modules. Dashboard still imports Sync's full contract-initialization chunk via
+the header's DashboardSyncActions root-barrel import. The reviewer inspected the
+component/API/dialog chain and independently accepted a public `sync/header`
+entry reexporting only the existing component, the exact caller/architecture
+allowance and documentation. Keep all root/client exports and every Gist
+confirmation/visibility/write safeguard intact. Run focused sync privacy/header
+and architecture checks, then remeasure actual mappings before dashboard closure.

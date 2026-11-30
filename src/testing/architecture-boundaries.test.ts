@@ -321,7 +321,8 @@ function findNestedFeatureImports(file: string) {
       importPath &&
       featureName &&
       importPath !== '@/features/problems/badges' &&
-      importPath !== '@/features/notes/drafts'
+      importPath !== '@/features/notes/drafts' &&
+      importPath !== '@/features/sync/header'
     ) {
       imports.push({ featureName, importPath })
     }
