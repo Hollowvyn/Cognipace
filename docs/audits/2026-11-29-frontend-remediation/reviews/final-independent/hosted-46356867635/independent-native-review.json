@@ -1,0 +1,2291 @@
+{
+  "run": 46356867635,
+  "head": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+  "productSource": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "errors": [],
+  "matrices": [
+    {
+      "matrix": "packaged-extension-329f06583acb3a0fa034aaade1c28d684864a328-1-1",
+      "rawMainSha256": "71544ccd1ddb662f53b889af3b4f0e852fab420cd40a872fabab49dbc541c160",
+      "mainStats": {
+        "startTime": "2026-11-30T05:02:20.863Z",
+        "duration": 73153.988,
+        "expected": 21,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "mainMetadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/329f06583acb3a0fa034aaade1c28d684864a328",
+          "commitHash": "329f06583acb3a0fa034aaade1c28d684864a328",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46356867635"
+        },
+        "actualWorkers": 1
+      },
+      "performance": {
+        "dashboard": {
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 261.53621099999873,
+              "interactionMs": 36.80000000000291,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 283.96201400000064,
+              "interactionMs": 35.90000000000873,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 319.63638399999763,
+              "interactionMs": 35.80000000000291,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "popup": {
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 332.35646500000075,
+              "interactionMs": 4,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 382.0475779999979,
+              "interactionMs": 3.900000000008731,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 394.5435010000001,
+              "interactionMs": 4,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "overlay": {
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 388.9068929999994,
+              "interactionMs": 1.3999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://29560008-719e-4a03-bcd2-3b3501ed8c82"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 357.6715699999986,
+              "interactionMs": 1.1999999999970896,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://d14f2ad6-2fcf-45b5-9213-c2de37a69065"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 405.1599470000001,
+              "interactionMs": 1.1999999999970896,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://96f7893a-e3df-4a52-921e-06d85fcffefd"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        }
+      },
+      "controls": [
+        {
+          "name": "a11y",
+          "reportedRejected": true,
+          "marker": "AXE_GATE:library",
+          "positiveLogSha256": "3f9a5a08453c9acbb2ab9cbd5aea95a3333301d208add3bddab258dfd741fd66",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:03:34.897Z",
+            "duration": 6350.469,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "058b8573de2a977c2044d8ce54f8b11c1ceafd96e2bad16aac597c8a35bb9429",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:03:41.618Z",
+            "duration": 6558.5599999999995,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "actualLibraryViolationIds": ["button-name"]
+        },
+        {
+          "name": "persistence",
+          "reportedRejected": true,
+          "marker": "PERSISTENCE_GATE: note must survive",
+          "positiveLogSha256": "0843120a6cc2690dc9e9605392e4c73d9256898c7c219b349187ffa669eab103",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:03:48.553Z",
+            "duration": 3740.477,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "c8de0f9b1a33037a1697900b3e7172bf377db909cb3d92e83bf752134d047629",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:03:52.663Z",
+            "duration": 15564.957,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "startup",
+          "reportedRejected": true,
+          "marker": "STARTUP_BUDGET_GATE:dashboard",
+          "positiveLogSha256": "1dbb5a85128e1851931b324ebdc830174108721fb728a22ed3f0feb54cede173",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:08.599Z",
+            "duration": 4175.061000000001,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "positiveTimings": [
+            {
+              "startupMs": 258.90412200000014,
+              "interactionMs": 38.60000000000582
+            },
+            {
+              "startupMs": 272.090831,
+              "interactionMs": 36.29999999998836
+            },
+            {
+              "startupMs": 247.50687000000016,
+              "interactionMs": 36.30000000001746
+            }
+          ],
+          "negativeLogSha256": "f5d029e460ac61ab6c0b5bb1ce3ce8cd00b1281249bd9663350f2cb0ac0c1847",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:13.141Z",
+            "duration": 5381.889,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "negativeTimings": [
+            {
+              "startupMs": 1363.575787,
+              "interactionMs": 40.59999999997672
+            },
+            {
+              "startupMs": 322.4799469999998,
+              "interactionMs": 37.39999999999418
+            },
+            {
+              "startupMs": 336.5422040000003,
+              "interactionMs": 37.30000000001746
+            }
+          ]
+        },
+        {
+          "name": "visual",
+          "reportedRejected": true,
+          "marker": "VISUAL_GATE:library-bulk-dialog",
+          "positiveLogSha256": "e38a5fec2bf22826a4916ff1195151aaab122eb803f47568b7337287dac1a29f",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:18.892Z",
+            "duration": 6979.841,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "6e6430b18fc22e7ebc758120bb3b5ff237d80cc9d0468ed91452f9b7f1f717a7",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:26.235Z",
+            "duration": 3981.3219999999997,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "bytes",
+          "reportedRejected": true,
+          "marker": "BYTE_BUDGET_GATE:",
+          "positiveLogSha256": "65284cd4e58ad895513891d73f385f82cb3afb5c620f2a369346ccec4f47a7c5",
+          "positiveActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script",
+          "negativeLogSha256": "2ace72cab8844f65edda82bbd288d5f095c95144376ebef2396006c6f6f90664",
+          "negativeExactMarker": true,
+          "negativeActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script"
+        },
+        {
+          "name": "asset",
+          "reportedRejected": true,
+          "marker": "REMINDER_ASSET_GATE: configured image must contain visible alpha",
+          "positiveLogSha256": "41010cfd9f7c81b7ac8017a8dc4d9f29368ae40ce0ece2c7d2e07a486ec63b64",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:31.921Z",
+            "duration": 3054.7740000000003,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://coopijlfobpnepdnnfjaljbelideipec/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 7676
+            }
+          ],
+          "negativeLogSha256": "30e0562d629ca90ade15224c0cb6b7cf8592375733efd1b0ae341edc0af52d5f",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:35.364Z",
+            "duration": 3237.6629999999996,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://akmglgjenbplhnfhgpfekenfaiimbbla/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 0
+            }
+          ]
+        }
+      ],
+      "actualZoom": [
+        {
+          "tabId": 960970318,
+          "factor": 3.9999999999999996,
+          "width": 320,
+          "height": 200
+        }
+      ],
+      "ownershipEntriesEqualFrozen": true,
+      "ownershipRevision": "329f06583acb3a0fa034aaade1c28d684864a328",
+      "initialGraphs": {
+        "dashboard": {
+          "javascriptBytes": 785329,
+          "cssBytes": 94631,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/dashboard-Dg9XvtaT.css",
+              "kind": "css",
+              "bytes": 94631,
+              "sha256": "a58210fcd486b7f7bbdca5254dd9756e11ee3225b4b0a1f18d068fa70f5ba830"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/dashboard-BLi6-kWT.js",
+              "kind": "javascript",
+              "bytes": 135905,
+              "sha256": "a75a2e7d8459d02e8df418080dab0320e38c12b3c358db852c37aa2c91308ccc"
+            },
+            {
+              "path": "chunks/inline-status-DAHZqlee.js",
+              "kind": "javascript",
+              "bytes": 8873,
+              "sha256": "919783f9b1968d99e7b8944001a260a4ab8405b9f26211c38764665fa8fe7858"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "popup": {
+          "javascriptBytes": 651241,
+          "cssBytes": 49255,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/popup-gy6mPl5y.css",
+              "kind": "css",
+              "bytes": 49255,
+              "sha256": "c652d6bb6ec75b602d4ba58df0f0b13f75b44b898ffc0099fb25296556683521"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/popup-Dgwwp-dL.js",
+              "kind": "javascript",
+              "bytes": 10690,
+              "sha256": "1bca6b0bc5f95f6e26a842a35cee0477c928e135744bde55afab2dcce89158ff"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "overlay": {
+          "javascriptBytes": 761060,
+          "cssBytes": 49603,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "content-scripts/leetcode-editor.js",
+              "kind": "javascript",
+              "bytes": 89961,
+              "sha256": "5d07d0f370480182cf1eb88572aef0ee83fc49562a9c0ac34110b209de65b239"
+            },
+            {
+              "path": "content-scripts/leetcode-module.js",
+              "kind": "javascript",
+              "bytes": 266625,
+              "sha256": "7deda3bb48a293307a857739b985b41f2b7ab9628fe0cdc2773b8137802b37c8"
+            },
+            {
+              "path": "content-scripts/leetcode.css",
+              "kind": "css",
+              "bytes": 49603,
+              "sha256": "0efe921bbcf95fd4d240739f30a779444420146e0677972b3941fff2d33ffed1"
+            },
+            {
+              "path": "content-scripts/leetcode.js",
+              "kind": "javascript",
+              "bytes": 2540,
+              "sha256": "d681ce445fd8e31e98d372a2c7a85bc1ea80ec80e47751f19b91b1450fd458e0"
+            },
+            {
+              "path": "content-scripts/overlay-modules/problems-C4j-tplh.js",
+              "kind": "javascript",
+              "bytes": 401344,
+              "sha256": "3e1440cf921d2ba299c9aa80c541a7b29075f674338045200c28a0f24c912005"
+            },
+            {
+              "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+              "kind": "javascript",
+              "bytes": 590,
+              "sha256": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "matrix": "packaged-extension-329f06583acb3a0fa034aaade1c28d684864a328-1-2",
+      "rawMainSha256": "2466f276169b27215e545c60e576f7a1d33cb0f138791aaba37d73101ae01c4e",
+      "mainStats": {
+        "startTime": "2026-11-30T05:02:26.233Z",
+        "duration": 73113.803,
+        "expected": 21,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "mainMetadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/329f06583acb3a0fa034aaade1c28d684864a328",
+          "commitHash": "329f06583acb3a0fa034aaade1c28d684864a328",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46356867635"
+        },
+        "actualWorkers": 1
+      },
+      "performance": {
+        "dashboard": {
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 269.6250540000001,
+              "interactionMs": 35.5,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 265.62179299999843,
+              "interactionMs": 34.79999999998836,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 264.94082400000116,
+              "interactionMs": 35.70000000001164,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "popup": {
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 319.85301099999924,
+              "interactionMs": 4.19999999999709,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 349.55160700000124,
+              "interactionMs": 3.7999999999883585,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 311.26092900000003,
+              "interactionMs": 3.5,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "overlay": {
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 361.0242169999983,
+              "interactionMs": 1.3999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://1a2b3ba8-107d-467b-820c-c66446b3945a"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 368.60101700000087,
+              "interactionMs": 1.5,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://7a757f26-7be4-4954-a12c-505277412e00"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 361.6299429999999,
+              "interactionMs": 1.5999999999912689,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://f9b48295-80ec-4878-acb8-e7a8b7c896ed"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        }
+      },
+      "controls": [
+        {
+          "name": "a11y",
+          "reportedRejected": true,
+          "marker": "AXE_GATE:library",
+          "positiveLogSha256": "727bc8997ef43cf95fc4bfa48acad698d06cb29ea2a8eaa18e515876b240459d",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:03:40.230Z",
+            "duration": 6608.006,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "058b8573de2a977c2044d8ce54f8b11c1ceafd96e2bad16aac597c8a35bb9429",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:03:47.188Z",
+            "duration": 6677.589,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "actualLibraryViolationIds": ["button-name"]
+        },
+        {
+          "name": "persistence",
+          "reportedRejected": true,
+          "marker": "PERSISTENCE_GATE: note must survive",
+          "positiveLogSha256": "6a7b1922df705e5371aded3d58d353f2a24abc5b566c2cf478179b0cc3a6da10",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:03:54.225Z",
+            "duration": 3768.844,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "6126b34a4a3c764ce0d27a30124b1bee1844419d65876c63378146bfac5f866e",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:03:58.356Z",
+            "duration": 15612.2,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "startup",
+          "reportedRejected": true,
+          "marker": "STARTUP_BUDGET_GATE:dashboard",
+          "positiveLogSha256": "3ac3296df13100b7909fc063313f4c5262317dc0055718317ee027b73d1fbb86",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:14.337Z",
+            "duration": 4417.728,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "positiveTimings": [
+            {
+              "startupMs": 247.95980899999995,
+              "interactionMs": 47.10000000000582
+            },
+            {
+              "startupMs": 265.42198899999994,
+              "interactionMs": 40.19999999998254
+            },
+            {
+              "startupMs": 291.18895699999985,
+              "interactionMs": 40.79999999998836
+            }
+          ],
+          "negativeLogSha256": "53013c336bcf74e1ab570703ecebcda749d270e043849af1cc22810f6b1b7ab1",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:19.101Z",
+            "duration": 5511.773,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "negativeTimings": [
+            {
+              "startupMs": 1339.5156670000001,
+              "interactionMs": 40.19999999998254
+            },
+            {
+              "startupMs": 302.0635970000003,
+              "interactionMs": 41.89999999999418
+            },
+            {
+              "startupMs": 295.39047500000015,
+              "interactionMs": 39.60000000000582
+            }
+          ]
+        },
+        {
+          "name": "visual",
+          "reportedRejected": true,
+          "marker": "VISUAL_GATE:library-bulk-dialog",
+          "positiveLogSha256": "19fa66a67fdf3d57dc38558394a548ecd5e994113c56e8d326a685b598b0b4d3",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:24.963Z",
+            "duration": 7529.925,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "6e6430b18fc22e7ebc758120bb3b5ff237d80cc9d0468ed91452f9b7f1f717a7",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:32.850Z",
+            "duration": 3979.784,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "bytes",
+          "reportedRejected": true,
+          "marker": "BYTE_BUDGET_GATE:",
+          "positiveLogSha256": "65284cd4e58ad895513891d73f385f82cb3afb5c620f2a369346ccec4f47a7c5",
+          "positiveActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script",
+          "negativeLogSha256": "2ace72cab8844f65edda82bbd288d5f095c95144376ebef2396006c6f6f90664",
+          "negativeExactMarker": true,
+          "negativeActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script"
+        },
+        {
+          "name": "asset",
+          "reportedRejected": true,
+          "marker": "REMINDER_ASSET_GATE: configured image must contain visible alpha",
+          "positiveLogSha256": "3cd01c00f7668a4c3ce16fd98eb9f9923ee09fcf497a47e2e3d6f99e30c0714f",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:38.411Z",
+            "duration": 3157.416,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://coopijlfobpnepdnnfjaljbelideipec/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 7676
+            }
+          ],
+          "negativeLogSha256": "30e0562d629ca90ade15224c0cb6b7cf8592375733efd1b0ae341edc0af52d5f",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:41.936Z",
+            "duration": 3247.2290000000003,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://kdfnilmggobihlfdkagaffaggfgalcla/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 0
+            }
+          ]
+        }
+      ],
+      "actualZoom": [
+        {
+          "tabId": 946816363,
+          "factor": 3.9999999999999996,
+          "width": 320,
+          "height": 200
+        }
+      ],
+      "ownershipEntriesEqualFrozen": true,
+      "ownershipRevision": "329f06583acb3a0fa034aaade1c28d684864a328",
+      "initialGraphs": {
+        "dashboard": {
+          "javascriptBytes": 785329,
+          "cssBytes": 94631,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/dashboard-Dg9XvtaT.css",
+              "kind": "css",
+              "bytes": 94631,
+              "sha256": "a58210fcd486b7f7bbdca5254dd9756e11ee3225b4b0a1f18d068fa70f5ba830"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/dashboard-BLi6-kWT.js",
+              "kind": "javascript",
+              "bytes": 135905,
+              "sha256": "a75a2e7d8459d02e8df418080dab0320e38c12b3c358db852c37aa2c91308ccc"
+            },
+            {
+              "path": "chunks/inline-status-DAHZqlee.js",
+              "kind": "javascript",
+              "bytes": 8873,
+              "sha256": "919783f9b1968d99e7b8944001a260a4ab8405b9f26211c38764665fa8fe7858"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "popup": {
+          "javascriptBytes": 651241,
+          "cssBytes": 49255,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/popup-gy6mPl5y.css",
+              "kind": "css",
+              "bytes": 49255,
+              "sha256": "c652d6bb6ec75b602d4ba58df0f0b13f75b44b898ffc0099fb25296556683521"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/popup-Dgwwp-dL.js",
+              "kind": "javascript",
+              "bytes": 10690,
+              "sha256": "1bca6b0bc5f95f6e26a842a35cee0477c928e135744bde55afab2dcce89158ff"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "overlay": {
+          "javascriptBytes": 761060,
+          "cssBytes": 49603,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "content-scripts/leetcode-editor.js",
+              "kind": "javascript",
+              "bytes": 89961,
+              "sha256": "5d07d0f370480182cf1eb88572aef0ee83fc49562a9c0ac34110b209de65b239"
+            },
+            {
+              "path": "content-scripts/leetcode-module.js",
+              "kind": "javascript",
+              "bytes": 266625,
+              "sha256": "7deda3bb48a293307a857739b985b41f2b7ab9628fe0cdc2773b8137802b37c8"
+            },
+            {
+              "path": "content-scripts/leetcode.css",
+              "kind": "css",
+              "bytes": 49603,
+              "sha256": "0efe921bbcf95fd4d240739f30a779444420146e0677972b3941fff2d33ffed1"
+            },
+            {
+              "path": "content-scripts/leetcode.js",
+              "kind": "javascript",
+              "bytes": 2540,
+              "sha256": "d681ce445fd8e31e98d372a2c7a85bc1ea80ec80e47751f19b91b1450fd458e0"
+            },
+            {
+              "path": "content-scripts/overlay-modules/problems-C4j-tplh.js",
+              "kind": "javascript",
+              "bytes": 401344,
+              "sha256": "3e1440cf921d2ba299c9aa80c541a7b29075f674338045200c28a0f24c912005"
+            },
+            {
+              "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+              "kind": "javascript",
+              "bytes": 590,
+              "sha256": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "matrix": "packaged-extension-329f06583acb3a0fa034aaade1c28d684864a328-1-3",
+      "rawMainSha256": "2e93b0fb8694036035399fedcbfbcc276c8618f39dc8e5544b42d8677f37abe9",
+      "mainStats": {
+        "startTime": "2026-11-30T05:02:30.123Z",
+        "duration": 86238.217,
+        "expected": 21,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "mainMetadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/329f06583acb3a0fa034aaade1c28d684864a328",
+          "commitHash": "329f06583acb3a0fa034aaade1c28d684864a328",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46356867635"
+        },
+        "actualWorkers": 1
+      },
+      "performance": {
+        "dashboard": {
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 304.7693040000013,
+              "interactionMs": 44.90000000000873,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 707.3114580000001,
+              "interactionMs": 55.39999999999418,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 433.80318100000295,
+              "interactionMs": 51.80000000000291,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "popup": {
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 448.6418859999976,
+              "interactionMs": 5,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 516.4001649999991,
+              "interactionMs": 4.80000000000291,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 492.0620180000042,
+              "interactionMs": 4.30000000000291,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        },
+        "overlay": {
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "host": "linux-x64",
+          "localEmulation": false,
+          "samples": [
+            {
+              "startupMs": 543.1030140000003,
+              "interactionMs": 2.3999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://e6621c43-8a59-4090-8879-01e99e91a079"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 540.1543620000011,
+              "interactionMs": 1.8999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://df2b43fd-419b-4395-bb0c-412b786c1f37"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            },
+            {
+              "startupMs": 436.9468629999974,
+              "interactionMs": 1.7999999999883585,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://09806ec6-4d30-47bf-93f3-2973dfa91052"
+              ],
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "fileMismatches": []
+            }
+          ]
+        }
+      },
+      "controls": [
+        {
+          "name": "a11y",
+          "reportedRejected": true,
+          "marker": "AXE_GATE:library",
+          "positiveLogSha256": "285b9bbcb46ca9af9f9a63c76af30bf873319c2a67484976fe8e04c993604d01",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:03:57.482Z",
+            "duration": 7697.142,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "058b8573de2a977c2044d8ce54f8b11c1ceafd96e2bad16aac597c8a35bb9429",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:05.612Z",
+            "duration": 7625.871,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "actualLibraryViolationIds": ["button-name"]
+        },
+        {
+          "name": "persistence",
+          "reportedRejected": true,
+          "marker": "PERSISTENCE_GATE: note must survive",
+          "positiveLogSha256": "2e3f4ce0fd6ce115847942e5f7249d523c9a3c984e251a5ae28744a81a454052",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:13.671Z",
+            "duration": 4124.389999999999,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "c8de0f9b1a33037a1697900b3e7172bf377db909cb3d92e83bf752134d047629",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:18.235Z",
+            "duration": 16065.680999999999,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "startup",
+          "reportedRejected": true,
+          "marker": "STARTUP_BUDGET_GATE:dashboard",
+          "positiveLogSha256": "3cbf79b70bc586dcf0f9051f09963ecf824f5a34ff1ca62900fad0dd25de78ea",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:34.760Z",
+            "duration": 5124.861999999999,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "positiveTimings": [
+            {
+              "startupMs": 286.3940440000001,
+              "interactionMs": 45.19999999998254
+            },
+            {
+              "startupMs": 317.672047,
+              "interactionMs": 46.90000000002328
+            },
+            {
+              "startupMs": 306.51604099999986,
+              "interactionMs": 46.79999999998836
+            }
+          ],
+          "negativeLogSha256": "c798284f7e21104d641b16a6155af88f4c2a8ed9389c6e3b2a335151f1bfe914",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:40.325Z",
+            "duration": 6235.814,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeTimingLimits": {
+            "maxStartupMs": 1000,
+            "maxInteractionMs": 100
+          },
+          "negativeTimings": [
+            {
+              "startupMs": 1364.3395759999999,
+              "interactionMs": 47.70000000001164
+            },
+            {
+              "startupMs": 390.4998849999997,
+              "interactionMs": 46.39999999999418
+            },
+            {
+              "startupMs": 311.0036230000005,
+              "interactionMs": 48
+            }
+          ]
+        },
+        {
+          "name": "visual",
+          "reportedRejected": true,
+          "marker": "VISUAL_GATE:library-bulk-dialog",
+          "positiveLogSha256": "19fa66a67fdf3d57dc38558394a548ecd5e994113c56e8d326a685b598b0b4d3",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:04:47.004Z",
+            "duration": 7502.857,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "negativeLogSha256": "6e6430b18fc22e7ebc758120bb3b5ff237d80cc9d0468ed91452f9b7f1f717a7",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:04:54.958Z",
+            "duration": 4544.226,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          }
+        },
+        {
+          "name": "bytes",
+          "reportedRejected": true,
+          "marker": "BYTE_BUDGET_GATE:",
+          "positiveLogSha256": "65284cd4e58ad895513891d73f385f82cb3afb5c620f2a369346ccec4f47a7c5",
+          "positiveActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script",
+          "negativeLogSha256": "2ace72cab8844f65edda82bbd288d5f095c95144376ebef2396006c6f6f90664",
+          "negativeExactMarker": true,
+          "negativeActualCli": "package-budget.mjs; actual prior-positive prerequisite enforced by unchanged control script"
+        },
+        {
+          "name": "asset",
+          "reportedRejected": true,
+          "marker": "REMINDER_ASSET_GATE: configured image must contain visible alpha",
+          "positiveLogSha256": "51e6280b83d12a7127e53f846e5a595100a474c534572ec3ae212cb57d93c8fd",
+          "positiveStats": {
+            "startTime": "2026-11-30T05:05:01.585Z",
+            "duration": 3608.451,
+            "expected": 1,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "positiveConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://coopijlfobpnepdnnfjaljbelideipec/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 7676
+            }
+          ],
+          "negativeLogSha256": "30e0562d629ca90ade15224c0cb6b7cf8592375733efd1b0ae341edc0af52d5f",
+          "negativeExactMarker": true,
+          "negativeStats": {
+            "startTime": "2026-11-30T05:05:05.673Z",
+            "duration": 3856.305,
+            "expected": 0,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "negativeConfiguredIcon": [
+            {
+              "configured": "/icon-128.png",
+              "url": "chrome-extension://cfgicbbplcilkafcdoojoobiclocldki/icon-128.png",
+              "width": 128,
+              "height": 128,
+              "visiblePixels": 0
+            }
+          ]
+        }
+      ],
+      "actualZoom": [
+        {
+          "tabId": 728315633,
+          "factor": 3.9999999999999996,
+          "width": 320,
+          "height": 200
+        }
+      ],
+      "ownershipEntriesEqualFrozen": true,
+      "ownershipRevision": "329f06583acb3a0fa034aaade1c28d684864a328",
+      "initialGraphs": {
+        "dashboard": {
+          "javascriptBytes": 785329,
+          "cssBytes": 94631,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/dashboard-Dg9XvtaT.css",
+              "kind": "css",
+              "bytes": 94631,
+              "sha256": "a58210fcd486b7f7bbdca5254dd9756e11ee3225b4b0a1f18d068fa70f5ba830"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/dashboard-BLi6-kWT.js",
+              "kind": "javascript",
+              "bytes": 135905,
+              "sha256": "a75a2e7d8459d02e8df418080dab0320e38c12b3c358db852c37aa2c91308ccc"
+            },
+            {
+              "path": "chunks/inline-status-DAHZqlee.js",
+              "kind": "javascript",
+              "bytes": 8873,
+              "sha256": "919783f9b1968d99e7b8944001a260a4ab8405b9f26211c38764665fa8fe7858"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "popup": {
+          "javascriptBytes": 651241,
+          "cssBytes": 49255,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "assets/popup-gy6mPl5y.css",
+              "kind": "css",
+              "bytes": 49255,
+              "sha256": "c652d6bb6ec75b602d4ba58df0f0b13f75b44b898ffc0099fb25296556683521"
+            },
+            {
+              "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+              "kind": "javascript",
+              "bytes": 390283,
+              "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+            },
+            {
+              "path": "chunks/app-providers-zstw5Yrh.js",
+              "kind": "javascript",
+              "bytes": 249489,
+              "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+            },
+            {
+              "path": "chunks/popup-Dgwwp-dL.js",
+              "kind": "javascript",
+              "bytes": 10690,
+              "sha256": "1bca6b0bc5f95f6e26a842a35cee0477c928e135744bde55afab2dcce89158ff"
+            },
+            {
+              "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+              "kind": "javascript",
+              "bytes": 779,
+              "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+            }
+          ]
+        },
+        "overlay": {
+          "javascriptBytes": 761060,
+          "cssBytes": 49603,
+          "fontBytes": 0,
+          "resources": [
+            {
+              "path": "content-scripts/leetcode-editor.js",
+              "kind": "javascript",
+              "bytes": 89961,
+              "sha256": "5d07d0f370480182cf1eb88572aef0ee83fc49562a9c0ac34110b209de65b239"
+            },
+            {
+              "path": "content-scripts/leetcode-module.js",
+              "kind": "javascript",
+              "bytes": 266625,
+              "sha256": "7deda3bb48a293307a857739b985b41f2b7ab9628fe0cdc2773b8137802b37c8"
+            },
+            {
+              "path": "content-scripts/leetcode.css",
+              "kind": "css",
+              "bytes": 49603,
+              "sha256": "0efe921bbcf95fd4d240739f30a779444420146e0677972b3941fff2d33ffed1"
+            },
+            {
+              "path": "content-scripts/leetcode.js",
+              "kind": "javascript",
+              "bytes": 2540,
+              "sha256": "d681ce445fd8e31e98d372a2c7a85bc1ea80ec80e47751f19b91b1450fd458e0"
+            },
+            {
+              "path": "content-scripts/overlay-modules/problems-C4j-tplh.js",
+              "kind": "javascript",
+              "bytes": 401344,
+              "sha256": "3e1440cf921d2ba299c9aa80c541a7b29075f674338045200c28a0f24c912005"
+            },
+            {
+              "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+              "kind": "javascript",
+              "bytes": 590,
+              "sha256": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "commonPackage": {
+    "sha256": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+    "files": [
+      {
+        "path": "assets/analytics-page-DN8In5ga.css",
+        "bytes": 22623,
+        "sha256": "3cb2dfeeb26780001a46d9ac54c85ea72e4d878ac9e93ea154d061a31a3cf7dc"
+      },
+      {
+        "path": "assets/dashboard-Dg9XvtaT.css",
+        "bytes": 94631,
+        "sha256": "a58210fcd486b7f7bbdca5254dd9756e11ee3225b4b0a1f18d068fa70f5ba830"
+      },
+      {
+        "path": "assets/literata-latin-COBq-Zn3.woff2",
+        "bytes": 39260,
+        "sha256": "c614760279d75a6fdededaef709d39d23a3d1d271b84adb18c7774e9aee5cfc4"
+      },
+      {
+        "path": "assets/nunito-sans-latin-DMs03jvk.woff2",
+        "bytes": 30948,
+        "sha256": "39184f4d011106f5bfbe3813d3a8c3673663f04a45a9c9f55b1ed15f4d5b1cc9"
+      },
+      {
+        "path": "assets/popup-gy6mPl5y.css",
+        "bytes": 49255,
+        "sha256": "c652d6bb6ec75b602d4ba58df0f0b13f75b44b898ffc0099fb25296556683521"
+      },
+      {
+        "path": "assets/sqlite3-BVKGSWc-.wasm",
+        "bytes": 864752,
+        "sha256": "02d7e48164395fa68f81c6ec33e9da5461be397dc57602ac0cd89b4bbba1d312"
+      },
+      {
+        "path": "assets/sqlite3-opfs-async-proxy-D_xnb1D8.js",
+        "bytes": 13115,
+        "sha256": "d0c9c59cfddc85b172acd26f1a5c698d4dab1cdc84af143fecf7bdcb5cd6f397"
+      },
+      {
+        "path": "assets/sqlite3-worker1-DeX23Kfq.js",
+        "bytes": 211282,
+        "sha256": "9940ee67ba663788294028dcf63f82551c2de6bbf8a1f83d3568484579563918"
+      },
+      {
+        "path": "background.js",
+        "bytes": 1648974,
+        "sha256": "7cacb50aecae486f4ff9fce80300e38e7af8434d0ac7ddce55b6f60459a87126"
+      },
+      {
+        "path": "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+        "bytes": 390283,
+        "sha256": "f760e7532b6c73ec2e7415321df5f1264c84791a1a1abe52be861c440fd9c32d"
+      },
+      {
+        "path": "chunks/analytics-card-controls-Daq6lirW.js",
+        "bytes": 1262,
+        "sha256": "c6a9b43bc04c8af176eff3c3e87d596d9060239d907c1145106c129e6ba6f31f"
+      },
+      {
+        "path": "chunks/analytics-page-DF4n3RGF.js",
+        "bytes": 16071,
+        "sha256": "0abdb80dd469d36e150de88c8eca12ff5fa0cc114d9accda8faed16273c9ba28"
+      },
+      {
+        "path": "chunks/analytics-target-editor-D3JkxFLb.js",
+        "bytes": 4793,
+        "sha256": "eec83eef30c1784ac7da8e8cfb6c0894c487dba815fa5f6b0432a5d8ed3e6f41"
+      },
+      {
+        "path": "chunks/analytics-target-metrics-BzyLioQW.js",
+        "bytes": 687,
+        "sha256": "70f1dbac455eb6252582bdbe64e1f7c28ebc2c28a531a118e7e98548ad101417"
+      },
+      {
+        "path": "chunks/app-providers-zstw5Yrh.js",
+        "bytes": 249489,
+        "sha256": "41227eaa8e46f2d6c372f3a3b83fd2c9b3c35d5b4892401d4d97d04146aa1f27"
+      },
+      {
+        "path": "chunks/arrow-up-Co1gdxBe.js",
+        "bytes": 279,
+        "sha256": "fe2dcae0007bc18619602cfa5d61fc50bed3c91aec7f5100fe9a626f4446a495"
+      },
+      {
+        "path": "chunks/backlog-card-DI0cAqey.js",
+        "bytes": 4851,
+        "sha256": "dfe0068ea64e57640b266dd69ab8e7963c97af44bc5f62682e8b7cd1775cf761"
+      },
+      {
+        "path": "chunks/backup-contracts-8slnjDyo.js",
+        "bytes": 100485,
+        "sha256": "b6c8ebe60966f78b6b534cec9182337f9626fb9a2ec40ca06643fd5840f51e17"
+      },
+      {
+        "path": "chunks/CartesianGrid-BnwEgJwk.js",
+        "bytes": 6921,
+        "sha256": "cf8212a4f0de49d52e3c0d928b2f2775774ab1c7fe3badf9088497328db1423e"
+      },
+      {
+        "path": "chunks/chart-buckets-eM0ITL9w.js",
+        "bytes": 494,
+        "sha256": "6c1444084006ff3bc4433776680ec1195d35f139d72831e214d23a8c8de7824b"
+      },
+      {
+        "path": "chunks/chart-D-KUaoP7.js",
+        "bytes": 454914,
+        "sha256": "5742f665bfa49c33ce028559087b25b7b709e603fc4f9808bbbdd3208c5c60d9"
+      },
+      {
+        "path": "chunks/chart-shared-BSmokVY5.js",
+        "bytes": 10586,
+        "sha256": "2f7d7e81c6e33a6fc81d957525623a31838f2b68d92b707767c555ea7d5e73fd"
+      },
+      {
+        "path": "chunks/chart-table-BnMh03-X.js",
+        "bytes": 111,
+        "sha256": "e54a483bbc22afddc2ee3e74809a068fe5009a0b202af25c634b73a930a5f6ac"
+      },
+      {
+        "path": "chunks/code-implementation-contracts-BX6KPc97.js",
+        "bytes": 13535,
+        "sha256": "f7d53202fd7ec40517a7c740108450e6600487a59319f67fc15a11dc9e57345c"
+      },
+      {
+        "path": "chunks/ComposedChart-D6WjgTPo.js",
+        "bytes": 381,
+        "sha256": "f8e0a8883d7e8d49a8210be4a0801d55e8b56ae147db849eeaeda55db149bae1"
+      },
+      {
+        "path": "chunks/content-file-contracts-DOgpWLs9.js",
+        "bytes": 885,
+        "sha256": "101449e3174c62202c7cab96c79d59ce732b504aa1393f36d781b98bf5d3707b"
+      },
+      {
+        "path": "chunks/cumulative-trend-B0aREj2f.js",
+        "bytes": 3516,
+        "sha256": "ee00d435f65abe1c3449cb9ea6bb65772fc6f0fc204b3ee3f795d52fff989982"
+      },
+      {
+        "path": "chunks/dashboard-BLi6-kWT.js",
+        "bytes": 135905,
+        "sha256": "a75a2e7d8459d02e8df418080dab0320e38c12b3c358db852c37aa2c91308ccc"
+      },
+      {
+        "path": "chunks/dev-smoke-page-DZfVqavW.js",
+        "bytes": 444,
+        "sha256": "e3c1063d55f6d26a07b733d5eb029772b1a8eeeba4ce805460b1d52bfcdb8bd9"
+      },
+      {
+        "path": "chunks/dev-smoke-S0zOHF7n.js",
+        "bytes": 6995,
+        "sha256": "7b86c2b171c016c7a222f5377c61c9e21a72a193a55018fff42a827e6e2f594f"
+      },
+      {
+        "path": "chunks/domain-y3tXV9MD.js",
+        "bytes": 43,
+        "sha256": "7b85d333a59635cb90aef0aa46a501abbd0de44870895291c2d777fc4f7cc5bb"
+      },
+      {
+        "path": "chunks/hint-connection-contracts-gSP-mifb.js",
+        "bytes": 21087,
+        "sha256": "94fddadf9f9cf66d3986ea50461762eb678e9b8da214c2f301d2b0e1526bca9c"
+      },
+      {
+        "path": "chunks/historical-chart-B5_ap5Cn.js",
+        "bytes": 6310,
+        "sha256": "3fc26cee31647fa066849d73dc0d2ef79d57df1133ce412f57d8a7ffa7b16207"
+      },
+      {
+        "path": "chunks/historical-presentation-BxqzBdji.js",
+        "bytes": 36864,
+        "sha256": "9ddf45ddc35cd21c1ca1503f0202b5640505f561b4e80c1702b05f62f0a500b8"
+      },
+      {
+        "path": "chunks/historical-table-Cv3Luk9J.js",
+        "bytes": 146,
+        "sha256": "a41418ab5a298eec132c64a50bf96cd1c45748cfc69060d0558f140f41366d19"
+      },
+      {
+        "path": "chunks/historical-target-line-BLRdoDEQ.js",
+        "bytes": 445,
+        "sha256": "d13acf620e1d4eea74a52d293186d9b5a16751cf2ca6b03e448cb1a75eca99db"
+      },
+      {
+        "path": "chunks/imports-BUF0hsm-.js",
+        "bytes": 16484,
+        "sha256": "06c01d241c98a3d82907e81904a655a3f2e74af9d17f431f62ae78ff1a45b84a"
+      },
+      {
+        "path": "chunks/inline-status-DAHZqlee.js",
+        "bytes": 8873,
+        "sha256": "919783f9b1968d99e7b8944001a260a4ab8405b9f26211c38764665fa8fe7858"
+      },
+      {
+        "path": "chunks/library-page-DLEROwha.js",
+        "bytes": 1681,
+        "sha256": "1018eb23e2c10992aaf3f319ecf5e072e6161150fc82861288862b540f1d7a4d"
+      },
+      {
+        "path": "chunks/line-segments-luDss_ub.js",
+        "bytes": 3593,
+        "sha256": "bc2ccdc2b433348acadc6c3045c7b8eb5f14e5f2ac0ed54437f3e0bde4fd36ce"
+      },
+      {
+        "path": "chunks/memory-signals-card-D8eDxNl8.js",
+        "bytes": 4045,
+        "sha256": "9cf46d5eb9ed96eaf7235aadb4c798c4fcfd7843fa9bf4153d9071feade719c4"
+      },
+      {
+        "path": "chunks/memory-strength-card-CSHQBinJ.js",
+        "bytes": 9216,
+        "sha256": "4501914f5570f2af090cd7d5997c30ac41ec78f69d60f9e75f662958fa100377"
+      },
+      {
+        "path": "chunks/performance-card-mrSwRmXx.js",
+        "bytes": 24742,
+        "sha256": "6f78b5eb82661970f8b5e6a600dbde3b097abf3b0029dac22d71c6f095f966de"
+      },
+      {
+        "path": "chunks/popup-Dgwwp-dL.js",
+        "bytes": 10690,
+        "sha256": "1bca6b0bc5f95f6e26a842a35cee0477c928e135744bde55afab2dcce89158ff"
+      },
+      {
+        "path": "chunks/practice-card-CIS8yaJF.js",
+        "bytes": 18094,
+        "sha256": "38b711938d8c03610c61a0c08276ef0e23b86eb1658010ea2826982dbbfbca59"
+      },
+      {
+        "path": "chunks/practice-RCf8Lww3.js",
+        "bytes": 2088,
+        "sha256": "cd5749866b780fd8f785de76c77dfd1ec860e09cd3cbc3df3c14960e8a9857d7"
+      },
+      {
+        "path": "chunks/problem-details-page-CiaL4RQq.js",
+        "bytes": 51234,
+        "sha256": "228a7a57b83cedcf13290947db62d4a0d7b9625ffb57592db7142752d1009fb8"
+      },
+      {
+        "path": "chunks/problem-modal-pages-L2Cq5Uvx.js",
+        "bytes": 1235,
+        "sha256": "57cf03cb1d3edc9b7093430280d553c49c74b219491c3500714f8cd7a858df5f"
+      },
+      {
+        "path": "chunks/problem-solving-charts-KK3OdqtX.js",
+        "bytes": 15281,
+        "sha256": "d1e78c0167d145af947914983740d30e1bb46123442eb5dca4ce3a25c024a17f"
+      },
+      {
+        "path": "chunks/problems-DGfPf4gd.js",
+        "bytes": 110665,
+        "sha256": "71d1471282011f94ca50784acc3177e0ee0d905a7c910c37a30c99155b280c61"
+      },
+      {
+        "path": "chunks/recall-card-De6PISwS.js",
+        "bytes": 13047,
+        "sha256": "3ebef959aa3e6eebc74de80b40d12496aa632b06007d3b4cd42083dd7a1da2f6"
+      },
+      {
+        "path": "chunks/retention-card-_bNaOKZq.js",
+        "bytes": 27078,
+        "sha256": "adb5c430666d896bb0048554a5849ea9f852648b738482a2f0dd3263263fbc24"
+      },
+      {
+        "path": "chunks/rolldown-runtime-BLXQ4ufn.js",
+        "bytes": 779,
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "chunks/route-modal-DjaDTaIu.js",
+        "bytes": 2633,
+        "sha256": "98348fbd963fcddc26be385982c287e3fd5796b2a6bca1bba1dfbe9451165b5e"
+      },
+      {
+        "path": "chunks/settings-Cd7kAs15.js",
+        "bytes": 86692,
+        "sha256": "4962a58dfb9c0bc4cab924ec608f29cd45e61369baac588d9186eb7634489f78"
+      },
+      {
+        "path": "chunks/settings-page-5tx_Wvrd.js",
+        "bytes": 538,
+        "sha256": "f2a7781bf517588fccebcff4c8766cff5a3f3327a16870318eea57463234ebed"
+      },
+      {
+        "path": "chunks/storage-BLm14cRj.js",
+        "bytes": 13022,
+        "sha256": "ce28426cdb24be8fa003757cb886b6adb58bd7e9f680ce100de774022fbbfb3d"
+      },
+      {
+        "path": "chunks/time-target-card-Bz9vKKP-.js",
+        "bytes": 11642,
+        "sha256": "2ad4a66d82efdb551103493fec47b5cf2f43078dd78d598073f14881716bea5d"
+      },
+      {
+        "path": "chunks/topics-card-Cr7xFUpu.js",
+        "bytes": 11866,
+        "sha256": "b5599f73eeb986b1f2ebf6b6094db0caea9c4e71918d5cfb2f29db9756a86524"
+      },
+      {
+        "path": "chunks/track-modal-pages-DfU0rgFg.js",
+        "bytes": 1542,
+        "sha256": "baf49984a2b2f74a6a5fb158d932e76efaa42d0be5b1ad784f60e2599dd4907c"
+      },
+      {
+        "path": "chunks/tracks-Cl5f_oL6.js",
+        "bytes": 70467,
+        "sha256": "b7e789b1359e4df82b2d5933eb599a48f7e4e964d8a01b3cd9010b46dfc1cbe8"
+      },
+      {
+        "path": "chunks/tracks-page-DW4X1vc4.js",
+        "bytes": 1532,
+        "sha256": "63e5db4f45f55d820e0eda488d70a240e9f4141942fb58a1d41ee4dbf467f94b"
+      },
+      {
+        "path": "chunks/upcoming-card-CIb45RT_.js",
+        "bytes": 4807,
+        "sha256": "795f4b1b61313763675172cadd7d476f7db1671786bc44bd824ec34cbb18a5a7"
+      },
+      {
+        "path": "chunks/upload-CBkZECYU.js",
+        "bytes": 235,
+        "sha256": "8fb79accd4ff07c01dc5f56cb89e2c4d006a8447eaa5699b3ae59cf585c699e6"
+      },
+      {
+        "path": "chunks/use-modal-focus-BCm-3ERX.js",
+        "bytes": 3100,
+        "sha256": "444fe98cc66cd39f1911e930aac1c3d11b7ab55f3a6654188fbe9d767b753aa6"
+      },
+      {
+        "path": "chunks/workload-views-Chq23owX.js",
+        "bytes": 21497,
+        "sha256": "3d326b10bb2a703275a3af73794fbed2f3ad93a89acaa8611f91994926ab60d3"
+      },
+      {
+        "path": "content-scripts/leetcode-editor.js",
+        "bytes": 89961,
+        "sha256": "5d07d0f370480182cf1eb88572aef0ee83fc49562a9c0ac34110b209de65b239"
+      },
+      {
+        "path": "content-scripts/leetcode-module.js",
+        "bytes": 266625,
+        "sha256": "7deda3bb48a293307a857739b985b41f2b7ab9628fe0cdc2773b8137802b37c8"
+      },
+      {
+        "path": "content-scripts/leetcode.css",
+        "bytes": 49603,
+        "sha256": "0efe921bbcf95fd4d240739f30a779444420146e0677972b3941fff2d33ffed1"
+      },
+      {
+        "path": "content-scripts/leetcode.js",
+        "bytes": 2540,
+        "sha256": "d681ce445fd8e31e98d372a2c7a85bc1ea80ec80e47751f19b91b1450fd458e0"
+      },
+      {
+        "path": "content-scripts/overlay-modules/expanded-overlay-entry-CS_4PYnd.js",
+        "bytes": 62055,
+        "sha256": "6af0177e137e478ccf28524bc681a70e0774cc60812911eb79f9165368628afe"
+      },
+      {
+        "path": "content-scripts/overlay-modules/problems-C4j-tplh.js",
+        "bytes": 401344,
+        "sha256": "3e1440cf921d2ba299c9aa80c541a7b29075f674338045200c28a0f24c912005"
+      },
+      {
+        "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+        "bytes": 590,
+        "sha256": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89"
+      },
+      {
+        "path": "dashboard.html",
+        "bytes": 1090,
+        "sha256": "f2dd371bfd8df6833370b51dcc9eed8a5474da730c68bab84001eaaf456695e3"
+      },
+      {
+        "path": "extension-icons/cognipace-dev-128.png",
+        "bytes": 3308,
+        "sha256": "170521c4a031d83c4ac60a479c8ce9e858d03da032b40a72301bdcad8920c820"
+      },
+      {
+        "path": "extension-icons/cognipace-dev-16.png",
+        "bytes": 489,
+        "sha256": "55f965ee656d693bc260c19f5cc46110bfcee499b8dade80360513d355b30039"
+      },
+      {
+        "path": "extension-icons/cognipace-dev-32.png",
+        "bytes": 837,
+        "sha256": "3d051f8b34ead1c580ef910fee7f5661dd2bbfabad17805eeb4b276e4d01136e"
+      },
+      {
+        "path": "extension-icons/cognipace-dev-48.png",
+        "bytes": 1290,
+        "sha256": "73554d3e832eecda728fb5620bc215f6406cad9021264011e6b76396a73c5e1d"
+      },
+      {
+        "path": "extension-icons/cognipace-dev.svg",
+        "bytes": 572,
+        "sha256": "d4412c74697199d17f23691e115321f06822dc04fb8c16b95e907ba41a94863a"
+      },
+      {
+        "path": "favicon.svg",
+        "bytes": 9522,
+        "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+      },
+      {
+        "path": "icon-128.png",
+        "bytes": 3354,
+        "sha256": "2d2c487be28cc86d039f5d013d806dbc0aad0b15c058355fc45b43ebe483a3a7"
+      },
+      {
+        "path": "icon-16.png",
+        "bytes": 485,
+        "sha256": "d8316c8d3a451120266486736f5c5b1bf5466b8bf6e937f8855441e37476fb83"
+      },
+      {
+        "path": "icon-32.png",
+        "bytes": 834,
+        "sha256": "673636b715c5d569d4b5a62f44ff033737a8770f8a2e8403dc6e6247862f227a"
+      },
+      {
+        "path": "icon-48.png",
+        "bytes": 1296,
+        "sha256": "070e498489ec57c680f4363d2307bb73714ad585afdac1540c9e970463cfdad9"
+      },
+      {
+        "path": "icons.svg",
+        "bytes": 5031,
+        "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+      },
+      {
+        "path": "import/cognipace-content-v1.schema.json",
+        "bytes": 8725,
+        "sha256": "852e5d60e1ff3b7c3062410ed15bc44f90c71a834163ca3e164fc63e36f1024c"
+      },
+      {
+        "path": "import/examples/combined.json",
+        "bytes": 556,
+        "sha256": "908f4c889db84a940bf0ab82dd4fa5bc748379c3954991edf55518c26800c907"
+      },
+      {
+        "path": "import/examples/companies.json",
+        "bytes": 88,
+        "sha256": "a9b28043a6e17e2370f517c5c69240b940c0e4bf20523761c49b5ff4e7e27bcc"
+      },
+      {
+        "path": "import/examples/detailed-problems.json",
+        "bytes": 252,
+        "sha256": "ce0f92f9c3c447145386ce2432648d777ab54695c65db0fadb61c0c0eac1a02b"
+      },
+      {
+        "path": "import/examples/minimal-problems.json",
+        "bytes": 127,
+        "sha256": "7ab6c78485953e6128f292c696500507ac5043613bb66cfc3de5a7915434b100"
+      },
+      {
+        "path": "import/examples/topics.json",
+        "bytes": 122,
+        "sha256": "7661386b49b3b8487268608784ee9ff8e2caf557ac4e8357ac112a2dbd2dccc7"
+      },
+      {
+        "path": "import/examples/track-only.json",
+        "bytes": 439,
+        "sha256": "92f5a94cfadd7d43c231400ddfa41ba26438ec6536fcc8f57cdb72aaaf08f2b6"
+      },
+      {
+        "path": "manifest.json",
+        "bytes": 1641,
+        "sha256": "36db3a87b12da91f093db315530eb6c9df179264be60d7f44d7f72902730b012"
+      },
+      {
+        "path": "popup.html",
+        "bytes": 917,
+        "sha256": "77a9f48140ed826e47855a3d87471e6301468c1d4ffa7bc769bc76a249a1ef22"
+      }
+    ]
+  },
+  "fix26Spec": "accepted",
+  "fix26Quality": "accepted",
+  "fix56": "held pending complete required Check",
+  "reviewer": "/root/final_independent",
+  "sourceBinding": {
+    "head": "3df84d484879735a00eb8e05ef00454c917381ef",
+    "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+    "parents": [
+      "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+      "3df84d484879735a00eb8e05ef00454c917381ef"
+    ],
+    "headTree": "5bfe97cd9605ea64c121a1de56c7b36c0a89baaa",
+    "testedMergeTree": "5bfe97cd9605ea64c121a1de56c7b36c0a89baaa",
+    "independentVerification": "GitHub git-commit API plus local git rev-parse head tree"
+  },
+  "commonToolchain": {
+    "node": "v24.20.0",
+    "platform": "linux-x64",
+    "localEmulation": false,
+    "browser": "Chrome/159.0.8154.6",
+    "chromiumRevision": "1255",
+    "declaredPinnedContainer": "mcr.microsoft.com/playwright:v1.65.1-noble@sha256:766137e2d9caad4744187e53cdc89320ba6f2eb57cff097374020944b44dd0a9"
+  },
+  "maintainedActualControlScriptSha256": "489e3b9001c72c66c4e42dd44e704d250f5e1db935df945d942ed71065e60002",
+  "runtimeRanges": [
+    {
+      "surface": "dashboard",
+      "profiles": 9,
+      "startupMs": [
+        261.53621099999873, 283.96201400000064, 319.63638399999763,
+        269.6250540000001, 265.62179299999843, 264.94082400000116,
+        304.7693040000013, 707.3114580000001, 433.80318100000295
+      ],
+      "interactionMs": [
+        36.80000000000291, 35.90000000000873, 35.80000000000291, 35.5,
+        34.79999999998836, 35.70000000001164, 44.90000000000873,
+        55.39999999999418, 51.80000000000291
+      ],
+      "startupRangeMs": [261.53621099999873, 707.3114580000001],
+      "interactionRangeMs": [34.79999999998836, 55.39999999999418]
+    },
+    {
+      "surface": "popup",
+      "profiles": 9,
+      "startupMs": [
+        332.35646500000075, 382.0475779999979, 394.5435010000001,
+        319.85301099999924, 349.55160700000124, 311.26092900000003,
+        448.6418859999976, 516.4001649999991, 492.0620180000042
+      ],
+      "interactionMs": [
+        4, 3.900000000008731, 4, 4.19999999999709, 3.7999999999883585, 3.5, 5,
+        4.80000000000291, 4.30000000000291
+      ],
+      "startupRangeMs": [311.26092900000003, 516.4001649999991],
+      "interactionRangeMs": [3.5, 5]
+    },
+    {
+      "surface": "overlay",
+      "profiles": 9,
+      "startupMs": [
+        388.9068929999994, 357.6715699999986, 405.1599470000001,
+        361.0242169999983, 368.60101700000087, 361.6299429999999,
+        543.1030140000003, 540.1543620000011, 436.9468629999974
+      ],
+      "interactionMs": [
+        1.3999999999941792, 1.1999999999970896, 1.1999999999970896,
+        1.3999999999941792, 1.5, 1.5999999999912689, 2.3999999999941792,
+        1.8999999999941792, 1.7999999999883585
+      ],
+      "startupRangeMs": [357.6715699999986, 543.1030140000003],
+      "interactionRangeMs": [1.1999999999970896, 2.3999999999941792]
+    }
+  ]
+}

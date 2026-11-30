@@ -1,7 +1,7 @@
 rule,surface,severity,required_fix_ids,status,reviewers,reviewed_commits,rule_url
-accessibility-testing,dashboard,medium,accessibility-regression-tests,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/accessibility-testing
-accessibility-testing,overlay,medium,accessibility-regression-tests,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/accessibility-testing
-accessibility-testing,popup,medium,accessibility-regression-tests,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/accessibility-testing
+accessibility-testing,dashboard,medium,accessibility-regression-tests,independently-verified,/root/final_independent,14adceb64a99e95958ff313443532aa620b372e9,https://frontendchecklist.io/en/rules/accessibility-testing
+accessibility-testing,overlay,medium,accessibility-regression-tests,independently-verified,/root/final_independent,14adceb64a99e95958ff313443532aa620b372e9,https://frontendchecklist.io/en/rules/accessibility-testing
+accessibility-testing,popup,medium,accessibility-regression-tests,independently-verified,/root/final_independent,14adceb64a99e95958ff313443532aa620b372e9,https://frontendchecklist.io/en/rules/accessibility-testing
 accessible-tables,dashboard,low,dashboard-table-names,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/accessible-tables
 accessible-tooltips,dashboard,medium,settings-error-tooltip,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/accessible-tooltips
 accordion-accessibility,dashboard,low,dashboard-aria-targets,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/accordion-accessibility
@@ -45,10 +45,10 @@ css-order,popup,low,generated-head-css-order,independently-verified,/root/audit_
 css-print,dashboard,low,print-surface-chrome,independently-verified,/root/audit_plan_review,7c7fbc0ebf20758d3c4c35c92134c0f79864eb87,https://frontendchecklist.io/en/rules/css-print
 css-print,overlay,medium,print-surface-chrome,independently-verified,/root/audit_plan_review,7c7fbc0ebf20758d3c4c35c92134c0f79864eb87,https://frontendchecklist.io/en/rules/css-print
 cumulative-layout-shift,dashboard,medium,track-form-layout-shift,independently-verified,/root/audit_plan_review,229fce454efb07f5d11f9045ae29340331c86a67,https://frontendchecklist.io/en/rules/cumulative-layout-shift
-currency-formatting,dashboard,medium,locale-value-formatters,independently-verified,/root/gist_privacy,82e865c31489e4297a5bf6cb0c84cccc4a53df41,https://frontendchecklist.io/en/rules/currency-formatting
-currency-formatting,overlay,low,locale-value-formatters,independently-verified,/root/gist_privacy,82e865c31489e4297a5bf6cb0c84cccc4a53df41,https://frontendchecklist.io/en/rules/currency-formatting
-currency-formatting,popup,low,locale-value-formatters,independently-verified,/root/gist_privacy,82e865c31489e4297a5bf6cb0c84cccc4a53df41,https://frontendchecklist.io/en/rules/currency-formatting
-data-minimisation,dashboard,high,gist-visibility-before-write | excess-shell-data,independently-verified,/root/audit_plan_review | /root/high_ui,afb1176f8a45f04986474e02919541ee3f7b2510 | d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/data-minimisation
+currency-formatting,dashboard,medium,locale-value-formatters,independently-verified,/root/final_independent,04361d9f9cd968e4554075c47527b62a73baf9a4,https://frontendchecklist.io/en/rules/currency-formatting
+currency-formatting,overlay,low,locale-value-formatters,independently-verified,/root/final_independent,04361d9f9cd968e4554075c47527b62a73baf9a4,https://frontendchecklist.io/en/rules/currency-formatting
+currency-formatting,popup,low,locale-value-formatters,independently-verified,/root/final_independent,04361d9f9cd968e4554075c47527b62a73baf9a4,https://frontendchecklist.io/en/rules/currency-formatting
+data-minimisation,dashboard,high,gist-visibility-before-write|excess-shell-data,independently-verified,/root/audit_plan_review|/root/high_ui,afb1176f8a45f04986474e02919541ee3f7b2510|d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/data-minimisation
 data-minimisation,overlay,low,excess-shell-data,independently-verified,/root/high_ui,d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/data-minimisation
 data-minimisation,popup,low,excess-shell-data,independently-verified,/root/high_ui,d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/data-minimisation
 debounce-throttle,dashboard,low,library-filter-on-every-keystroke,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/debounce-throttle
@@ -83,7 +83,7 @@ flexbox-patterns,overlay,medium,overlay-collapsed-sizing,independently-verified,
 focus-management,dashboard,medium,dashboard-route-focus,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/focus-management
 focus-management,overlay,high,overlay-mode-focus,independently-verified,/root/audit_plan_review,046b412d75abc35db30b4781001010cf4bdd9e1f,https://frontendchecklist.io/en/rules/focus-management
 focus-management,popup,medium,popup-mode-focus,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/focus-management
-focus-not-obscured,dashboard,high,library-dialog-focus | problem-editor-combobox | dashboard-dialog-reflow,independently-verified,/root/audit_plan_review,2856bdcc233394e7a9d6943bfc2e1581bf6ec517 | a29e80948f7b68c0a9995034bc88618af57d79dc | 229fce454efb07f5d11f9045ae29340331c86a67,https://frontendchecklist.io/en/rules/focus-not-obscured
+focus-not-obscured,dashboard,high,library-dialog-focus|problem-editor-combobox|dashboard-dialog-reflow,independently-verified,/root/audit_plan_review,229fce454efb07f5d11f9045ae29340331c86a67|2856bdcc233394e7a9d6943bfc2e1581bf6ec517|a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/focus-not-obscured
 focus-not-obscured,overlay,medium,overlay-obscures-host-focus,independently-verified,/root/gist_privacy,d1e34c3525370a78606ad990975f7569690e1a64,https://frontendchecklist.io/en/rules/focus-not-obscured
 focus-order,dashboard,high,library-dialog-focus,independently-verified,/root/audit_plan_review,2856bdcc233394e7a9d6943bfc2e1581bf6ec517,https://frontendchecklist.io/en/rules/focus-order
 focus-order,overlay,high,overlay-mode-focus,independently-verified,/root/audit_plan_review,046b412d75abc35db30b4781001010cf4bdd9e1f,https://frontendchecklist.io/en/rules/focus-order
@@ -143,9 +143,9 @@ noscript-tag,popup,low,extension-startup-fallback,independently-verified,/root/a
 page-weight,dashboard,medium,eager-dashboard-code,independently-verified,/root/audit_plan_review,b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b,https://frontendchecklist.io/en/rules/page-weight
 pagination-accessibility,dashboard,low,table-pagination-semantics,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/pagination-accessibility
 password-field-security,dashboard,low,settings-credential-visibility,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/password-field-security
-performance-budget,dashboard,medium,per-surface-performance-budget,awaiting-independent-verification,pending,pending,https://frontendchecklist.io/en/rules/performance-budget
-performance-budget,overlay,medium,per-surface-performance-budget,awaiting-independent-verification,pending,pending,https://frontendchecklist.io/en/rules/performance-budget
-performance-budget,popup,medium,per-surface-performance-budget,awaiting-independent-verification,pending,pending,https://frontendchecklist.io/en/rules/performance-budget
+performance-budget,dashboard,medium,per-surface-performance-budget,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/performance-budget
+performance-budget,overlay,medium,per-surface-performance-budget,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/performance-budget
+performance-budget,popup,medium,per-surface-performance-budget,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/performance-budget
 pluralization,dashboard,low,translation-message-catalog,independently-verified,/root/gist_privacy,d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/pluralization
 pluralization,overlay,low,translation-message-catalog,independently-verified,/root/gist_privacy,d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/pluralization
 pluralization,popup,low,translation-message-catalog,independently-verified,/root/gist_privacy,d982dc39f1560d672a254df0e3c57cf6d7360e3f,https://frontendchecklist.io/en/rules/pluralization
@@ -183,9 +183,9 @@ subgrid,dashboard,medium,analytics-metric-sizing,independently-verified,/root/gi
 subgrid,popup,medium,popup-text-layout,independently-verified,/root/audit_plan_review,b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b,https://frontendchecklist.io/en/rules/subgrid
 table-duplicate-name,dashboard,low,dashboard-table-names,independently-verified,/root/audit_plan_review,a29e80948f7b68c0a9995034bc88618af57d79dc,https://frontendchecklist.io/en/rules/table-duplicate-name
 tabs-accessibility,dashboard,medium,track-group-tabs,independently-verified,/root/audit_plan_review + /root/high_ui,b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b,https://frontendchecklist.io/en/rules/tabs-accessibility
-test-coverage,dashboard,low,coverage-thresholds,awaiting-independent-verification,/root/gist_privacy,a19ffc233f4ef681b6e71e4c5bc671a2b07f9288,https://frontendchecklist.io/en/rules/test-coverage
-test-coverage,overlay,low,coverage-thresholds,awaiting-independent-verification,/root/gist_privacy,a19ffc233f4ef681b6e71e4c5bc671a2b07f9288,https://frontendchecklist.io/en/rules/test-coverage
-test-coverage,popup,low,coverage-thresholds,awaiting-independent-verification,/root/gist_privacy,a19ffc233f4ef681b6e71e4c5bc671a2b07f9288,https://frontendchecklist.io/en/rules/test-coverage
+test-coverage,dashboard,low,coverage-thresholds,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/test-coverage
+test-coverage,overlay,low,coverage-thresholds,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/test-coverage
+test-coverage,popup,low,coverage-thresholds,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/test-coverage
 text-expansion,dashboard,low,overview-queue-title-truncation,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/text-expansion
 text-expansion,overlay,medium,overlay-rating-layout,independently-verified,/root/gist_privacy,d1e34c3525370a78606ad990975f7569690e1a64,https://frontendchecklist.io/en/rules/text-expansion
 text-expansion,popup,low,popup-text-layout,independently-verified,/root/audit_plan_review,b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b,https://frontendchecklist.io/en/rules/text-expansion
@@ -206,9 +206,9 @@ unused-css,overlay,medium,shared-surface-styles,independently-verified,/root/fin
 unused-css,popup,low,shared-surface-styles,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/unused-css
 view-transitions,dashboard,low,dashboard-view-transitions,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/view-transitions
 viewport-zoom,dashboard,medium,retention-map-wheel,independently-verified,/root/high_ui,4e5e041c17a3d6b59edc6db27fce9544354da4a7,https://frontendchecklist.io/en/rules/viewport-zoom
-visual-regression,dashboard,low,visual-regression-baselines,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/visual-regression
-visual-regression,overlay,low,visual-regression-baselines,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/visual-regression
-visual-regression,popup,low,visual-regression-baselines,independently-verified,/root/final_independent,f8b0733bac87053f1b572ecc438adcac6b5a94cd,https://frontendchecklist.io/en/rules/visual-regression
+visual-regression,dashboard,low,visual-regression-baselines,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/visual-regression
+visual-regression,overlay,low,visual-regression-baselines,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/visual-regression
+visual-regression,popup,low,visual-regression-baselines,independently-verified,/root/final_independent,3df84d484879735a00eb8e05ef00454c917381ef,https://frontendchecklist.io/en/rules/visual-regression
 w3c-compliant,dashboard,medium,track-group-tabs,independently-verified,/root/audit_plan_review + /root/high_ui,b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b,https://frontendchecklist.io/en/rules/w3c-compliant
 w3c-compliant,overlay,low,overlay-timer-semantics,independently-verified,/root/gist_privacy,d1e34c3525370a78606ad990975f7569690e1a64,https://frontendchecklist.io/en/rules/w3c-compliant
 w3c-compliant,popup,low,popup-progress-semantics,independently-verified,/root/audit_plan_review,3cdf9e21577e7281691c54eb0aaa64ce47ee1bd8,https://frontendchecklist.io/en/rules/w3c-compliant

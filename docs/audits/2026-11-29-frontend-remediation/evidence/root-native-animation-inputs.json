@@ -1,0 +1,8 @@
+{
+  "maintainedVisualSha256": "c711dd0dc2646d577cf7b828df1f2ab823325ebd73de6cbba8281e9b19447fee",
+  "diagnosticVisualSha256": "18130935c35aac89954079f67b38b8d369bdb44272c7402c63202b27b04396c7",
+  "injection": "Real600ms opacity0.35-to1 WebAnimation on the same enabled Start study mode before the unchanged readiness barrier; before must show unfinished animation and opacity below1; original after-state and original PNG comparison remain unchanged.",
+  "baselinePath": "/work/tests/e2e/baselines/linux-amd64",
+  "baselineChanges": false,
+  "diagnosticOnly": true
+}

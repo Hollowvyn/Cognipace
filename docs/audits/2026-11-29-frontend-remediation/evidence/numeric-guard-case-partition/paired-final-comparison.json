@@ -1,0 +1,12 @@
+{
+  "programSourcesIncludingVirtual": 2372,
+  "productionSources": 197,
+  "productionNodes": 191793,
+  "visitedIncludingVirtual": 192472,
+  "exactPathsOrderAndPerFileCountsEqual": true,
+  "exactCurrentAndPrior21FindingsEqual": true,
+  "controlDiagnostics": [],
+  "originalCaseCount": 3,
+  "partitionedCaseCountIncludingVirtual": 200,
+  "partitionedSourceSha256": "e95611ee5452a62def78f062cf07badf5065f2783fc1dd3e4b19add689879cc1"
+}

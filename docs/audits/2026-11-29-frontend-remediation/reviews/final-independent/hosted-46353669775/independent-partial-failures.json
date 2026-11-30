@@ -1,0 +1,94 @@
+[
+  {
+    "source": "test-results/frontend-remediation-2026-11-29/evidence/hosted-46353669775/sample1/packaged-extension-acf78df6aa6df1067cd53e7765cb955b48bff6e7-1-1/packaged-extension/results.json",
+    "stats": {
+      "startTime": "2026-11-30T04:31:22.470Z",
+      "duration": 80819.02900000001,
+      "expected": 20,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "failures": [
+      {
+        "name": "reviewed pixels light 320 @visual",
+        "errors": [
+          {
+            "location": {
+              "file": "/__w/Cognipace/Cognipace/tests/e2e/visual.pw.mjs",
+              "column": 13,
+              "line": 163
+            },
+            "message": "Error: VISUAL_GATE:popup-freestyle\n\n\u001b[2mexpect(\u001b[22m\u001b[31mBuffer\u001b[39m\u001b[2m).\u001b[22mtoMatchSnapshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  170 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: light-320-native-popup-freestyle.png\n\n\n  161 |             await popup.screenshot(),\n  162 |             `VISUAL_GATE:popup-${name}`,\n> 163 |           ).toMatchSnapshot(`${theme}-${width}-native-popup-${name}.png`, {\n      |             ^\n  164 |             maxDiffPixels: 0,\n  165 |             threshold: 0.2,\n  166 |           })\n    at /__w/Cognipace/Cognipace/tests/e2e/visual.pw.mjs:163:13"
+          }
+        ],
+        "attachments": [
+          {
+            "name": "light-320-native-popup-freestyle-expected.png",
+            "path": "/__w/Cognipace/Cognipace/tests/e2e/baselines/linux-amd64/light-320-native-popup-freestyle.png"
+          },
+          {
+            "name": "light-320-native-popup-freestyle-actual.png",
+            "path": "/__w/Cognipace/Cognipace/test-results/packaged-extension/visual.pw.mjs-reviewed-pixels-light-320-visual/light-320-native-popup-freestyle-actual.png"
+          },
+          {
+            "name": "light-320-native-popup-freestyle-diff.png",
+            "path": "/__w/Cognipace/Cognipace/test-results/packaged-extension/visual.pw.mjs-reviewed-pixels-light-320-visual/light-320-native-popup-freestyle-diff.png"
+          },
+          {
+            "name": "error-context",
+            "path": "/__w/Cognipace/Cognipace/test-results/packaged-extension/visual.pw.mjs-reviewed-pixels-light-320-visual/error-context.md"
+          }
+        ]
+      }
+    ],
+    "actualZoom": [
+      {
+        "tabId": 137415050,
+        "factor": 3.9999999999999996,
+        "width": 320,
+        "height": 200
+      }
+    ]
+  },
+  {
+    "source": "test-results/frontend-remediation-2026-11-29/evidence/hosted-46353669775/sample3/packaged-extension-acf78df6aa6df1067cd53e7765cb955b48bff6e7-1-3/packaged-extension/results.json",
+    "stats": {
+      "startTime": "2026-11-30T04:31:15.851Z",
+      "duration": 75752.383,
+      "expected": 20,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "failures": [
+      {
+        "name": "per-surface initial graph, startup and interaction budget dashboard @performance",
+        "errors": [
+          {
+            "location": {
+              "file": "/__w/Cognipace/Cognipace/tests/e2e/extension.fixture.mjs",
+              "column": 7,
+              "line": 165
+            },
+            "message": "Error: ENOENT: no such file or directory, open '/tmp/cognipace-packaged-9j0COG/DevToolsActivePort'\n\n   at extension.fixture.mjs:165\n\n  163 |     })\n  164 |     const [debuggerPort, debuggerPath] = (\n> 165 |       await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')\n      |       ^\n  166 |     )\n  167 |       .trim()\n  168 |       .split('\\n')\n    at launchExtension (/__w/Cognipace/Cognipace/tests/e2e/extension.fixture.mjs:165:7)\n    at /__w/Cognipace/Cognipace/tests/e2e/performance.pw.mjs:18:25"
+          }
+        ],
+        "attachments": [
+          {
+            "name": "error-context",
+            "path": "/__w/Cognipace/Cognipace/test-results/packaged-extension/performance.pw.mjs-per-sur-0a349-udget-dashboard-performance/error-context.md"
+          }
+        ]
+      }
+    ],
+    "actualZoom": [
+      {
+        "tabId": 952061197,
+        "factor": 3.9999999999999996,
+        "width": 320,
+        "height": 200
+      }
+    ]
+  }
+]

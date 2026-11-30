@@ -29,7 +29,7 @@ tests were retained; heading-name queries were updated for the new named H2.
 ## Commands run
 
 Prefix all commands with
-`rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`.
+`rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`.
 
 ```sh
 node_modules/.bin/vitest run src/features/overlay-session src/features/leetcode-capture/server

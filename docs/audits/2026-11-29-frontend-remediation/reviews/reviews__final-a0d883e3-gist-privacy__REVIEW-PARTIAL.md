@@ -96,14 +96,14 @@ package replay remains necessary; High owns that independent replay.
 In this directory, commands used Node24 through:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node browser.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin REVIEW_FONT=32 node browser.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node fresh-containment.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node settings-final.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node populated-submission-cards.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node dashboard-font32-inventory.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node route-leaves.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node active-track-probe.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node browser.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" REVIEW_FONT=32 node browser.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node fresh-containment.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node settings-final.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node populated-submission-cards.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node dashboard-font32-inventory.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node route-leaves.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node active-track-probe.mjs
 ```
 
 The full suite, store gate, CI and global mutation gates are parent/Q-owned and

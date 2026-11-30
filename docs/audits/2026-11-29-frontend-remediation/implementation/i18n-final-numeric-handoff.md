@@ -43,7 +43,7 @@ Touched source Prettier formatting and ESLint pass. Whole-tree `npx tsc --noEmit
 
 ## Commands
 
-All commands use `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`.
+All commands use `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`.
 
 ```sh
 npx vitest run src/testing/frontend-numeric-i18n.integration.test.tsx --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/i18n-final-numeric-red.json

@@ -1,23 +1,23 @@
 {
-  "note": "Bounded independent reports and implementation handoffs. Rejected/partial reports are historical; the final ledger determines acceptance. Markdown may be formatted. Raw profiles,maps,data exports,copied source and node_modules are excluded.",
+  "note": "Selected original reports retain raw source hashes. Published copies can have Markdown/JSON formatting, CSV LF normalization and personal-path normalization; published hashes identify those copies. Raw source/log hashes continue to identify unchanged original local evidence. Historical partial reports are superseded by the final ledger and reconciliation; the task-scoped human-proof waiver is recorded in review-gates.md. Profiles, maps, data exports and copied source trees are excluded.",
   "records": [
     {
       "original_evidence_path": "evidence/reviewer-artifacts-review.md",
       "published_path": "reviews/evidence__reviewer-artifacts-review.md",
       "original_sha256": "cc373c4985a7a7302681adb5f077f1fc3e2c360243902a25f1eaf62c5b7b3e6b",
-      "published_sha256": "cc373c4985a7a7302681adb5f077f1fc3e2c360243902a25f1eaf62c5b7b3e6b"
+      "published_sha256": "b82445fd91b50795d0b517c0f1db718bc6955e3a1d04a4b7da112c80d045d7c5"
     },
     {
       "original_evidence_path": "evidence/reviewer-capture-review.md",
       "published_path": "reviews/evidence__reviewer-capture-review.md",
       "original_sha256": "e8b94b46af35b7d2e22631d705f09021b477926a57cfacaac984a91f1bfd0187",
-      "published_sha256": "54d5d189def19d15f1ef115566f0b80196ba8f077f23ba89b578ca62c059d5fd"
+      "published_sha256": "2f4dbf5a063a3a854d01f3740778fbde6310cc7546428f7ab977797b440d8464"
     },
     {
       "original_evidence_path": "evidence/reviewer-high-review.md",
       "published_path": "reviews/evidence__reviewer-high-review.md",
       "original_sha256": "6edb3c3b4d8506ee86be62dd54615f0dc3d8be1c10ea31b6381b2793ed9ad3d0",
-      "published_sha256": "6edb3c3b4d8506ee86be62dd54615f0dc3d8be1c10ea31b6381b2793ed9ad3d0"
+      "published_sha256": "368f0531c0d4e121d9d23192a820a79e45c1b15b7c2e1fd1796b53c8fcc34a19"
     },
     {
       "original_evidence_path": "evidence/reviewer-native-outline-pair-acceptance.md",
@@ -29,7 +29,7 @@
       "original_evidence_path": "evidence/reviewer-pl-review.md",
       "published_path": "reviews/evidence__reviewer-pl-review.md",
       "original_sha256": "47a5bdddd558b5472781e991c193f7c8687d98fc94b1ba3e684a64c30279c1d8",
-      "published_sha256": "f6e418862221eec63b7a8e85bc0f79329c267fee9a99cb4e77dbc44779bf2cc1"
+      "published_sha256": "5a3e25f386fc68776315a508a7383fc4ee2a9ba71e62d1be8f558d46aeb7ee7f"
     },
     {
       "original_evidence_path": "evidence/reviewer-startup-13-34-acceptance.md",
@@ -59,13 +59,13 @@
       "original_evidence_path": "evidence/reviewer-type-import-gate.md",
       "published_path": "reviews/evidence__reviewer-type-import-gate.md",
       "original_sha256": "3711b8d55f88f2900636054c9452468bc1e890ac3d4500c33e0e8380a6711b70",
-      "published_sha256": "3711b8d55f88f2900636054c9452468bc1e890ac3d4500c33e0e8380a6711b70"
+      "published_sha256": "a7819672ed1386639b01b78e76bf5cd11b29b1d009282e791d5df998a87dc67b"
     },
     {
       "original_evidence_path": "evidence/reviewer-wave2-review.md",
       "published_path": "reviews/evidence__reviewer-wave2-review.md",
       "original_sha256": "e9bf80f5f093fdf193102e3d35e5402efc35a6beadd52b41a1375d16e6af3dcb",
-      "published_sha256": "e9bf80f5f093fdf193102e3d35e5402efc35a6beadd52b41a1375d16e6af3dcb"
+      "published_sha256": "3719bb5a3259cff81bdb25a4cde3d616c3817fd96114e394d3ac1756b8838811"
     },
     {
       "original_evidence_path": "reviews/coverage-a19ffc23-gist-privacy/REVIEW.md",
@@ -77,13 +77,13 @@
       "original_evidence_path": "reviews/css-e2ecdc2-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__css-e2ecdc2-gist-privacy__REVIEW.md",
       "original_sha256": "23fe5341a75f89471e0a80b873a14694c977d5c267415de74383da7972115b20",
-      "published_sha256": "23fe5341a75f89471e0a80b873a14694c977d5c267415de74383da7972115b20"
+      "published_sha256": "16fb6a8a5ac25e2521c6a4e60f8cd15d27f741947f227cd22195b773b38d6c2b"
     },
     {
       "original_evidence_path": "reviews/dependencies-6bc3ba1c-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__dependencies-6bc3ba1c-gist-privacy__REVIEW.md",
       "original_sha256": "3167c745bfa0186f4fe80dcc44b9c1097cb53ec9b694adb5c31579ef84991004",
-      "published_sha256": "3167c745bfa0186f4fe80dcc44b9c1097cb53ec9b694adb5c31579ef84991004"
+      "published_sha256": "0c1e40392c53fc677b55cfef71122615dce1ca7af806c43dfa57721cca83a400"
     },
     {
       "original_evidence_path": "reviews/dependencies-schema-376ee08b-gist-privacy/REVIEW.md",
@@ -95,19 +95,19 @@
       "original_evidence_path": "reviews/final-a0d883e3-gist-privacy/REVIEW-PARTIAL.md",
       "published_path": "reviews/reviews__final-a0d883e3-gist-privacy__REVIEW-PARTIAL.md",
       "original_sha256": "eb9836a41e85e59644e5e8d8b540f4d29d509f9629bc280a1f856c219293eb91",
-      "published_sha256": "eb9836a41e85e59644e5e8d8b540f4d29d509f9629bc280a1f856c219293eb91"
+      "published_sha256": "798fb619cbf2b21579a369a4165d7c30eef7c32972f418dd7a09e3a62fd304f4"
     },
     {
       "original_evidence_path": "reviews/final-a74b0125-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__final-a74b0125-gist-privacy__REVIEW.md",
       "original_sha256": "4c2ba9b9c76052ffcafca43d06293da3acf4fc11629fbb4b09309ce42e37241c",
-      "published_sha256": "4c2ba9b9c76052ffcafca43d06293da3acf4fc11629fbb4b09309ce42e37241c"
+      "published_sha256": "bb0a755e8dcf47b43ad766093e26fbb7970196b255453d792381cf6a3f2ccd5b"
     },
     {
       "original_evidence_path": "reviews/final-independent/QUALITY-REVIEW.md",
       "published_path": "reviews/reviews__final-independent__QUALITY-REVIEW.md",
       "original_sha256": "739afa12306c2e785878c58ec1aefe4c06176aa5c15edd54ebe50eb48496de02",
-      "published_sha256": "739afa12306c2e785878c58ec1aefe4c06176aa5c15edd54ebe50eb48496de02"
+      "published_sha256": "9d7211fb0ac5c45cdbbe500f54d019455854692b8f192a076c131096587a7659"
     },
     {
       "original_evidence_path": "reviews/final-independent/SPEC-REVIEW.md",
@@ -161,7 +161,7 @@
       "original_evidence_path": "reviews/notes-analytics-high-ui/analytics-review.md",
       "published_path": "reviews/reviews__notes-analytics-high-ui__analytics-review.md",
       "original_sha256": "ee14375881f4c03b7974e1fb48a0a1241b1955ff8f77cf43add3712f33677fd4",
-      "published_sha256": "185bc94fee317619ed7730df21b9478775f34829740db908f2e6c67c51f3fa45"
+      "published_sha256": "814518847d1376ca3344f5ec5b80557ea15e6247f93323b9f74537feec59750f"
     },
     {
       "original_evidence_path": "reviews/notes-analytics-high-ui/notes-review.md",
@@ -173,25 +173,25 @@
       "original_evidence_path": "reviews/notes-analytics-high-ui/security-privacy-review.md",
       "published_path": "reviews/reviews__notes-analytics-high-ui__security-privacy-review.md",
       "original_sha256": "806027085ead4bec4bfdc2679c042e55a7ba01b49905f9fe72c1a87996bfa695",
-      "published_sha256": "806027085ead4bec4bfdc2679c042e55a7ba01b49905f9fe72c1a87996bfa695"
+      "published_sha256": "ace92a27b6e12f9253d6f5dc049922f5632accf45ceb87676789f94a3873f9c6"
     },
     {
       "original_evidence_path": "reviews/o-replay-2fb6a7c8-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__o-replay-2fb6a7c8-gist-privacy__REVIEW.md",
       "original_sha256": "905d6143bc0eb23d0ecd35b7f02d8c5c1de43debf9619248a6d099fc63f11519",
-      "published_sha256": "16d5ae2770c841df7cd1ce194b058b4489e32907859788e54dc098762fdeff2c"
+      "published_sha256": "7a0cab6f8cfdb356c81ca904df1271545d10f721498748eab2f1dabdce0fb7a8"
     },
     {
       "original_evidence_path": "reviews/o-runtime-d1e34c35-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__o-runtime-d1e34c35-gist-privacy__REVIEW.md",
       "original_sha256": "321adf20f1e1e2d6c5af072e963b3475a436e5387700b2f3c15d19a23658cfb8",
-      "published_sha256": "321adf20f1e1e2d6c5af072e963b3475a436e5387700b2f3c15d19a23658cfb8"
+      "published_sha256": "6c38f3893fbad06d666615277b647df6aa5fdc586d96a5b53a9a2a3d8ffa27ea"
     },
     {
       "original_evidence_path": "reviews/o-wave-cf7adba1-gist-privacy/REVIEW.md",
       "published_path": "reviews/reviews__o-wave-cf7adba1-gist-privacy__REVIEW.md",
       "original_sha256": "4c8d9d3a7114441ceb3e7792b0f21ad62bd75c89ccf15b500a54d74df4b28cf3",
-      "published_sha256": "94e8532092e17a2185a12021215c54f550dc3badb83ff77485adc980c2a44c96"
+      "published_sha256": "cd5eddf967c50106afd411c6f2ac31027817922f51a27e3e708a6a90a4453666"
     },
     {
       "original_evidence_path": "reviews/query-8ac0638-gist-privacy/REVIEW.md",
@@ -203,13 +203,13 @@
       "original_evidence_path": "reviews/rank7-high-ui/review.md",
       "published_path": "reviews/reviews__rank7-high-ui__review.md",
       "original_sha256": "a8014b5d6d13808ffd4fd6622990e252adba0175777c47262fcfaeec6ea17669",
-      "published_sha256": "a8014b5d6d13808ffd4fd6622990e252adba0175777c47262fcfaeec6ea17669"
+      "published_sha256": "3dc6d6cde6a75b5560d38eb10db40d6879555c4d27e01000e4ed014ed4423b7a"
     },
     {
       "original_evidence_path": "dashboard55-handoff.md",
       "published_path": "implementation/dashboard55-handoff.md",
       "original_sha256": "f31ff088b8731d5aefddddee11b97f4a74d4d510bf84cebed95bdfd3d03eca87",
-      "published_sha256": "f31ff088b8731d5aefddddee11b97f4a74d4d510bf84cebed95bdfd3d03eca87"
+      "published_sha256": "6a7b0163b1c5c850c41e4a6938f44a9bf5098529228388cde5969770833f229d"
     },
     {
       "original_evidence_path": "evidence/analytics-notes-implementation-handoff.md",
@@ -221,7 +221,7 @@
       "original_evidence_path": "evidence/erasure-handoff.md",
       "published_path": "implementation/evidence__erasure-handoff.md",
       "original_sha256": "3b21b34eb25ebacb9a37c555de9c509c7baa1ea91f73ce65819d6a1ee2086854",
-      "published_sha256": "3b21b34eb25ebacb9a37c555de9c509c7baa1ea91f73ce65819d6a1ee2086854"
+      "published_sha256": "3a4a8fb4b47d7856bc1a89b98eb3daa6b9995dda4ec9800261fbd08203fb5eff"
     },
     {
       "original_evidence_path": "evidence/overlay-esm-implementation-handoff.md",
@@ -251,7 +251,7 @@
       "original_evidence_path": "evidence/q-final-3a2e2a46-author-handoff.md",
       "published_path": "implementation/evidence__q-final-3a2e2a46-author-handoff.md",
       "original_sha256": "8609e3abd49256839dce8100b9cfd16c890cf51dd1880f0152270c73d0974698",
-      "published_sha256": "7e8da62df20ada0b8ff757cd642c1347fff66ab3bdc70c34813d18102af81777"
+      "published_sha256": "49035367ec83498e21048be5a6ebcc433dacac48f575a76fe5ac7c4b8be99332"
     },
     {
       "original_evidence_path": "evidence/q-source-freeze-handoff.md",
@@ -269,7 +269,7 @@
       "original_evidence_path": "h2-source-verification.md",
       "published_path": "implementation/h2-source-verification.md",
       "original_sha256": "f9fbdaddf7af7a33dda15be1fedf3a74db8e926317d02c24b3ec4f61ec43a8f9",
-      "published_sha256": "f9fbdaddf7af7a33dda15be1fedf3a74db8e926317d02c24b3ec4f61ec43a8f9"
+      "published_sha256": "ba1abd4223c5170184fa88bad96e250d801a38909a705d8be81d8900c091ab36"
     },
     {
       "original_evidence_path": "i18n-affix-handoff.md",
@@ -281,19 +281,19 @@
       "original_evidence_path": "i18n-final-numeric-handoff.md",
       "published_path": "implementation/i18n-final-numeric-handoff.md",
       "original_sha256": "5d18dedcccbb939a33688987dfc6759f1b02645af42b5ce1d1ae3a1c1f07c6fc",
-      "published_sha256": "5d18dedcccbb939a33688987dfc6759f1b02645af42b5ce1d1ae3a1c1f07c6fc"
+      "published_sha256": "dc0fa0fe4729efbf760fab5c19bf158d95861731b49a02ef3083277a7ba157d3"
     },
     {
       "original_evidence_path": "i18n-final-objections-handoff.md",
       "published_path": "implementation/i18n-final-objections-handoff.md",
       "original_sha256": "352885f8692adb7e7aaeff6328e5d9830af61333a2984145dfa89f0df2b3dec6",
-      "published_sha256": "352885f8692adb7e7aaeff6328e5d9830af61333a2984145dfa89f0df2b3dec6"
+      "published_sha256": "0a67a41255792fa204d983a59c35cb86b092bd7be82ad1ec2d5ae03fd034e680"
     },
     {
       "original_evidence_path": "i18n-summary-followup-handoff.md",
       "published_path": "implementation/i18n-summary-followup-handoff.md",
       "original_sha256": "db996b1124fc7849dfcd550c7f08a088270f59a83dd1dce843bacc8ef71cbef0",
-      "published_sha256": "db996b1124fc7849dfcd550c7f08a088270f59a83dd1dce843bacc8ef71cbef0"
+      "published_sha256": "99e7728a7644807640d2ddc5df7ec883314e5caff0e5b48d2c63afdd7d2eadcc"
     },
     {
       "original_evidence_path": "i18n-verification.md",
@@ -305,25 +305,409 @@
       "original_evidence_path": "library-forms-verification.md",
       "published_path": "implementation/library-forms-verification.md",
       "original_sha256": "7cc411e661b35b64970b9877790998c05ae0c9506f4d953a5b3f77e7c0231c09",
-      "published_sha256": "7cc411e661b35b64970b9877790998c05ae0c9506f4d953a5b3f77e7c0231c09"
+      "published_sha256": "b1281114a26ff36a88316377b9bde1eafbbe3dc911f3a63578c6dddbf6334ee4"
     },
     {
       "original_evidence_path": "numeric-guard-handoff.md",
       "published_path": "implementation/numeric-guard-handoff.md",
       "original_sha256": "7ee988eb2494b5348f4a1017e3ee2426607bcb4e5960cdb8f5aa5e5d7478d25d",
-      "published_sha256": "7ee988eb2494b5348f4a1017e3ee2426607bcb4e5960cdb8f5aa5e5d7478d25d"
+      "published_sha256": "edb2de087d7e377b0007b749ed8f21d4fe0a2e40ce358942596ee6c21d3f8078"
     },
     {
       "original_evidence_path": "overlay-verification.md",
       "published_path": "implementation/overlay-verification.md",
       "original_sha256": "a4c9d2d65928fe584a247e772514ffc5048dc71e49454dbaf307b8af142ed4b0",
-      "published_sha256": "a4c9d2d65928fe584a247e772514ffc5048dc71e49454dbaf307b8af142ed4b0"
+      "published_sha256": "e051ab812fa49b498cabeb2abac1ca85489b7784449ca601be4e29bb303f5674"
     },
     {
       "original_evidence_path": "tracks-verification.md",
       "published_path": "implementation/tracks-verification.md",
       "original_sha256": "bdeb7f45c372ff8111049ddeeebed769b5c6c1b5471962cc1207af5b8e28e6bb",
-      "published_sha256": "bdeb7f45c372ff8111049ddeeebed769b5c6c1b5471962cc1207af5b8e28e6bb"
+      "published_sha256": "215c901104d918d59f412ad16782a6ba33fafa8468de4fc849a2f88a4184eef9"
+    },
+    {
+      "original_evidence_path": "library-forms-tests.log",
+      "published_path": "implementation/library-forms-tests.log",
+      "original_sha256": "08c459037592240a3e6d97ca0f627e64c070c0f1f8c26a3b39802e92da4904e5",
+      "published_sha256": "7a239c888c75d9a748d42ef21ea95b47a96bf196dc178d690024ac1e1c1b9ff9"
+    },
+    {
+      "original_evidence_path": "overlay-plan.md",
+      "published_path": "implementation/overlay-plan.md",
+      "original_sha256": "354ffffc733d23728a71710c9b6eb7ecc41560212143684e8dbd2b707c5529e8",
+      "published_sha256": "354ffffc733d23728a71710c9b6eb7ecc41560212143684e8dbd2b707c5529e8"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/browser-readiness/visual-independent-review.json",
+      "published_path": "reviews/final-independent/browser-readiness/visual-independent-review.json",
+      "original_sha256": "3bf9ac8cd6cb9860d7f6ab09028f1151acec97c5de69198ec48f7f2dff3ed979",
+      "published_sha256": "3bf9ac8cd6cb9860d7f6ab09028f1151acec97c5de69198ec48f7f2dff3ed979"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/browser-readiness/endpoint-independent-review.json",
+      "published_path": "reviews/final-independent/browser-readiness/endpoint-independent-review.json",
+      "original_sha256": "9328f989fec76f15b3f4ca1e418e2acc5675c88531c6dab4d8e82de1c4f61c54",
+      "published_sha256": "9328f989fec76f15b3f4ca1e418e2acc5675c88531c6dab4d8e82de1c4f61c54"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/browser-readiness/ENDPOINT-REVIEW.md",
+      "published_path": "reviews/final-independent/browser-readiness/ENDPOINT-REVIEW.md",
+      "original_sha256": "ff274d9561678c9dbfd4941c445862c5cd2aaac1c681dad2026112e88a37ccce",
+      "published_sha256": "ff274d9561678c9dbfd4941c445862c5cd2aaac1c681dad2026112e88a37ccce"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/browser-readiness/VISUAL-READINESS-REVIEW.md",
+      "published_path": "reviews/final-independent/browser-readiness/VISUAL-READINESS-REVIEW.md",
+      "original_sha256": "c2c56598b73a039edf31b7a1d0253e12204a8ad7db825156ee84bb1bbbc5285e",
+      "published_sha256": "c2c56598b73a039edf31b7a1d0253e12204a8ad7db825156ee84bb1bbbc5285e"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/browser-readiness/native-visual-settlement-states.json",
+      "published_path": "reviews/final-independent/browser-readiness/native-visual-settlement-states.json",
+      "original_sha256": "5f19c6fad4accb487bbcfa742e06d7c385b89f7cb6f45482a512ae15160cedc3",
+      "published_sha256": "5f19c6fad4accb487bbcfa742e06d7c385b89f7cb6f45482a512ae15160cedc3"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/numeric-case-partition/independent-review.json",
+      "published_path": "reviews/final-independent/numeric-case-partition/independent-review.json",
+      "original_sha256": "a34e1856c2b989a5337eebc479803193cc2eb20431749123f19fbe677e1693fd",
+      "published_sha256": "c4b35f03fc70ec35854ff69fdabd99ba82a864092028d51ea6b468807384cf57"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/numeric-case-partition/REVIEW.md",
+      "published_path": "reviews/final-independent/numeric-case-partition/REVIEW.md",
+      "original_sha256": "38cedb0fef9957aa38d9944b939d2dc267b0f62959ae00b2c2f6735cf98ed10b",
+      "published_sha256": "38cedb0fef9957aa38d9944b939d2dc267b0f62959ae00b2c2f6735cf98ed10b"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-restart-cost/independent-review.json",
+      "published_path": "reviews/final-independent/hosted-restart-cost/independent-review.json",
+      "original_sha256": "243cefa30004061b742c36cdc4f2f678a9f6257fb9adddf778c9e5072936ec8d",
+      "published_sha256": "243cefa30004061b742c36cdc4f2f678a9f6257fb9adddf778c9e5072936ec8d"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-restart-cost/REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-restart-cost/REVIEW.md",
+      "original_sha256": "dedc2cd9c0fddafa67a4753d7c7f550756e26294e1e752a890d94742ef68f03f",
+      "published_sha256": "dedc2cd9c0fddafa67a4753d7c7f550756e26294e1e752a890d94742ef68f03f"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/CALIBRATION-SPEC-REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46352008346/CALIBRATION-SPEC-REVIEW.md",
+      "original_sha256": "ea59f582fbf0f45eade51b897f1278bb10cd35f977d0ec0cb21108963a9c3e2b",
+      "published_sha256": "ea59f582fbf0f45eade51b897f1278bb10cd35f977d0ec0cb21108963a9c3e2b"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/CHECK-REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46352008346/CHECK-REVIEW.md",
+      "original_sha256": "d6b05d4f225f382f5f257ca440981b665c9dabd665b11e403f7c481e8a80d55c",
+      "published_sha256": "d6b05d4f225f382f5f257ca440981b665c9dabd665b11e403f7c481e8a80d55c"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46352008346/REVIEW.md",
+      "original_sha256": "8297358dba3d36f8deeb53f49bdf212e709e5cbb52050f9f30903d7e0e3a8797",
+      "published_sha256": "fad7b253ffc8e7833c9e06fc2d3bb4648ef60f78d2389624af79620c20194d8d"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/ZOOM-GATE-REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46352008346/ZOOM-GATE-REVIEW.md",
+      "original_sha256": "e01debccca91e9a7859cb7b002b25d7dc07cb08ab04853e7ed8439bd8a13876a",
+      "published_sha256": "e01debccca91e9a7859cb7b002b25d7dc07cb08ab04853e7ed8439bd8a13876a"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/calibration-independent-source-review.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/calibration-independent-source-review.json",
+      "original_sha256": "fab74ef2f76d1557a7088f2c060fa577c66fe597cad115ed87e16e91c01fd320",
+      "published_sha256": "fab74ef2f76d1557a7088f2c060fa577c66fe597cad115ed87e16e91c01fd320"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/check-independent-failures.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/check-independent-failures.json",
+      "original_sha256": "a1d530222adaaac62dbd7d40ea34e00ebc39d5561e3bb985d0073448c476a3bf",
+      "published_sha256": "a1d530222adaaac62dbd7d40ea34e00ebc39d5561e3bb985d0073448c476a3bf"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/committed-review-bindings.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/committed-review-bindings.json",
+      "original_sha256": "c21602563c2fd33eb60bdad45e7e2a2481f29b6d76437b0b8ba3a6ce83f6697b",
+      "published_sha256": "8bb1266845cc7f9b6813402aa69c61d02a1d3462888c76494ea310caf2911433"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/independent-extraction.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/independent-extraction.json",
+      "original_sha256": "e8dea53e6b0325c7a2eef2ae9752476e4368ba0e5a33c9fe5841a4916a52f7f6",
+      "published_sha256": "c2eafd81c0d23851ce67f4c6907bc19895c53a1a99874e70676842007a25b532"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/independent-runtime-ranges.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/independent-runtime-ranges.json",
+      "original_sha256": "8b4fb3543a5d0eccfdfe52b4ac6d3a0ac7b0faf0bcf73449bbf23406409aa783",
+      "published_sha256": "80c6cc61c3d6eb6ed2a705cfdabcd891c48c1c221251eda8e00c6d1a8e2750dd"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46352008346/zoom-gate-independent-review.json",
+      "published_path": "reviews/final-independent/hosted-46352008346/zoom-gate-independent-review.json",
+      "original_sha256": "84e7b06f9dc285f76a2c27cad3b38a1326c405c14bbcd576d190efde6336c3e3",
+      "published_sha256": "84e7b06f9dc285f76a2c27cad3b38a1326c405c14bbcd576d190efde6336c3e3"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46353669775/sample2-independent-six-controls.json",
+      "published_path": "reviews/final-independent/hosted-46353669775/sample2-independent-six-controls.json",
+      "original_sha256": "50a54fda58d585aa5030b438593cccccfd0e994c4bad376bd824439bf9313cea",
+      "published_sha256": "50a54fda58d585aa5030b438593cccccfd0e994c4bad376bd824439bf9313cea"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46353669775/independent-partial-failures.json",
+      "published_path": "reviews/final-independent/hosted-46353669775/independent-partial-failures.json",
+      "original_sha256": "d5079bbb2503406679711fc246b43858d83bd96b41e55f3f64c150af766f0ab8",
+      "published_sha256": "d5079bbb2503406679711fc246b43858d83bd96b41e55f3f64c150af766f0ab8"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-case-partition/HANDOFF.md",
+      "published_path": "evidence/numeric-guard-case-partition/HANDOFF.md",
+      "original_sha256": "36909fcdc5c61b88483536622fba44bd9d21baec6f2e45053fbf85846a55c76a",
+      "published_sha256": "36909fcdc5c61b88483536622fba44bd9d21baec6f2e45053fbf85846a55c76a"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-case-partition/protected-bodies-final.json",
+      "published_path": "evidence/numeric-guard-case-partition/protected-bodies-final.json",
+      "original_sha256": "4bd57f80e97baa9cf6947f12bad186cf54a4f0ce87de64635f58baea21f88129",
+      "published_sha256": "4bd57f80e97baa9cf6947f12bad186cf54a4f0ce87de64635f58baea21f88129"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-case-partition/paired-final-comparison.json",
+      "published_path": "evidence/numeric-guard-case-partition/paired-final-comparison.json",
+      "original_sha256": "dde3b4fd7dbec92bbb6eb8f52b34906b9d7525509fcc8404c0182b77064f6212",
+      "published_sha256": "dde3b4fd7dbec92bbb6eb8f52b34906b9d7525509fcc8404c0182b77064f6212"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-case-partition/coverage-final-summary.json",
+      "published_path": "evidence/numeric-guard-case-partition/coverage-final-summary.json",
+      "original_sha256": "f96d033d0bd4a4187218f8a556c0799bf7d4855aa46613093fa7dc701aa730fc",
+      "published_sha256": "f96d033d0bd4a4187218f8a556c0799bf7d4855aa46613093fa7dc701aa730fc"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-case-partition/late-source-control-summary.json",
+      "published_path": "evidence/numeric-guard-case-partition/late-source-control-summary.json",
+      "original_sha256": "a891aeb01f482810e3e6e87babd6b5b533b24967b7711788ef776ce960bf3af0",
+      "published_sha256": "f6532ec0587b00689256c95607ee68512b089500d35f0c2b81b56657ed20a782"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-restart-cost/HANDOFF.md",
+      "published_path": "evidence/hosted-restart-cost/HANDOFF.md",
+      "original_sha256": "15d561d863edc92badbd4f973ebf9c48e0a18a7f66daa743780b79af198360c6",
+      "published_sha256": "07d2f43926d1ee4c9b465aca0b576ac3482c633f154731e45c32896e4460eed9"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-restart-cost/comparison.json",
+      "published_path": "evidence/hosted-restart-cost/comparison.json",
+      "original_sha256": "22d29c25474cebbee1b5205090cf150a74d82ec36c1d7faba39a71073d9e19b3",
+      "published_sha256": "22d29c25474cebbee1b5205090cf150a74d82ec36c1d7faba39a71073d9e19b3"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-restart-cost/commit.json",
+      "published_path": "evidence/hosted-restart-cost/commit.json",
+      "original_sha256": "cd2db4c5f41bbb7bae80676f02844db95fb007b8fb046189a193841a4bde7004",
+      "published_sha256": "69970fac65ebac766c067d5feb11691463cb740fb895f3c66e27110817245faf"
+    },
+    {
+      "original_evidence_path": "evidence/numeric-guard-hosted-profile/prior-inventory-reconciliation.json",
+      "published_path": "evidence/numeric-guard-hosted-profile/prior-inventory-reconciliation.json",
+      "original_sha256": "0d5fb934a5c9128ec3d7a6854e16123378eae7f5cf421cc8ed5a86e377c9de6c",
+      "published_sha256": "0d5fb934a5c9128ec3d7a6854e16123378eae7f5cf421cc8ed5a86e377c9de6c"
+    },
+    {
+      "original_evidence_path": "evidence/root-native-animation-observed.json",
+      "published_path": "evidence/root-native-animation-observed.json",
+      "original_sha256": "b93f1dc9ea200ff145afcc2b8fb3d09d3665c48df00df137c61d49c55c3e1129",
+      "published_sha256": "b93f1dc9ea200ff145afcc2b8fb3d09d3665c48df00df137c61d49c55c3e1129"
+    },
+    {
+      "original_evidence_path": "evidence/root-native-animation-inputs.json",
+      "published_path": "evidence/root-native-animation-inputs.json",
+      "original_sha256": "fdbde20c4bf4dfc36a362aea7c1f9eab3e33a2b9019b82a5ab1877f5cc89accb",
+      "published_sha256": "fdbde20c4bf4dfc36a362aea7c1f9eab3e33a2b9019b82a5ab1877f5cc89accb"
+    },
+    {
+      "original_evidence_path": "evidence/root-browser-readiness-inputs.json",
+      "published_path": "evidence/root-browser-readiness-inputs.json",
+      "original_sha256": "46c8afa8e549743eb0b5c2e82060b35085eecec4e70c99fb9241982575860a84",
+      "published_sha256": "46c8afa8e549743eb0b5c2e82060b35085eecec4e70c99fb9241982575860a84"
+    },
+    {
+      "original_evidence_path": "evidence/q-hosted-first-run-remediation-handoff.md",
+      "published_path": "evidence/q-hosted-first-run-remediation-handoff.md",
+      "original_sha256": "62d8b1b09c4a9e171f243a490665ad46e778974baa40a57aea5e3780559056ac",
+      "published_sha256": "62d8b1b09c4a9e171f243a490665ad46e778974baa40a57aea5e3780559056ac"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/NATIVE-REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46356867635/NATIVE-REVIEW.md",
+      "original_sha256": "2b0cf19a395133a783f02864da347ebf4e70cce07891cfc88c59ff43edfedd1f",
+      "published_sha256": "a571e5362ab03e24bd3d46575cf915796020716aacb58a7d9cc8847430d5782c"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/independent-native-review.json",
+      "published_path": "reviews/final-independent/hosted-46356867635/independent-native-review.json",
+      "original_sha256": "06d4885658a3bc96081d588da3e89485ef7763e46e1876196b4262554f144ff0",
+      "published_sha256": "5fff59704bace5df15d6e2f6d638334b27c9ed32064ac433305a3c3620d367fa"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46352008346/source-binding.json",
+      "published_path": "evidence/hosted-46352008346/source-binding.json",
+      "original_sha256": "37640a6bbb6de926fd88ea46edbf79113a80a2c7d983d6a9a721134ae0799943",
+      "published_sha256": "37640a6bbb6de926fd88ea46edbf79113a80a2c7d983d6a9a721134ae0799943"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46353669775/source-binding.json",
+      "published_path": "evidence/hosted-46353669775/source-binding.json",
+      "original_sha256": "a841f32bb0cb3efc8a993664a92a6deb328534795eb79880118a0fc8e6119017",
+      "published_sha256": "a841f32bb0cb3efc8a993664a92a6deb328534795eb79880118a0fc8e6119017"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/source-binding.json",
+      "published_path": "evidence/hosted-46356867635/source-binding.json",
+      "original_sha256": "832347ecb23d3ce30c2594d731211e043de036f2c95c32bb37da9261de2f3f2c",
+      "published_sha256": "832347ecb23d3ce30c2594d731211e043de036f2c95c32bb37da9261de2f3f2c"
+    },
+    {
+      "original_evidence_path": "../frontend-audit-cd12f10f/REPORT.md",
+      "published_path": "baseline/REPORT.md",
+      "original_sha256": "01629476e069f56de93b393cbbea7b3f1228d26fab2fb311a33efd905d3a2753",
+      "published_sha256": "01629476e069f56de93b393cbbea7b3f1228d26fab2fb311a33efd905d3a2753"
+    },
+    {
+      "original_evidence_path": "../frontend-audit-cd12f10f/INVENTORY.md",
+      "published_path": "baseline/INVENTORY.md",
+      "original_sha256": "675f0a37799bfa8544f84fc1688fa143c899b7aba85c285fbd6a407c4d4e5127",
+      "published_sha256": "d289c3afe873138c65eda970d8dc29e8f5a88e44769490872d485a0b6994c595"
+    },
+    {
+      "original_evidence_path": "../frontend-audit-cd12f10f/EVIDENCE.md",
+      "published_path": "baseline/EVIDENCE.md",
+      "original_sha256": "a196b702b3e60acdc8791f751290781b4fd4b94575cb2ccb3b3ab293dd74d129",
+      "published_sha256": "5d6979e408fc448cb467165aff9e2d385f4a32cb5bee643f3b2ef43ec37ec802"
+    },
+    {
+      "original_evidence_path": "../frontend-audit-cd12f10f/coverage.csv",
+      "published_path": "baseline/coverage.csv",
+      "original_sha256": "a45533a2300c528ad77aee47fd12aa58e37a67360301a31bc10e05ee7db4e03c",
+      "published_sha256": "fc00e5a81f1f0c6769b59661cbfcebaa418f3c5421b71379bc4304738c9684e5"
+    },
+    {
+      "original_evidence_path": "../frontend-audit-cd12f10f/prioritized-fixes.csv",
+      "published_path": "baseline/prioritized-fixes.csv",
+      "original_sha256": "c88893f4ab6c51c97900e455f501ecd60b71bdb168f057525768b4f9399bea4f",
+      "published_sha256": "61be3465b4abc4d9153a172043d2359a2fc63f534c5b93d4d07eb782a13be673"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/COVERAGE-REVIEW.md",
+      "published_path": "reviews/final-independent/hosted-46356867635/COVERAGE-REVIEW.md",
+      "original_sha256": "2fac981e016a4a4564444f63d8c6b0cbddc3bde0fadcde33d8fce573ce213e7e",
+      "published_sha256": "2fac981e016a4a4564444f63d8c6b0cbddc3bde0fadcde33d8fce573ce213e7e"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/coverage-independent-review.json",
+      "published_path": "reviews/final-independent/hosted-46356867635/coverage-independent-review.json",
+      "original_sha256": "667a8b7033615694afeeb5ff6916122bc5347fcb2f15f73a0612659ff0407e86",
+      "published_sha256": "667a8b7033615694afeeb5ff6916122bc5347fcb2f15f73a0612659ff0407e86"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/coverage-independent-cli-review.json",
+      "published_path": "reviews/final-independent/hosted-46356867635/coverage-independent-cli-review.json",
+      "original_sha256": "50c2142a75443a2eec6656fe651069a896b19c550b4e1d8c8b42d97634b2c8ac",
+      "published_sha256": "50c2142a75443a2eec6656fe651069a896b19c550b4e1d8c8b42d97634b2c8ac"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/hosted-46356867635/workflow-final.json",
+      "published_path": "reviews/final-independent/hosted-46356867635/workflow-final.json",
+      "original_sha256": "657f76659913a3a19135ebc2375206f14b2443ae9fc2c8a041b79ae773d18ddf",
+      "published_sha256": "c63aa53940206b3bcc23456b1910563c0c530e5f2620ed9569c8cef6ca4ef420"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/coverage/coverage-summary.json",
+      "published_path": "evidence/hosted-46356867635/coverage/coverage-summary.json",
+      "original_sha256": "05a60a5e968ff18568df6c5e16fb3043dc915c58a2cbfbcb73f71ade1648164d",
+      "published_sha256": "f8974275435081f66a718250e82687c60640a8a38bbd6a6fea227cecdbd54757"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/baseline.json",
+      "published_path": "evidence/hosted-46356867635/mutation/baseline.json",
+      "original_sha256": "8542014846f85f1c9b3b94da0a2b80b56f65993a714d1311aa063900574bfdf0",
+      "published_sha256": "fa62c4d8096fed3fd5e364bcbc7a6e9fd6a8e0dd3346d5664b4065ff0d858157"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/dashboard-five-item-cap.json",
+      "published_path": "evidence/hosted-46356867635/mutation/dashboard-five-item-cap.json",
+      "original_sha256": "8f4e82795933219b37462f7b3918ba2d81bbd15d9d4b2f0c3d15d550d018648f",
+      "published_sha256": "2dd6ba14a203185cc4b8f482334ebb68eac7ed58d31c32a2be4440a9846619ca"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/overlay-context-enabled.json",
+      "published_path": "evidence/hosted-46356867635/mutation/overlay-context-enabled.json",
+      "original_sha256": "70317c8d85e57975fbf8b6592233bd8aa0d896e9fa204ba0b3403f6dacaead5b",
+      "published_sha256": "f0fb4be743b59a65e05c00e9912291c065ba1bc3352db4b67043f1d6957d0fb2"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/overlay-rating-lock.json",
+      "published_path": "evidence/hosted-46356867635/mutation/overlay-rating-lock.json",
+      "original_sha256": "dfe92e6494f43675515c1a786d646b05746a29f5e0063bd1592f44ad12e1521b",
+      "published_sha256": "a4e43d5adfff91a68bebf75d6723879fa9ba200d5a565ae54d87e90c591d1751"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/overlay-tab-selection.json",
+      "published_path": "evidence/hosted-46356867635/mutation/overlay-tab-selection.json",
+      "original_sha256": "7631b86a760897fade15c25b9c044e7b7a763e9389353886a66cc7989e56eea1",
+      "published_sha256": "3b5c3a3cc4c154f248425f14f5868f4b802748d6dabf6d6645f218ca3f01159b"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/popup-extra-practice-limit.json",
+      "published_path": "evidence/hosted-46356867635/mutation/popup-extra-practice-limit.json",
+      "original_sha256": "917973bd659c9814894ed61310e16310eb01aa9e13e33687c2f4b7ff0b79249e",
+      "published_sha256": "ae26bd67ee57858d3160ca6620982ccea04b35cf4bab1f82fd43acfa8215096e"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/popup-recommendation-selection.json",
+      "published_path": "evidence/hosted-46356867635/mutation/popup-recommendation-selection.json",
+      "original_sha256": "4d58cb9285da9de933359acdad62df93d2b68ccc2880d13d429d0aaf2ede6c2b",
+      "published_sha256": "0c23b36ccf27aae0527a763cc43b62c6a4299fe0f8da87199352e11eddca5f96"
+    },
+    {
+      "original_evidence_path": "evidence/hosted-46356867635/quality-gates-329f06583acb3a0fa034aaade1c28d684864a328-1/mutation/score.json",
+      "published_path": "evidence/hosted-46356867635/mutation/score.json",
+      "original_sha256": "190bff54087e3665a03d407642863359f435eb644c6d32cb41559f7221f0bd7c",
+      "published_sha256": "190bff54087e3665a03d407642863359f435eb644c6d32cb41559f7221f0bd7c"
+    },
+    {
+      "original_evidence_path": "evidence/ledger-reconciliation.json",
+      "published_path": "evidence/ledger-reconciliation.json",
+      "original_sha256": "91b9e33667dd189119a90f07d65dd0e3c81fee62436bfa90a75e984fc37d0aeb",
+      "published_sha256": "91b9e33667dd189119a90f07d65dd0e3c81fee62436bfa90a75e984fc37d0aeb"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/FINAL-REVIEW.md",
+      "published_path": "reviews/final-independent/FINAL-REVIEW.md",
+      "original_sha256": "c7625d4c2342ac57dc38cb9ac6f0916c8c092ebf1a33d6f98a15ec612a98dd98",
+      "published_sha256": "c7625d4c2342ac57dc38cb9ac6f0916c8c092ebf1a33d6f98a15ec612a98dd98"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/FINAL-FIX-INDEX.csv",
+      "published_path": "reviews/final-independent/FINAL-FIX-INDEX.csv",
+      "original_sha256": "ae4c1715ff61894205ad9de753fff638d41d0023a66d3bf543703004d5c9e66b",
+      "published_sha256": "9a8244685aac9ee2054c7c45caefd128554d139244092f2842b5a4deb8a13a3b"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/FINAL-RECONCILIATION.json",
+      "published_path": "reviews/final-independent/FINAL-RECONCILIATION.json",
+      "original_sha256": "0db13d46edc3c7e31ac434042dcb6dc1c4676ce805092a6acd3dd98345fccfe6",
+      "published_sha256": "060b92f703b210eae4466c11c31e849d6abc15e00dd9b52d950a6d5552addfb0"
+    },
+    {
+      "original_evidence_path": "reviews/final-independent/FINAL-REVIEW-METADATA.json",
+      "published_path": "reviews/final-independent/FINAL-REVIEW-METADATA.json",
+      "original_sha256": "5294871b259c16c3d163130868256769bb958f78174c8dd2f70f3bf569d0db5c",
+      "published_sha256": "5294871b259c16c3d163130868256769bb958f78174c8dd2f70f3bf569d0db5c"
     }
   ]
 }

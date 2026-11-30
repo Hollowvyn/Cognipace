@@ -43,21 +43,21 @@ The original anonymous LeetCode page returned 403; synthetic fixture success is 
 
 ## Exact principal commands
 
-Each command used `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin` and the stated work directory. Logs preserve complete output.
+Each command used `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"` and the stated work directory. Logs preserve complete output.
 
 From this review directory:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin REVIEW_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc REVIEW_DIST=/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3 PLAYWRIGHT_CORE=/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/node_modules/playwright-core node dashboard-final.mjs > dashboard-final.log 2>&1
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin python3 coverage-controls.py > coverage-controls.log 2>&1
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" REVIEW_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc REVIEW_DIST=${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3 PLAYWRIGHT_CORE=${COGNIPACE_AUDIT_CHECKOUT}/node_modules/playwright-core node dashboard-final.mjs > dashboard-final.log 2>&1
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" python3 coverage-controls.py > coverage-controls.log 2>&1
 ```
 
 From `replay/`:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin node --test tests/e2e/package-budget.selfcheck.mjs tests/e2e/startup-ownership.selfcheck.mjs > independent-selfchecks.log 2>&1
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin GITHUB_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc node tests/e2e/run-linux.mjs --package=/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3 --grep=@modules\|@journey\|@a11y\|@asset > independent-core-final-3a2.log 2>&1
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin GITHUB_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc node tests/e2e/run-independent-linux.mjs --package=/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3 --controls > independent-five-controls-final-3a2.log 2>&1
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" node --test tests/e2e/package-budget.selfcheck.mjs tests/e2e/startup-ownership.selfcheck.mjs > independent-selfchecks.log 2>&1
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" GITHUB_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc node tests/e2e/run-linux.mjs --package="${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3" --grep=@modules\|@journey\|@a11y\|@asset > independent-core-final-3a2.log 2>&1
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" GITHUB_SHA=3a2e2a4690c3dc2efa81c186147550a75c3925cc node tests/e2e/run-independent-linux.mjs --package="${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/packages/final-3a2e2a46/source/dist/chrome-mv3" --controls > independent-five-controls-final-3a2.log 2>&1
 ```
 
 Earlier failed setup attempts are retained: one missing Docker executable in the original PATH, then an intentional exit 143 during npm installation to honor root's CPU hold. Neither reached the browser or is presented as a passing replay. Final commands above include the Docker path and passed.

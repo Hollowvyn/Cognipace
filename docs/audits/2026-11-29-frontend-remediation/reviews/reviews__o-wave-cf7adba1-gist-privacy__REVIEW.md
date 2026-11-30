@@ -36,7 +36,7 @@ All assigned baseline coverage rows were checked for related_fix_ids; none of th
 Passed build command in the frozen export:
 
 ```text
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin GITHUB_SHA=cf7adba160038ad532d3818cfb126e073c1d2ce7 npm run build
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" GITHUB_SHA=cf7adba160038ad532d3818cfb126e073c1d2ce7 npm run build
 ```
 
 The production build passed with the existing large-chunk warning. `evidence/build-provenance.json` records the command and SHA-256 hashes for all 62 artifact files.
@@ -44,7 +44,7 @@ The production build passed with the existing large-chunk warning. `evidence/bui
 Passed focused command: **87 tests / 7 files**, recorded in `evidence/independent-focused-tests.log`:
 
 ```text
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npm exec vitest run src/features/overlay-session/components/modes/collapsed/collapsed-overlay.test.tsx src/features/overlay-session/components/modes/docked/docked-overlay.test.tsx src/features/overlay-session/components/modes/docked/use-docked-overlay-drag.test.tsx src/features/overlay-session/components/modes/expanded/expanded-overlay.test.tsx src/features/overlay-session/components/overlay-shell.test.tsx src/features/leetcode-capture/server/leetcode-capture-service.cache.test.ts src/features/leetcode-capture/server/leetcode-capture-service.test.ts
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npm exec vitest run src/features/overlay-session/components/modes/collapsed/collapsed-overlay.test.tsx src/features/overlay-session/components/modes/docked/docked-overlay.test.tsx src/features/overlay-session/components/modes/docked/use-docked-overlay-drag.test.tsx src/features/overlay-session/components/modes/expanded/expanded-overlay.test.tsx src/features/overlay-session/components/overlay-shell.test.tsx src/features/leetcode-capture/server/leetcode-capture-service.cache.test.ts src/features/leetcode-capture/server/leetcode-capture-service.test.ts
 ```
 
 Executed independent Chrome scripts `work/review-browser.mjs`, `work/review-drag.mjs`, and `work/review-contrast.mjs` with the same Node PATH. Initial instrumentation failures are preserved: first main-world geometry spy could not see the content-world reads; first alpha compositor needed a transparent-zero case; first standalone contrast flow opened before initialization settled. These are evidence-harness corrections, not implementation failures. The final attributed drag evidence is `drag-diagnostic.json`; the real remaining contrast/boundary objections are reported above.

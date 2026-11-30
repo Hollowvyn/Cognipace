@@ -36,7 +36,7 @@ see [raw output](./library-forms-tests.log).
 ## Exact focused commands
 
 Prefix each command with
-`rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`.
+`rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`.
 
 ```sh
 node_modules/.bin/vitest run src/features/problems/components/form/problem-label-input.test.tsx src/features/problems/components/form/problem-form.test.tsx src/features/problems/components/library/problem-library-screen.test.tsx src/features/problems/components/library/use-problem-library-table.test.tsx src/features/tracks/components/track-problem-table.test.tsx src/features/tracks/components/track-form.test.tsx src/features/tracks/components/tracks-screen.test.tsx

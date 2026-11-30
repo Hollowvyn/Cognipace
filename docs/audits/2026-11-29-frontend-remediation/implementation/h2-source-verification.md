@@ -22,7 +22,7 @@ height instead of centering a tiny loading message.
 ## Commands run
 
 All commands used Node 24.20.0 through
-`rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`.
+`rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`.
 
 ```sh
 node_modules/.bin/vitest run src/features/problems/components/library/problem-dialog-focus.test.tsx

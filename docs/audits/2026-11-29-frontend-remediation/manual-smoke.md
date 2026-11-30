@@ -1,9 +1,13 @@
-# Required human installed-extension proof
+# Optional installed-extension follow-up checklist
 
-Status: pending. Agent, unit, validator, axe, screenshot and CI results do not
-complete these checkboxes. Record the source revision, package SHA-256, Chrome
-version, OS, display/zoom settings and assistive technology with the proof.
-Use disposable synthetic data for destructive or fault-injection cases.
+Status: the human-proof requirement was explicitly waived by the task owner on
+2026-11-30 for this remediation. No human test or screenshot is claimed. This
+checklist is retained as optional follow-up and does not block review or merge;
+see [review gates](review-gates.md). Unchecked boxes record work not performed.
+
+If used, record source revision, package SHA-256, Chrome version, OS, zoom and
+assistive technology with the observations. Use disposable synthetic data for
+destructive or fault-injection cases.
 
 - [ ] Dashboard happy path: visit Overview, Tracks, Library, Analytics and
       Settings by keyboard. Verify named page headings, logical focus on route
@@ -66,12 +70,13 @@ Use disposable synthetic data for destructive or fault-injection cases.
       supported browser/OS/screen-reader combinations required by the original
       audit criterion. Record actual combinations, announcements, reading order,
       focus return and every axe incomplete check; attach screenshots or a
-      recording and written observations. Do not mark this N/A.
+      recording and written observations.
 - [ ] Live links: verify real LeetCode destinations and the shipped catalog from
       an authorized session. The original anonymous 403 and synthetic-host tests
       do not establish that real links work or are broken.
 
-Attach proof for each completed group, including the failing edge, recovery and
+If this optional checklist is performed, attach proof for each completed group,
+including the failing edge, recovery and
 resulting persisted state where applicable. Follow [Testing](../../testing.md)
 and the [packaged harness checklist](../../../tests/e2e/README.md) for detailed
 reproductions and the separate pre-existing Notes/archive smoke expectations.

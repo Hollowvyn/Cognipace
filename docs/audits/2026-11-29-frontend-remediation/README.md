@@ -1,126 +1,157 @@
 # Front-End Checklist remediation
 
-This branch implements the audit remedies across the dashboard, LeetCode
-overlay and actual toolbar popup. Independent review has accepted96 fixes/211 findings; the two hosted gates
-remain pending; the [working verification index](fix-verification.md) and
-[ledger](remediation-ledger.csv) identify accepted and pending fixes. This
-working report is completed before the requested pull request handoff.
+Independent review accepted all **98 shared fixes and 217 distinct findings**
+across the dashboard, LeetCode overlay and actual toolbar popup. The
+[verification ledger](remediation-ledger.csv),
+[finding index](finding-verification.csv) and
+[focused commit sequence](commit-sequence.md) record the implementation,
+reviewed source and evidence. [PR #224](https://github.com/Hollowvyn/Cognipace/pull/224)
+records the completed remediation. The task owner waived the separate human
+smoke-proof gate; see [review gates](review-gates.md).
 
-## Scope and accounting
+## Scope and original evidence
 
-| Item                                                    |                             Count |
-| ------------------------------------------------------- | --------------------------------: |
-| Shared fixes                                            |      98 (6 high,46 medium,46 low) |
-| Distinct original findings                              |   217 (12 high,94 medium,111 low) |
-| Fix-to-finding links                                    |                               220 |
-| Original rule/surface assessments                       | 1158 (386 rules across3 surfaces) |
-| Original unverified assessments, separate from findings |                                15 |
+| Item                                                    |                              Count |
+| ------------------------------------------------------- | ---------------------------------: |
+| Shared fixes                                            |      98: 6 high, 46 medium, 46 low |
+| Distinct original findings                              |   217: 12 high, 94 medium, 111 low |
+| Fix-to-finding links                                    |                                220 |
+| Original rule/surface assessments                       | 1,158: 386 rules across 3 surfaces |
+| Original unverified assessments, separate from findings |                                 15 |
 
-The three extra links represent additional causes of existing verdicts.
-A cross-listed finding closes only after every required fix is independently
+Three extra links represent additional causes of existing verdicts. A finding
+closes after every required `fix_id` and `related_fix_ids` cause is independently
 accepted. The [original coverage](baseline/coverage.csv),
-[prioritized remedies](baseline/prioritized-fixes.csv),
-[original report](baseline/REPORT.md) and
+[prioritized remedies](baseline/prioritized-fixes.csv) and
 [unverified rows](baseline/unverified.csv) preserve that distinction.
 
-The audited baseline is
-`cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3` (merged PR223). Commands, edits
-and verification use the dedicated clean task checkout and
-`codex/frontend-audit-remediation`. The saved WebStorm checkout and its
-unrelated local edits are preserved. The787 portable audit records still match the
-provided ZIP byte-for-byte; its SHA-256 is
-`6132379826a10b16c0dcb233cac5ac298afcc584b771af9fdb5307d6b4135955`.
-See the [original integrity manifest](baseline/integrity.json). The original
-audit also retains1021 separately documented tooling-input files (uBlock and
-axe), outside that portable ZIP inventory; no unexplained extras were found.
+The audited baseline is `cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3`, merged
+PR #223. Upstream remained at that revision when the remediation source was
+verified. Commands and edits use the dedicated clean task checkout and
+`codex/frontend-audit-remediation`; unrelated edits in the saved WebStorm
+checkout were preserved.
+
+All 787 portable original records still match the provided audit ZIP. Its
+SHA-256 is `6132379826a10b16c0dcb233cac5ac298afcc584b771af9fdb5307d6b4135955`.
+The original directory also retains 1,021 documented uBlock/axe tooling inputs
+outside that portable inventory. This public folder is a selected subset;
+original-document internal links resolve in the unpacked portable audit. See
+the [link-scope explanation](baseline/README.md) and
+[original integrity record](baseline/integrity.json).
 
 ## Resulting behavior
 
-- Gist destinations must have verified private visibility before each write.
-  Connecting an existing Gist does not upload; first archive upload requires
-  explicit confirmation. Existing local-dirty and changed-remote safeguards
-  remain separate decisions.
+- Gist writes require verified private visibility. Connecting an existing Gist
+  does not upload. First full-archive upload identifies the destination and
+  requires explicit confirmation; local-dirty and changed-remote safeguards
+  retain their own decisions.
 - Library and dashboard dialogs contain focus and return it to their launchers.
-  Enlarged text,400% zoom, wrapped navigation, table controls and settings help
-  preserve reachable actions. Overlay mode changes transfer focus deliberately;
-  forced-colors focus remains visible.
+  Actions remain reachable at 400% zoom and enlarged text. Overlay mode changes
+  transfer focus deliberately, and forced-colors focus remains visible.
 - Explicit installation erasure removes private local generations, credentials,
   drafts and cached views while preserving host editor/Web Storage. Interrupted
-  erasure fences writes and resumes. Recoverable active-data reset stays distinct.
+  erasure fences writes and resumes. Recoverable active-data reset remains a
+  separate operation.
 - Minimal runtime projections omit unused model/history/log data. Controlled
-  user-facing errors preserve private causes internally and provide recovery.
-  Security and privacy checks use synthetic data and local regression fixtures.
-- Overview, popup and collapsed overlay load smaller entry graphs. Analytics
-  charts/styles/fonts and expanded overlay/Markdown work load when needed.
-  Deferred loading, failure/reload and focus handoff remain reachable.
+  user-facing failures provide recovery while retaining private causes within
+  their owning internal context. Security and privacy regressions use synthetic
+  data and local provider fixtures.
+- Overview, popup and collapsed overlay load smaller entry graphs. Charts,
+  styles/fonts and expanded overlay/Markdown work load when needed; deferred
+  loading, module failures, Reload and focus handoff remain usable.
 - Notes yield during large parsing/rendering, preserve source Markdown and
   document-wide semantics, name empty links and identify insecure HTTP links.
-- Charts expose valid markup, meaningful descriptions and keyboard/single-pointer
-  navigation. Native wheel/pinch remain available. Retention keeps readable
-  axes/plot space and stable geometry through loading,modes and errors.
-- Browser-locale numeric/date/unit formatting, complete messages/plurals,
-  direction isolation, scalable text and spacing are exercised on all surfaces.
-  The shipped message catalog remains English; no additional language is claimed.
-- Required quality gates now cover complete owned-source coverage, real
-  source-mutation detection, CSS validity, packaged persistence/recovery/axe,
-  initial bytes/module ownership, performance, reviewed pixels and decoded
-  reminder-icon visibility. Deliberate regressions must fail the actual gates.
+- Charts expose valid markup, descriptions and keyboard/single-pointer
+  navigation. Ordinary wheel/pinch remain available. Retention retains readable
+  axes and plot space through loading, modes and failures.
+- Browser-locale numbers, dates, units, complete messages/plurals, direction
+  isolation and scalable text are exercised across the surfaces. The shipped
+  message catalog remains English.
+- Blocking gates cover owned-source coverage, source mutations, CSS validity,
+  packaged persistence/recovery/axe, initial bytes/module ownership, runtime
+  budgets, reviewed pixels and decoded reminder-icon visibility. Deliberate
+  regressions must fail the actual gates after their positive prerequisites pass.
 
-## Evidence and commit sequence
+## Verification
 
-The [focused commit sequence](commit-sequence.md) maps this broad remediation
-to reviewable Conventional Commits. The ledger records implementation SHA,
-independent reviewer, reviewed SHA and exact rule/surface evidence for each ID.
-The [evidence index](evidence-index.json) links selected independent reports;
-rejected and partial reports remain historical proof, not acceptance claims.
-Published Markdown may have formatting normalization. Original report hashes
-and final published hashes identify both copies.
+The integrated source at `3df84d484879735a00eb8e05ef00454c917381ef` passed
+[hosted run 46356867635](https://github.com/Hollowvyn/Cognipace/actions/runs/46356867635).
+Its tested merge tree was independently matched to the branch tree. The 94
+shipped files match the independently frozen `3a2e2a46` product package.
 
-The versioned [52 screenshot baselines](../../../tests/e2e/baselines/linux-amd64)
-are synthetic agent/CI evidence. They do not replace the separate human smoke
-requirement. Raw local evidence is kept apart from the original audit under
-`test-results/frontend-remediation-2026-11-29`; private source maps, browser
-profiles, data exports and copied source checkouts are excluded from publication.
+- Complete `npm run check`: **5,413 passed, 21 expected opt-in skips, zero failures**. All 626 production files and
+  global four-metric floors pass; source-mutation controls also pass.
+- All three pinned native Linux jobs pass their 21 packaged cases and all six
+  actual positive-to-negative gate controls. Each surface has nine fresh-profile
+  timing observations across the three jobs. Startup stays within 1,000 ms and
+  the representative interaction within 100 ms; byte/font limits remain fixed.
+- All 52 reviewed PNGs match. Independent review viewed each remediation baseline,
+  approved two intended wide-Library backdrop updates and verified that the
+  other 50 initial remediation-baseline hashes stayed unchanged. Final replay
+  matches all 52.
+- Build, ZIP, default/configured-Drive store validation, lint, TypeScript,
+  formatting, artifact hygiene, budget selfchecks and dependency audits pass.
+  Exact commands, revisions, failures and skips are in [validation](validation.md).
 
-## Verification limits and human review
+Earlier failures remain part of the evidence. Local amd64-on-arm64 timings were
+not used to calibrate native budgets. The first two hosted runs exposed immediate
+zoom/endpoint reads and a native screenshot taken during a button transition;
+the corrected fixtures observe the real viewport, endpoint, action and paint.
+Actual closed-browser/IO counterexamples and a real running-to-finished native
+animation verify those barriers without changing PNGs or comparison thresholds.
 
-Follow the exact [human happy-path and edge-case checklist](manual-smoke.md)
-and attach screenshots or a screen recording before review or merge. It
-includes signed-in LeetCode, real toolbar states, overlays/modes/AI/Notes,
-recovery and erasure, native option menus, enlarged text, high zoom, keyboard
-and assistive technology. Agent, axe, screenshot and CI results are separate.
-The pre-existing Notes/archive and remote-backup release gates also remain.
+The restart fixture now uses the existing complete-byte/type/view-window
+comparison for its full SQLite snapshot. The numeric static inventory uses
+197 sequential named source cases, preserving the full Program, every visitor
+rule, 197 source paths, 191,793 production nodes and all 21 counterexample
+findings. Each case retains five seconds; its theoretical aggregate allowance
+explicitly increases from five to 985 seconds. This changes validation
+boundaries and attribution. It does not claim to reduce compiler work. All 199
+focused cases pass, and an actual valid late-source mutation fails exactly its
+named case. The [accepted plan](../../superpowers/plans/2026-11-29-numeric-inventory-case-boundaries.md)
+and independent report retain that tradeoff.
 
-Anonymous HTTP probes of both LeetCode hostnames returned403. Synthetic host
-fixtures prove owned extension behavior; they do not prove authenticated live
-integration or the real catalog links. The15 baseline unverified rows remain
-separate, including screen-reader/live-link cases. The native page-size menu
-needs human confirmation: agent keyboard/pointer pagination succeeded, while
-headless menu key attempts were retained and a DOM selectOption fallback was
-labeled accurately for the30-row behavior check.
+The [evidence index](evidence-index.json) identifies original and published
+hashes for selected reports. Earlier rejected or partial reports are historical
+records; current acceptance is determined by the final ledger and reconciliation.
+Published Markdown may be formatted. Raw evidence remains separate from the
+original audit in `test-results/frontend-remediation-2026-11-29`; private maps,
+browser profiles, data exports and copied source checkouts are excluded from
+publication. Later report-only commits and their checks are visible in the PR.
 
-Local Linux runs use pinned amd64 Chrome inside Docker on an arm64 Mac. Their
-emulated overlay startup breach remains in the evidence. Normative performance
-calibration requires all9 observations per surface from3 independent hosted
-matrix jobs with the exact source/package/browser metadata. Caps are not
-silently relaxed. Hosted calibration and final matrix status are recorded in
-the completed validation report before the final handoff. The loaded Mac
-full check also retained compiler/static-inventory and integration timeouts;
-all failures are reported separately from clean hosted-CI results. The real
-Track styling-boundary regression found in that run was corrected with
-component-owned variants and the unchanged architecture assertion passes.
+## Human review and limits
+
+The task owner explicitly waived human smoke proof for this remediation on
+2026-11-30. No human proof is claimed. The retained
+[installed-extension checklist](manual-smoke.md) is optional follow-up;
+[review gates](review-gates.md) records the task-scoped override of the earlier
+repository requirement. Earlier frozen reports predate that instruction.
+
+Anonymous LeetCode probes returned HTTP 403. Synthetic-host fixtures verify
+owned extension behavior; authenticated live-host integration and real catalog
+links require human proof. The 15 original unverified assessments stay separate.
+Native page-size option-menu keyboard confirmation and the three Settings
+floating-label axe incomplete contrast checks are explicitly included in the
+human checklist. The existing Notes/archive and remote-backup release gates
+also remain in effect.
 
 ## Release and recovery
 
-The PR uses a Conventional fix title, so squash merge signals a patch release.
-No database schema/migration or persisted backup format changes are introduced.
-Chrome permissions, host grants and API destinations are preserved. Packaged
-lazy JavaScript resources are disclosed only to the existing LeetCode origins;
-static module URLs are the documented compatibility tradeoff for Chromium
-relative-module loading, while CSS keeps dynamic URLs. Runtime sender checks,
-Zod boundaries, secret ownership and existing sync guards remain enforced.
+The Conventional `fix` PR title signals a patch release on squash merge. No
+database schema/migration, persisted backup format, Chrome permission or host
+grant changed. Lazy JavaScript resources are disclosed only to existing
+LeetCode origins; static module URLs are the documented Chromium loading
+tradeoff, while CSS keeps dynamic URLs. Sender checks, Zod contracts, secret
+ownership and existing sync guards remain enforced.
 
-The branch is not merged or released. Roll back the remediation commit set to
-restore previous behavior; do not restore erased installation data from hidden
-local generations. Downloaded/remote backups remain separate user-controlled
-copies. Keep the PR draft until required human smoke proof is attached.
+The branch is not merged or released. Reverting the remediation commit set
+restores prior behavior; erased installation data must not be silently restored
+from hidden local generations. Downloaded and remote backups remain separate
+user-controlled copies. The PR is left for the user's review after publication checks.
+
+<!-- published-path-normalization -->
+
+Published copies also use documented [path normalization](path-normalization.md).
+Personal machine paths are display variables; portable shell examples quote task-specific
+variables. Original raw-source and current published hashes remain separate, and older
+branch history is not rewritten.

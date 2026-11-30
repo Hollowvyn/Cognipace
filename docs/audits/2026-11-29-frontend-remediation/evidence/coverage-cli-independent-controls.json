@@ -18,7 +18,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 0,
       "expectedExit": 0,
@@ -31,7 +31,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 1,
       "expectedExit": 1,
@@ -44,7 +44,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 1,
       "expectedExit": 1,
@@ -57,7 +57,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 1,
       "expectedExit": 1,
@@ -70,7 +70,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 1,
       "expectedExit": 1,
@@ -83,7 +83,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs",
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs",
         "--record"
       ],
       "exit": 1,
@@ -97,7 +97,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 1,
       "expectedExit": 1,
@@ -110,7 +110,7 @@
         "rtk",
         "proxy",
         "node",
-        "/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
+        "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/reviews/final-independent/coverage-cli-controls/scripts/verify-coverage.mjs"
       ],
       "exit": 0,
       "expectedExit": 0,

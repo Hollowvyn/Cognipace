@@ -115,9 +115,9 @@ rtk proxy python3 test-results/frontend-remediation-2026-11-29/reviews/freeze-fi
 From this review directory:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node dashboard-final.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node pager-final.mjs
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin node map-return.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node dashboard-final.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node pager-final.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" node map-return.mjs
 ```
 
 ## Accounting and limitations

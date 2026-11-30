@@ -1,0 +1,9 @@
+{
+  "sha": "1c0685c89419014d2fa827a189d234580e32f7cf",
+  "subject": "test(runtime): compare retry snapshot bytes natively",
+  "files": ["src/extension/background/replacement-restart.test.ts"],
+  "reviewedSourceSha256": "99aa9c92212ea3e5a47f67cd10223bdfed2095a5d0528ecc75381cedd9df7005",
+  "review": "reviews/final-independent/hosted-restart-cost/REVIEW.md",
+  "fullV8Result": "24 PASS/0 FAIL/0 SKIP; unchanged5s; reset761ms/problem-reset773ms/problem-delete730ms",
+  "pushPerformed": false
+}

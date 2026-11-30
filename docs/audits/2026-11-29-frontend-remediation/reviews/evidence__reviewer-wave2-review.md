@@ -87,7 +87,7 @@ No Chrome grants or external services were added by these fixes.
 All commands used Node 24.20.0 through this prefix:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin"
 ```
 
 - `npm run test -- src/components/ui/use-modal-focus.test.tsx src/features/problems/components/library/problem-dialog-focus.test.tsx src/app/dashboard/layout/route-modal.test.tsx src/features/backup/components/backup-confirmation-dialog.test.tsx src/features/overlay-session/components/modes/expanded/expanded-overlay.test.tsx`

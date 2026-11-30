@@ -45,10 +45,10 @@ coverage run and policy gate remain authoritative.
 Exact commands run from the shared checkout, using Node24.20.0:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx vitest run src/lib/i18n/numeric-consumption.test.ts --coverage --coverage.reportsDirectory=test-results/frontend-remediation-2026-11-29/evidence/numeric-guard-coverage-final --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/evidence/numeric-guard-coverage-final-test-results.json
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx tsc --noEmit
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx eslint src/lib/i18n/numeric-consumption.test.ts
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx prettier --check src/lib/i18n/numeric-consumption.test.ts
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx vitest run src/lib/i18n/numeric-consumption.test.ts --coverage --coverage.reportsDirectory=test-results/frontend-remediation-2026-11-29/evidence/numeric-guard-coverage-final --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/evidence/numeric-guard-coverage-final-test-results.json
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx tsc --noEmit
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx eslint src/lib/i18n/numeric-consumption.test.ts
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx prettier --check src/lib/i18n/numeric-consumption.test.ts
 ```
 
 All four exit 0. Final logs and structured test results are under

@@ -1,0 +1,1236 @@
+{
+  "numTotalTestSuites": 12,
+  "numPassedTestSuites": 12,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 116,
+  "numPassedTests": 116,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796015673043,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController retries a failed shell read and exposes success only after data returns",
+          "status": "passed",
+          "title": "retries a failed shell read and exposes success only after data returns",
+          "duration": 126.34416399999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController exposes an explicit loading state before popup data resolves",
+          "status": "passed",
+          "title": "exposes an explicit loading state before popup data resolves",
+          "duration": 3.4636900000000423,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController exposes query failure and keeps study mode changes disabled",
+          "status": "passed",
+          "title": "exposes query failure and keeps study mode changes disabled",
+          "duration": 54.43782199999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController opens dashboard and problem actions",
+          "status": "passed",
+          "title": "opens dashboard and problem actions",
+          "duration": 58.11126599999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps study mode derived from app-shell data while toggling",
+          "status": "passed",
+          "title": "keeps study mode derived from app-shell data while toggling",
+          "duration": 111.08194000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps saved study mode when toggling fails",
+          "status": "passed",
+          "title": "keeps saved study mode when toggling fails",
+          "duration": 108.22089900000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController rotates recommendations across queue preview candidates",
+          "status": "passed",
+          "title": "rotates recommendations across queue preview candidates",
+          "duration": 53.31124199999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController loads future extra practice only after an explicit action",
+          "status": "passed",
+          "title": "loads future extra practice only after an explicit action",
+          "duration": 54.61795099999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController refreshes an opened extra-practice card after queue invalidation",
+          "status": "passed",
+          "title": "refreshes an opened extra-practice card after queue invalidation",
+          "duration": 109.69011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["usePopupAppShellController"],
+          "fullName": "usePopupAppShellController keeps cached extra practice hidden until this popup requests it",
+          "status": "passed",
+          "title": "keeps cached extra practice hidden until this popup requests it",
+          "duration": 3.7391560000000936,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015678665,
+      "endTime": 1796015679348.7393,
+      "status": "passed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/app-shell/hooks/use-popup-app-shell-controller.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service projects only displayed shell data while retaining historical logs for explicit detail reads",
+          "status": "passed",
+          "title": "projects only displayed shell data while retaining historical logs for explicit detail reads",
+          "duration": 399.30543400000033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service composes popup payload from queue, settings, and active track state",
+          "status": "passed",
+          "title": "composes popup payload from queue, settings, and active track state",
+          "duration": 72.896346,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service composes popup metrics from shared practice progress",
+          "status": "passed",
+          "title": "composes popup metrics from shared practice progress",
+          "duration": 74.09454000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service uses the next problem group for popup guidance after another tab was persisted",
+          "status": "passed",
+          "title": "uses the next problem group for popup guidance after another tab was persisted",
+          "duration": 76.23121399999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service uses the next problem group for dashboard guidance after another tab was persisted",
+          "status": "passed",
+          "title": "uses the next problem group for dashboard guidance after another tab was persisted",
+          "duration": 66.45629899999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service serializes the active track due date when present",
+          "status": "passed",
+          "title": "serializes the active track due date when present",
+          "duration": 54.16225600000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service uses the track ledger instead of global practice history for popup progress",
+          "status": "passed",
+          "title": "uses the track ledger instead of global practice history for popup progress",
+          "duration": 75.13315699999976,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service does not include active-track state in popup free practice mode",
+          "status": "passed",
+          "title": "does not include active-track state in popup free practice mode",
+          "duration": 38.85688100000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service returns exactly five Overview items from six eligible queue candidates",
+          "status": "passed",
+          "title": "returns exactly five Overview items from six eligible queue candidates",
+          "duration": 30.79013699999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service composes dashboard payload with a larger queue preview",
+          "status": "passed",
+          "title": "composes dashboard payload with a larger queue preview",
+          "duration": 60.245183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service composes dashboard overview progress from unique practiced problems",
+          "status": "passed",
+          "title": "composes dashboard overview progress from unique practiced problems",
+          "duration": 71.87837799999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service serializes recorded time from today's assessments into Overview",
+          "status": "passed",
+          "title": "serializes recorded time from today's assessments into Overview",
+          "duration": 76.71391900000026,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service composes overlay payload with current problem practice details",
+          "status": "passed",
+          "title": "composes overlay payload with current problem practice details",
+          "duration": 61.15363500000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service returns an empty overlay payload before a page problem is known",
+          "status": "passed",
+          "title": "returns an empty overlay payload before a page problem is known",
+          "duration": 36.84039299999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service uses the distinct active-track problem for overlay next step",
+          "status": "passed",
+          "title": "uses the distinct active-track problem for overlay next step",
+          "duration": 55.587205999999696,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service ignores active-track next step in overlay free practice mode",
+          "status": "passed",
+          "title": "ignores active-track next step in overlay free practice mode",
+          "duration": 36.78746299999966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service falls back to the queue for overlay next step when active track has no next problem",
+          "status": "passed",
+          "title": "falls back to the queue for overlay next step when active track has no next problem",
+          "duration": 54.809780000000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service exposes disabled overlay auto-detect from overlay settings",
+          "status": "passed",
+          "title": "exposes disabled overlay auto-detect from overlay settings",
+          "duration": 58.74638499999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["app-shell service"],
+          "fullName": "app-shell service keeps a future reviewed card out of the automatic shell recommendation",
+          "status": "passed",
+          "title": "keeps a future reviewed card out of the automatic shell recommendation",
+          "duration": 91.09137499999952,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["AI assessment exposure"],
+          "fullName": "AI assessment exposure overlay enablement=false with key=false preserves safe availability",
+          "status": "passed",
+          "title": "overlay enablement=false with key=false preserves safe availability",
+          "duration": 27.661636000000726,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["AI assessment exposure"],
+          "fullName": "AI assessment exposure overlay enablement=true with key=false preserves safe availability",
+          "status": "passed",
+          "title": "overlay enablement=true with key=false preserves safe availability",
+          "duration": 24.8215739999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["AI assessment exposure"],
+          "fullName": "AI assessment exposure overlay enablement=true with key=true preserves safe availability",
+          "status": "passed",
+          "title": "overlay enablement=true with key=true preserves safe availability",
+          "duration": 27.929568000000472,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["AI assessment exposure"],
+          "fullName": "AI assessment exposure popup omits unused anthropic settings and credentials",
+          "status": "passed",
+          "title": "popup omits unused anthropic settings and credentials",
+          "duration": 26.004950999999892,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["AI assessment exposure"],
+          "fullName": "AI assessment exposure dashboard omits unused gemini settings and credentials",
+          "status": "passed",
+          "title": "dashboard omits unused gemini settings and credentials",
+          "duration": 27.39673000000039,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015675759,
+      "endTime": 1796015677386.3967,
+      "status": "passed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/app-shell/server/app-shell-service.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer preserves tab selection through modes and context refresh",
+          "status": "passed",
+          "title": "preserves tab selection through modes and context refresh",
+          "duration": 2.7094960000000583,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode collapsed for successful save selection",
+          "status": "passed",
+          "title": "uses the completion-time visual mode collapsed for successful save selection",
+          "duration": 0.5808880000000727,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode docked for successful save selection",
+          "status": "passed",
+          "title": "uses the completion-time visual mode docked for successful save selection",
+          "duration": 0.36752899999999045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer uses the completion-time visual mode expanded for successful save selection",
+          "status": "passed",
+          "title": "uses the completion-time visual mode expanded for successful save selection",
+          "duration": 0.32074099999999817,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer resets tab on restart, new problem and navigation",
+          "status": "passed",
+          "title": "resets tab on restart, new problem and navigation",
+          "duration": 0.4452840000000151,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+          "status": "passed",
+          "title": "retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+          "duration": 0.839823000000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer never replaces an attached acknowledged review or a selected draft with a later context",
+          "status": "passed",
+          "title": "never replaces an attached acknowledged review or a selected draft with a later context",
+          "duration": 0.358141000000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer loads a problem with the selected rating",
+          "status": "passed",
+          "title": "loads a problem with the selected rating",
+          "duration": 1.159723000000099,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer derives submitted dirty and clean status from rating changes",
+          "status": "passed",
+          "title": "derives submitted dirty and clean status from rating changes",
+          "duration": 0.5737950000000183,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer ignores rating changes when the submitted rating is locked",
+          "status": "passed",
+          "title": "ignores rating changes when the submitted rating is locked",
+          "duration": 0.31603199999995013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer maps submit success into a locked submitted session with next step state",
+          "status": "passed",
+          "title": "maps submit success into a locked submitted session with next step state",
+          "duration": 0.506870000000049,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["overlaySessionReducer"],
+          "fullName": "overlaySessionReducer restarts local session without carrying submitted state",
+          "status": "passed",
+          "title": "restarts local session without carrying submitted state",
+          "duration": 0.33753200000001016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015681219,
+      "endTime": 1796015681227.3376,
+      "status": "passed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/overlay-session/domain/overlay-session-state.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession loads only after a known slug and refetches through the production app-shell key",
+          "status": "passed",
+          "title": "loads only after a known slug and refetches through the production app-shell key",
+          "duration": 161.60722799999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI false and auto-detection false",
+          "status": "passed",
+          "title": "archives raw terminals with AI false and auto-detection false",
+          "duration": 125.93579799999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI false and auto-detection true",
+          "status": "passed",
+          "title": "archives raw terminals with AI false and auto-detection true",
+          "duration": 118.04122800000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI true and auto-detection false",
+          "status": "passed",
+          "title": "archives raw terminals with AI true and auto-detection false",
+          "duration": 111.52803399999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession archives raw terminals with AI true and auto-detection true",
+          "status": "passed",
+          "title": "archives raw terminals with AI true and auto-detection true",
+          "duration": 111.71956600000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession requests hints explicitly with assessment disabled and retains them through modes, refetch, save and update",
+          "status": "passed",
+          "title": "requests hints explicitly with assessment disabled and retains them through modes, refetch, save and update",
+          "duration": 178.83098800000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession saves immediately while hints are pending and cancels on restart without generating on navigation",
+          "status": "passed",
+          "title": "saves immediately while hints are pending and cancels on restart without generating on navigation",
+          "duration": 115.65641899999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession discards a ready hint batch during full local data replacement when metadata recovery will hang",
+          "status": "passed",
+          "title": "discards a ready hint batch during full local data replacement when metadata recovery will hang",
+          "duration": 167.7503499999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession discards a ready hint batch during full local data replacement when metadata recovery will fail",
+          "status": "passed",
+          "title": "discards a ready hint batch during full local data replacement when metadata recovery will fail",
+          "duration": 164.88381200000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession preserves selected tab across mode changes without AI or review calls",
+          "status": "passed",
+          "title": "preserves selected tab across mode changes without AI or review calls",
+          "duration": 67.24857199999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession preserves the tab selected while a review is saving",
+          "status": "passed",
+          "title": "preserves the tab selected while a review is saving",
+          "duration": 61.09923299999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick submit persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "quick submit persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 163.85004400000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession untimed manual persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "untimed manual persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 164.85846300000048,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession timed manual persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "timed manual persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 163.57250300000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession strict overtime persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "strict overtime persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 167.75472900000022,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession explicit failure persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "explicit failure persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 166.4359510000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession accepted autosave persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "accepted autosave persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 162.64505499999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession failed autosave persists before analysis finishes and retains its rating, timing and lock",
+          "status": "passed",
+          "title": "failed autosave persists before analysis finishes and retains its rating, timing and lock",
+          "duration": 162.9886889999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick-submit Easy gate with prior solve 1800 selects easy",
+          "status": "passed",
+          "title": "quick-submit Easy gate with prior solve 1800 selects easy",
+          "duration": 56.60003400000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession quick-submit Easy gate with prior solve null selects good",
+          "status": "passed",
+          "title": "quick-submit Easy gate with prior solve null selects good",
+          "duration": 55.357734000000164,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps a saved review submitted when the next-step refresh fails",
+          "status": "passed",
+          "title": "keeps a saved review submitted when the next-step refresh fails",
+          "duration": 55.90297699999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores LeetCode submission results when auto-detect is disabled",
+          "status": "passed",
+          "title": "ignores LeetCode submission results when auto-detect is disabled",
+          "duration": 54.81234399999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession starts the timer once the current problem is ready when auto-detect is enabled",
+          "status": "passed",
+          "title": "starts the timer once the current problem is ready when auto-detect is enabled",
+          "duration": 55.126062000000275,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not append a duplicate auto-detected terminal result",
+          "status": "passed",
+          "title": "does not append a duplicate auto-detected terminal result",
+          "duration": 57.57632300000023,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession can retry the same terminal result after an auto-save failure",
+          "status": "passed",
+          "title": "can retry the same terminal result after an auto-save failure",
+          "duration": 109.49271599999975,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores stale LeetCode submission results after SPA navigation",
+          "status": "passed",
+          "title": "ignores stale LeetCode submission results after SPA navigation",
+          "duration": 57.38044399999944,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession updates the latest submitted review while analysis is pending instead of appending another attempt",
+          "status": "passed",
+          "title": "updates the latest submitted review while analysis is pending instead of appending another attempt",
+          "duration": 163.54130600000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not write historical logs when using collapse",
+          "status": "passed",
+          "title": "does not write historical logs when using collapse",
+          "duration": 54.77596600000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not write historical logs when using dock",
+          "status": "passed",
+          "title": "does not write historical logs when using dock",
+          "duration": 55.0195020000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession asks the background service worker to open dashboard settings",
+          "status": "passed",
+          "title": "asks the background service worker to open dashboard settings",
+          "duration": 55.171016999999665,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession opens the selected submission in Dashboard and reports navigation failures in Notes",
+          "status": "passed",
+          "title": "opens the selected submission in Dashboard and reports navigation failures in Notes",
+          "duration": 108.72614599999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession refreshes live overlay context after cross-surface cache invalidation",
+          "status": "passed",
+          "title": "refreshes live overlay context after cross-surface cache invalidation",
+          "duration": 108.73688399999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession sends captured topic labels when syncing the LeetCode page",
+          "status": "passed",
+          "title": "sends captured topic labels when syncing the LeetCode page",
+          "duration": 5.000659000000269,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession finishes page upsert timing before a valid context becomes ready",
+          "status": "passed",
+          "title": "finishes page upsert timing before a valid context becomes ready",
+          "duration": 55.516662999999426,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores an in-flight submit 'result' after page navigation",
+          "status": "passed",
+          "title": "ignores an in-flight submit 'result' after page navigation",
+          "duration": 56.34137699999974,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ignores an in-flight submit 'error' after page navigation",
+          "status": "passed",
+          "title": "ignores an in-flight submit 'error' after page navigation",
+          "duration": 56.866533000000345,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession runs one scored report for a full matching attempt without preselecting a rating",
+          "status": "passed",
+          "title": "runs one scored report for a full matching attempt without preselecting a rating",
+          "duration": 112.3261709999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession exposes Retry for the same pinned attempt with a new request identity",
+          "status": "passed",
+          "title": "exposes Retry for the same pinned attempt with a new request identity",
+          "duration": 160.5453210000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps disabled analysis separate from provider availability",
+          "status": "passed",
+          "title": "keeps disabled analysis separate from provider availability",
+          "duration": 55.89054399999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession clears ready analysis on restart",
+          "status": "passed",
+          "title": "clears ready analysis on restart",
+          "duration": 107.99469499999941,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession clears ready analysis on navigation",
+          "status": "passed",
+          "title": "clears ready analysis on navigation",
+          "duration": 105.6494300000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries a frozen network command after Settings refetch without success feedback",
+          "status": "passed",
+          "title": "retries a frozen network command after Settings refetch without success feedback",
+          "duration": 56.28809899999942,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries a frozen persistence-pending command after Settings refetch without success feedback",
+          "status": "passed",
+          "title": "retries a frozen persistence-pending command after Settings refetch without success feedback",
+          "duration": 55.468794000000344,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession guards same-tick double click and watcher overlap before the first await",
+          "status": "passed",
+          "title": "guards same-tick double click and watcher overlap before the first await",
+          "duration": 56.211645999999746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession pins acknowledged target and rating across later two-tab reviews and refuses stale Update without losing the draft",
+          "status": "passed",
+          "title": "pins acknowledged target and rating across later two-tab reviews and refuses stale Update without losing the draft",
+          "duration": 57.10037099999954,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession uses post-bootstrap generation for Update while retaining acknowledged event identity",
+          "status": "passed",
+          "title": "uses post-bootstrap generation for Update while retaining acknowledged event identity",
+          "duration": 55.25871999999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps the acknowledged generation when restore refetch retains the same target identity and revision",
+          "status": "passed",
+          "title": "keeps the acknowledged generation when restore refetch retains the same target identity and revision",
+          "duration": 60.62287000000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession retries an Update with its original target, revision, time and manual evidence",
+          "status": "passed",
+          "title": "retries an Update with its original target, revision, time and manual evidence",
+          "duration": 59.21015299999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession uses original acknowledgement and frozen timing when pending retry returns a later current review",
+          "status": "passed",
+          "title": "uses original acknowledgement and frozen timing when pending retry returns a later current review",
+          "duration": 58.65363100000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ends a stale local generation retry after reset without applying saved feedback or discarding the draft",
+          "status": "passed",
+          "title": "ends a stale local generation retry after reset without applying saved feedback or discarding the draft",
+          "duration": 57.46461399999953,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession ends a stale problem generation retry after reset without applying saved feedback or discarding the draft",
+          "status": "passed",
+          "title": "ends a stale problem generation retry after reset without applying saved feedback or discarding the draft",
+          "duration": 55.91390800000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession does not let an old request response or finally clobber a newer problem command",
+          "status": "passed",
+          "title": "does not let an old request response or finally clobber a newer problem command",
+          "duration": 109.21272899999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession keeps explicit Restart as a new draft after unrelated refetch of the previous review",
+          "status": "passed",
+          "title": "keeps explicit Restart as a new draft after unrelated refetch of the previous review",
+          "duration": 57.488076999999976,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession allows a new review after durable acknowledgement while ignoring the restarted session old next-step request",
+          "status": "passed",
+          "title": "allows a new review after durable acknowledgement while ignoring the restarted session old next-step request",
+          "duration": 108.60108000000037,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession generates code explicitly from the assessed pin, reuses it through local save and update, and keeps writes manual",
+          "status": "passed",
+          "title": "generates code explicitly from the assessed pin, reuses it through local save and update, and keeps writes manual",
+          "duration": 114.36506000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["useLeetCodeOverlaySession"],
+          "fullName": "useLeetCodeOverlaySession excludes a ready AI report from both save and update payloads",
+          "status": "passed",
+          "title": "excludes a ready AI report from both save and update payloads",
+          "duration": 107.95187400000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015675739,
+      "endTime": 1796015681110.952,
+      "status": "passed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/overlay-session/hooks/use-leetcode-overlay-session.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue uses the eligible due waterfall then new work without future cards",
+          "status": "passed",
+          "title": "uses the eligible due waterfall then new work without future cards",
+          "duration": 12.786456000000044,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue caps by daily goal after due items first",
+          "status": "passed",
+          "title": "caps by daily goal after due items first",
+          "duration": 1.417506000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue orders overdue cards by eligible day before raw due time",
+          "status": "passed",
+          "title": "orders overdue cards by eligible day before raw due time",
+          "duration": 0.7165729999999257,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue excludes manually suspended and premium-filtered candidates",
+          "status": "passed",
+          "title": "excludes manually suspended and premium-filtered candidates",
+          "duration": 0.603038999999967,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue presents a legacy mastered card when its review is due",
+          "status": "passed",
+          "title": "presents a legacy mastered card when its review is due",
+          "duration": 0.5443910000000187,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue orders explicitly requested extra practice by lowest current retrievability",
+          "status": "passed",
+          "title": "orders explicitly requested extra practice by lowest current retrievability",
+          "duration": 0.5019600000000537,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue limits extra practice to future reviewed cards that pass suspension and premium filters",
+          "status": "passed",
+          "title": "limits extra practice to future reviewed cards that pass suspension and premium filters",
+          "duration": 0.6216249999999945,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue puts unavailable retrievability after finite extra practice values",
+          "status": "passed",
+          "title": "puts unavailable retrievability after finite extra practice values",
+          "duration": 0.43170899999995527,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue breaks extra practice ties by due date before problem identity",
+          "status": "passed",
+          "title": "breaks extra practice ties by due date before problem identity",
+          "duration": 0.624981000000048,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue ignores the persisted review order setting",
+          "status": "passed",
+          "title": "ignores the persisted review order setting",
+          "duration": 0.6465309999999818,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue uses stable title then slug ordering within the new lane",
+          "status": "passed",
+          "title": "uses stable title then slug ordering within the new lane",
+          "duration": 0.528018999999972,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue exposes shared summary aliases for due, new, load, and recommendation reason",
+          "status": "passed",
+          "title": "exposes shared summary aliases for due, new, load, and recommendation reason",
+          "duration": 0.37236699999994016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue returns null topRecommendation for an empty queue",
+          "status": "passed",
+          "title": "returns null topRecommendation for an empty queue",
+          "duration": 0.2148620000000392,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["QueueCandidate track independence"],
+          "fullName": "QueueCandidate track independence accepts only problem and practice state — no track membership fields",
+          "status": "passed",
+          "title": "accepts only problem and practice state — no track membership fields",
+          "duration": 0.20092700000009245,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015680336,
+      "endTime": 1796015680356.2148,
+      "status": "passed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/queue/domain/queue.test.ts"
+    }
+  ]
+}

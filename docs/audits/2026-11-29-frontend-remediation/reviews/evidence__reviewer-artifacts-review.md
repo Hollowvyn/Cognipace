@@ -69,7 +69,7 @@ report alone.
 Exact commands used Node 24.20.0 via:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin"
 ```
 
 - `npm run test -- scripts/build-artifact-hygiene.test.mjs src/platform/validation/configure-zod.test.ts`

@@ -1,7 +1,7 @@
 # Focused commit sequence
 
 Ordered from the original audited baseline. The ledger maps criterion IDs to implementation and reviewed SHAs.
-Later report-only commits are visible in the PR history.
+The publication commit containing this list and any later report-only commits are visible in the PR history.
 
 | Order | Commit                                                                                               | Change                                                                     |
 | ----- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -132,3 +132,11 @@ Later report-only commits are visible in the PR history.
 | 125   | [f6970adcc5](https://github.com/Hollowvyn/Cognipace/commit/f6970adcc56010fbc7c134f839c01837c34f30eb) | docs(testing): clarify synthetic local archive persistence                 |
 | 126   | [1deb20a3fa](https://github.com/Hollowvyn/Cognipace/commit/1deb20a3fa066061c07552d191e0d76d3b0274d9) | test(visual): version independently reviewed extension baselines           |
 | 127   | [643ca5e3eb](https://github.com/Hollowvyn/Cognipace/commit/643ca5e3eb4924358e157b484626a4fc3f480e2d) | docs(design): reflect scalable Analytics reading geometry                  |
+| 128   | [f8b0733bac](https://github.com/Hollowvyn/Cognipace/commit/f8b0733bac87053f1b572ecc438adcac6b5a94cd) | style(tests): format safe-error expectations                               |
+| 129   | [f0c8e60e4d](https://github.com/Hollowvyn/Cognipace/commit/f0c8e60e4ddc41ea249ff598a3f75bf456b92d73) | docs(audit): publish remediation ledger and independent evidence           |
+| 130   | [14adceb64a](https://github.com/Hollowvyn/Cognipace/commit/14adceb64a99e95958ff313443532aa620b372e9) | test(a11y): wait for rendered tab zoom geometry                            |
+| 131   | [0b289db190](https://github.com/Hollowvyn/Cognipace/commit/0b289db190f6337183cc03839fd0b41bc3bf806b) | test(performance): calibrate hosted surface budgets                        |
+| 132   | [1c0685c894](https://github.com/Hollowvyn/Cognipace/commit/1c0685c89419014d2fa827a189d234580e32f7cf) | test(runtime): compare retry snapshot bytes natively                       |
+| 133   | [2eba9ab123](https://github.com/Hollowvyn/Cognipace/commit/2eba9ab123410e15405bb919293004b9b6306a2c) | test(browser): await the real Chrome debugger endpoint                     |
+| 134   | [04361d9f9c](https://github.com/Hollowvyn/Cognipace/commit/04361d9f9cd968e4554075c47527b62a73baf9a4) | test(i18n): attribute numeric inventory failures by source                 |
+| 135   | [3df84d4848](https://github.com/Hollowvyn/Cognipace/commit/3df84d484879735a00eb8e05ef00454c917381ef) | test(visual): capture settled native popup actions                         |

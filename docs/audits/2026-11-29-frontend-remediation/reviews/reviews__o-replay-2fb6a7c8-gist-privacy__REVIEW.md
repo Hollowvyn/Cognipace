@@ -24,7 +24,7 @@ The exact same synthetic fixture on the earlier frozen `cf7adba160038ad532d3818c
 Passed build command, inside this review's frozen `work/source`:
 
 ```text
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin GITHUB_SHA=2fb6a7c8 npm run build
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" GITHUB_SHA=2fb6a7c8 npm run build
 ```
 
 `evidence/build.log` records a successful production build with the existing large-chunk warning. Exact frozen source SHA is recorded in `snapshot.json`.
@@ -32,7 +32,7 @@ rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/ho
 Passed **27 tests /3 files**, in `evidence/independent-corrections-tests.log`:
 
 ```text
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npm exec vitest run src/features/overlay-session/components/modes/docked/docked-overlay.test.tsx src/features/overlay-session/components/modes/docked/use-docked-overlay-drag.test.tsx src/features/overlay-session/components/modes/expanded/expanded-overlay.test.tsx
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npm exec vitest run src/features/overlay-session/components/modes/docked/docked-overlay.test.tsx src/features/overlay-session/components/modes/docked/use-docked-overlay-drag.test.tsx src/features/overlay-session/components/modes/expanded/expanded-overlay.test.tsx
 ```
 
 Executed `work/replay-browser.mjs` and `work/preview-diagnostic.mjs` using the same Node PATH. The diagnostic is read-only; all fixture data belongs to disposable profiles. No real credentials, host accounts, remote writes, installation erasure or user data were used.

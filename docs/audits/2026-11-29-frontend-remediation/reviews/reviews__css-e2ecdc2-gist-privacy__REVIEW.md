@@ -29,7 +29,7 @@ black spelling; no palette value or interaction behavior changes.
 ## Independent replay
 
 Commands ran in this review's frozen `source/`, prefixed with
-`rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`:
+`rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`:
 
 - `npm run lint:css`: exit 0, `css-lint.log`.
 - `npm run lint:css:controls`: exit 0, `css-controls.log`; configured Tailwind

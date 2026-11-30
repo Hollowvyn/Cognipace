@@ -54,15 +54,15 @@ prevents quality approval of a regression introduced by that remedy.
 
 ## Evidence and exact commands
 
-- `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin npm run test -- src/features/overlay-session/components/overlay-shell.test.tsx`
+- `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin" npm run test -- src/features/overlay-session/components/overlay-shell.test.tsx`
   passed: 23 tests, one file, Vitest 4.1.6, Node 24.20.0.
-- `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin node test-results/frontend-remediation-2026-11-29/work/reviewer-high.mjs`
+- `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin" node test-results/frontend-remediation-2026-11-29/work/reviewer-high.mjs`
   passed 25 packaged-browser checks, zero errors. Results:
   `reviewer-high-browser.json`; images `reviewer-overlay-400-solve.png`,
   `reviewer-overlay-forced-colors.png`, `reviewer-overlay-forced-colors-390.png`,
   `reviewer-dashboard-forced-colors.png`, `reviewer-dashboard-forced-colors-390.png`,
   `reviewer-popup-forced-colors.png`.
-- `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin node test-results/frontend-remediation-2026-11-29/work/reviewer-short-scroll.mjs`
+- `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin" node test-results/frontend-remediation-2026-11-29/work/reviewer-short-scroll.mjs`
   reproduced scroll-retention regression. Results: `reviewer-short-scroll.json`,
   `reviewer-short-tab-return.png`.
 - `rtk proxy git diff b6f5d8f454ddfc383ef78e626ac9032c4971cb39 -- src/features/overlay-session/components/overlay-shell.tsx src/features/overlay-session/components/overlay-shell.test.tsx src/styles/base.css src/styles/surfaces.css`

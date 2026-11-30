@@ -26,7 +26,7 @@ help tests fail on the previous implementation and pass with this change.
 The final five-file focused suite contains 28 tests. Exact command:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx vitest run src/features/settings/components/settings-row.test.tsx src/features/settings/components/settings-screen.test.tsx src/features/settings/components/settings-controls.test.tsx src/features/settings/components/sections/reminders-section.test.tsx src/features/tracks/components/track-actions.test.tsx --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/reviews/notes-analytics-high-ui/d982dc39/dashboard55-focused-tests-owned-final.json
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx vitest run src/features/settings/components/settings-row.test.tsx src/features/settings/components/settings-screen.test.tsx src/features/settings/components/settings-controls.test.tsx src/features/settings/components/sections/reminders-section.test.tsx src/features/tracks/components/track-actions.test.tsx --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/reviews/notes-analytics-high-ui/d982dc39/dashboard55-focused-tests-owned-final.json
 ```
 
 Evidence is under `reviews/notes-analytics-high-ui/d982dc39/`:
@@ -45,12 +45,12 @@ Original logs remain alongside final results.
 
 Initial 26-test phase checks passed; after independent interaction objections,
 the final checks cover five files / 28 focused tests, whole-tree
-`rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx tsc --noEmit`,
+`rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx tsc --noEmit`,
 focused ESLint over the nine production paths and new test,
 and Prettier check over those ten paths. Logs are
 `dashboard55-types-owned-final.log`, `dashboard55-eslint-owned-final.log`, and
 `dashboard55-format-final.log` (all exit 0). The standalone plan was formatted
-with `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin npx prettier --write --ignore-path /dev/null docs/superpowers/plans/2026-11-29-dashboard-large-text-reflow.md`.
+with `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" npx prettier --write --ignore-path /dev/null docs/superpowers/plans/2026-11-29-dashboard-large-text-reflow.md`.
 
 The agent did not run `npm run check`, `npm run test:unit:coverage`,
 `npm run test:e2e`, `npm run build`, or store package validation here because

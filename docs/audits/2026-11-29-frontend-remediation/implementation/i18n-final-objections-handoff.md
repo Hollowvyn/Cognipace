@@ -35,7 +35,7 @@ Existing expanded/tab/entry focused tests pass28/28 (`i18n-overlay-wrap-tests.js
 
 ## Commands
 
-Commands use `rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin`:
+Commands use `rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"`:
 
 ```sh
 npx vitest run src/testing/catalog-reordering.integration.test.tsx src/lib/i18n/catalog-consumption.test.ts src/features/tracks/components/track-form.test.tsx src/features/tracks/components/track-problem-table.test.tsx src/features/problems/components/library/problem-library-screen.test.tsx src/features/analytics/components/memory-practice-views.test.tsx src/features/analytics/components/recall-ratings-views.test.tsx src/features/analytics/components/workload-views.test.tsx --reporter=json --outputFile=test-results/frontend-remediation-2026-11-29/i18n-template-final-tests.json

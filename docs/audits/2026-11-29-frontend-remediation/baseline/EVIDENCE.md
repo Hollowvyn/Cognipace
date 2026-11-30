@@ -1,6 +1,6 @@
 # Evidence and reproducibility
 
-The audit uses the clean checkout at `/Users/tobiolutimehin/.codex/worktrees/ux-pattern-inventory/cognipace-v2` and commit `cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3`. Run commands from that directory. Relative `evidence/`, `reviews/`, and `corpus/` references in the tables refer to this report's directory. Source paths and `dist/` refer to the checkout. The [surface inventory](./INVENTORY.md) identifies route and feature ownership.
+The audit uses the clean checkout at `${COGNIPACE_AUDIT_CHECKOUT}` and commit `cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3`. Run commands from that directory. Relative `evidence/`, `reviews/`, and `corpus/` references in the tables refer to this report's directory. Source paths and `dist/` refer to the checkout. The [surface inventory](./INVENTORY.md) identifies route and feature ownership.
 
 A finding needs a source-backed or observed counterexample. A pass uses evidence appropriate to the live criterion. Each inapplicable verdict names the missing product condition or the owner of the behavior. Each unverified verdict specifies the missing evidence. High severity indicates a potential sensitive-data disclosure or a core action that becomes inaccessible. Medium indicates a material workflow, readability, reliability or delivery problem. Low covers limited-impact defects and checklist improvements. The CSV keeps the service's published priority in a separate column.
 

@@ -44,7 +44,7 @@ physical disk/OS-backup overwrite. Remote copies and downloaded files remain.
 Node 24.20.0 was selected for every command using this exact prefix:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin"
 ```
 
 Final focused command:

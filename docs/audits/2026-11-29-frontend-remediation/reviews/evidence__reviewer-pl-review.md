@@ -84,7 +84,7 @@ findings being handled in other phases.
 Commands used Node 24.20.0 with the prefix:
 
 ```sh
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin"
 ```
 
 - `node test-results/frontend-remediation-2026-11-29/work/reviewer-wave2-corrected-browser.mjs`

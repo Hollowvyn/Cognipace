@@ -19,8 +19,8 @@ Combined O-wave accounting remains **11 independently accepted fix IDs /22 exact
 Validation executed:
 
 ```text
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin GITHUB_SHA=d1e34c3525370a78606ad990975f7569690e1a64 npm run build
-rtk proxy env PATH=/Users/tobiolutimehin/.nvm/versions/node/v24.20.0/bin:/opt/homebrew/bin:/usr/bin:/bin REVIEW_LABEL=d1e34c35 node preview-diagnostic.mjs
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" GITHUB_SHA=d1e34c3525370a78606ad990975f7569690e1a64 npm run build
+rtk proxy env PATH="${COGNIPACE_AUDIT_NODE24_BIN}:/opt/homebrew/bin:/usr/bin:/bin" REVIEW_LABEL=d1e34c35 node preview-diagnostic.mjs
 ```
 
 The production build passed; the existing large-chunk warning is retained in `evidence/build.log`. The independent O tests already passed87/7files atcf7 and27/3files at2fb. No additional unit test run was needed for this unchanged O-source runtime followup. Root owns final `npm run check`, `npm run zip`, `npm run store:check`, final branch-tip reconciliation and the separate human installed-extension happy-path/edge-case smoke with screenshot/screen-recording proof. Fixture browser evidence is not human or signed-in live-host smoke.
