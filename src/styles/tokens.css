@@ -44,20 +44,20 @@
 
     --cp-color-background: #f7f8fb;
     --cp-color-foreground: #16181f;
-    --cp-color-card: #ffffff;
+    --cp-color-card: #fff;
     --cp-color-card-foreground: #16181f;
-    --cp-color-popover: #ffffff;
+    --cp-color-popover: #fff;
     --cp-color-popover-foreground: #16181f;
     --cp-color-muted: #eef1f5;
     --cp-color-muted-foreground: #616977;
     --cp-color-input-border: var(--cp-color-muted-foreground);
     --cp-color-border: #d9dee7;
     --cp-color-primary: #2347a8;
-    --cp-color-primary-foreground: #ffffff;
+    --cp-color-primary-foreground: #fff;
     --cp-color-secondary: #0f766e;
-    --cp-color-secondary-foreground: #ffffff;
+    --cp-color-secondary-foreground: #fff;
     --cp-color-danger: #b42318;
-    --cp-color-danger-foreground: #ffffff;
+    --cp-color-danger-foreground: #fff;
     --cp-color-ring: #2347a8;
 
     /* Analytics colors are semantic roles, never positional chart colors. */
