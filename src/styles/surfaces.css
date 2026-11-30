@@ -165,6 +165,10 @@
 }
 
 @container (max-width: 14rem) {
+  [data-cp-overlay-mode='expanded'] [role='tabpanel'] {
+    overflow-wrap: anywhere;
+  }
+
   [data-cp-overlay-mode='expanded'] [data-cp-overlay-header] {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -173,6 +177,18 @@
     justify-self: start;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  [data-cp-overlay-mode='expanded'] [data-cp-overlay-timer-card] {
+    min-inline-size: 0;
+    padding-inline: var(--cp-space-2);
+  }
+
+  [data-cp-overlay-mode='expanded'] [data-cp-overlay-timer-layout],
+  [data-cp-overlay-mode='expanded'] [data-cp-overlay-timer-controls] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
   }
 }
 

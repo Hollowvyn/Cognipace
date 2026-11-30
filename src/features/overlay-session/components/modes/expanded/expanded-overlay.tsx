@@ -275,7 +275,7 @@ export function ExpandedOverlay({
             onScroll={(event) => rememberScroll('solve', event)}
             className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3"
           >
-            <div className="grid min-w-0 gap-4">
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
               <h3 className="sr-only">{uiMessage(msgSolve)}</h3>
               {syncStatus === 'error' && syncFeedback ? (
                 <InlineStatus tone="danger">

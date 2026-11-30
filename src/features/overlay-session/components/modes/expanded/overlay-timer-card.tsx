@@ -49,8 +49,12 @@ export function OverlayTimerCard({
     <section
       className="border border-border bg-card p-4"
       aria-label={uiMessage(msgTimer)}
+      data-cp-overlay-timer-card
     >
-      <div className="flex items-center justify-between gap-3">
+      <div
+        className="flex items-center justify-between gap-3"
+        data-cp-overlay-timer-layout
+      >
         <div className="min-w-0">
           <h4 className="font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             {uiMessage(msgElapsedTime)}
@@ -69,7 +73,10 @@ export function OverlayTimerCard({
           </time>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div
+          className="flex shrink-0 items-center gap-2"
+          data-cp-overlay-timer-controls
+        >
           <OverlayControlButton
             disabled={isLocked}
             label={

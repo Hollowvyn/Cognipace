@@ -63,7 +63,7 @@ export function OverlaySubmissionSummary({
     return (
       <section
         aria-label={uiMessage(msgSubmissionStatus)}
-        className="border border-border bg-card px-4 py-3"
+        className="min-w-0 break-words border border-border bg-card px-4 py-3"
       >
         <div className="font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           {uiMessage(msgNoSubmissionsYet)}
