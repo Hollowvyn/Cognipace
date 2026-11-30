@@ -3,7 +3,9 @@
 These tests load `dist/chrome-mv3` into a fresh temporary Chromium profile for
 each case. They use synthetic LeetCode HTML and worker responses, real packaged
 UI, real runtime authorization and real local persistence. They never use a
-personal Chrome profile, live credentials, hosted services, or archive writes.
+personal Chrome profile, live credentials, hosted services, or remote archive
+writes. Synthetic local submission archives are persisted through the real
+handlers in disposable installations.
 The original audit evidence is not a screenshot baseline and is never changed.
 
 Use Node24.20.0 and npm11.19.0. Install dependencies with `npm ci` and build with
