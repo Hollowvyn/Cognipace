@@ -116,7 +116,7 @@ function ProblemLibraryScreenContent({
 
   return (
     <ProblemLibraryFrame>
-      <Surface className="grid w-full overflow-visible p-0">
+      <Surface className="grid w-full grid-cols-[minmax(0,1fr)] overflow-visible p-0">
         <p
           aria-atomic="true"
           aria-label={uiMessage(msgLibraryResults)}

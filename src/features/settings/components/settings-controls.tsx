@@ -336,7 +336,7 @@ export function SegmentedControl<TValue extends string>({
               type="radio"
               value={option.value}
             />
-            <span className="pointer-events-none flex min-h-[var(--cp-control-height-sm)] min-w-[6.75rem] max-w-full items-center justify-center rounded-[calc(var(--cp-control-radius)-2px)] border border-transparent bg-transparent px-3 py-1 text-center text-[length:var(--cp-control-font-size)] font-semibold leading-tight text-muted-foreground text-pretty transition-[background-color,border-color,color,box-shadow] peer-checked:border-border peer-checked:bg-muted peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card">
+            <span className="pointer-events-none flex min-h-[var(--cp-control-height-sm)] min-w-[min(6.75rem,100%)] max-w-full items-center justify-center rounded-[calc(var(--cp-control-radius)-2px)] border border-transparent bg-transparent px-3 py-1 text-center text-[length:var(--cp-control-font-size)] font-semibold leading-tight text-muted-foreground text-pretty [overflow-wrap:anywhere] transition-[background-color,border-color,color,box-shadow] peer-checked:border-border peer-checked:bg-muted peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card">
               {option.label}
             </span>
           </label>

@@ -117,7 +117,7 @@ export function ActiveTrackWorkspace({
   )
 
   return (
-    <Surface className="grid w-full overflow-hidden p-0">
+    <Surface className="cp-track-workspace grid w-full grid-cols-[minmax(0,1fr)] overflow-hidden p-0">
       <ActiveTrackHeader
         activeTrack={activeTrack}
         dueCount={dueCount}
@@ -198,7 +198,7 @@ function ActiveTrackHeader({
       </div>
       <div
         className={cn(
-          'grid min-w-0 gap-3',
+          'cp-track-summary-panels grid min-w-0 gap-3',
           targetStatus.hasTarget ? 'grid-cols-2' : 'grid-cols-1',
         )}
       >
@@ -223,7 +223,7 @@ function ActiveTrackHeader({
           value={
             activeTrack.nextProblem ? (
               <a
-                className="truncate font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 href={createLeetCodeProblemUrl(activeTrack.nextProblem.slug)}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -256,20 +256,20 @@ function ProgressSummaryPanel({
     <div
       aria-label={uiMessage(msgTrackProgressSummary)}
       role="group"
-      className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
+      className="cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border border-border bg-muted/25 p-3"
     >
       <ProgressRing percent={progress.percent} />
       <div className="min-w-0">
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
           {uiMessage(msgProgress)}
         </div>
-        <div className="mt-1 truncate text-[length:var(--cp-copy-font-size)] font-bold text-foreground tabular-nums">
+        <div className="mt-1 text-[length:var(--cp-copy-font-size)] font-bold text-foreground tabular-nums [overflow-wrap:anywhere]">
           {uiMessageParts(msgOf295dbf, {
             completedCount: progress.completedCount,
             totalCount: progress.totalCount,
           })}
         </div>
-        <div className="mt-1 truncate text-[length:var(--cp-badge-font-size)] text-muted-foreground">
+        <div className="mt-1 text-[length:var(--cp-badge-font-size)] text-muted-foreground [overflow-wrap:anywhere]">
           {uiMessage(msgProblemsLeft, { count: remainingCount })}
         </div>
       </div>
@@ -287,7 +287,7 @@ function TargetSummaryPanel({
       aria-label={uiMessage(msgTrackTargetSummary)}
       role="group"
       className={cn(
-        'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3',
+        'cp-track-summary-panel grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-[var(--cp-panel-radius)] border bg-[var(--cp-tone-bg)] p-3',
         targetStatus.tone === 'danger'
           ? 'border-destructive/35 border-s-2 text-destructive'
           : 'border-[color:var(--cp-tone-border)] text-[color:var(--cp-tone-fg)]',
@@ -309,12 +309,12 @@ function TargetSummaryPanel({
         <div className="text-[length:var(--cp-badge-font-size)] font-bold uppercase text-muted-foreground">
           {uiMessage(msgTarget61ad50)}
         </div>
-        <div className="mt-1 truncate text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
+        <div className="mt-1 text-[length:var(--cp-copy-font-size)] font-bold text-foreground [overflow-wrap:anywhere]">
           <bdi>{targetStatus.dateLabel}</bdi>
         </div>
         <div
           className={cn(
-            'mt-1 truncate text-[length:var(--cp-badge-font-size)] font-semibold',
+            'mt-1 text-[length:var(--cp-badge-font-size)] font-semibold [overflow-wrap:anywhere]',
             targetStatus.tone === 'danger'
               ? 'text-destructive'
               : 'text-[color:var(--cp-tone-fg)]',
@@ -676,7 +676,7 @@ function MetricBlock({
         <span className="[&_svg]:size-3.5">{icon}</span>
         <span>{label}</span>
       </div>
-      <div className="min-w-0 truncate text-[length:var(--cp-copy-font-size)] font-bold text-foreground">
+      <div className="min-w-0 text-[length:var(--cp-copy-font-size)] font-bold text-foreground [overflow-wrap:anywhere]">
         {value}
       </div>
     </div>

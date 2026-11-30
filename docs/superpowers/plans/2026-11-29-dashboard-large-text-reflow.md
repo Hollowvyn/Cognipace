@@ -68,3 +68,35 @@ of that replay. Root runs the repository's final validation matrix.
 
 The human engineer must separately run the happy-path and edge-case smoke
 checklist and attach screenshots or a recording before review or merge.
+
+## Final route leaf continuation
+
+The immutable `a0d883e3` replay independently accepts the overlay and popup
+typography pairs, navigation, native time/picker and help ownership. Three
+dashboard causes remain at 320px/font32: Library and ActiveTrack auto grid
+columns allocate 288px inside 208px cards, while Settings provider spans keep
+a 216px minimum inside 108px labels. An outer-column-only transient probe
+also proves Track summary text remains zero-width inside the nested two-card
+and ring/text grids.
+
+Gist independently accepted this bounded continuation before implementation:
+
+- Give the Library and ActiveTrack Surface owners an explicit `minmax(0,1fr)`
+  column while preserving the tables' own horizontal scrollers.
+- Give ActiveTrack a named inline-size container. Below 32rem of its owned
+  width, stack the two summaries and place each ring/icon above its text.
+  Shared surface CSS uses the utilities layer and owner-qualified selectors
+  so generated grid utilities cannot override the correction.
+- Remove ellipsis from counts, date, status and Next values and allow ordinary
+  anywhere wrapping. Preserve font sizes, values, targets and cohort data.
+- Bound the provider span's existing 6.75rem minimum with `min(6.75rem,100%)`
+  and allow long provider labels to wrap.
+
+Exact owners are `problem-library-screen.tsx`, `active-track-workspace.tsx`,
+`settings-controls.tsx` and `surfaces.css`. Run focused Library, Tracks,
+TrackActions and Settings tests, types, lint, CSS lint and formatting. The
+independent corrected-package replay must include target-present/absent
+Tracks, a long Next title, actual nonzero summary text widths, bounded table
+scrollers and provider labels at fonts16/32 and widths320/390/1280. Retain
+the actual failing and transient probes; only immutable package evidence can
+close the dashboard pair.
