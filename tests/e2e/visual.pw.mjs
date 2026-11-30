@@ -72,12 +72,16 @@ for (const theme of ['light', 'dark']) {
         await screenshot('notes-history')
         await dashboard.goto(`${extension.origin}/dashboard.html#/analytics`)
         await dashboard.locator('[data-report-state="ready"]').waitFor()
-        await dashboard
-          .locator('[data-analytics-card-state="active"]')
+        const firstChart = dashboard
+          .locator('[data-analytics-card-state]')
           .first()
-          .waitFor()
-        // The shell reserves every deferred card. First-viewport snapshots wait
-        // for the actual chart; a spinner is never accepted as its baseline.
+        await firstChart.scrollIntoViewIfNeeded()
+        await expect(firstChart).toHaveAttribute(
+          'data-analytics-card-state',
+          'active',
+        )
+        // At narrow widths summaries fill the first viewport. Capture the
+        // intentional chart view after activation; never baseline a spinner.
         for (const card of await dashboard
           .locator('[data-analytics-card-state="active"]')
           .all()) {
