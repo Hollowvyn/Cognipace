@@ -136,6 +136,47 @@ for (const theme of ['light', 'dark']) {
               })()`),
             )
             .toBe(true)
+          await popup.evaluate(
+            `globalThis.__cpVisualAction = ${nativeButton(label)}; void 0`,
+          )
+          const state = `(() => {
+            const button = globalThis.__cpVisualAction;
+            const style = button ? getComputedStyle(button) : null;
+            const animations = button?.getAnimations({ subtree: true }) ?? [];
+            return {
+              sameAction: Boolean(button?.isConnected && button === ${nativeButton(label)}),
+              enabled: Boolean(button && !button.disabled && button.getAttribute('aria-disabled') !== 'true'),
+              unfinishedAnimations: animations.filter(animation => animation.playState !== 'finished').length,
+              opacity: style?.opacity,
+              color: style?.color,
+              background: style?.backgroundColor,
+              animations: animations.map(animation => ({ playState: animation.playState, currentTime: animation.currentTime })),
+            };
+          })()`
+          const before = await popup.evaluate(state)
+          // Enabled can precede the final color/opacity transition and paint.
+          // Observe that same real action; never change pixels to stabilize it.
+          await expect
+            .poll(() => popup.evaluate(state))
+            .toMatchObject({
+              sameAction: true,
+              enabled: true,
+              unfinishedAnimations: 0,
+            })
+          await popup.evaluate(`(async () => {
+            await document.fonts.ready;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          })()`)
+          const after = await popup.evaluate(state)
+          expect(after).toMatchObject({
+            sameAction: true,
+            enabled: true,
+            unfinishedAnimations: 0,
+          })
+          await testInfo.attach(`native-settled-${label}`, {
+            body: JSON.stringify({ label, before, after }, null, 2),
+            contentType: 'application/json',
+          })
         }
         for (const [name, control] of [
           ['active-track', null],
