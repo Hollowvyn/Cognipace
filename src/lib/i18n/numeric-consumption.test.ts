@@ -25,22 +25,26 @@ const legacyTimerIsActive = program
       ),
   )
 
-it('formats typed numbers before constructing presentation strings', () => {
-  const violations: string[] = []
-  for (const source of program.getSourceFiles()) {
-    const file = source.fileName.slice(projectRoot.length + 1)
-    if (!file.startsWith('src/') || /\.(?:test|spec)\.|\/testing\//.test(file))
-      continue
-    // This legacy timer has no active surface import; active overlay timers use
-    // the locale-aware duration formatter. Do not change its machine datetime.
-    if (file === 'src/components/ui/timer-display.tsx' && !legacyTimerIsActive)
-      continue
-    // Components and their display projections own visible/accessible strings.
-    // Database, protocol and persistence modules intentionally retain canonical values.
-    if (
-      !/\/components\/|^src\/app\/|\/app-shell\/(?:domain|server)\//.test(file)
-    )
-      continue
+// Collect case identities only; semantic queries stay inside each source case.
+const presentationSources = program.getSourceFiles().flatMap((source) => {
+  const file = source.fileName.slice(projectRoot.length + 1)
+  if (!file.startsWith('src/') || /\.(?:test|spec)\.|\/testing\//.test(file))
+    return []
+  // This legacy timer has no active surface import; active overlay timers use
+  // the locale-aware duration formatter. Do not change its machine datetime.
+  if (file === 'src/components/ui/timer-display.tsx' && !legacyTimerIsActive)
+    return []
+  // Components and their display projections own visible/accessible strings.
+  // Database, protocol and persistence modules intentionally retain canonical values.
+  if (!/\/components\/|^src\/app\/|\/app-shell\/(?:domain|server)\//.test(file))
+    return []
+  return [[file, source] as const]
+})
+
+it.each(presentationSources)(
+  'formats typed numbers before constructing presentation strings: %s',
+  (file, source) => {
+    const violations: string[] = []
     function visit(node: ts.Node): void {
       const candidate =
         (ts.isJsxExpression(node) &&
@@ -127,9 +131,9 @@ it('formats typed numbers before constructing presentation strings', () => {
       ts.forEachChild(node, visit)
     }
     visit(source)
-  }
-  expect(violations, violations.join('\n')).toEqual([])
-})
+    expect(violations, violations.join('\n')).toEqual([])
+  },
+)
 
 function hasNumber(type: ts.Type): boolean {
   return type.isUnion()
