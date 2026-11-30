@@ -30,3 +30,10 @@ without smaller clock text. Apply those existing-owner layout corrections and
 ordinary empty-submission wrapping. Preserve the timer value/datetime, every
 control and action-inclusive scroller. Verify fresh/populated Solve, AI and Notes
 at default fonts16/32 with exact-package bounds and keyboard proof before55 closes.
+
+The independent populated-Solve check also confirms status labels/dates are
+ellipsized at font32/320px (Last submitted width138px versus scroll243px). A
+transient contained-column probe leaves only45px per cell. The reviewer accepted
+a single shrinkable status column below14rem and ordinary full label/date
+wrapping without changing fonts or values. Keep this populated state in the
+final immutable replay alongside the fresh empty state.

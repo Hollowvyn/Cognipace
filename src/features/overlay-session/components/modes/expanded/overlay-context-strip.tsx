@@ -78,7 +78,8 @@ export function OverlaySubmissionSummary({
   return (
     <section
       aria-label={uiMessage(msgSubmissionStatus)}
-      className="grid grid-cols-2 gap-2 text-[0.75rem]"
+      className="grid min-w-0 grid-cols-2 gap-2 text-[0.75rem]"
+      data-cp-overlay-submission-summary
     >
       <SubmissionStatusCard
         label={uiMessage(msgLastSubmitted)}
@@ -116,10 +117,12 @@ function SubmissionStatusCard({
 
   return (
     <div className="min-w-0 border border-border bg-card px-3 py-2">
-      <div className="truncate font-mono uppercase tracking-[0.12em] text-muted-foreground">
+      <div className="min-w-0 break-words font-mono uppercase tracking-[0.12em] text-muted-foreground">
         {label}
       </div>
-      <div className={`mt-1 truncate font-semibold ${toneClassName}`}>
+      <div
+        className={`mt-1 min-w-0 break-words font-semibold ${toneClassName}`}
+      >
         {value}
       </div>
     </div>
