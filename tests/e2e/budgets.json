@@ -2,7 +2,8 @@
   "version": 1,
   "measurement": "Uncompressed packaged bytes; recursive static imports plus named initial route modules; CSS includes embedded fonts without double counting. Local files are not gzip network transfers.",
   "calibration": {
-    "status": "Awaiting final committed package and three pinned GitHub runner samples before review",
+    "status": "Static byte caps reviewed against b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b; runtime calibration awaits three pinned GitHub runner executions",
+    "staticReferenceRevision": "b8ca34211cc9ca4d12cb05f0a59a3b1101808d1b",
     "runner": "linux-amd64 Playwright1.65.1 Noble; Node24.20.0",
     "automaticUpdates": false
   },
@@ -21,9 +22,9 @@
         "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
         "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
       ],
-      "maxJavaScriptBytes": 2000000,
-      "maxCssBytes": 120000,
-      "maxFontBytes": 40000,
+      "maxJavaScriptBytes": 850000,
+      "maxCssBytes": 105000,
+      "maxFontBytes": 0,
       "maxStartupMs": 3000,
       "maxInteractionMs": 200
     },
@@ -37,8 +38,8 @@
         "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
         "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
       ],
-      "maxJavaScriptBytes": 900000,
-      "maxCssBytes": 120000,
+      "maxJavaScriptBytes": 700000,
+      "maxCssBytes": 55000,
       "maxFontBytes": 0,
       "maxStartupMs": 2000,
       "maxInteractionMs": 200
@@ -47,8 +48,8 @@
       "manifestContentScripts": true,
       "additionalInitialCss": ["content-scripts/leetcode.css"],
       "additionalInitialJavaScript": ["^content-scripts/leetcode-module\\.js$"],
-      "maxJavaScriptBytes": 900000,
-      "maxCssBytes": 120000,
+      "maxJavaScriptBytes": 820000,
+      "maxCssBytes": 55000,
       "maxFontBytes": 0,
       "maxStartupMs": 2000,
       "maxInteractionMs": 200
