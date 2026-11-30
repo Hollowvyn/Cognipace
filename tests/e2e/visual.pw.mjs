@@ -72,6 +72,18 @@ for (const theme of ['light', 'dark']) {
         await screenshot('notes-history')
         await dashboard.goto(`${extension.origin}/dashboard.html#/analytics`)
         await dashboard.locator('[data-report-state="ready"]').waitFor()
+        await expect(
+          dashboard
+            .locator('.cp-analytics-summary-card')
+            .filter({
+              has: dashboard.getByRole('heading', {
+                name: 'Review days',
+                exact: true,
+              }),
+            })
+            .locator('strong'),
+          'VISUAL_GATE:analytics must contain the real seeded review',
+        ).toHaveText('1')
         const firstChart = dashboard
           .locator('[data-analytics-card-state]')
           .first()
@@ -114,18 +126,27 @@ for (const theme of ['light', 'dark']) {
         // The browser owns the toolbar dimensions. The second width fixture
         // still tests a real action rather than substituting a narrow popup tab.
         popup = await extension.popup(dashboard)
+        async function waitForNativeAction(label) {
+          await expect
+            .poll(() =>
+              popup.evaluate(`(() => {
+                const button = ${nativeButton(label)};
+                return Boolean(button && !button.disabled &&
+                  button.getAttribute('aria-disabled') !== 'true');
+              })()`),
+            )
+            .toBe(true)
+        }
         for (const [name, control] of [
           ['active-track', null],
           ['freestyle', 'Start freestyle mode'],
         ]) {
           if (control) {
             await popup.click(nativeButton(control))
-            await expect
-              .poll(() =>
-                popup.evaluate(`Boolean(${nativeButton('Start study mode')})`),
-              )
-              .toBe(true)
           }
+          await waitForNativeAction(
+            control ? 'Start study mode' : 'Start freestyle mode',
+          )
           expect(
             await popup.screenshot(),
             `VISUAL_GATE:popup-${name}`,
@@ -135,11 +156,7 @@ for (const theme of ['light', 'dark']) {
           })
         }
         await popup.click(nativeButton('Extra Practice'))
-        await expect
-          .poll(() =>
-            popup.evaluate(`Boolean(${nativeButton('Open Extra Practice')})`),
-          )
-          .toBe(true)
+        await waitForNativeAction('Open Extra Practice')
         expect(
           await popup.screenshot(),
           'VISUAL_GATE:popup-extra-practice',

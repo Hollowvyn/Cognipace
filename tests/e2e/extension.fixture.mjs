@@ -336,6 +336,34 @@ export async function launchExtension({
         await expect(
           root.getByRole('button', { name: /^(Start|Pause) timer$/i }),
         ).toBeEnabled()
+        // addInitScript runs in MAIN, while extension commands use ISOLATED.
+        // Bind that realm to this loaded extension and exact synthetic fixture
+        // before changing its Date. Browser timers/performance.now stay live.
+        const isolated = await isolatedControl(this, page)
+        try {
+          const fixtureUrl = 'https://leetcode.com/problems/two-sum/'
+          const clock = await isolated.evaluate(`(() => {
+            if (globalThis.chrome?.runtime?.id !== ${JSON.stringify(id)} ||
+                location.href !== ${JSON.stringify(fixtureUrl)})
+              throw Error('Fixed fixture clock requires the owned isolated realm');
+            ${this.clockScript};
+            return { runtimeId: chrome.runtime.id, url: location.href,
+              now: Date.now(), iso: new Date().toISOString() };
+          })()`)
+          expect(clock).toEqual({
+            runtimeId: id,
+            url: fixtureUrl,
+            now: Date.parse(fixedTime),
+            iso: fixedTime,
+          })
+          this.metadata.isolatedClock = {
+            ...clock,
+            elapsed:
+              'Synthetic Date-based elapsed0; browser intervals and performance.now remain live',
+          }
+        } finally {
+          await isolated.dispose()
+        }
         return { page, root }
       },
       async popup(anchor, options) {
