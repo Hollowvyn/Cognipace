@@ -280,6 +280,11 @@ describe('AnalyticsScreen', () => {
   it('renders loading state while analytics data is pending', () => {
     vi.mocked(sendMessage).mockReturnValueOnce(new Promise(() => {}))
     renderAnalyticsScreen()
+    const breakdown = screen.getByRole('button', {
+      name: 'Performance Breakdown',
+    })
+    expect(breakdown).toBeDisabled()
+    expect(breakdown).toHaveTextContent('Breakdown')
     expect(
       screen.getByRole('status', { name: 'Analytics report status' }),
     ).toHaveTextContent('Loading analytics...')

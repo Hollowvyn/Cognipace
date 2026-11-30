@@ -29,6 +29,7 @@ import {
   msgObservedRecallAndFSRSEstimate,
   msgOverdueBacklog,
   msgPerformance,
+  msgPerformanceBreakdown,
   msgPeriod,
   msgPostReviewFSRSStability,
   msgPractice,
@@ -392,7 +393,11 @@ function AnalyticsCardPlaceholder({
       headerAction={
         <Button
           disabled
-          aria-label={uiMessage(msgCardDetails, { control })}
+          aria-label={
+            id === 'performance'
+              ? uiMessage(msgPerformanceBreakdown)
+              : uiMessage(msgCardDetails, { control })
+          }
           className="cp-analytics-card-control"
           size="sm"
           variant="ghost"
