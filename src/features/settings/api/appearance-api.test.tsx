@@ -30,13 +30,17 @@ it('accepts only dashboard requests and a strict appearance result', () => {
 
 it('refreshes both active appearance and Preferences queries after a theme cycle', async () => {
   let themeMode: 'system' | 'light' = 'system'
-  vi.mocked(sendMessage).mockImplementation(async (method) => {
-    if (method === 'settings.getAppearance') return { themeMode }
+  vi.mocked(sendMessage).mockImplementation((method) => {
+    if (method === 'settings.getAppearance')
+      return Promise.resolve({ themeMode })
     if (method === 'settings.getSettings')
-      return { ...defaultUserSettings, appearance: { themeMode } }
+      return Promise.resolve({
+        ...defaultUserSettings,
+        appearance: { themeMode },
+      })
     if (method === 'settings.cycleThemeMode') {
       themeMode = 'light'
-      return null
+      return Promise.resolve(null)
     }
     throw new Error(`Unexpected settings method: ${method}`)
   })

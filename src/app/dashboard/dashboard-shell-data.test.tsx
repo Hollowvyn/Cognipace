@@ -22,7 +22,7 @@ beforeEach(() => {
     version: '0.0.0',
     manifest_version: 3,
   })
-  vi.mocked(sendMessage).mockImplementation(async (method) => {
+  vi.mocked(sendMessage).mockImplementation((method) => {
     let response: unknown
     switch (method) {
       case 'app.getShellData':
@@ -68,7 +68,7 @@ beforeEach(() => {
         throw new Error(`Unexpected dashboard method: ${method}`)
     }
     responses.push({ method, response })
-    return response as never
+    return Promise.resolve(response) as never
   })
 })
 afterEach(() => vi.restoreAllMocks())

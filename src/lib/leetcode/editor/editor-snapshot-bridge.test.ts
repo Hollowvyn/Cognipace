@@ -20,9 +20,13 @@ function makePage(initialHref = href) {
     document,
     location: { href: initialHref },
     crypto: window.crypto,
-    postMessage: vi.fn(),
+    postMessage: vi.fn<(this: void, ...args: unknown[]) => void>(),
   })
-  return page as unknown as Window & { postMessage: ReturnType<typeof vi.fn> }
+  return page as unknown as Omit<Window, 'postMessage'> & {
+    postMessage: ReturnType<
+      typeof vi.fn<(this: void, ...args: unknown[]) => void>
+    >
+  }
 }
 
 function deliver(

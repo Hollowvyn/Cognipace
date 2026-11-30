@@ -13,6 +13,7 @@ import { createNotesService } from '@/features/notes/server/notes-service'
 import { createNotesEditScopes } from './notes-edit-scopes'
 import { createSubmissionCaptureLeases } from './submission-capture-leases'
 import { makeNotesArchive } from '@/features/notes/testing/notes-fixtures'
+import { notesPreviewResultSchema } from '@/features/notes/api/notes-preview-contracts'
 import { utcIsoSortKey } from '@/lib/utc-iso-sort-key'
 
 const handlers = vi.hoisted(
@@ -27,7 +28,7 @@ vi.mock('@/extension/messaging', () => ({
 }))
 describe('notes handler authorization before database access', () => {
   beforeEach(() => handlers.clear())
-  it('parses an authorized preview without touching storage, queues or edit leases', async () => {
+  it('parses an authorized preview without touching storage, queues or edit leases', () => {
     const getService = vi.fn()
     const getLeases = vi.fn()
     const runRead = vi.fn()
@@ -46,8 +47,9 @@ describe('notes handler authorization before database access', () => {
       data: { surface: 'dashboard', markdown: '**Safe** preview' },
       sender: { url: 'chrome-extension://extension-id/dashboard.html' },
     })
-    expect(result).toMatchObject({
-      tokens: expect.arrayContaining([{ kind: 'text', value: 'Safe' }]),
+    expect(notesPreviewResultSchema.parse(result).tokens).toContainEqual({
+      kind: 'text',
+      value: 'Safe',
     })
     expect(() =>
       preview({
