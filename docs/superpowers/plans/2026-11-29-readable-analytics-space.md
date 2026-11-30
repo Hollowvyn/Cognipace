@@ -56,3 +56,22 @@ change. This avoids manual font heuristics and changes no map domain or data.
 High independently accepted this exact continuation before implementation;
 final SVG text bounds, wrapping controls and activation/error/mode geometry must
 still pass at fonts16/32 and narrow/desktop sizes.
+
+## Match measured and rendered tick fonts
+
+The immutable `a0d883e3` replay passed plot height, all controls, mode/error
+reservation and observer convergence, but its enlarged final `100d` tick
+extended 1.6484375px beyond the SVG. Installed Recharts 3.10.1 measures ticks
+in a body-level `recharts_measurement_span`, which inherits system-ui instead
+of the chart's scoped Analytics Nunito Sans. The same 24px text measures
+53.90625px and 57.203125px respectively; half their difference exactly
+explains the clipping. Current primary Recharts documentation and installed
+measurement source were inspected before the correction.
+
+High's measurement-span-only style probe eliminates the clipping at both
+1280px and 390px. Gist independently accepted sharing the existing lazy
+Analytics font-stack rule with that vendor measurement node. Keep tick sizes,
+values, domains, margins and all controls unchanged. Use an exact ID attribute
+selector without weakening CSS lint rules. Final acceptance still requires
+the corrected immutable package's rendered bounds, all-ten-card markup and
+the retained mode/error/convergence checks.

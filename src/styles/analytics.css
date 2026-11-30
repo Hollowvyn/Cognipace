@@ -16,7 +16,9 @@
 }
 
 @layer utilities {
-  .cp-analytics-dashboard {
+  /* Recharts measures ticks in a body-level node outside the chart's scope. */
+  .cp-analytics-dashboard,
+  [id='recharts_measurement_span'] {
     --cp-font-sans:
       'Analytics Nunito Sans', ui-sans-serif, system-ui, sans-serif;
     font-family: var(--cp-font-sans);
