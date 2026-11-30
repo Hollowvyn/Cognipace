@@ -30,7 +30,8 @@ import {
   msgFixedScheduleSnapshotForTodayPlusTheNext13,
   msgGreenIsBelowFiveProblemsAmberIsAtOr,
   msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis,
-  msgInProgress0ea84e,
+  msgBacklogObservation,
+  msgBacklogObservationInProgress,
   msgInProgress431cc1,
   msgInspect,
   msgInteractiveDailyLine,
@@ -354,7 +355,25 @@ export function OverdueBacklogChart({
             name={uiMessage(msgRecentOverdueBacklogChart)}
             rows={view.rows}
             describe={(row) =>
-              `${formatDate(row.date)}. ${row.overdueCount === null ? uiMessage(msgNotMeasuredWatchStatusUnknown) : uiMessage(msgOverdueProblemsWatchZone, { count: row.overdueCount, value: row.overdueCount < watchZone ? uiMessage(msgBelow5Green) : uiMessage(msgAtOrAbove5Amber) })}. ${backlogProvenanceText(row)}${row.inProgress ? uiMessage(msgInProgress0ea84e) : ''}`
+              uiMessage(
+                row.inProgress
+                  ? msgBacklogObservationInProgress
+                  : msgBacklogObservation,
+                {
+                  date: formatDate(row.date),
+                  observation:
+                    row.overdueCount === null
+                      ? uiMessage(msgNotMeasuredWatchStatusUnknown)
+                      : uiMessage(msgOverdueProblemsWatchZone, {
+                          count: row.overdueCount,
+                          value:
+                            row.overdueCount < watchZone
+                              ? uiMessage(msgBelow5Green)
+                              : uiMessage(msgAtOrAbove5Amber),
+                        }),
+                  provenance: backlogProvenanceText(row),
+                },
+              )
             }
             tooltip={(row) => (
               <BacklogTooltip row={row} timeFrame={timeFrame} />

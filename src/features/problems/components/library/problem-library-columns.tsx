@@ -1,8 +1,8 @@
 import { message as uiMessage } from '@/lib/i18n'
 import {
-  msgCollapse,
+  msgCollapseProblem,
   msgDifficulty,
-  msgExpand,
+  msgExpandProblem,
   msgExpandRow,
   msgLastReview,
   msgNeverReviewed,
@@ -207,7 +207,10 @@ function ProblemRowDisclosure({ row }: { row: Row<ProblemLibraryRow> }) {
   return (
     <button
       aria-expanded={isExpanded}
-      aria-label={`${isExpanded ? uiMessage(msgCollapse) : uiMessage(msgExpand)} ${problem.title}`}
+      aria-label={uiMessage(
+        isExpanded ? msgCollapseProblem : msgExpandProblem,
+        { title: problem.title },
+      )}
       className="inline-flex size-7 items-center justify-center rounded-[var(--cp-control-radius)] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       onClick={row.getToggleExpandedHandler()}
       type="button"

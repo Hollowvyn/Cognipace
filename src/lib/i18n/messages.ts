@@ -882,7 +882,7 @@ export const msgCogniPaceReviewOverlay = 'CogniPace review overlay: {title}'
 
 export const msgCogniPaceSyncData = 'CogniPace sync data'
 
-export const msgCollapse = 'Collapse'
+export const msgCollapseProblem = 'Collapse {title}'
 
 export const msgCollapseFilters = 'Collapse filters'
 
@@ -1797,7 +1797,7 @@ export const msgExcludesPremiumOnlyProblemsFromGeneratedPractice =
 
 export const msgExistingGistID = 'Existing Gist ID'
 
-export const msgExpand = 'Expand'
+export const msgExpandProblem = 'Expand {title}'
 
 export const msgExpandFilters = 'Expand filters'
 
@@ -2587,7 +2587,22 @@ export const msgHistory = 'History'
 
 export const msgHM = '{hours}h {minutes}m'
 
+export const msgCompactMinutes = '{minutes}m'
+
+export const msgCompactSeconds = '{seconds}s'
+
 export const msgHMf8d2b0 = '{hours}h {value}m'
+
+export const msgHistoricalBucketInProgress = '{bucket} (in progress)'
+
+export const msgFirstQuartileDuration = 'Q1: {duration}'
+
+export const msgThirdQuartileDuration = 'Q3: {duration}'
+
+export const msgBacklogObservation = '{date}. {observation}. {provenance}'
+
+export const msgBacklogObservationInProgress =
+  '{date}. {observation}. {provenance}. In progress'
 
 export const msgHowDidPracticeVolumeAndObservedCorrectnessMoveTogether =
   'How did practice volume and observed correctness move together?'
@@ -2643,8 +2658,6 @@ export const msgInfluence = 'Influence'
 export const msgInlineCode = 'Inline code'
 
 export const msgInProgress = ' (in progress)'
-
-export const msgInProgress0ea84e = '. In progress'
 
 export const msgInProgress431cc1 = ' · In progress'
 
@@ -5284,7 +5297,7 @@ export const msgSecretValueIsRequired = 'Secret value is required.'
 
 export const msgSelect = 'Select {title}'
 
-export const msgSelect6339e1 = 'Select {displayTitle}'
+export const msgTrackGroupSummary = '{title} {problemCount}'
 
 export const msgSelectADifficulty = 'Select a difficulty.'
 

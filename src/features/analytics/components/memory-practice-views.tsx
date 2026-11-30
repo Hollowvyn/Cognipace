@@ -3,7 +3,9 @@ import {
   msgDays1d5f65,
   msgEligibleReviews,
   msgEvidence6646c9,
-  msgInProgress,
+  msgHistoricalBucketInProgress,
+  msgFirstQuartileDuration,
+  msgThirdQuartileDuration,
   msgLegacyDerivedCompatibility,
   msgMeasured,
   msgMedian92ae1a,
@@ -355,8 +357,16 @@ function MemoryTooltip({
               ? uiMessage(msgUnavailableNeeds4EligibleReviews)
               : uiMessage(msgUnavailable),
         }),
-        `Q1: ${hasSupportedRange(row) ? formatDays(row.q1) : uiMessage(msgUnavailable)}`,
-        `Q3: ${hasSupportedRange(row) ? formatDays(row.q3) : uiMessage(msgUnavailable)}`,
+        uiMessage(msgFirstQuartileDuration, {
+          duration: hasSupportedRange(row)
+            ? formatDays(row.q1)
+            : uiMessage(msgUnavailable),
+        }),
+        uiMessage(msgThirdQuartileDuration, {
+          duration: hasSupportedRange(row)
+            ? formatDays(row.q3)
+            : uiMessage(msgUnavailable),
+        }),
         uiMessage(msgEligibleReviews, {
           count: formatCount(row.eligibleReviews),
         }),
@@ -439,7 +449,9 @@ function bucketText(row: MemoryRow, timeFrame?: HistoricalChartTimeFrame) {
     : row.bucketStart === row.bucketEnd
       ? formatHistoricalDate(row.bucketStart, undefined, true)
       : `${formatHistoricalDate(row.bucketStart, undefined, true)}–${formatHistoricalDate(row.bucketEnd, undefined, true)}`
-  return `${range}${row.isPartial ? uiMessage(msgInProgress) : ''}`
+  return row.isPartial
+    ? uiMessage(msgHistoricalBucketInProgress, { bucket: range })
+    : range
 }
 
 function evidenceText(value: MemoryRow['evidence']) {

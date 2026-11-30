@@ -1,6 +1,8 @@
-import { message as uiMessage, displayPercent } from '@/lib/i18n'
+import { message as uiMessage, displayNumber, displayPercent } from '@/lib/i18n'
 import {
   msgAwaitingReport,
+  msgCompactMinutes,
+  msgCompactSeconds,
   msgDaysWithRecordedPractice,
   msgHMf8d2b0,
   msgMetrice051f0,
@@ -108,7 +110,11 @@ export function AnalyticsMetricRow({
           className="cp-analytics-summary-card"
         >
           <h2>{metric.label}</h2>
-          <strong title={metric.exactValue}>{metric.value}</strong>
+          <strong title={metric.exactValue}>
+            {typeof metric.value === 'number'
+              ? displayNumber(metric.value)
+              : metric.value}
+          </strong>
           <p>
             {activity
               ? metric.caption
@@ -123,10 +129,11 @@ export function AnalyticsMetricRow({
 }
 
 function formatSolveTime(seconds: number): string {
-  if (seconds > 0 && seconds < 60) return `${seconds}s`
+  if (seconds > 0 && seconds < 60)
+    return uiMessage(msgCompactSeconds, { seconds })
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)
   return hours
     ? uiMessage(msgHMf8d2b0, { hours: hours, value: minutes % 60 })
-    : `${minutes}m`
+    : uiMessage(msgCompactMinutes, { minutes })
 }

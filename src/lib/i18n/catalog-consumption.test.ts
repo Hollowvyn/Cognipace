@@ -128,8 +128,9 @@ describe('production message catalog consumption', () => {
       const source = parse(path)
       function visit(node: ts.Node): void {
         if (
-          ts.isBinaryExpression(node) &&
-          node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+          ((ts.isBinaryExpression(node) &&
+            node.operatorToken.kind === ts.SyntaxKind.PlusToken) ||
+            ts.isTemplateExpression(node)) &&
           /\b(?:uiMessage|uiMessageParts)\(/.test(node.getText(source))
         )
           concatenated.push(location(path, source, node, node.getText(source)))

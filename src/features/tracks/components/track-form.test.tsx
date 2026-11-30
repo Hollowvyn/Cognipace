@@ -36,6 +36,33 @@ describe('TrackForm', () => {
     vi.useRealTimers()
   })
 
+  it.each(['create', 'edit'] as const)(
+    'includes the visible group title and problem count in its %s disclosure name',
+    async (mode) => {
+      mockTrackFormRuntime(
+        mode === 'create' ? createTrackDefaults() : createEditResponse(),
+      )
+      renderTrackForm(
+        <TrackForm
+          {...(mode === 'edit'
+            ? { mode: 'edit', trackId: 'leetcode-75' }
+            : { mode: 'create' })}
+          onCancel={vi.fn()}
+          onSaved={vi.fn()}
+        />,
+      )
+      const name =
+        mode === 'create'
+          ? 'Select Main 0 problems'
+          : 'Select Arrays and Hashing 2 problems'
+      const button = await screen.findByRole('button', { name })
+      expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        name.replace(/^Select /, ''),
+      )
+      expect(button).toHaveAttribute('aria-expanded', 'true')
+    },
+  )
+
   it('defaults external progress off and previews eligible selected questions when enabled', async () => {
     const user = userEvent.setup()
     mockTrackFormRuntime(
@@ -123,10 +150,9 @@ describe('TrackForm', () => {
 
     expect(await screen.findByLabelText('Title')).toHaveValue('')
     expect(screen.queryByLabelText('Group title')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Select Main' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(
+      screen.getByRole('button', { name: /^Select Main \d+ problems?$/ }),
+    ).toHaveAttribute('aria-expanded', 'true')
 
     await user.click(screen.getByRole('button', { name: 'SAVE' }))
 
@@ -157,7 +183,9 @@ describe('TrackForm', () => {
     await user.clear(screen.getByLabelText('Group title'))
     await user.type(screen.getByLabelText('Group title'), 'Dynamic Programming')
     await user.click(
-      screen.getByRole('button', { name: 'Select Dynamic Programming' }),
+      screen.getByRole('button', {
+        name: /^Select Dynamic Programming \d+ problems?$/,
+      }),
     )
     await user.click(
       screen.getByRole('button', { name: 'Move Dynamic Programming up' }),
@@ -168,7 +196,9 @@ describe('TrackForm', () => {
     await user.click(screen.getByRole('button', { name: 'New Group' }))
     await user.click(screen.getByRole('button', { name: 'Remove Group 3' }))
 
-    await user.click(screen.getByRole('button', { name: 'Select Main' }))
+    await user.click(
+      screen.getByRole('button', { name: /^Select Main \d+ problems?$/ }),
+    )
     await user.type(screen.getByLabelText('Search Library problems'), 'two')
     await user.click(screen.getByRole('button', { name: 'Add Two Sum' }))
     await user.clear(screen.getByLabelText('Search Library problems'))
@@ -246,10 +276,9 @@ describe('TrackForm', () => {
     expect(screen.getByLabelText('Group by')).toHaveValue('none')
     expect(screen.getByLabelText('Target date')).toBeVisible()
     expect(screen.queryByLabelText('Group title')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Select Main' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(
+      screen.getByRole('button', { name: /^Select Main \d+ problems?$/ }),
+    ).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('listitem', { name: '1. Two Sum' })).toBeVisible()
     expect(
       screen.getByRole('listitem', { name: '2. Group Anagrams' }),
@@ -454,12 +483,14 @@ describe('TrackForm', () => {
 
     await user.selectOptions(await screen.findByLabelText('Group by'), 'topic')
 
-    expect(screen.getByRole('button', { name: 'Select Arrays' })).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Select Hash Maps' }),
+      screen.getByRole('button', { name: /^Select Arrays \d+ problems?$/ }),
     ).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Select No topic' }),
+      screen.getByRole('button', { name: /^Select Hash Maps \d+ problems?$/ }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /^Select No topic \d+ problems?$/ }),
     ).toBeVisible()
     expect(screen.getByRole('listitem', { name: '1. Two Sum' })).toBeVisible()
 
@@ -467,15 +498,19 @@ describe('TrackForm', () => {
       screen.getByRole('button', { name: 'Change group for Two Sum' }),
     )
     await user.click(screen.getByRole('menuitem', { name: 'Hash Maps' }))
-    await user.click(screen.getByRole('button', { name: 'Select Hash Maps' }))
+    await user.click(
+      screen.getByRole('button', { name: /^Select Hash Maps \d+ problems?$/ }),
+    )
 
     expect(screen.getByRole('listitem', { name: '2. Two Sum' })).toBeVisible()
 
     await user.selectOptions(screen.getByLabelText('Group by'), 'company')
 
-    expect(screen.getByRole('button', { name: 'Select Meta' })).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Select No company' }),
+      screen.getByRole('button', { name: /^Select Meta \d+ problems?$/ }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /^Select No company \d+ problems?$/ }),
     ).toBeVisible()
   })
 
@@ -582,7 +617,10 @@ describe('TrackForm', () => {
         />,
       )
       const header = await screen.findByRole('button', {
-        name: mode === 'create' ? 'Select Main' : 'Select Arrays and Hashing',
+        name:
+          mode === 'create'
+            ? 'Select Main 0 problems'
+            : 'Select Arrays and Hashing 2 problems',
       })
       expect(header).toHaveAttribute('aria-expanded', 'true')
       expect(
@@ -620,7 +658,7 @@ describe('TrackForm', () => {
       />,
     )
     const header = await screen.findByRole('button', {
-      name: 'Select Arrays and Hashing',
+      name: /^Select Arrays and Hashing \d+ problems?$/,
     })
     await user.click(header)
     await user.click(
@@ -651,10 +689,10 @@ describe('TrackForm', () => {
       />,
     )
     const arraysButton = await screen.findByRole('button', {
-      name: 'Select Arrays and Hashing',
+      name: /^Select Arrays and Hashing \d+ problems?$/,
     })
     const dynamicButton = screen.getByRole('button', {
-      name: 'Select Dynamic Programming',
+      name: /^Select Dynamic Programming \d+ problems?$/,
     })
     expect(arraysButton).toHaveAttribute('aria-expanded', 'true')
     expect(dynamicButton).toHaveAttribute('aria-expanded', 'false')
@@ -803,13 +841,17 @@ describe('TrackForm', () => {
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('listitem', { name: '1. Two Sum' })).toBeNull()
     expect(
-      screen.getByRole('button', { name: 'Select Arrays and Hashing' }),
+      screen.getByRole('button', {
+        name: /^Select Arrays and Hashing \d+ problems?$/,
+      }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(
       screen.getByRole('button', { name: 'Change group for Binary Search' }),
     ).toHaveFocus()
     await user.click(
-      screen.getByRole('button', { name: 'Select Dynamic Programming' }),
+      screen.getByRole('button', {
+        name: /^Select Dynamic Programming \d+ problems?$/,
+      }),
     )
     expect(screen.getByRole('listitem', { name: '2. Two Sum' })).toBeVisible()
   })
@@ -1030,7 +1072,7 @@ describe('TrackForm', () => {
 
     await user.click(
       within(groups).getByRole('button', {
-        name: 'Select Dynamic Programming',
+        name: /^Select Dynamic Programming \d+ problems?$/,
       }),
     )
     await user.click(
@@ -1039,11 +1081,13 @@ describe('TrackForm', () => {
     await user.clear(screen.getByLabelText('Group title'))
     await user.click(
       within(groups).getByRole('button', {
-        name: 'Select Arrays and Hashing',
+        name: /^Select Arrays and Hashing \d+ problems?$/,
       }),
     )
     await user.click(
-      within(groups).getByRole('button', { name: 'Select Arrays and Hashing' }),
+      within(groups).getByRole('button', {
+        name: /^Select Arrays and Hashing \d+ problems?$/,
+      }),
     )
     expect(
       screen.queryByLabelText('Search Library problems'),
@@ -1083,7 +1127,9 @@ describe('TrackForm', () => {
     expect(screen.getByLabelText('Target date')).toHaveValue('2026-06-15')
     expect(screen.queryByLabelText('Group title')).toBeNull()
     expect(
-      screen.getByRole('button', { name: 'Select Dynamic Programming' }),
+      screen.getByRole('button', {
+        name: /^Select Dynamic Programming \d+ problems?$/,
+      }),
     ).toBeVisible()
     expect(
       within(screen.getByLabelText('Selected group problems')).getByText(

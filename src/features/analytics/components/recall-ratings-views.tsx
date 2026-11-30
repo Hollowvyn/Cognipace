@@ -13,7 +13,7 @@ import {
   msgFSRSEstimateShortDashesAndDiamonds,
   msgFieldProvenancedd35,
   msgHistoricalModelEstimateFromRecordedInputs,
-  msgInProgress,
+  msgHistoricalBucketInProgress,
   msgLastUpdateReconstructed,
   msgLegacyCompatibilityEstimate,
   msgLongDashBridgesSpanMissingBucketsWithoutAddingObservations,
@@ -649,7 +649,10 @@ function HistoricalTooltip({
 }
 
 function bucketText(row: RecallRow, timeFrame?: HistoricalChartTimeFrame) {
-  return `${formatHistoricalBucket(row, timeFrame)}${row.isPartial ? uiMessage(msgInProgress) : ''}`
+  const bucket = formatHistoricalBucket(row, timeFrame)
+  return row.isPartial
+    ? uiMessage(msgHistoricalBucketInProgress, { bucket })
+    : bucket
 }
 function periodContext(
   row: { bucketStart: string; bucketEnd: string; isPartial: boolean },

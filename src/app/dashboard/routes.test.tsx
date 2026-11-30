@@ -1405,7 +1405,7 @@ describe('dashboard routes', () => {
     expect(dialog).toBeVisible()
     expect(await within(dialog).findByLabelText('Title')).toBeVisible()
     expect(
-      within(dialog).getByRole('button', { name: 'Select Main' }),
+      within(dialog).getByRole('button', { name: 'Select Main 0 problems' }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(within(dialog).queryByLabelText('Group title')).toBeNull()
     const searchInput = within(dialog).getByLabelText('Search Library problems')
@@ -1542,11 +1542,11 @@ describe('dashboard routes', () => {
     )
     const groups = within(dialog).getByLabelText('Groups')
     const arraysRow = within(groups).getByRole('listitem', {
-      name: /Arrays and Hashing, 1 problem/i,
+      name: /^Arrays and Hashing 1 problem$/,
     })
     expect(
       within(arraysRow).getByRole('button', {
-        name: 'Select Arrays and Hashing',
+        name: 'Select Arrays and Hashing 1 problem',
       }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(within(arraysRow).queryByLabelText('Group title')).toBeNull()

@@ -4,12 +4,12 @@ import {
   message as uiMessage,
 } from '@/lib/i18n'
 import {
-  msgCollapse,
+  msgCollapseProblem,
   msgCompleted,
   msgCompletedInThisTrack,
   msgDifficulty,
   msgEasy,
-  msgExpand,
+  msgExpandProblem,
   msgExternalProgress,
   msgGood,
   msgHard,
@@ -337,7 +337,10 @@ function ProblemOrderCell({ row }: { row: Row<TrackProblemRow> }) {
     <div className="inline-flex items-center gap-2">
       <button
         aria-expanded={isExpanded}
-        aria-label={`${isExpanded ? uiMessage(msgCollapse) : uiMessage(msgExpand)} ${row.original.problem.title}`}
+        aria-label={uiMessage(
+          isExpanded ? msgCollapseProblem : msgExpandProblem,
+          { title: row.original.problem.title },
+        )}
         className="inline-flex size-7 items-center justify-center rounded-[var(--cp-control-radius)] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onClick={row.getToggleExpandedHandler()}
         type="button"

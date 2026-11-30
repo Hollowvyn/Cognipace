@@ -41,7 +41,8 @@ import {
   msgRenameGroup,
   msgSAVE,
   msgSearchLibraryProblems,
-  msgSelect6339e1,
+  msgSelect,
+  msgTrackGroupSummary,
   msgSelected,
   msgSelectedGroupProblems,
   msgSelectedLibraryProblems,
@@ -651,11 +652,16 @@ function TrackGroupList({
       >
         {groups.map((group, index) => {
           const displayTitle = getGroupDisplayTitle(group, index)
+          const problemCount = formatProblemCount(group.problemSlugs.length)
+          const groupSummary = uiMessage(msgTrackGroupSummary, {
+            title: displayTitle,
+            problemCount,
+          })
           const isSelected = group.key === selectedGroupKey
           const groupTitleError = fieldErrors.groupTitles[group.key]
           return (
             <div
-              aria-label={`${displayTitle}, ${formatProblemCount(group.problemSlugs.length)}`}
+              aria-label={groupSummary}
               className={cn(
                 'grid min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background/30',
                 isSelected && 'border-primary',
@@ -671,9 +677,7 @@ function TrackGroupList({
                 )}
               >
                 <button
-                  aria-label={uiMessage(msgSelect6339e1, {
-                    displayTitle: displayTitle,
-                  })}
+                  aria-label={uiMessage(msgSelect, { title: groupSummary })}
                   aria-controls={
                     isSelected ? `track-group-panel-${group.key}` : undefined
                   }
@@ -693,12 +697,18 @@ function TrackGroupList({
                     )}
                   />
                   <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
-                    <span className="min-w-0 max-w-full break-words text-base font-bold text-foreground">
-                      <bdi>{displayTitle}</bdi>
-                    </span>
-                    <span className="whitespace-nowrap text-[length:var(--cp-badge-font-size)] text-muted-foreground">
-                      <bdi>{formatProblemCount(group.problemSlugs.length)}</bdi>
-                    </span>
+                    {uiMessageParts(msgTrackGroupSummary, {
+                      title: (
+                        <span className="min-w-0 max-w-full break-words text-base font-bold text-foreground">
+                          <bdi>{displayTitle}</bdi>
+                        </span>
+                      ),
+                      problemCount: (
+                        <span className="whitespace-nowrap text-[length:var(--cp-badge-font-size)] text-muted-foreground">
+                          <bdi>{problemCount}</bdi>
+                        </span>
+                      ),
+                    })}
                   </span>
                 </button>
                 <div className="flex flex-wrap justify-end gap-1">

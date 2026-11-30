@@ -1,5 +1,5 @@
 import { msgBelowFiveWatchStatus } from '@/lib/i18n/messages'
-import { message as uiMessage } from '@/lib/i18n'
+import { message as uiMessage, displayNumber } from '@/lib/i18n'
 import {
   msgAtOrAbove55,
   msgAtOrAbove5Days,
@@ -214,7 +214,7 @@ export function BacklogCard({ view }: BacklogCardProps) {
           <strong data-testid="backlog-current">
             {view.currentBacklog === null
               ? uiMessage(msgUnavailable)
-              : view.currentBacklog}
+              : displayNumber(view.currentBacklog)}
           </strong>
           <span>
             {uiMessageParts(msgCurrentOverdueKnownDays, {
