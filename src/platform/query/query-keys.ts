@@ -50,6 +50,7 @@ export const queryKeys = {
   },
   settings: {
     all: ['settings'] as const,
+    appearance: () => [...queryKeys.settings.all, 'appearance'] as const,
   },
   sync: {
     all: ['sync'] as const,

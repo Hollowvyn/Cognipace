@@ -162,6 +162,10 @@ import {
   type AppShellRequest,
 } from '@/features/app-shell/api/app-shell-contracts'
 import { getAppShellData } from '@/features/app-shell/server/app-shell-service'
+import {
+  settingsAppearanceRequestSchema,
+  settingsAppearanceSchema,
+} from '@/features/settings/api/appearance-contracts'
 import { getAnalyticsSummary } from '@/features/analytics/server/analytics-service'
 import {
   clearAiProviderSecret,
@@ -1986,6 +1990,21 @@ export function registerBackgroundHandlers() {
         }),
       { retryKey: mutationRetryKey('tracks.resetTrackProgress', request) },
     )
+  })
+
+  onMessage('settings.getAppearance', ({ data, sender }) => {
+    const request = settingsAppearanceRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'settings.getAppearance',
+      request.surface,
+      sender,
+    )
+    return withBackgroundDb(async ({ db }) => {
+      const settings = await getSettings(db)
+      return settingsAppearanceSchema.parse({
+        themeMode: settings.appearance.themeMode,
+      })
+    })
   })
 
   onMessage('settings.getSettings', ({ data, sender }) => {

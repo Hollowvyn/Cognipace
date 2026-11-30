@@ -1,4 +1,8 @@
 import type * as Transfer from '@/features/backup/api/backup-transfer-contracts'
+import type {
+  SettingsAppearance,
+  SettingsAppearanceRequest,
+} from '@/features/settings/api/appearance-contracts'
 import type { EraseInstallationRequest } from '@/features/backup/api/installation-erasure-contracts'
 export { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
@@ -533,6 +537,9 @@ export interface ProtocolMap {
   'tracks.deleteTrack'(request: TracksDeleteTrackRequest): TrackDeleteResponse
   'tracks.removeProblem'(request: TracksRemoveProblemRequest): null
   'tracks.resetTrackProgress'(request: TracksResetTrackProgressRequest): null
+  'settings.getAppearance'(
+    request: SettingsAppearanceRequest,
+  ): SettingsAppearance
   'settings.getSettings'(request: SettingsRequest): UserSettings
   'settings.updateSettings'(request: SettingsUpdateRequest): UserSettings
   'settings.toggleStudyMode'(request: SettingsToggleStudyModeRequest): null
@@ -647,6 +654,7 @@ export const protocolMethodNames = [
   'tracks.deleteTrack',
   'tracks.removeProblem',
   'tracks.resetTrackProgress',
+  'settings.getAppearance',
   'settings.getSettings',
   'settings.updateSettings',
   'settings.toggleStudyMode',

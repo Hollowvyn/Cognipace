@@ -524,6 +524,25 @@ vi.mock('./due-notification', () => ({
 }))
 
 describe('background handler registration', () => {
+  it('returns only dashboard appearance while keeping unused preference markers in the worker', async () => {
+    backgroundMocks.getSettings.mockResolvedValueOnce({
+      ...defaultUserSettings,
+      appearance: { themeMode: 'dark' },
+      aiAssessment: {
+        ...defaultUserSettings.aiAssessment,
+        model: 'unused-appearance-ai-model-marker',
+      },
+    })
+    const response = await sendRuntimeMessage('settings.getAppearance', {
+      surface: 'dashboard',
+    })
+    expectRuntimePolicy('settings.getAppearance', 'dashboard')
+    expect(response).toEqual({ themeMode: 'dark' })
+    expect(JSON.stringify(response)).not.toContain(
+      'unused-appearance-ai-model-marker',
+    )
+  })
+
   beforeEach(() => {
     transferLocalOverride = undefined
     vi.useFakeTimers()

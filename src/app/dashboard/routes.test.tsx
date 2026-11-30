@@ -254,6 +254,10 @@ describe('dashboard routes', () => {
 
       if (method === 'settings.getSettings')
         return fixtureResponse(method, settingsFixture)
+      if (method === 'settings.getAppearance')
+        return fixtureResponse(method, {
+          themeMode: settingsFixture.appearance.themeMode,
+        })
       if (method === 'genai.getAiProviderSecretPresence')
         return fixtureResponse(method, {
           openai: false,
@@ -933,8 +937,8 @@ describe('dashboard routes', () => {
     }
     const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
     vi.mocked(sendMessage).mockImplementation((method, request) => {
-      if (method === 'settings.getSettings') {
-        return Promise.resolve(darkSettings)
+      if (method === 'settings.getAppearance') {
+        return Promise.resolve({ themeMode: darkSettings.appearance.themeMode })
       }
 
       if (method === 'settings.cycleThemeMode') {
@@ -973,7 +977,7 @@ describe('dashboard routes', () => {
   it('renders configured dashboard sync shortcuts and runs dashboard sync actions', async () => {
     const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
     vi.mocked(sendMessage).mockImplementation((method, request) => {
-      if (method === 'settings.getSettings') {
+      if (method === 'settings.getAppearance') {
         return defaultResponse(method, request)
       }
 

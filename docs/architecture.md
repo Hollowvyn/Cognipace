@@ -239,6 +239,10 @@ theme and study mode, displayed metrics, track/recommendation guidance, and at
 most three queue preview rows. Overview receives its progress summary and at
 most five preview rows. Neither receives provider/model or unused review and
 assessment configuration. Queue rows contain display identity and timing only.
+Shared dashboard chrome reads only `settings.getAppearance` through a small
+appearance contract and query under the Settings invalidation prefix. The full
+Settings query mounts with the Settings screen. Theme cycling invalidates both
+active query variants.
 The explicit extra-practice RPC returns one candidate without internal practice
 state or historical logs; internal Queue selection still uses the full model.
 Overlay shell and Practice command replies use a Practice-owned display summary

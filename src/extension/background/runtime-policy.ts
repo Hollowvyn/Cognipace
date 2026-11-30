@@ -100,6 +100,7 @@ const methodSurfaceAccess = {
   'tracks.deleteTrack': ['dashboard'],
   'tracks.removeProblem': ['dashboard'],
   'tracks.resetTrackProgress': ['dashboard'],
+  'settings.getAppearance': ['dashboard'],
   'settings.getSettings': ['popup', 'dashboard'],
   'settings.updateSettings': ['popup', 'dashboard'],
   'settings.toggleStudyMode': ['popup', 'dashboard'],

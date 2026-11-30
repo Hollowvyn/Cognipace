@@ -9,7 +9,7 @@ import { DashboardHeaderActions } from '@/app/dashboard/components/dashboard-hea
 import { DashboardNotesDraftProvider } from '@/features/notes'
 import {
   useCycleThemeMode,
-  useSettings,
+  useAppearance,
   type ThemeMode,
 } from '@/features/settings/client'
 import { readErrorMessage } from '@/utils/errors'
@@ -34,9 +34,9 @@ export function useDashboardChrome() {
 
 export function DashboardShell() {
   const [themeError, setThemeError] = useState<string | null>(null)
-  const settings = useSettings()
+  const appearance = useAppearance()
   const cycleThemeMode = useCycleThemeMode()
-  const themeMode = settings.data?.appearance.themeMode ?? 'system'
+  const themeMode = appearance.data?.themeMode ?? 'system'
 
   function handleSkipToContent() {
     document.getElementById('dashboard-main')?.focus()
