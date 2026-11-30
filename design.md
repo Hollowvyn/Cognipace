@@ -67,7 +67,7 @@ typography:
     lineHeight: '1.4'
   body-md:
     fontFamily: Nunito Sans
-    fontSize: 14px
+    fontSize: 16px
     fontWeight: '400'
     lineHeight: '1.5'
   body-sm:
@@ -77,7 +77,7 @@ typography:
     lineHeight: '1.4'
   label-caps:
     fontFamily: Nunito Sans
-    fontSize: 11px
+    fontSize: 12px
     fontWeight: '800'
     lineHeight: '1'
     letterSpacing: 0.05em
@@ -295,10 +295,12 @@ Shapes are disciplined but adopt a more approachable **Rounded** profile. This b
   Topic performance, Recall / Memory strength, Retention map / Memory signals,
   Overdue backlog / Upcoming reviews. At actual content width 736px or greater,
   use two equal cards at least 360px wide with a 16px gap; below it, stack.
-  Every card is 464px in two columns and 512px stacked in Overview, Breakdown/
+  Card shells use 29rem in two columns and 32rem stacked in Overview, Breakdown/
   Details, Chart, Table, goals, selection, loading, no-data, sparse, and error
-  states. There are no full-width exceptions. Use measured remaining definite
-  plot height; aspect ratios and nested minima do not control the shell.
+  states, with the Retention height reservation below. At a 16px root these
+  are 464px and 512px; they scale with browser text preferences. There are no
+  full-width exceptions. Use measured remaining definite plot height;
+  aspect ratios and nested minima do not control the shell.
   Retention is the readable-space exception: reserve at least 46rem in two
   columns or 56rem stacked for its lazy placeholder, every mode and error. Below
   12rem of content width, reserve 80rem to accommodate enlarged text and wrapped

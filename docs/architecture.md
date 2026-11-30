@@ -588,8 +588,13 @@ The owners in that flow are:
   clamps/reflows with width, row, range, and report changes even while hidden.
   Equivalent report rerenders preserve a current page. Overview/Details and goal/
   selection surfaces keep the same shell and restore controls/selections/focus.
-  Scoped `src/styles/analytics.css` owns 464px two-column cards at 736px actual
-  content width and 512px stacked cards below it, plus four equal 148px headlines.
+  Scoped `src/styles/analytics.css` owns 29rem two-column cards at 736px actual
+  content width and 32rem stacked cards below it. The four summary headlines
+  share aligned tracks with a 9.25rem minimum and grow/wrap with their content.
+  Retention reserves 46rem in two columns, 56rem stacked and 80rem below 12rem
+  of owned content width for every loading, mode and error state. Its natural
+  body keeps an independent 240px SVG/186px plot without height feedback;
+  measured axis labels and wrapping controls preserve enlarged-text reading.
   Local Latin Nunito Sans UI and Literata page-title fonts are scoped to Analytics
   with system glyph fallbacks; no runtime font-service request is needed.
 - Shared historical chart/date/report helpers retain immutable supplied rows,
