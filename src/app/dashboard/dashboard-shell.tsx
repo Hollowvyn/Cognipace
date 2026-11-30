@@ -14,7 +14,7 @@ import { SurfaceRoot } from '@/components/ui/surface'
 import { DashboardRouteEffects } from '@/app/dashboard/navigation/dashboard-route-effects'
 import { DashboardNav } from '@/app/dashboard/navigation/dashboard-nav'
 import { DashboardHeaderActions } from '@/app/dashboard/components/dashboard-header-actions'
-import { DashboardNotesDraftProvider } from '@/features/notes'
+import { DashboardNotesDraftProvider } from '@/features/notes/drafts'
 import {
   useCycleThemeMode,
   useAppearance,

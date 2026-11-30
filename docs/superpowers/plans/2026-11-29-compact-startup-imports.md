@@ -40,3 +40,23 @@ before implementation. Do not infer acceptance of any later contract split.
 Full integrated checks, packaged native toolbar and dashboard flows remain
 required. Agent evidence remains separate from human installed-extension
 happy-path/edge-case smoke and visual proof required before review or merge.
+
+## Measured Notes provider continuation
+
+The actual-mapping gate at `4e5e041c` confirms the first phase removed the Problem
+Form/Library cluster. Dashboard shell still imports the Notes provider through
+the Notes root barrel, retaining preview/history UI and a shared contract chunk
+containing scheduling/backup code on both compact surfaces. Preserve this failing
+package and the bound ownership report; do not waive the failure.
+
+`/root/audit_plan_review` independently inspected the provider and registry/API
+imports and accepted this concrete continuation before implementation:
+
+1. Add `features/notes/drafts.ts` reexporting only the existing
+   DashboardNotesDraftProvider; switch the dashboard shell to it.
+2. Permit only this exact additional public entry in the architecture guard;
+   keep root/client exports and draft context identity/lifetime intact.
+3. Run the real draft lifecycle, dashboard routes and architecture checks. Build
+   the immutable next commit and inspect actual final mappings before considering
+   a deeper contract change. Independent review must confirm the final startup
+   graphs and all original dashboard/popup finding pairs.
