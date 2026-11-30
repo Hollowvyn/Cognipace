@@ -11,7 +11,7 @@ import {
   msgBackUpNow,
   msgBackUpThisDevice,
   msgBackUpThisDeviceToDrive,
-  msgBytesf726fa,
+  msgBytes,
   msgChooseWhetherToBackUpThisDeviceOrPreview,
   msgChromeIsUsingADifferentGoogleAccountReconnectWith,
   msgCogniPaceCouldNotFinishSavingLocally,
@@ -504,7 +504,7 @@ function byteLabel(size: number) {
         maximumFractionDigits: 1,
       }),
     })
-  return String(size) + uiMessage(msgBytesf726fa)
+  return uiMessage(msgBytes, { toLocaleString: size })
 }
 
 function RestoreCounts({ value }: { value: DriveBackupRestorePreview }) {

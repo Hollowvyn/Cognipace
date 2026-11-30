@@ -58,8 +58,8 @@ export function OverlayHeader({
       <h2
         className="min-w-0 flex-1 break-words text-[1rem] font-semibold leading-tight text-foreground"
         id={titleId}
+        aria-label={uiMessage(msgCogniPaceReviewOverlay, { title })}
       >
-        <span className="sr-only">{uiMessage(msgCogniPaceReviewOverlay)}</span>{' '}
         <bdi>{title}</bdi>
       </h2>
 

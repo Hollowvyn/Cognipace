@@ -137,7 +137,13 @@ export function BacklogCard({ view }: BacklogCardProps) {
               value2: view.rows.at(-1)?.date ?? uiMessage(msgUnavailable),
             }),
           ],
-          [uiMessage(msgYDomain), view.scale.domain.join(uiMessage(msgTo))],
+          [
+            uiMessage(msgYDomain),
+            uiMessage(msgTo, {
+              minimum: view.scale.domain[0],
+              maximum: view.scale.domain[1],
+            }),
+          ],
           [uiMessage(msgYTicks), view.scale.ticks.join(', ')],
         ].map(([label, value]) => ({
           id: String(label),

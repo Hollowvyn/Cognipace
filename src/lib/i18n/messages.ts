@@ -669,8 +669,6 @@ export const msgBytes = {
   },
 } as const
 
-export const msgBytesf726fa = ' bytes'
-
 export const msgCalculationDetails = 'Calculation details'
 
 export const msgCancel = 'Cancel'
@@ -880,7 +878,7 @@ export const msgCogniPaceOpenOverview = 'CogniPace, open Overview'
 
 export const msgCogniPacePractice = 'CogniPace practice'
 
-export const msgCogniPaceReviewOverlay = 'CogniPace review overlay: '
+export const msgCogniPaceReviewOverlay = 'CogniPace review overlay: {title}'
 
 export const msgCogniPaceSyncData = 'CogniPace sync data'
 
@@ -1324,7 +1322,11 @@ export const msgDate8be752 = 'Date: {date}'
 
 export const msgDayRange = '{requestedDays}-day range'
 
-export const msgDays = ' days'
+export const msgDays = {
+  plural: 'count',
+  one: '{count} day',
+  other: '{count} days',
+} as const
 
 export const msgDays1d5f65 = {
   plural: 'medianStrengthDays',
@@ -1454,7 +1456,7 @@ export const msgDismissImport = 'Dismiss import'
 
 export const msgDismissSettingsFeedback = 'Dismiss settings feedback'
 
-export const msgDisplayMode = ' display mode'
+export const msgDisplayMode = '{label} display mode'
 
 export const msgDistinctProblems = 'Distinct problems'
 
@@ -6333,7 +6335,7 @@ export const msgTitle = 'Title'
 
 export const msgTitleIsRequired = 'Title is required.'
 
-export const msgTo = ' to '
+export const msgTo = '{minimum} to {maximum}'
 
 export const msgToday = 'Today · {date}'
 

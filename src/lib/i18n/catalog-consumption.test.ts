@@ -122,6 +122,24 @@ describe('production message catalog consumption', () => {
     expect(untranslated).toEqual([])
   })
 
+  it('uses named placeholders instead of concatenating catalog affixes', () => {
+    const concatenated: string[] = []
+    for (const path of productionPaths) {
+      const source = parse(path)
+      function visit(node: ts.Node): void {
+        if (
+          ts.isBinaryExpression(node) &&
+          node.operatorToken.kind === ts.SyntaxKind.PlusToken &&
+          /\b(?:uiMessage|uiMessageParts)\(/.test(node.getText(source))
+        )
+          concatenated.push(location(path, source, node, node.getText(source)))
+        ts.forEachChild(node, visit)
+      }
+      visit(source)
+    }
+    expect(concatenated).toEqual([])
+  })
+
   it('authors enum labels as messages instead of deriving English from runtime state', () => {
     const derived: string[] = []
     for (const path of productionPaths.filter((path) =>

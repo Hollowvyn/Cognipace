@@ -165,7 +165,13 @@ export function UpcomingCard({ view, reportContext }: UpcomingCardProps) {
             uiMessage(msgTimezoneFallback),
             String(reportContext.timeZoneFallback),
           ],
-          [uiMessage(msgYDomain), view.scale.domain.join(uiMessage(msgTo))],
+          [
+            uiMessage(msgYDomain),
+            uiMessage(msgTo, {
+              minimum: view.scale.domain[0],
+              maximum: view.scale.domain[1],
+            }),
+          ],
           [uiMessage(msgYTicks), view.scale.ticks.join(', ')],
         ].map(([label, value]) => ({
           id: String(label),

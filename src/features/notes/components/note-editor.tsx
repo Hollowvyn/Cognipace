@@ -155,7 +155,7 @@ export function NoteEditor({
       {editable ? (
         <>
           <div
-            aria-label={label + uiMessage(msgDisplayMode)}
+            aria-label={uiMessage(msgDisplayMode, { label })}
             className="flex min-w-0 flex-wrap gap-1"
             role="group"
           >

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { sendMessage } from '@/extension/runtime-client'
 import {
   BackupConfirmationDialog,
@@ -52,6 +52,7 @@ const preview = {
 function setup(
   initial: DriveBackupStatus = disconnected,
   localReplacementPending = false,
+  candidateSize = version.size,
 ) {
   let status = initial
   vi.mocked(sendMessage).mockImplementation((method) => {
@@ -61,7 +62,9 @@ function setup(
       return Promise.resolve(status)
     }
     if (method === 'driveBackup.listVersions')
-      return Promise.resolve({ versions: [version] })
+      return Promise.resolve({
+        versions: [{ ...version, size: candidateSize }],
+      })
     if (method === 'driveBackup.previewRestore') return Promise.resolve(preview)
     if (method === 'driveBackup.restore') {
       status = {
@@ -379,3 +382,28 @@ it('uses normal push for the active writer and disconnects without deleting loca
   ).toBeVisible()
   expect(sendMessage).toHaveBeenCalledWith('driveBackup.disconnect', dashboard)
 })
+
+afterEach(() => vi.restoreAllMocks())
+it.each([
+  [1, '1 byte'],
+  [999, '999 bytes'],
+  [1536, '1,5 KiB'],
+] as const)(
+  'shows preferred-locale complete size copy for %i bytes',
+  async (size, expected) => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE'])
+    vi.mocked(requestDriveConnection).mockResolvedValue(true)
+    const user = setup(disconnected, false, size)
+    await user.click(
+      await screen.findByRole('button', { name: 'Connect Google Drive' }),
+    )
+    const candidate = await screen.findByRole('combobox', {
+      name: 'Drive version',
+    })
+    expect(within(candidate).getByRole('option')).toHaveTextContent(expected)
+    expect(sendMessage).not.toHaveBeenCalledWith(
+      'driveBackup.restore',
+      expect.anything(),
+    )
+  },
+)

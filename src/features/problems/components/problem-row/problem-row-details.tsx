@@ -70,7 +70,11 @@ export function ProblemRowDetails({
         </h3>
         <dl>
           <ProblemDetailLine label={uiMessage(msgStability)}>
-            {formatMetric(row.state.stability, uiMessage(msgDays))}
+            {row.state.stability === null
+              ? formatMetric(null)
+              : uiMessage(msgDays, {
+                  count: Math.round(row.state.stability * 100) / 100,
+                })}
           </ProblemDetailLine>
           <ProblemDetailLine label={uiMessage(msgDifficulty)}>
             {formatMetric(row.state.difficulty, ' / 10')}
