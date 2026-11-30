@@ -258,6 +258,10 @@ Current behavior:
   example, file selection, preview, diagnostics, and explicit apply. Imported
   tracks are not automatically activated.
 - Settings manages persisted user preferences through a dirty-state form workflow.
+  A setting's Details action opens a named, scrollable nonmodal help dialog and
+  moves focus into it. Reading focus or pointer hover keeps the help available.
+  Close or Escape returns focus to the Details action; moving focus to another
+  setting dismisses it without moving focus back.
 - Data Management in Settings exports full local backups, validates and restores
   full backups, imports versioned content files, configures optional Google Drive
   backup and legacy GitHub Gist recovery, and performs explicit full local clear

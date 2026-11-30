@@ -1054,6 +1054,18 @@ Use a disposable extension installation with synthetic data for these checks.
 Expected: settings changes save through the extension runtime and persist
 locally.
 
+Repeat at a 32px browser default font and 320px and 390px viewport widths.
+Confirm each navigation link scrolls fully into view when focused, every
+setting and Save/Discard/Reset action remains reachable, and all native time
+segments and the picker can be edited without horizontal clipping. Open a
+long Details help dialog by keyboard and pointer. Confirm focus enters the
+named nonmodal dialog, its full text scrolls, and it stays available beyond
+six seconds while focus or hover remains with the help or its launcher.
+Close and Escape must return to the launcher; moving focus to another
+setting must keep that new focus. During dismissal, the fading Close button
+must leave the tab order. Capture human happy-path and edge-case screenshots
+or a recording; automated dialog assertions remain separate evidence.
+
 ### Settings Data Management
 
 1. Open the dashboard.
