@@ -51,23 +51,15 @@ const validParentheses = {
 const popupData = {
   surface: 'popup',
   generatedAt: '2026-01-01T00:00:00.000Z',
-  status: {
-    label: 'Practice ready',
-    detail: '0 due, 2 new, 0 reinforcement available.',
-  },
+
   metrics: [
     { label: 'Reviews Due', value: '0' },
     { label: 'Streak', value: '0 days' },
   ],
-  practiceProgress: {
-    completedToday: 0,
-    recordedSecondsToday: 0,
-    dailyGoal: 4,
-    currentStreak: 0,
-    goalMetToday: false,
-    todayDateKey: '2026-01-01',
-  },
+
   recommendation: {
+    reason: 'new-problem',
+    isOverdue: false,
     title: 'Two Sum',
     detail: 'Start easy.',
     category: 'new',
@@ -89,18 +81,10 @@ const popupData = {
     detail: 'Next: Two Sum',
     nextProblem: twoSum,
   },
-  queue: {
-    dueCount: 0,
-    newCount: 2,
-    reinforcementCount: 0,
-    items: [],
-  },
+
   settings: {
     appearance: defaultUserSettings.appearance,
-    practice: defaultUserSettings.practice,
-    review: defaultUserSettings.review,
-    assessment: defaultUserSettings.assessment,
-    aiAssessment: defaultUserSettings.aiAssessment,
+    practice: { mode: defaultUserSettings.practice.mode },
   },
   popup: {
     queuePreview: [
@@ -465,31 +449,12 @@ describe('usePopupAppShellController', () => {
 
 const extraQueue = {
   generatedAt: '2026-01-01T00:00:00.000Z',
-  dueCount: 0,
-  dueToday: 0,
-  newCount: 0,
-  newAvailable: 0,
-  queueLoad: 1,
-  reinforcementCount: 1,
-  excludedCount: 0,
-  recommendationReason: 'reinforcement',
   items: [
     {
-      category: 'reinforcement',
-      reason: 'reinforcement',
       problemSlug: 'future-card',
       title: 'Future Card',
       difficulty: 'easy',
       isPremium: false,
-      state: createSerializedNormalizedPracticeState({
-        problemSlug: 'future-card',
-        cardId: 'future-card:default',
-        status: 'review',
-        phase: 'review',
-        isStarted: true,
-        dueAt: '2026-01-10T00:00:00.000Z',
-        eligibleOn: '2026-01-10',
-      }),
     },
   ],
   topRecommendation: null,

@@ -65,11 +65,8 @@ function createPrimaryView(
     }
   }
 
-  const queueItem = data.queue.items.find(
-    (item) => item.problem.problemSlug === problem.problemSlug,
-  )
-  const queueItemStatus = queueItem
-    ? getQueueItemStatusPresentation(queueItem.reason)
+  const queueItemStatus = data.recommendation.reason
+    ? getQueueItemStatusPresentation(data.recommendation.reason)
     : null
 
   return {
@@ -80,7 +77,7 @@ function createPrimaryView(
     actionLabel: 'Open Problem',
     categoryLabel: queueItemStatus?.label ?? 'Review',
     dueAt: data.recommendation.dueAt,
-    isOverdue: queueItem?.state.isOverdue ?? false,
+    isOverdue: data.recommendation.isOverdue,
     problem,
   }
 }

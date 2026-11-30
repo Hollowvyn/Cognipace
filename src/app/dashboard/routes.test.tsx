@@ -1029,12 +1029,11 @@ describe('dashboard routes', () => {
               category: null,
               problem: null,
               dueAt: null,
+              reason: null,
+              isOverdue: false,
             },
             queue: {
               dueCount: 0,
-              newCount: 0,
-              reinforcementCount: 0,
-              items: [],
             },
             overview: {
               practiceProgress: {
@@ -1042,12 +1041,7 @@ describe('dashboard routes', () => {
                 recordedSecondsToday: 0,
                 dailyGoal: 4,
                 currentStreak: 3,
-                goalMetToday: true,
-                todayDateKey: '2026-05-25',
               },
-              queuePreview: [],
-            },
-            dashboard: {
               queuePreview: [],
             },
           }),

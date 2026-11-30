@@ -59,6 +59,8 @@ export function buildAppShellRecommendation(
       title: 'Queue is clear',
       detail: 'No due reviews or new problems are queued right now.',
       category: null,
+      reason: null,
+      isOverdue: false,
       problem: null,
       dueAt: null,
     }
@@ -68,6 +70,8 @@ export function buildAppShellRecommendation(
     title: item.problem.title,
     detail: `${formatQueueCategory(item.category)} ${formatDifficulty(item.problem.difficulty)}.`,
     category: item.category,
+    reason: item.reason,
+    isOverdue: item.state.isOverdue,
     problem: item.problem,
     dueAt: item.state.dueAt,
   }
@@ -108,21 +112,13 @@ function createPopupRecommendationView(
   data: PopupAppShellData,
 ): PopupRecommendationView {
   const problem = data.recommendation.problem
-  const queueItem = problem
-    ? (data.queue.items.find(
-        (item) => item.problem.problemSlug === problem.problemSlug,
-      ) ??
-      data.popup.queuePreview.find(
-        (item) => item.problem.problemSlug === problem.problemSlug,
-      ) ??
-      null)
-    : null
-
   return {
     title: problem ? problem.title : 'Queue Clear',
     emptyCopy: problem ? null : readEmptyRecommendationCopy(),
     problem,
-    reason: queueItem ? getQueueItemStatusPresentation(queueItem.reason) : null,
+    reason: data.recommendation.reason
+      ? getQueueItemStatusPresentation(data.recommendation.reason)
+      : null,
     difficulty: problem?.difficulty ?? null,
   }
 }

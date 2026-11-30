@@ -8,7 +8,6 @@ import type {
   PopupAppShellController,
   PopupAppShellData,
 } from '@/features/app-shell'
-import { createSerializedNormalizedPracticeState } from '@/testing/practice-fixtures'
 
 import { PopupShell } from './popup-shell'
 
@@ -31,23 +30,15 @@ const shellGeneratedAt = new Date(2026, 0, 1, 12, 0, 0).toISOString()
 const shellData = {
   surface: 'popup',
   generatedAt: shellGeneratedAt,
-  status: {
-    label: 'Practice ready',
-    detail: '1 due, 1 new, 0 reinforcement available.',
-  },
+
   metrics: [
     { label: 'Reviews Due', value: '1' },
     { label: 'Streak', value: '0 days' },
   ],
-  practiceProgress: {
-    completedToday: 0,
-    recordedSecondsToday: 0,
-    dailyGoal: 4,
-    currentStreak: 0,
-    goalMetToday: false,
-    todayDateKey: '2026-01-01',
-  },
+
   recommendation: {
+    reason: 'overdue',
+    isOverdue: true,
     title: 'Valid Parentheses',
     detail: 'Review easy.',
     category: 'due',
@@ -69,66 +60,14 @@ const shellData = {
     detail: 'Next: Two Sum',
     nextProblem: twoSum,
   },
-  queue: {
-    dueCount: 1,
-    newCount: 1,
-    reinforcementCount: 0,
-    items: [
-      {
-        category: 'due',
-        reason: 'overdue',
-        problem: validParentheses,
-        state: {
-          problemSlug: 'valid-parentheses',
-          cardId: 'valid-parentheses:default',
-          status: 'review',
-          phase: 'review',
-          dueAt: '2025-12-31T00:00:00.000Z',
-          eligibleOn: '2025-12-31',
-          lastReviewedAt: '2025-12-01T00:00:00.000Z',
-          reviewCount: 1,
-          lapses: 0,
-          difficulty: 5,
-          stability: 1,
-          scheduledDays: 1,
-          isSuspended: false,
-          isStarted: true,
-          isDue: true,
-          isOverdue: true,
-          overdueDays: 1,
-          retrievability: 0.4,
-          reviewHistory: [],
-          recentAttempts: [],
-          latestAttempt: null,
-        },
-      },
-    ],
-  },
+
   settings: {
     appearance: {
       themeMode: 'system',
     },
     practice: {
-      dailyGoal: 4,
       mode: 'studyPlan',
-      problemFilters: {
-        skipPremium: false,
-      },
     },
-    review: {
-      targetRetention: 0.9,
-      order: 'dueFirst',
-    },
-    assessment: {
-      requireSolveTime: false,
-      strictTiming: false,
-      timeTargetsMinutes: {
-        easy: 20,
-        medium: 35,
-        hard: 50,
-      },
-    },
-    aiAssessment: { enabled: false, provider: 'openai', model: '' },
   },
   popup: {
     queuePreview: [],
@@ -247,20 +186,10 @@ describe('PopupShell', () => {
     const controller = createController({
       extraPractice: {
         item: {
-          category: 'reinforcement',
-          reason: 'reinforcement',
           problemSlug: 'future-card',
           title: 'Future Card',
           difficulty: 'easy',
           isPremium: false,
-          state: createSerializedNormalizedPracticeState({
-            problemSlug: 'future-card',
-            status: 'review',
-            phase: 'review',
-            isStarted: true,
-            dueAt: '2026-01-10T00:00:00.000Z',
-            eligibleOn: '2026-01-10',
-          }),
         },
         isLoading: false,
         hasRequested: true,
@@ -400,15 +329,9 @@ describe('PopupShell', () => {
       ...shellData,
       recommendation: {
         ...shellData.recommendation,
+        reason: 'due-today' as const,
+        isOverdue: false,
         dueAt: '2026-01-01T00:00:00.000Z',
-      },
-      queue: {
-        ...shellData.queue,
-        items: shellData.queue.items.map((item) => ({
-          ...item,
-          reason: 'due-today' as const,
-          state: { ...item.state, isOverdue: false },
-        })),
       },
     }
 
@@ -421,15 +344,21 @@ describe('PopupShell', () => {
     expect(within(recommendation).queryByText('Overdue')).toBeNull()
   })
 
-  it('uses the popup preview reason when the aggregate queue omits the recommendation', () => {
+  it('uses the projected recommendation reason without an aggregate queue', () => {
     const previewOnlyData = {
       ...shellData,
-      queue: { ...shellData.queue, items: [] },
+
       popup: {
         queuePreview: [
           {
-            ...shellData.queue.items[0]!,
-            reason: 'overdue' as const,
+            category: 'new' as const,
+            reason: 'new-problem' as const,
+            problem: twoSum,
+            state: {
+              cardId: 'two-sum:default',
+              dueAt: null,
+              isOverdue: false,
+            },
           },
         ],
       },
@@ -571,6 +500,8 @@ describe('PopupShell', () => {
           data: {
             ...shellData,
             recommendation: {
+              reason: null,
+              isOverdue: false,
               title: 'Queue is clear',
               detail: 'No due reviews or extra practice are queued right now.',
               category: null,
@@ -592,13 +523,7 @@ describe('PopupShell', () => {
               detail: 'Choose a track to restore guided progression.',
               nextProblem: null,
             },
-            queue: {
-              ...shellData.queue,
-              dueCount: 0,
-              newCount: 0,
-              reinforcementCount: 0,
-              items: [],
-            },
+
             popup: { queuePreview: [] },
           },
         })}

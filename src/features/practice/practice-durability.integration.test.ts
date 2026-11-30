@@ -173,7 +173,9 @@ describe('durable accepted review commands', () => {
     const replay = await executePracticeReviewCommand(restarted.db, command)
     if (replay.status === 'conflict') throw new Error('unexpected conflict')
     expect(replay.acknowledgement).toEqual(first.acknowledgement)
-    expect(replay.current.reviewCount).toBe(1)
+    expect(
+      (await getPracticeDetails(restarted.db, command.problemSlug)).reviewCount,
+    ).toBe(1)
     const update = {
       operation: 'update' as const,
       commandId: 'accepted-correction',
@@ -204,8 +206,12 @@ describe('durable accepted review commands', () => {
     if (corrected.status === 'conflict' || oldCorrection.status === 'conflict')
       throw new Error('unexpected conflict')
     expect(oldCorrection.acknowledgement).toEqual(corrected.acknowledgement)
-    expect(oldCorrection.current.latestReview?.revision).toBe(2)
-    expect(oldCorrection.current.reviewCount).toBe(1)
+    const currentDetails = await getPracticeDetails(
+      reopened.db,
+      command.problemSlug,
+    )
+    expect(currentDetails.latestReview?.revision).toBe(2)
+    expect(currentDetails.reviewCount).toBe(1)
     expect(serializeDb(reopened)).toEqual(beforeReplay)
     const originalDetails = await getPracticeDetails(reopened.db, 'two-sum')
     const backup = await exportFullBackup(reopened.db)
@@ -243,7 +249,9 @@ describe('durable accepted review commands', () => {
     if (first.status === 'conflict' || replay.status === 'conflict')
       throw new Error('unexpected conflict')
     expect(replay.acknowledgement).toEqual(first.acknowledgement)
-    expect(replay.current.reviewCount).toBe(1)
+    expect(
+      (await getPracticeDetails(restarted.db, command.problemSlug)).reviewCount,
+    ).toBe(1)
     expect(
       (await readPracticeStorageData(restarted.db)).commandReceipts,
     ).toHaveLength(1)

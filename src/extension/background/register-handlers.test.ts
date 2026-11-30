@@ -69,7 +69,10 @@ import { analyticsSummarySchema } from '@/features/analytics/api/analytics-contr
 import { defaultUserSettings } from '@/features/settings/domain'
 import { practiceReviewCommandResultSchema } from '@/features/practice/api/practice-contracts'
 import type { ActiveTrack } from '@/features/tracks/domain'
-import { createSerializedPracticeDetails } from '@/testing/practice-fixtures'
+import {
+  createSerializedPracticeDetails,
+  createSerializedPracticeDisplaySummary,
+} from '@/testing/practice-fixtures'
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
 import { buildAnalyticsTimeFrame } from '@/features/analytics/domain/analytics-time'
 import {
@@ -4638,7 +4641,7 @@ describe('background handler registration', () => {
       status: 'conflict',
       reason,
       message: 'Refresh context',
-      current: practiceDetails,
+      current: practiceDisplaySummary,
     }
     backgroundMocks.executePracticeReviewCommand.mockResolvedValueOnce(conflict)
     expect(
@@ -4738,7 +4741,7 @@ describe('background handler registration', () => {
     ).rejects.toThrow('storage unavailable')
     backgroundMocks.executePracticeReviewCommand.mockResolvedValueOnce({
       status: 'saved',
-      current: practiceDetails,
+      current: practiceDisplaySummary,
     })
     await expect(
       sendRuntimeMessage('practice.saveReviewResult', saveCommandRequest),
@@ -4855,7 +4858,70 @@ describe('background handler registration', () => {
       }
     },
   )
-  it('authorizes and forwards explicit extra practice without changing the response contract', async () => {
+  it.each([
+    ['popup', 'automatic', 3],
+    ['dashboard', 'automatic', 5],
+    ['popup', 'extra-practice', 1],
+    ['dashboard', 'extra-practice', 1],
+  ] as const)(
+    'projects %s %s queue replies to %i displayed rows without practice logs',
+    async (surface, intent, limit) => {
+      const marker = 'private-queued-history-marker'
+      const rows = Array.from({ length: 8 }, (_, index) => {
+        const problemSlug = `queued-${index}`
+        const attempt = {
+          id: `attempt-${index}`,
+          problemSlug,
+          cardId: `${problemSlug}:default`,
+          rating: 'good',
+          reviewMode: 'manual',
+          reviewedAt: new Date('2026-01-01T00:00:00Z'),
+          elapsedSeconds: 10,
+          isCorrect: true,
+          log: {
+            interviewPattern: null,
+            timeComplexity: null,
+            spaceComplexity: null,
+            languages: null,
+            notes: marker,
+          },
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+          updatedAt: new Date('2026-01-01T00:00:00Z'),
+        }
+        return {
+          category: 'due',
+          problemSlug,
+          title: `Queued ${index}`,
+          difficulty: 'easy',
+          isPremium: false,
+          reason: 'due-today',
+          state: {
+            ...practiceDetails,
+            problemSlug,
+            reviewHistory: [attempt],
+            recentAttempts: [attempt],
+            latestAttempt: attempt,
+          },
+        }
+      })
+      backgroundMocks.getTodayQueue.mockResolvedValueOnce({
+        ...todayQueue,
+        generatedAt: new Date(todayQueue.generatedAt),
+        items: rows,
+        topRecommendation: rows[0],
+      })
+      const response = todayQueueSchema.parse(
+        await sendRuntimeMessage('queue.getTodayQueue', { surface, intent }),
+      )
+      expect(response.items).toHaveLength(limit)
+      expect(response.items[0]?.problemSlug).toBe('queued-0')
+      expect(JSON.stringify(response)).not.toContain(marker)
+      expect(JSON.stringify(response)).not.toContain('reviewHistory')
+      expect(response.items[0]).not.toHaveProperty('state')
+    },
+  )
+
+  it('authorizes and forwards explicit extra practice with its projected response contract', async () => {
     backgroundMocks.getTodayQueue.mockResolvedValueOnce({
       ...todayQueue,
       generatedAt: new Date(todayQueue.generatedAt),
@@ -5267,23 +5333,15 @@ function createPopupShellData(): PopupAppShellData {
   return {
     surface: 'popup',
     generatedAt: '2026-01-01T00:00:00.000Z',
-    status: {
-      label: 'Practice ready',
-      detail: '0 due, 1 new, 0 reinforcement available.',
-    },
+
     metrics: [
       { label: 'Reviews Due', value: '0' },
       { label: 'Streak', value: '0 days' },
     ],
-    practiceProgress: {
-      completedToday: 0,
-      recordedSecondsToday: 0,
-      dailyGoal: 4,
-      currentStreak: 0,
-      goalMetToday: false,
-      todayDateKey: '2026-01-01',
-    },
+
     recommendation: {
+      reason: 'new-problem',
+      isOverdue: false,
       title: 'Two Sum',
       detail: 'Start easy.',
       category: 'new',
@@ -5315,18 +5373,10 @@ function createPopupShellData(): PopupAppShellData {
         isPremium: false,
       },
     },
-    queue: {
-      dueCount: 0,
-      newCount: 1,
-      reinforcementCount: 0,
-      items: [],
-    },
+
     settings: {
       appearance: defaultUserSettings.appearance,
-      practice: defaultUserSettings.practice,
-      review: defaultUserSettings.review,
-      assessment: defaultUserSettings.assessment,
-      aiAssessment: defaultUserSettings.aiAssessment,
+      practice: { mode: defaultUserSettings.practice.mode },
     },
     popup: {
       queuePreview: [],
@@ -5369,11 +5419,14 @@ function createActiveTrack(dueAt: Date | null): ActiveTrack {
 const problemForEditResponse = createProblemForEditResponse()
 const problemLibraryResponse = createProblemLibraryResponse()
 const practiceDetails = createSerializedPracticeDetails()
+const practiceDisplaySummary = createSerializedPracticeDisplaySummary()
 const trackForEditResponse = createTrackForEditResponse()
 const parsedTrackForEditResponse =
   trackForEditResponseSchema.parse(trackForEditResponse)
 const trackWorkspaceResponse = createTrackWorkspaceResponse()
-const todayQueue = todayQueueSchema.parse({
+// The background service still receives the complete internal queue. Only its
+// runtime serializer projects the display response.
+const todayQueue = {
   generatedAt: '2026-06-07T12:00:00.000Z',
   dueCount: 1,
   dueToday: 1,
@@ -5385,7 +5438,7 @@ const todayQueue = todayQueueSchema.parse({
   recommendationReason: 'due-today',
   items: [],
   topRecommendation: null,
-})
+}
 const backupTimestamp = '2026-05-25T12:00:00.000Z'
 const syncTimestamp = '2026-05-26T12:00:00.000Z'
 const syncStatus = syncStatusSchema.parse({
@@ -5618,7 +5671,7 @@ const saveCommandRequest = {
 } as const
 const commandResult = {
   status: 'saved',
-  current: practiceDetails,
+  current: practiceDisplaySummary,
   acknowledgement: {
     schemaVersion: 1,
     operation: 'save',

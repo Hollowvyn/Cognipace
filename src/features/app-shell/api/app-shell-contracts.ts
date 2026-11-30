@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import {
   normalizedPracticeStateSchema,
-  practiceDetailsSchema,
+  practiceDisplaySummarySchema,
 } from '@/features/practice/api/practice-contracts'
 import {
   problemDifficultySchema,
@@ -38,13 +38,19 @@ const appShellQueueItemSchema = z.object({
   category: z.enum(['due', 'new', 'reinforcement']),
   reason: z.enum(['overdue', 'due-today', 'reinforcement', 'new-problem']),
   problem: appShellProblemSummarySchema,
-  state: normalizedPracticeStateSchema,
+  state: z.strictObject({
+    cardId: normalizedPracticeStateSchema.shape.cardId,
+    dueAt: normalizedPracticeStateSchema.shape.dueAt,
+    isOverdue: normalizedPracticeStateSchema.shape.isOverdue,
+  }),
 })
 
 const appShellRecommendationSchema = z.object({
   title: z.string(),
   detail: z.string(),
   category: z.enum(['due', 'new', 'reinforcement']).nullable(),
+  reason: appShellQueueItemSchema.shape.reason.nullable(),
+  isOverdue: z.boolean(),
   problem: appShellProblemSummarySchema.nullable(),
   dueAt: utcIsoDatetimeSchema.nullable(),
 })
@@ -111,14 +117,11 @@ const overlayAutomationSettingsSchema = z.object({
   autoDetectSolved: userSettingsSchema.shape.overlay.shape.autoDetectSolved,
 })
 
-const appShellAiAssessmentSettingsSchema = userSettingsSchema.shape.aiAssessment
-
-const appShellSettingsSummarySchema = z.object({
+const popupSettingsSummarySchema = z.strictObject({
   appearance: userSettingsSchema.shape.appearance,
-  practice: userSettingsSchema.shape.practice,
-  review: userSettingsSchema.shape.review,
-  assessment: appShellAssessmentSettingsSchema,
-  aiAssessment: appShellAiAssessmentSettingsSchema,
+  practice: z.strictObject({
+    mode: userSettingsSchema.shape.practice.shape.mode,
+  }),
 })
 
 const appShellPracticeProgressSchema = z.object({
@@ -126,47 +129,34 @@ const appShellPracticeProgressSchema = z.object({
   recordedSecondsToday: z.number().int().min(0),
   dailyGoal: z.number().int().min(0),
   currentStreak: z.number().int().min(0),
-  goalMetToday: z.boolean(),
-  todayDateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
-const appShellBaseDataSchema = z.object({
+const appShellBaseDataSchema = z.strictObject({
   generatedAt: utcIsoDatetimeSchema,
-  status: z.object({
-    label: z.string(),
-    detail: z.string(),
-  }),
-  metrics: z.array(appShellMetricSchema),
-  practiceProgress: appShellPracticeProgressSchema,
   recommendation: appShellRecommendationSchema,
   activeTrack: appShellActiveTrackSchema,
-  queue: z.object({
-    dueCount: z.number().int().min(0),
-    newCount: z.number().int().min(0),
-    reinforcementCount: z.number().int().min(0),
-    items: z.array(appShellQueueItemSchema),
-  }),
-  settings: appShellSettingsSummarySchema,
 })
 
 const dashboardOverviewSchema = z.object({
   practiceProgress: appShellPracticeProgressSchema,
-  queuePreview: z.array(appShellQueueItemSchema),
+  queuePreview: z.array(appShellQueueItemSchema).max(5),
 })
 
 export const popupAppShellDataSchema = appShellBaseDataSchema.extend({
   surface: z.literal('popup'),
+  metrics: z.array(appShellMetricSchema),
+  settings: popupSettingsSummarySchema,
   popup: z.object({
-    queuePreview: z.array(appShellQueueItemSchema),
+    queuePreview: z.array(appShellQueueItemSchema).max(3),
   }),
 })
 
 export const dashboardAppShellDataSchema = appShellBaseDataSchema.extend({
   surface: z.literal('dashboard'),
-  overview: dashboardOverviewSchema,
-  dashboard: z.object({
-    queuePreview: z.array(appShellQueueItemSchema),
+  queue: z.strictObject({
+    dueCount: z.number().int().min(0),
   }),
+  overview: dashboardOverviewSchema,
 })
 
 export const overlayAppShellDataSchema = z.object({
@@ -176,7 +166,7 @@ export const overlayAppShellDataSchema = z.object({
     appearance: userSettingsSchema.shape.appearance,
     automation: overlayAutomationSettingsSchema,
     problem: appShellProblemSummarySchema.nullable(),
-    practice: practiceDetailsSchema.nullable(),
+    practice: practiceDisplaySummarySchema.nullable(),
     timing: appShellAssessmentSettingsSchema,
     nextStep: overlayNextStepSchema.nullable(),
     aiAssessmentEnabled: z.boolean(),

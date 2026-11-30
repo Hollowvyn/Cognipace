@@ -8,7 +8,6 @@ import {
   createDashboardAppShellData,
 } from '@/testing/app-shell-fixtures'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
-import { createSerializedNormalizedPracticeState } from '@/testing/practice-fixtures'
 
 import { OverviewScreen } from './overview-screen'
 
@@ -37,20 +36,10 @@ describe('OverviewScreen', () => {
         recommendationReason: 'reinforcement',
         items: [
           {
-            category: 'reinforcement',
-            reason: 'reinforcement',
             problemSlug: 'future-card',
             title: 'Future Card',
             difficulty: 'easy',
             isPremium: false,
-            state: createSerializedNormalizedPracticeState({
-              problemSlug: 'future-card',
-              status: 'review',
-              phase: 'review',
-              isStarted: true,
-              dueAt: '2026-01-10T00:00:00.000Z',
-              eligibleOn: '2026-01-10',
-            }),
           },
         ],
         topRecommendation: null,
@@ -181,6 +170,8 @@ describe('OverviewScreen', () => {
     vi.mocked(sendMessage).mockResolvedValueOnce(
       createDashboardAppShellData({
         recommendation: {
+          reason: null,
+          isOverdue: false,
           title: 'Queue is clear',
           detail: 'No due reviews or extra practice are queued right now.',
           category: null,
@@ -189,9 +180,6 @@ describe('OverviewScreen', () => {
         },
         queue: {
           dueCount: 0,
-          newCount: 0,
-          reinforcementCount: 0,
-          items: [],
         },
         overview: {
           practiceProgress: {
@@ -199,12 +187,7 @@ describe('OverviewScreen', () => {
             recordedSecondsToday: 0,
             dailyGoal: 4,
             currentStreak: 3,
-            goalMetToday: true,
-            todayDateKey: '2026-05-25',
           },
-          queuePreview: [],
-        },
-        dashboard: {
           queuePreview: [],
         },
       }),
@@ -236,8 +219,6 @@ describe('OverviewScreen', () => {
             recordedSecondsToday: 0,
             dailyGoal: 4,
             currentStreak: 0,
-            goalMetToday: false,
-            todayDateKey: '2026-05-25',
           },
           queuePreview: [
             createAppShellQueueItem({
@@ -285,10 +266,8 @@ describe('OverviewScreen', () => {
       },
       state: {
         ...createAppShellQueueItem().state,
-        problemSlug: 'overdue-problem',
         cardId: 'overdue-problem:default',
         dueAt: '2026-05-18T00:00:00.000Z',
-        isDue: true,
         isOverdue: true,
       },
     })
@@ -302,10 +281,8 @@ describe('OverviewScreen', () => {
       },
       state: {
         ...createAppShellQueueItem().state,
-        problemSlug: 'due-today-problem',
         cardId: 'due-today-problem:default',
         dueAt: '2026-05-25T20:00:00.000Z',
-        isDue: true,
         isOverdue: false,
       },
     })
@@ -320,10 +297,8 @@ describe('OverviewScreen', () => {
       },
       state: {
         ...createAppShellQueueItem().state,
-        problemSlug: 'reinforcement-problem',
         cardId: 'reinforcement-problem:default',
         dueAt: '2026-06-01T00:00:00.000Z',
-        isDue: false,
         isOverdue: false,
       },
     })
@@ -338,12 +313,7 @@ describe('OverviewScreen', () => {
       },
       state: {
         ...createAppShellQueueItem().state,
-        problemSlug: 'new-problem',
         cardId: 'new-problem:default',
-        phase: 'new',
-        status: 'new',
-        isStarted: false,
-        isDue: false,
         isOverdue: false,
         dueAt: null,
       },
@@ -352,6 +322,8 @@ describe('OverviewScreen', () => {
     vi.mocked(sendMessage).mockResolvedValueOnce(
       createDashboardAppShellData({
         recommendation: {
+          reason: 'overdue',
+          isOverdue: true,
           title: overdue.problem.title,
           detail: 'Review overdue problem.',
           category: 'due',
@@ -360,15 +332,10 @@ describe('OverviewScreen', () => {
         },
         queue: {
           dueCount: 2,
-          newCount: 1,
-          reinforcementCount: 1,
-          items: [overdue, dueToday, reinforcement, newProblem],
         },
         overview: {
-          practiceProgress: createDashboardAppShellData().practiceProgress,
-          queuePreview: [overdue, dueToday, reinforcement, newProblem],
-        },
-        dashboard: {
+          practiceProgress:
+            createDashboardAppShellData().overview.practiceProgress,
           queuePreview: [overdue, dueToday, reinforcement, newProblem],
         },
       }),
@@ -474,6 +441,8 @@ describe('OverviewScreen', () => {
     vi.mocked(sendMessage).mockResolvedValueOnce(
       createDashboardAppShellData({
         recommendation: {
+          reason: null,
+          isOverdue: false,
           title: 'Queue is clear',
           detail: 'No due reviews or extra practice are queued right now.',
           category: null,
@@ -497,9 +466,6 @@ describe('OverviewScreen', () => {
         },
         queue: {
           dueCount: 0,
-          newCount: 0,
-          reinforcementCount: 0,
-          items: [],
         },
         overview: {
           practiceProgress: {
@@ -507,12 +473,7 @@ describe('OverviewScreen', () => {
             recordedSecondsToday: 0,
             dailyGoal: 4,
             currentStreak: 0,
-            goalMetToday: false,
-            todayDateKey: '2026-05-25',
           },
-          queuePreview: [],
-        },
-        dashboard: {
           queuePreview: [],
         },
       }),

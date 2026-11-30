@@ -17,7 +17,7 @@ import {
   type AcceptedPracticeReviewCommand,
   type PracticeReceiptAcknowledgement,
 } from '../domain'
-import { serializePracticeDetails } from '../api/practice-serializers'
+import { serializePracticeDisplaySummary } from '../api/practice-serializers'
 import type { PracticeReviewCommandResult } from '../api/practice-contracts'
 
 import type { UserSettings } from '@/features/settings/domain'
@@ -254,7 +254,7 @@ export async function executePracticeReviewCommand(
       status: 'conflict',
       reason: error.reason,
       message: error.message,
-      current: serializePracticeDetails(
+      current: serializePracticeDisplaySummary(
         await createPracticeRepository(db).getPracticeDetails(
           command.problemSlug,
         ),
@@ -264,7 +264,7 @@ export async function executePracticeReviewCommand(
   return {
     status: 'saved',
     acknowledgement,
-    current: serializePracticeDetails(
+    current: serializePracticeDisplaySummary(
       await createPracticeRepository(db).getPracticeDetails(
         command.problemSlug,
       ),

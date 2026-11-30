@@ -38,6 +38,12 @@ target and the next track target.
 - Explicit scope: future ideas are not approved work until a human explicitly
   asks for them.
 
+Each surface receives the study data it displays. Popup and Overview use bounded
+queue previews and their own display settings. Overlay receives a current
+practice summary and latest attempt. Historical attempts and free-text practice
+logs remain available in the detail/history views that display them. Requesting
+Extra Practice returns the single candidate shown by that action.
+
 ## Current Status
 
 Implemented or meaningfully wired:

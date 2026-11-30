@@ -213,10 +213,7 @@ import {
   acceptedPracticeReviewCommandSchema,
   type AcceptedPracticeReviewCommand,
 } from '@/features/practice/domain'
-import {
-  serializeNormalizedPracticeState,
-  serializePracticeDetails,
-} from '@/features/practice/api/practice-serializers'
+import { serializePracticeDetails } from '@/features/practice/api/practice-serializers'
 import {
   getPracticeDetails,
   previewPracticeReview,
@@ -1794,6 +1791,7 @@ export function registerBackgroundHandlers() {
           request.at ? new Date(request.at) : undefined,
           request.intent,
         ),
+        request,
       ),
     )
   })
@@ -2877,28 +2875,32 @@ function broadcastDataManagementInvalidation(
   })
 }
 
-function serializeTodayQueue(queue: TodayQueue): SerializedTodayQueue {
+function serializeTodayQueue(
+  queue: TodayQueue,
+  request: {
+    surface: 'popup' | 'dashboard'
+    intent: 'automatic' | 'extra-practice'
+  },
+): SerializedTodayQueue {
   const serializeItem = (item: QueueItem) => ({
-    category: item.category,
     problemSlug: item.problemSlug,
     title: item.title,
     difficulty: item.difficulty,
     isPremium: item.isPremium,
-    state: serializeNormalizedPracticeState(item.state),
-    reason: item.reason,
   })
 
   return todayQueueSchema.parse({
     generatedAt: queue.generatedAt.toISOString(),
-    dueCount: queue.dueCount,
-    dueToday: queue.dueToday,
-    newCount: queue.newCount,
-    newAvailable: queue.newAvailable,
-    queueLoad: queue.queueLoad,
-    reinforcementCount: queue.reinforcementCount,
-    excludedCount: queue.excludedCount,
-    recommendationReason: queue.recommendationReason,
-    items: queue.items.map(serializeItem),
+    items: queue.items
+      .slice(
+        0,
+        request.intent === 'extra-practice'
+          ? 1
+          : request.surface === 'popup'
+            ? 3
+            : 5,
+      )
+      .map(serializeItem),
     topRecommendation: queue.topRecommendation
       ? serializeItem(queue.topRecommendation)
       : null,

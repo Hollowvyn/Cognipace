@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { setAiProviderSecret } from '@/features/genai/server/genai-settings-service'
 import { createPracticeRepository } from '@/features/practice/data/practice-repository'
+import { getPracticeDetails } from '@/features/practice/server/practice-service'
 import { createSettingsRepository } from '@/features/settings/data/settings-repository'
 import { updateSettings } from '@/features/settings/server/settings-service'
 import { recordActiveTrackProblemCompletion } from '@/features/tracks/server/tracks-service'
@@ -19,6 +20,49 @@ import { getAppShellData } from './app-shell-service'
 const generatedAt = '2026-01-01T10:00:00.000Z'
 
 describe('app-shell service', () => {
+  it('projects only displayed shell data while retaining historical logs for explicit detail reads', async () => {
+    const handle = await createTestDb()
+    const model = 'private-unshown-model-marker'
+    const history = 'private-historical-practice-log-marker'
+    await updateSettings(handle.db, {
+      aiAssessment: { enabled: true, provider: 'openai', model },
+      practice: { dailyGoal: 12 },
+    })
+    const repository = createPracticeRepository(handle.db)
+    for (let index = 0; index < 4; index++) {
+      await repository.saveReviewResult({
+        problemSlug: 'two-sum',
+        rating: 'good',
+        reviewMode: 'leetcode',
+        reviewedAt: new Date(Date.parse(generatedAt) + index * 1000),
+        log: {
+          notes: `${history}-${index}`,
+          languages: 'private-unused-language',
+        },
+      })
+    }
+    const popup = await getPopupPayload(handle)
+    const dashboard = await getDashboardPayload(handle)
+    const overlay = await getOverlayPayload(handle, 'two-sum')
+    for (const payload of [popup, dashboard, overlay]) {
+      const serialized = JSON.stringify(payload)
+      expect(serialized).not.toContain(model)
+      expect(serialized).not.toContain(history)
+      expect(serialized).not.toContain('private-unused-language')
+      expect(serialized).not.toContain('reviewHistory')
+      expect(serialized).not.toContain('recentAttempts')
+      expect(serialized).not.toContain('currentLog')
+    }
+    expect(popup.popup.queuePreview).toHaveLength(3)
+    expect(dashboard.overview.queuePreview).toHaveLength(5)
+    expect(overlay.overlay.practice?.latestAttempt).toMatchObject({
+      rating: 'good',
+    })
+    const details = await getPracticeDetails(handle.db, 'two-sum')
+    expect(details.reviewHistory).toHaveLength(4)
+    expect(details.reviewHistory[0]?.log.notes).toBe(`${history}-0`)
+  })
+
   it('composes popup payload from queue, settings, and active track state', async () => {
     const handle = await createTestDb({
       now: new Date('2026-01-01T00:00:00.000Z'),
@@ -29,18 +73,10 @@ describe('app-shell service', () => {
     expect(payload).toMatchObject({
       surface: 'popup',
       generatedAt,
-      status: {
-        label: 'Practice ready',
-      },
       metrics: [
         { label: 'Reviews Due', value: '0' },
         { label: 'Streak', value: '0 days' },
       ],
-      queue: {
-        dueCount: 0,
-        newCount: 101,
-        reinforcementCount: 0,
-      },
       activeTrack: {
         state: 'ready',
         trackId: 'bytebytego-coding-patterns-101',
@@ -63,10 +99,6 @@ describe('app-shell service', () => {
         },
         practice: {
           mode: 'studyPlan',
-        },
-        assessment: {
-          requireSolveTime: false,
-          strictTiming: false,
         },
       },
     })
@@ -106,15 +138,9 @@ describe('app-shell service', () => {
 
     const payload = await getPopupPayload(handle)
 
-    expect(payload.practiceProgress).toMatchObject({
-      completedToday: 2,
-      dailyGoal: 2,
-      currentStreak: 1,
-      goalMetToday: true,
-      todayDateKey: '2026-01-01',
-    })
+    expect(payload).not.toHaveProperty('practiceProgress')
     expect(payload.metrics).toEqual([
-      { label: 'Reviews Due', value: String(payload.queue.dueCount) },
+      { label: 'Reviews Due', value: '0' },
       { label: 'Streak', value: '1 day' },
     ])
   })
@@ -240,11 +266,9 @@ describe('app-shell service', () => {
     const payload = await getDashboardPayload(handle)
 
     expect(payload.surface).toBe('dashboard')
-    expect(payload.overview.queuePreview).toEqual(
-      payload.dashboard.queuePreview,
-    )
+    expect(payload).not.toHaveProperty('dashboard')
     expect(
-      payload.dashboard.queuePreview.map((item) => item.problem.problemSlug),
+      payload.overview.queuePreview.map((item) => item.problem.problemSlug),
     ).toEqual([
       'ones-and-zeroes',
       'balanced-binary-tree',
@@ -289,11 +313,9 @@ describe('app-shell service', () => {
       completedToday: 2,
       dailyGoal: 2,
       currentStreak: 1,
-      goalMetToday: true,
-      todayDateKey: '2026-01-01',
     })
-    expect(payload.overview.practiceProgress).toEqual(payload.practiceProgress)
-    expect(payload.metrics).toContainEqual({ label: 'Streak', value: '1 day' })
+    expect(payload).not.toHaveProperty('practiceProgress')
+    expect(payload).not.toHaveProperty('metrics')
   })
 
   it("serializes recorded time from today's assessments into Overview", async () => {
@@ -336,7 +358,7 @@ describe('app-shell service', () => {
       recordedSecondsToday: 2100,
       completedToday: 2,
     })
-    expect(payload.overview.practiceProgress).toEqual(payload.practiceProgress)
+    expect(payload).not.toHaveProperty('practiceProgress')
   })
 
   it('composes overlay payload with current problem practice details', async () => {
@@ -367,11 +389,6 @@ describe('app-shell service', () => {
         },
         practice: {
           problemSlug: 'two-sum',
-          card: null,
-          currentLog: {
-            interviewPattern: 'Hash map',
-            notes: 'Track complements.',
-          },
           phase: 'new',
           isStarted: false,
         },
@@ -505,20 +522,14 @@ describe('app-shell service', () => {
     const popupPayload = await getPopupPayload(handle, readAt)
     const overlayPayload = await getOverlayPayload(handle, 'two-sum', readAt)
 
-    expect(popupPayload.queue).toMatchObject({
-      dueCount: 0,
-      newCount: 100,
-      reinforcementCount: 1,
-    })
     expect(
-      popupPayload.queue.items.every(
+      popupPayload.popup.queuePreview.every(
         (item) => item.category !== 'reinforcement',
       ),
     ).toBe(true)
     expect(popupPayload.recommendation.category).toBe('new')
     expect(overlayPayload.overlay.practice?.latestAttempt).toMatchObject({
       rating: 'good',
-      reviewMode: 'leetcode',
     })
   })
 })
@@ -594,7 +605,7 @@ describe('AI assessment exposure', () => {
     ['popup', 'anthropic', 'claude-x', 'sk-ant-must-not-leak'],
     ['dashboard', 'gemini', 'gemini-x', 'g-must-not-leak'],
   ] as const)(
-    '%s exposes safe %s settings without credentials',
+    '%s omits unused %s settings and credentials',
     async (surface, provider, model, apiKey) => {
       const handle = await createTestDb({ seed: false })
       await updateSettings(handle.db, {
@@ -605,11 +616,8 @@ describe('AI assessment exposure', () => {
         surface === 'popup'
           ? await getPopupPayload(handle)
           : await getDashboardPayload(handle)
-      expect(payload.settings.aiAssessment).toEqual({
-        enabled: true,
-        provider,
-        model,
-      })
+      expect(JSON.stringify(payload)).not.toContain(model)
+      expect(payload).not.toHaveProperty('settings.aiAssessment')
       expect(JSON.stringify(payload)).not.toContain('apiKey')
       expect(JSON.stringify(payload)).not.toContain(apiKey)
     },

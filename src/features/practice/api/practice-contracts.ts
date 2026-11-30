@@ -142,6 +142,39 @@ export const practiceDetailsSchema = normalizedPracticeStateSchema.extend({
 
 export type SerializedPracticeDetails = z.infer<typeof practiceDetailsSchema>
 
+// Shells and review acknowledgements do not display historical free-text logs.
+// Full details remain available through the explicit practice.getDetails read.
+export const practiceDisplaySummarySchema = z.strictObject({
+  problemSlug: normalizedPracticeStateSchema.shape.problemSlug,
+  phase: normalizedPracticeStateSchema.shape.phase,
+  isStarted: normalizedPracticeStateSchema.shape.isStarted,
+  isDue: normalizedPracticeStateSchema.shape.isDue,
+  isOverdue: normalizedPracticeStateSchema.shape.isOverdue,
+  dueAt: normalizedPracticeStateSchema.shape.dueAt,
+  lastReviewedAt: normalizedPracticeStateSchema.shape.lastReviewedAt,
+  generation: practiceDetailsSchema.shape.generation,
+  latestAttempt: practiceReviewAttemptSchema
+    .pick({
+      id: true,
+      rating: true,
+      isCorrect: true,
+      elapsedSeconds: true,
+      reviewedAt: true,
+    })
+    .strict()
+    .nullable(),
+  practice: z
+    .strictObject({
+      lastRating: practiceStateSnapshotSchema.shape.lastRating,
+      bestElapsedSeconds: practiceStateSnapshotSchema.shape.bestElapsedSeconds,
+    })
+    .nullable(),
+})
+
+export type SerializedPracticeDisplaySummary = z.infer<
+  typeof practiceDisplaySummarySchema
+>
+
 export const practiceReviewResultSchema = z.object({
   problemSlug: z.string(),
   cardId: z.string(),
@@ -246,7 +279,7 @@ export const practiceReviewCommandResultSchema = z.discriminatedUnion(
     z.strictObject({
       status: z.enum(['saved', 'persistence-pending']),
       acknowledgement: practiceReceiptAcknowledgementSchema,
-      current: practiceDetailsSchema,
+      current: practiceDisplaySummarySchema,
     }),
     z.strictObject({
       status: z.literal('conflict'),
@@ -258,7 +291,7 @@ export const practiceReviewCommandResultSchema = z.discriminatedUnion(
         'command-conflict',
       ]),
       message: z.string(),
-      current: practiceDetailsSchema,
+      current: practiceDisplaySummarySchema,
     }),
   ],
 )

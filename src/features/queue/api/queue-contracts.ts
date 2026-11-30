@@ -4,31 +4,17 @@ import {
   problemSlugSchema,
   problemDifficultySchema,
 } from '@/features/problems/api/problems-contracts'
-import { normalizedPracticeStateSchema } from '@/features/practice/api/practice-contracts'
 
-export const queueItemSchema = z.object({
-  category: z.enum(['due', 'new', 'reinforcement']),
+export const queueItemSchema = z.strictObject({
   problemSlug: problemSlugSchema,
   title: z.string(),
   difficulty: problemDifficultySchema,
   isPremium: z.boolean(),
-  state: normalizedPracticeStateSchema,
-  reason: z.enum(['overdue', 'due-today', 'reinforcement', 'new-problem']),
 })
 
 export const todayQueueSchema = z.object({
   generatedAt: utcIsoDatetimeSchema,
-  dueCount: z.number().int().min(0),
-  dueToday: z.number().int().min(0),
-  newCount: z.number().int().min(0),
-  newAvailable: z.number().int().min(0),
-  queueLoad: z.number().int().min(0),
-  reinforcementCount: z.number().int().min(0),
-  excludedCount: z.number().int().min(0),
-  recommendationReason: z
-    .enum(['overdue', 'due-today', 'reinforcement', 'new-problem'])
-    .nullable(),
-  items: z.array(queueItemSchema),
+  items: z.array(queueItemSchema).max(5),
   topRecommendation: queueItemSchema.nullable(),
 })
 

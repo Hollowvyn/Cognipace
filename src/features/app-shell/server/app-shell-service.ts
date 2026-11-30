@@ -1,8 +1,5 @@
 import { isAiAssessmentAvailable } from '@/features/genai/server/genai-settings-service'
-import {
-  serializeNormalizedPracticeState,
-  serializePracticeDetails,
-} from '@/features/practice/api/practice-serializers'
+import { serializePracticeDisplaySummary } from '@/features/practice/api/practice-serializers'
 import {
   getPracticeDetails,
   getPracticeProgressSummary,
@@ -24,7 +21,6 @@ import type {
   AppShellQueueItem,
   AppShellRequest,
   OverlayNextStep,
-  PopupAppShellData,
 } from '../api/app-shell-contracts'
 import { createAppShellMetrics } from '../domain/app-shell-metrics'
 import { buildAppShellRecommendation } from '../domain/popup-app-shell'
@@ -47,27 +43,53 @@ export async function getAppShellData(
 }
 
 async function getPopupAppShellData(db: Db, now: Date) {
-  const { baseData, queueItems } = await getMainAppShellData(db, now)
+  const { settings, queue, activeTrack, practiceProgress } =
+    await getMainAppShellData(db, now)
 
   return {
-    ...baseData,
+    generatedAt: now.toISOString(),
     surface: 'popup',
-    popup: { queuePreview: queueItems.slice(0, 3) },
+    metrics: createAppShellMetrics({
+      dueCount: queue.dueCount,
+      practiceProgress,
+    }),
+    recommendation: buildAppShellRecommendation(
+      queue.topRecommendation
+        ? serializeQueueItem(queue.topRecommendation)
+        : null,
+    ),
+    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
+    settings: {
+      appearance: { themeMode: settings.appearance.themeMode },
+      practice: { mode: settings.practice.mode },
+    },
+    popup: { queuePreview: queue.items.slice(0, 3).map(serializeQueueItem) },
   } satisfies AppShellData
 }
 
 async function getDashboardAppShellData(db: Db, now: Date) {
-  const { baseData, queueItems } = await getMainAppShellData(db, now)
-  const queuePreview = queueItems.slice(0, 5)
+  const { settings, queue, activeTrack, practiceProgress } =
+    await getMainAppShellData(db, now)
 
   return {
-    ...baseData,
+    generatedAt: now.toISOString(),
     surface: 'dashboard',
+    recommendation: buildAppShellRecommendation(
+      queue.topRecommendation
+        ? serializeQueueItem(queue.topRecommendation)
+        : null,
+    ),
+    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
+    queue: { dueCount: queue.dueCount },
     overview: {
-      practiceProgress: baseData.practiceProgress,
-      queuePreview,
+      practiceProgress: {
+        completedToday: practiceProgress.completedToday,
+        recordedSecondsToday: practiceProgress.recordedSecondsToday,
+        dailyGoal: practiceProgress.dailyGoal,
+        currentStreak: practiceProgress.currentStreak,
+      },
+      queuePreview: queue.items.slice(0, 5).map(serializeQueueItem),
     },
-    dashboard: { queuePreview },
   } satisfies AppShellData
 }
 
@@ -83,42 +105,11 @@ async function getMainAppShellData(db: Db, now: Date) {
       now,
     }),
   ])
-  const queueItems = queue.items.map(serializeQueueItem)
-  const baseData = {
-    generatedAt: now.toISOString(),
-    status: {
-      label: 'Practice ready',
-      detail: `${queue.dueCount} due, ${queue.newCount} new.`,
-    },
-    metrics: createAppShellMetrics({
-      dueCount: queue.dueCount,
-      practiceProgress,
-    }),
-    practiceProgress,
-    recommendation: buildAppShellRecommendation(
-      queue.topRecommendation
-        ? serializeQueueItem(queue.topRecommendation)
-        : null,
-    ),
-    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
-    queue: {
-      dueCount: queue.dueCount,
-      newCount: queue.newCount,
-      reinforcementCount: queue.reinforcementCount,
-      items: queueItems,
-    },
-    settings: {
-      appearance: settings.appearance,
-      practice: settings.practice,
-      review: settings.review,
-      assessment: settings.assessment,
-      aiAssessment: settings.aiAssessment,
-    },
-  } satisfies Omit<PopupAppShellData, 'surface' | 'popup'>
-
   return {
-    baseData,
-    queueItems,
+    settings,
+    queue,
+    activeTrack,
+    practiceProgress,
   }
 }
 
@@ -190,7 +181,7 @@ async function getOverlayPayload(
     appearance: settings.appearance,
     automation: serializeOverlayAutomation(settings),
     problem: currentProblem,
-    practice: serializePracticeDetails(practice),
+    practice: serializePracticeDisplaySummary(practice),
     timing: settings.assessment,
     nextStep: serializeOverlayNextStep({
       activeTrackNextProblem,
@@ -326,7 +317,11 @@ function serializeQueueItem(item: QueueItem): AppShellQueueItem {
       difficulty: item.difficulty,
       isPremium: item.isPremium,
     },
-    state: serializeNormalizedPracticeState(item.state),
+    state: {
+      cardId: item.state.cardId,
+      dueAt: item.state.dueAt?.toISOString() ?? null,
+      isOverdue: item.state.isOverdue,
+    },
   }
 }
 

@@ -858,9 +858,7 @@ describe('useLeetCodeOverlaySession', () => {
           ),
       ).toHaveLength(0)
       expect(saveReview).not.toHaveBeenCalled()
-      expect(result.current.context?.practice?.currentLog.notes).toBe(
-        'Keep this saved note.',
-      )
+      expect(result.current.context?.practice).not.toHaveProperty('currentLog')
     },
   )
 

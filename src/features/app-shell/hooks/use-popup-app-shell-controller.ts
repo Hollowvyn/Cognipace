@@ -64,26 +64,16 @@ export interface PopupAppShellController {
 const fallbackData = {
   surface: 'popup',
   generatedAt: new Date(0).toISOString(),
-  status: {
-    label: 'Loading foundation',
-    detail: 'Waiting for background service worker response.',
-  },
   metrics: [
     { label: 'Reviews Due', value: '--' },
     { label: 'Streak', value: '--' },
   ],
-  practiceProgress: {
-    completedToday: 0,
-    recordedSecondsToday: 0,
-    dailyGoal: 0,
-    currentStreak: 0,
-    goalMetToday: false,
-    todayDateKey: '1970-01-01',
-  },
   recommendation: {
     title: 'Loading recommendation',
     detail: 'The queue service is not connected yet.',
     category: null,
+    reason: null,
+    isOverdue: false,
     problem: null,
     dueAt: null,
   },
@@ -102,37 +92,13 @@ const fallbackData = {
     detail: 'The track service is not connected yet.',
     nextProblem: null,
   },
-  queue: {
-    dueCount: 0,
-    newCount: 0,
-    reinforcementCount: 0,
-    items: [],
-  },
   settings: {
     appearance: {
       themeMode: 'system',
     },
     practice: {
-      dailyGoal: 4,
       mode: 'studyPlan',
-      problemFilters: {
-        skipPremium: false,
-      },
     },
-    review: {
-      targetRetention: 0.9,
-      order: 'dueFirst',
-    },
-    assessment: {
-      requireSolveTime: false,
-      strictTiming: false,
-      timeTargetsMinutes: {
-        easy: 20,
-        medium: 35,
-        hard: 50,
-      },
-    },
-    aiAssessment: { enabled: false, provider: 'openai', model: '' },
   },
   popup: {
     queuePreview: [],

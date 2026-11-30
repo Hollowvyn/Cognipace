@@ -234,6 +234,18 @@ its persisted value remains only as a temporary schema-v1 compatibility field.
 Runtime messaging is the extension boundary between UI surfaces and trusted
 background work.
 
+App-shell responses project the fields consumed by their surface. Popup receives
+theme and study mode, displayed metrics, track/recommendation guidance, and at
+most three queue preview rows. Overview receives its progress summary and at
+most five preview rows. Neither receives provider/model or unused review and
+assessment configuration. Queue rows contain display identity and timing only.
+The explicit extra-practice RPC returns one candidate without internal practice
+state or historical logs; internal Queue selection still uses the full model.
+Overlay shell and Practice command replies use a Practice-owned display summary
+and latest attempt, excluding history arrays, free-text logs and card internals.
+The full `practice.getDetails` read remains available to visible detail/history
+views; all stored scheduling evidence, receipts and logs remain in Practice.
+
 - Feature API contracts live in `src/features/*/api/*-contracts.ts`.
 - Shared protocol types and trusted worker schema exports live in
   `src/extension/messaging.ts`. UI transports import

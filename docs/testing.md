@@ -976,6 +976,28 @@ Expected: the popup stays compact, does not jump around during feedback, and
 keeps recommendation guidance separate from track guidance. Review timing
 labels are mutually exclusive, and combined counts are not labeled Due Today.
 
+### Internal Runtime Data Projection
+
+Use a disposable extension installation with synthetic data for these checks.
+
+1. Configure an identifiable dummy AI model and record several Practice attempts
+   with distinct synthetic log markers. Open Overview and the native toolbar
+   popup. Verify their worker responses omit the unused provider/model, review
+   and assessment configuration, historical attempts and free-text logs. Popup
+   has at most three preview rows and Overview at most five.
+2. Open the practiced problem in the overlay. Confirm the summary, last submitted
+   date, next due date and latest rating still display. Inspect the shell response
+   for a current Practice summary without history arrays, currentLog or attempt
+   log fields. Save, update and retry a review, checking the current summary in
+   the acknowledgement has the same projection and valid generation.
+3. Request Extra Practice from both Overview and the popup. Confirm the displayed
+   candidate still opens correctly and its response contains one candidate with
+   no full Practice state or historical logs. Exercise the empty result too.
+4. Open the actual problem details/history view and confirm its explicit detail
+   read still shows the saved attempts and synthetic log text. Capture happy-path
+   and edge-case screenshots or a screen recording as the separate human smoke
+   gate; agent response assertions do not replace that proof.
+
 ### Dashboard Settings
 
 1. Open the dashboard.
