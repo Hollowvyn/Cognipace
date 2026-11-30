@@ -132,6 +132,46 @@ it('does not trust a message accompanying a declared public code', async () => {
   })
 })
 
+it.each([
+  [
+    'CP_RECOVERY_REQUIRED',
+    'Recovery required. Open Settings for local data recovery before making changes.',
+  ],
+  ['CP_PROBLEM_NOT_FOUND', 'This problem is no longer in your Library.'],
+] as const)(
+  'preserves safe %s semantics and excludes internal error bytes',
+  async (code, message) => {
+    onMessage('runtime.ping', () => {
+      throw Object.assign(
+        new Error('synthetic-private-operation-detail', {
+          cause: new Error('synthetic-private-cause'),
+        }),
+        { code },
+      )
+    })
+    const wire = (await reply()).err
+    expect(wire).toEqual({ code, message })
+    expect(
+      JSON.stringify({
+        wire,
+        diagnostics: vi.mocked(console.error).mock.calls,
+      }),
+    ).not.toContain('synthetic-private')
+  },
+)
+
+it('treats a rejected transfer-owner capability as a controlled invalid request', async () => {
+  onMessage('runtime.ping', () => {
+    throw new Error(
+      'Transfer owner capability does not match this dashboard document.',
+    )
+  })
+  expect((await reply()).err).toEqual({
+    code: 'CP_INVALID_REQUEST',
+    message: publicRuntimeMessage('CP_INVALID_REQUEST'),
+  })
+})
+
 it('does not forward request validation issues or secret values', async () => {
   onMessage('runtime.ping', () => {
     return failWith(

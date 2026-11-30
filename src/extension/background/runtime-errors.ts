@@ -34,6 +34,11 @@ function classify(
   const declared = readPublicRuntimeErrorCode(error)
   if (declared) return declared
   const message = readErrorProperty(error, 'message')
+  if (
+    message ===
+    'Transfer owner capability does not match this dashboard document.'
+  )
+    return 'CP_INVALID_REQUEST'
   for (const code of publicRuntimeErrorCodes) {
     if (message === publicRuntimeMessage(code)) return code
   }

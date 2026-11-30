@@ -43,13 +43,15 @@ describe('SettingsScreen', () => {
   })
 
   it('shows a load error with retry affordance', async () => {
-    vi.mocked(sendMessage).mockRejectedValue(new Error('Background offline'))
+    vi.mocked(sendMessage).mockRejectedValue(
+      new Error('synthetic-private-background-detail'),
+    )
     const { wrapper } = createQueryTestHarness()
 
     render(<SettingsScreen />, { wrapper })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Background offline',
+      'Failed to load settings.',
     )
     expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled()
   })

@@ -104,10 +104,13 @@ export async function getProblemForEdit(
   )
 
   if (!problemForEdit) {
-    throw new Error(
-      uiMessage(msgProblemWasNotFoundc64293, {
-        problemSlug: request.problemSlug,
-      }),
+    throw Object.assign(
+      new Error(
+        uiMessage(msgProblemWasNotFoundc64293, {
+          problemSlug: request.problemSlug,
+        }),
+      ),
+      { code: 'CP_PROBLEM_NOT_FOUND' },
     )
   }
 
@@ -131,10 +134,13 @@ export async function updateProblem(
     await createProblemsRepository(db).updateProblem(request)
 
   if (!problemForEdit) {
-    throw new Error(
-      uiMessage(msgProblemWasNotFoundc64293, {
-        problemSlug: request.problemSlug,
-      }),
+    throw Object.assign(
+      new Error(
+        uiMessage(msgProblemWasNotFoundc64293, {
+          problemSlug: request.problemSlug,
+        }),
+      ),
+      { code: 'CP_PROBLEM_NOT_FOUND' },
     )
   }
 

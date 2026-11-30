@@ -277,9 +277,11 @@ it.each([
       ],
       ['backup.cancelTransfer', handle],
     ] as const)
-      await expect(message(method, data)).rejects.toThrow(
-        'Transfer owner capability does not match this dashboard document.',
-      )
+      await expect(message(method, data)).rejects.toEqual({
+        code: 'CP_INVALID_REQUEST',
+        message:
+          'This request is no longer valid. Refresh CogniPace and try again.',
+      })
     expect(runtime.send.mock.calls.length).toBe(broadcasts)
     expect(
       await local.readRecord(
@@ -453,15 +455,16 @@ it.each([
       },
     )
     await restart()
-    await expect(message('backup.getPendingReplacement')).rejects.toThrow(
-      /Recovery required/,
-    )
-    await expect(message('backup.retryPendingReplacement')).rejects.toThrow(
-      /Recovery required/,
-    )
-    await expect(message('settings.toggleStudyMode')).rejects.toThrow(
-      /Recovery required/,
-    )
+    for (const method of [
+      'backup.getPendingReplacement',
+      'backup.retryPendingReplacement',
+      'settings.toggleStudyMode',
+    ])
+      await expect(message(method)).rejects.toEqual({
+        code: 'CP_RECOVERY_REQUIRED',
+        message:
+          'Recovery required. Open Settings for local data recovery before making changes.',
+      })
     expect(await local.readRecord('replacement-continuation')).toBeUndefined()
     expect(fetch).not.toHaveBeenCalled()
   },
@@ -495,6 +498,15 @@ async function assertRecoveryGatesPreserveRoots(
 ) {
   const before = await replacementRoots(local)
   await restart()
+  // Internal recovery retains the precise cause for trusted diagnosis. Only
+  // the public RPC projection strips that cause and preserves safe guidance.
+  const { readPendingCompositePreparation } =
+    await import('@/platform/db/composite-publication')
+  await expect(readPendingCompositePreparation(local)).rejects.toMatchObject({
+    message:
+      'Recovery required: prepared replacement admission cannot be verified.',
+    cause: { message: cause },
+  })
   for (const [method, data] of [
     ['backup.getPendingReplacement', {}],
     ['backup.retryPendingReplacement', {}],
@@ -505,10 +517,10 @@ async function assertRecoveryGatesPreserveRoots(
       { direction: 'export', requestId: crypto.randomUUID() },
     ],
   ] as const)
-    await expect(message(method, data)).rejects.toMatchObject({
+    await expect(message(method, data)).rejects.toEqual({
+      code: 'CP_RECOVERY_REQUIRED',
       message:
-        'Recovery required: prepared replacement admission cannot be verified.',
-      cause: { message: cause },
+        'Recovery required. Open Settings for local data recovery before making changes.',
     })
   const current = await replacementRoots(local)
   expect(current.recordKeys).toEqual(before.recordKeys)

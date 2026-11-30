@@ -103,7 +103,7 @@ describe('OverviewScreen', () => {
   it('shows an Extra Practice read error without replacing the recommendation', async () => {
     vi.mocked(sendMessage)
       .mockResolvedValueOnce(createDashboardAppShellData())
-      .mockRejectedValueOnce(new Error('Queue read failed'))
+      .mockRejectedValueOnce(new Error('synthetic-private-queue-read-detail'))
 
     renderOverviewScreen()
     await screen.findByRole('heading', { name: 'Add Binary' })
@@ -112,7 +112,7 @@ describe('OverviewScreen', () => {
       .click(screen.getByRole('button', { name: 'Extra Practice' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Queue read failed',
+      'Failed to load extra practice.',
     )
     expect(screen.getByRole('heading', { name: 'Add Binary' })).toBeVisible()
   })

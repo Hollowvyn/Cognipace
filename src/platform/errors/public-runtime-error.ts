@@ -8,6 +8,8 @@ import {
   msgCloseOtherCogniPacePagesThenRetryErasureToClear,
   msgTheProblemArchiveChanged,
   msgThisNoteIsTooLargeOrDeeplyNestedFor,
+  msgRecoveryRequiredBeforeEditing,
+  msgThisProblemIsNoLongerInYourLibrary,
 } from '@/lib/i18n/messages'
 
 export const publicRuntimeErrorCodes = [
@@ -19,6 +21,8 @@ export const publicRuntimeErrorCodes = [
   'CP_INSTALLATION_ERASING',
   'CP_LOCAL_SAVE_PENDING',
   'CP_CLOSE_OTHER_PAGES',
+  'CP_RECOVERY_REQUIRED',
+  'CP_PROBLEM_NOT_FOUND',
 ] as const
 export type PublicRuntimeErrorCode = (typeof publicRuntimeErrorCodes)[number]
 export type PublicRuntimeError = {
@@ -35,6 +39,8 @@ const messages = {
   CP_INSTALLATION_ERASING: msgErasureIncompleteBeforeEditing,
   CP_LOCAL_SAVE_PENDING: msgReplacementNeedsSaving,
   CP_CLOSE_OTHER_PAGES: msgCloseOtherCogniPacePagesThenRetryErasureToClear,
+  CP_RECOVERY_REQUIRED: msgRecoveryRequiredBeforeEditing,
+  CP_PROBLEM_NOT_FOUND: msgThisProblemIsNoLongerInYourLibrary,
 } as const satisfies Record<PublicRuntimeErrorCode, string>
 
 export function publicRuntimeMessage(code: PublicRuntimeErrorCode): string {

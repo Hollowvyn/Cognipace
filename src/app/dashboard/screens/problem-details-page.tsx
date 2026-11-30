@@ -12,7 +12,6 @@ import {
   msgPracticeDetailsAreUnavailable,
   msgProblemDetails,
   msgProblemNotFound,
-  msgProblemWasNotFound,
   msgResetProblem,
   msgRetry,
   msgReviews,
@@ -39,6 +38,7 @@ import {
 } from '@/features/problems'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
 import { dashboardProblemSlugSchema } from '@/platform/chrome/extension-pages'
+import { readPublicRuntimeErrorCode } from '@/platform/errors/public-runtime-error'
 import { readErrorMessage } from '@/utils/errors'
 
 type ProblemDetailsSelection = {
@@ -86,11 +86,7 @@ function ProblemDetailsRoute({
       problem.error,
       uiMessage(msgCouldNotLoadProblemDetails),
     )
-    if (
-      message.includes(
-        uiMessage(msgProblemWasNotFound, { problemSlug: problemSlug }),
-      )
-    ) {
+    if (readPublicRuntimeErrorCode(problem.error) === 'CP_PROBLEM_NOT_FOUND') {
       return (
         <ProblemDetailsStatus title={uiMessage(msgProblemNotFound)}>
           {uiMessage(msgThisProblemIsNoLongerInYourLibrary)}

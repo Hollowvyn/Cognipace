@@ -54,6 +54,10 @@ const recipeSchema = z.discriminatedUnion('owner', [
     .strict(),
 ])
 
+function recoveryRequired(message: string) {
+  return Object.assign(new Error(message), { code: 'CP_RECOVERY_REQUIRED' })
+}
+
 /** Read-only admission validation: never opens SQLite or submits queue work. */
 export async function validatePendingReplacement(
   local: LocalIdbStore,
@@ -70,7 +74,7 @@ export async function validatePendingReplacement(
     head.datasetToken !== recipe.sourceDatasetToken ||
     descriptor.commandKind !== resume.kind
   )
-    throw new Error(
+    throw recoveryRequired(
       uiMessage(msgRecoveryRequiredPreparedReplacementSourceBaseChanged),
     )
   if (recipe.owner === 'problem-data') {
@@ -83,7 +87,7 @@ export async function validatePendingReplacement(
       record.sourceReference !== undefined ||
       resume.syncMetadataPatch !== undefined
     )
-      throw new Error(
+      throw recoveryRequired(
         uiMessage(msgRecoveryRequiredPreparedProblemCommandChanged),
       )
   } else {
@@ -94,12 +98,12 @@ export async function validatePendingReplacement(
       JSON.stringify(['restore', recipe.inputDigest]) !==
         descriptor.commandFingerprint
     )
-      throw new Error(
+      throw recoveryRequired(
         uiMessage(msgRecoveryRequiredAcceptedBackupBindingChanged),
       )
     const preview = await local.readRecord(['backup-preview', recipe.commandId])
     if (JSON.stringify(preview ?? null) !== JSON.stringify(recipe.preview))
-      throw new Error(
+      throw recoveryRequired(
         uiMessage(msgRecoveryRequiredAcceptedBackupPreviewChanged),
       )
     if (recipe.preview !== null) {
@@ -119,14 +123,14 @@ export async function validatePendingReplacement(
         binding.kind !== resume.kind ||
         binding.revision !== descriptor.baseRevision
       )
-        throw new Error(
+        throw recoveryRequired(
           uiMessage(msgRecoveryRequiredAcceptedBackupSourceIdentityChanged),
         )
     }
     if (resume.kind === 'gist-pull')
       remoteReplacementMetadataSchema.parse(resume.syncMetadataPatch)
     else if (resume.syncMetadataPatch !== undefined)
-      throw new Error(
+      throw recoveryRequired(
         uiMessage(msgRecoveryRequiredUnexpectedRestoreBookkeeping),
       )
   }
@@ -145,7 +149,9 @@ export async function resumePendingReplacement(
     replacementSourceKey(record.sourceReference!),
   )
   if (source === undefined)
-    throw new Error(uiMessage(msgRecoveryRequiredAcceptedBackupSourceIsMissing))
+    throw recoveryRequired(
+      uiMessage(msgRecoveryRequiredAcceptedBackupSourceIsMissing),
+    )
   const prepared = await prepareFullBackupRestore(source)
   if (
     prepared.inputDigest !== recipe.inputDigest ||
@@ -154,7 +160,9 @@ export async function resumePendingReplacement(
       record.descriptor.commandFingerprint ||
     JSON.stringify(prepared.summary) !== JSON.stringify(record.resume.summary)
   )
-    throw new Error(uiMessage(msgRecoveryRequiredAcceptedBackupSourceChanged))
+    throw recoveryRequired(
+      uiMessage(msgRecoveryRequiredAcceptedBackupSourceChanged),
+    )
   return prepareFullBackupReplacement(local, {
     prepared,
     commandId: recipe.commandId,
