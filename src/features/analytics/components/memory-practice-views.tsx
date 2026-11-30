@@ -1,23 +1,32 @@
 import { message as uiMessage } from '@/lib/i18n'
 import {
+  msgDays1d5f65,
+  msgEligibleReviews,
+  msgEvidence6646c9,
   msgInProgress,
   msgLegacyDerivedCompatibility,
   msgMeasured,
   msgMedian92ae1a,
+  msgMedianChange,
   msgMedianPostReviewFSRSStabilityWithSupportedQ1Q3,
   msgMedianStrength,
+  msgMedianStrength51ea20,
   msgMemoryStrengthChart,
   msgMemoryStrengthExactValuesf4f8bf,
   msgMemoryStrengthSeries,
   msgMiddle50,
+  msgMiddle500bd1dd,
   msgMixedSchedulingEvidence,
+  msgModelProvenance,
   msgNoValidPostReviewFSRSStabilityIsAvailableIn,
   msgNotMeasured,
+  msgObservedReviews,
   msgRecordedSchedulingEvidence,
   msgStabilityDays,
   msgTextf950ac,
   msgUnavailable,
   msgUnavailableInsufficientSchedulingEvidence,
+  msgUnavailableNeeds4EligibleReviews,
 } from '@/lib/i18n/messages'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
@@ -331,15 +340,38 @@ function MemoryTooltip({
       row={row}
       timeFrame={timeFrame}
       values={[
-        `Median strength: ${exactValues && isFiniteValue(row.medianStrengthDays) ? `${row.medianStrengthDays} days` : availableDays(row.medianStrengthDays)}`,
-        `Middle 50%: ${hasSupportedRange(row) ? `${formatDays(row.q1)}–${formatDays(row.q3)}` : row.eligibleReviews < 4 ? 'Unavailable (needs 4 eligible reviews)' : 'Unavailable'}`,
-        `Q1: ${hasSupportedRange(row) ? formatDays(row.q1) : 'Unavailable'}`,
-        `Q3: ${hasSupportedRange(row) ? formatDays(row.q3) : 'Unavailable'}`,
-        `Eligible reviews: ${formatCount(row.eligibleReviews)}`,
-        `Observed reviews: ${formatCount(row.observedReviews ?? row.eligibleReviews)}`,
-        `Median change: ${formatSignedDays(row.medianChangeDays)}`,
-        `Model provenance: ${memoryModelProvenanceText(row)}`,
-        `Evidence: ${evidenceText(row.evidence)}`,
+        uiMessage(msgMedianStrength51ea20, {
+          value:
+            exactValues && isFiniteValue(row.medianStrengthDays)
+              ? uiMessage(msgDays1d5f65, {
+                  medianStrengthDays: row.medianStrengthDays,
+                })
+              : availableDays(row.medianStrengthDays),
+        }),
+        uiMessage(msgMiddle500bd1dd, {
+          value: hasSupportedRange(row)
+            ? `${formatDays(row.q1)}–${formatDays(row.q3)}`
+            : row.eligibleReviews < 4
+              ? uiMessage(msgUnavailableNeeds4EligibleReviews)
+              : uiMessage(msgUnavailable),
+        }),
+        `Q1: ${hasSupportedRange(row) ? formatDays(row.q1) : uiMessage(msgUnavailable)}`,
+        `Q3: ${hasSupportedRange(row) ? formatDays(row.q3) : uiMessage(msgUnavailable)}`,
+        uiMessage(msgEligibleReviews, {
+          count: formatCount(row.eligibleReviews),
+        }),
+        uiMessage(msgObservedReviews, {
+          count: formatCount(row.observedReviews ?? row.eligibleReviews),
+        }),
+        uiMessage(msgMedianChange, {
+          signedDays: formatSignedDays(row.medianChangeDays),
+        }),
+        uiMessage(msgModelProvenance, {
+          memoryModelProvenanceText: memoryModelProvenanceText(row),
+        }),
+        uiMessage(msgEvidence6646c9, {
+          evidenceText: evidenceText(row.evidence),
+        }),
       ]}
     />
   )

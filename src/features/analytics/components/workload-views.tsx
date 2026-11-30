@@ -1,4 +1,3 @@
-import { msgBelowFiveWatchStatus } from '@/lib/i18n/messages'
 import {
   displayNumber,
   getDateFormatter,
@@ -9,8 +8,11 @@ import {
   msgAtLocalDayEnd,
   msgAtOrAbove5,
   msgAtOrAbove55,
+  msgAtOrAbove5Amber,
   msgBacklogChartScope,
   msgBelow5,
+  msgBelow5Green,
+  msgBelowFiveWatchStatus,
   msgDailyOverdueProblemsOverTheLast30LocalDates,
   msgDailySummariesLast30Days,
   msgDailySummariesOverTheLast30DaysHistoricalScheduling,
@@ -18,6 +20,7 @@ import {
   msgDate8be752,
   msgDue,
   msgDue88edec,
+  msgDueOverdueTotal,
   msgDueOverduee3cc13,
   msgDueReviewsAreSolidGreenOverdueReviewsAreDiagonally,
   msgDueSolidGreen,
@@ -27,6 +30,7 @@ import {
   msgFixedScheduleSnapshotForTodayPlusTheNext13,
   msgGreenIsBelowFiveProblemsAmberIsAtOr,
   msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis,
+  msgInProgress0ea84e,
   msgInProgress431cc1,
   msgInspect,
   msgInteractiveDailyLine,
@@ -40,12 +44,14 @@ import {
   msgNextbc9819,
   msgNoReviewsAreCurrentlyScheduledInTheNext14,
   msgNotMeasured,
+  msgNotMeasuredWatchStatusUnknown,
   msgOverdue,
   msgOverdue0dc9af,
   msgOverdueCardsAppearOnlyInTodaySSegment,
   msgOverdueDiagonallyHatchedPink,
   msgOverdueProblems,
   msgOverdueProblems1ae43b,
+  msgOverdueProblemsWatchZone,
   msgOverduef8c716,
   msgPrevious,
   msgPreviousPage,
@@ -60,6 +66,7 @@ import {
   msgThroughAsOfInProgress,
   msgToday,
   msgToday24345a,
+  msgToday6daff7,
   msgToday82646c,
   msgTodayIsMeasuredThroughTheReportSAsOf,
   msgTotal11a312,
@@ -347,7 +354,7 @@ export function OverdueBacklogChart({
             name={uiMessage(msgRecentOverdueBacklogChart)}
             rows={view.rows}
             describe={(row) =>
-              `${formatDate(row.date)}. ${row.overdueCount === null ? 'Not measured. Watch status unknown' : `${formatCount(row.overdueCount)} overdue problems. ${row.overdueCount < watchZone ? 'Below 5; green' : 'At or above 5; amber'} watch zone`}. ${backlogProvenanceText(row)}${row.inProgress ? '. In progress' : ''}`
+              `${formatDate(row.date)}. ${row.overdueCount === null ? uiMessage(msgNotMeasuredWatchStatusUnknown) : uiMessage(msgOverdueProblemsWatchZone, { count: row.overdueCount, value: row.overdueCount < watchZone ? uiMessage(msgBelow5Green) : uiMessage(msgAtOrAbove5Amber) })}. ${backlogProvenanceText(row)}${row.inProgress ? uiMessage(msgInProgress0ea84e) : ''}`
             }
             tooltip={(row) => (
               <BacklogTooltip row={row} timeFrame={timeFrame} />
@@ -618,7 +625,13 @@ export function UpcomingLoadChart({
             name={uiMessage(msgUpcomingReviewLoadChart)}
             rows={view.rows}
             describe={(row) =>
-              `${row.today ? 'Today, ' : ''}${formatDate(row.date)}. Due ${formatCount(row.dueCount)}. Overdue ${formatCount(row.overdueCount)}. Total ${formatCount(row.dueCount + row.overdueCount)}.`
+              uiMessage(msgDueOverdueTotal, {
+                value: row.today ? uiMessage(msgToday6daff7) : '',
+                date: formatDate(row.date),
+                count: formatCount(row.dueCount),
+                count2: formatCount(row.overdueCount),
+                count3: formatCount(row.dueCount + row.overdueCount),
+              })
             }
             tooltip={(row) => (
               <UpcomingTooltip

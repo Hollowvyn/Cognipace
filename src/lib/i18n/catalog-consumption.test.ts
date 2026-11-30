@@ -33,6 +33,14 @@ const textAttributes = new Set([
   'allLabel',
   'disabledReason',
   'hint',
+  'error',
+  'status',
+  'emptyMessage',
+  'fallbackMessage',
+  'secondaryActionLabel',
+  'notes',
+  'username',
+  'describe',
 ])
 
 describe('production message catalog consumption', () => {
@@ -82,7 +90,14 @@ describe('production message catalog consumption', () => {
               break
             if (ts.isJsxAttribute(parent)) {
               if (
-                textAttributes.has(parent.name.getText(source)) &&
+                (textAttributes.has(parent.name.getText(source)) ||
+                  (parent.name.getText(source) === 'name' &&
+                    /^(?:HistoricalChart|WorkloadInspection)$/.test(
+                      parent.parent.parent
+                        .getText(source)
+                        .split(/[\s>]/)[0]!
+                        .replace('<', ''),
+                    ))) &&
                 /\p{L}/u.test(visibleText)
               )
                 untranslated.push(location(path, source, node, visibleText))
@@ -201,6 +216,58 @@ describe('production message catalog consumption', () => {
       visit(source)
     }
     expect(violations).toEqual([])
+  })
+
+  it('maps consumed invariant table headers and series names to visible catalog labels', () => {
+    const labels = new Set<string>()
+    const source = parse(resolve(import.meta.dirname, 'presentation-labels.ts'))
+    function collect(node: ts.Node): void {
+      if (
+        ts.isVariableDeclaration(node) &&
+        node.name.getText(source) === 'labels' &&
+        node.initializer &&
+        ts.isNewExpression(node.initializer)
+      ) {
+        const entries = node.initializer.arguments?.[0]
+        if (entries && ts.isArrayLiteralExpression(entries))
+          for (const entry of entries.elements) {
+            if (
+              ts.isArrayLiteralExpression(entry) &&
+              entry.elements[0] &&
+              ts.isStringLiteral(entry.elements[0])
+            )
+              labels.add(entry.elements[0].text)
+          }
+      }
+      ts.forEachChild(node, collect)
+    }
+    collect(source)
+    const missing: string[] = []
+    for (const path of productionPaths.filter((path) =>
+      path.includes('/analytics/components/'),
+    )) {
+      const source = parse(path)
+      function visit(node: ts.Node): void {
+        if (
+          ts.isJsxAttribute(node) &&
+          /^(?:headers|columns|seriesKey)$/.test(node.name.getText(source))
+        ) {
+          function check(value: ts.Node): void {
+            if (
+              ts.isStringLiteral(value) &&
+              /^[A-Z]/.test(value.text) &&
+              !labels.has(value.text)
+            )
+              missing.push(location(path, source, value, value.text))
+            ts.forEachChild(value, check)
+          }
+          if (node.initializer) check(node.initializer)
+        }
+        ts.forEachChild(node, visit)
+      }
+      visit(source)
+    }
+    expect(missing).toEqual([])
   })
 
   it('keeps CSS utility values and protocol replacement markers out of translatable definitions', () => {

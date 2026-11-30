@@ -1,3 +1,6 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import { msgText1b9379 } from '@/lib/i18n/messages'
+
 import { isReviewRating } from '@/lib/fsrs'
 
 import type { AnalyticsReadiness } from './analytics-readiness'
@@ -181,14 +184,19 @@ export function buildObservedRatingQuality(
   const sampleSize = recent.length
 
   if (sampleSize < 10) {
-    return { value: null, label: '—', sampleSize, lowSample: true }
+    return {
+      value: null,
+      label: uiMessage(msgText1b9379),
+      sampleSize,
+      lowSample: true,
+    }
   }
 
   const positive = recent.filter(
     (a) => a.rating === 'good' || a.rating === 'easy',
   ).length
   const value = positive / sampleSize
-  const label = `${Math.round(value * 100)}%`
+  const label = displayPercent(value, { maximumFractionDigits: 0 })
 
   return { value, label, sampleSize, lowSample: false }
 }

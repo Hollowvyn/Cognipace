@@ -1,3 +1,4 @@
+import { displayPresentationLabel } from '@/lib/i18n/presentation-labels'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DefaultZIndexes, Line, ZIndexLayer } from 'recharts'
@@ -256,7 +257,7 @@ export function LineSegments<T extends Record<string, unknown>>({
         dot={showMeasuredDots ? measuredMarker : false}
         isAnimationActive={false}
         legendType="none"
-        name={seriesKey}
+        name={displayPresentationLabel(seriesKey)}
         stroke="transparent"
         {...(strokeDasharray === undefined ? {} : { strokeDasharray })}
         strokeWidth={0}
@@ -305,7 +306,7 @@ export function LineSegments<T extends Record<string, unknown>>({
             isAnimationActive={false}
             key={`${segment.kind}-${segment.fromIndex}-${segment.toIndex}`}
             legendType="none"
-            name={seriesKey}
+            name={displayPresentationLabel(seriesKey)}
             stroke={stroke}
             {...(segmentStrokeDasharray === undefined
               ? {}

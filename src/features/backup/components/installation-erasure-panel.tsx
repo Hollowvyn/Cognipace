@@ -1,9 +1,9 @@
 import { message as uiMessage } from '@/lib/i18n'
-import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 import {
   msgCheckErasureStatus,
   msgEraseInstallationData,
   msgEraseInstallationDataedbb3c,
+  msgErasureCouldNotFinishRetryErasureToCompleteThe,
   msgErasureStatusCouldNotBeChecked,
   msgInstallationErasureIsIncompleteRetryErasureToFinishThe,
   msgLocalInstallationDataErasedReopenCogniPaceToStartFresh,
@@ -12,6 +12,9 @@ import {
   msgRetryInstallationErasure,
   msgThisRemovesActiveStudyDataAllLocalRecoveryCopies,
 } from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -135,7 +138,7 @@ export function InstallationErasurePanel({
           }
           error={
             failed
-              ? 'Erasure could not finish. Retry erasure to complete the accepted local deletion.'
+              ? uiMessage(msgErasureCouldNotFinishRetryErasureToCompleteThe)
               : undefined
           }
           isPending={erasure.isPending}

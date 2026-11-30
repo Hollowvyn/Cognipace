@@ -1,9 +1,10 @@
 import { message as uiMessage } from '@/lib/i18n'
-import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 import {
   msgAccessToken,
   msgAllowGistFileAccess,
+  msgAppCogniPacePurposeGitHubGistSyncGistID,
   msgClose,
+  msgCogniPaceGitHubSync,
   msgConnect,
   msgConnectGitHubSync,
   msgConnectOrCreateAPrivateGistWithoutUploadingStudy,
@@ -23,6 +24,7 @@ import {
   msgLatestGistDataPulled,
   msgLocalDataPushedToGist,
   msgManageGitHubSync,
+  msgNotConnected13a4cc,
   msgPrivacyPolicy,
   msgPrivateGist,
   msgPrivateGitHubGistCreated,
@@ -35,6 +37,9 @@ import {
   msgSyncCogniPaceDataThroughAPrivateGitHubGist,
   msgTestToken,
 } from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import {
   CheckCircle2,
   GitBranch,
@@ -486,9 +491,11 @@ export function GitHubSyncConnectionDialog({
         <PasswordManagerHelper
           disabled={isPending}
           website="https://gist.github.com"
-          username="CogniPace GitHub sync"
+          username={uiMessage(msgCogniPaceGitHubSync)}
           password={hasSavedToken ? '' : token}
-          notes={`App: CogniPace\nPurpose: GitHub Gist sync\nGist ID: ${gistDraft.trim() || '(not connected)'}`}
+          notes={uiMessage(msgAppCogniPacePurposeGitHubGistSyncGistID, {
+            value: gistDraft.trim() || uiMessage(msgNotConnected13a4cc),
+          })}
         />
 
         {feedback?.role === 'alert' && feedback.tone === 'warning' ? (

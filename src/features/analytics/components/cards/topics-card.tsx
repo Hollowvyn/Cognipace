@@ -26,6 +26,8 @@ import {
   msgGoodEasyValidRatingsDistinctProblemsEvidence,
   msgInspectTopic,
   msgMethod,
+  msgNoQualifyingTopics,
+  msgNoReturnedLowEvidenceTopics,
   msgNoTopicsMeetThe10Rating3ProblemEvidence,
   msgOverview,
   msgQualifyingTopics,
@@ -811,8 +813,8 @@ export function TopicsCard({
                       resetKey={`${key}:${section}`}
                       emptyMessage={
                         section === 'evidence'
-                          ? 'No returned low-evidence topics.'
-                          : 'No qualifying topics.'
+                          ? uiMessage(msgNoReturnedLowEvidenceTopics)
+                          : uiMessage(msgNoQualifyingTopics)
                       }
                     />
                   )}

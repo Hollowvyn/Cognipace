@@ -45,10 +45,10 @@ export function PasswordManagerHelper({
   const [pending, setPending] = useState(false)
   const enteredPassword = password.trim()
   const fields = [
-    { label: uiMessage(msgWebsite), value: website },
-    { label: uiMessage(msgUsername), value: username },
-    { label: uiMessage(msgPassword), value: enteredPassword },
-    { label: uiMessage(msgNotes), value: notes },
+    { kind: 'website', label: uiMessage(msgWebsite), value: website },
+    { kind: 'username', label: uiMessage(msgUsername), value: username },
+    { kind: 'password', label: uiMessage(msgPassword), value: enteredPassword },
+    { kind: 'notes', label: uiMessage(msgNotes), value: notes },
   ]
 
   async function copyField(label: string, value: string) {
@@ -116,15 +116,15 @@ export function PasswordManagerHelper({
           </Button>
         </div>
         <dl className="m-0 grid min-w-0 gap-2">
-          {fields.map(({ label, value }) => (
+          {fields.map(({ kind, label, value }) => (
             <div
               className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2"
-              key={label}
+              key={kind}
             >
               <dt className="col-start-1 font-semibold">{label}</dt>
               <dd className="col-start-1 row-start-2 m-0 min-w-0 whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
                 <bdi>
-                  {label === 'Password'
+                  {kind === 'password'
                     ? enteredPassword
                       ? uiMessage(msgUseTheKeyEnteredAbove)
                       : uiMessage(msgKeyNotEntered)

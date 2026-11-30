@@ -1,33 +1,45 @@
 import { getDateFormatter, message as uiMessage } from '@/lib/i18n'
 import {
   msg100CurrentDifficultyTarget,
+  msgAllTimedAssessments,
   msgAssessmentPopulation,
+  msgAssessmentShare,
   msgCalculationDetails,
+  msgCompare,
   msgCompareShowsAllThreeDifficultiesPreviousPeriodSparseComparison,
   msgDifficultyMix,
   msgDifficultyMixExactValues,
   msgDifficultyMixLegend,
   msgDifficultyMixMeasure,
   msgDividesByAllValidRatingsIncludingAgainCurrentCatalog,
+  msgFollowUpPractice,
+  msgGoodEasy,
+  msgHardGoodEasy,
   msgLaterRawAssessmentsCanDifferFromFSRSPairedRecall,
   msgMedianWith13TimedObservationsMiddle50Requires,
   msgMin265925,
+  msgMinutes,
+  msgNewProblems,
   msgNewProblemsSelectsTheFirstRecordedAssessmentInRetained,
   msgNoPreviousPeriodForAllTime,
+  msgOfCurrentTarget,
   msgOutcomeMeasure,
   msgRecordedAssessmentTimeExcludesPausedTimeCanIncludeRunning8d3c1a,
   msgRecordedAssessmentTimeMin,
   msgRecordedAssessmentTimeOfCurrentTarget,
   msgRecordedTimeByDifficulty,
   msgRecordedTimeByDifficultyExactValues,
+  msgRecordedTimeShare,
   msgSelectedPeriod,
   msgSelectedPopulationAssessmentDaysAssessmentsDistinctProblemsGoodEasy,
   msgSharedByBothTrendPlots,
   msgSuccessByDifficulty,
   msgSuccessByDifficultyExactValues,
+  msgSuccessfulRatingsOnly,
   msgThePairedPlotsIncludeEasyMediumAndHardOnly,
   msgTimeUnits,
   msgTimingPopulation,
+  msgTrend,
   msgTrendDifficulties,
   msgView,
 } from '@/lib/i18n/messages'
@@ -165,8 +177,8 @@ export function NewProblemSuccessView({
           value={cohort}
           onChange={setCohort}
           options={[
-            ['newProblems', 'New problems'],
-            ['followupPractice', 'Follow-up practice'],
+            ['newProblems', uiMessage(msgNewProblems)],
+            ['followupPractice', uiMessage(msgFollowUpPractice)],
           ]}
         />
         <Choice
@@ -174,8 +186,8 @@ export function NewProblemSuccessView({
           value={mode}
           onChange={setMode}
           options={[
-            ['trend', 'Trend'],
-            ['compare', 'Compare'],
+            ['trend', uiMessage(msgTrend)],
+            ['compare', uiMessage(msgCompare)],
           ]}
         />
       </div>
@@ -255,8 +267,8 @@ export function NewProblemSuccessView({
                 value={measure}
                 onChange={setMeasure}
                 options={[
-                  ['successRate', 'Hard + Good + Easy'],
-                  ['goodEasyRate', 'Good + Easy'],
+                  ['successRate', uiMessage(msgHardGoodEasy)],
+                  ['goodEasyRate', uiMessage(msgGoodEasy)],
                 ]}
               />
             </div>
@@ -343,8 +355,8 @@ export function NewProblemSuccessView({
                 value={units}
                 onChange={setUnits}
                 options={[
-                  ['targetPercent', '% of current target'],
-                  ['minutes', 'Minutes'],
+                  ['targetPercent', uiMessage(msgOfCurrentTarget)],
+                  ['minutes', uiMessage(msgMinutes)],
                 ]}
               />
               <Choice
@@ -352,8 +364,8 @@ export function NewProblemSuccessView({
                 value={timing}
                 onChange={setTiming}
                 options={[
-                  ['all', 'All timed assessments'],
-                  ['successful', 'Successful ratings only'],
+                  ['all', uiMessage(msgAllTimedAssessments)],
+                  ['successful', uiMessage(msgSuccessfulRatingsOnly)],
                 ]}
                 select
               />
@@ -452,8 +464,8 @@ export function NewProblemSuccessView({
             value={mixMeasure}
             onChange={setMixMeasure}
             options={[
-              ['assessments', 'Assessment share'],
-              ['time', 'Recorded-time share'],
+              ['assessments', uiMessage(msgAssessmentShare)],
+              ['time', uiMessage(msgRecordedTimeShare)],
             ]}
           />
         }

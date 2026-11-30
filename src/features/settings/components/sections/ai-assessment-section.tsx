@@ -1,5 +1,4 @@
 import { message as uiMessage } from '@/lib/i18n'
-import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 import {
   msgAIAssessmente109e5,
   msgAIConnection,
@@ -7,6 +6,8 @@ import {
   msgAPIKey,
   msgActiveProvider,
   msgAnthropic,
+  msgAppCogniPaceProviderModel,
+  msgCogniPaceAPIKey,
   msgConnectionActions,
   msgDataPolicies,
   msgDiscardConnectionChanges,
@@ -21,6 +22,7 @@ import {
   msgMakeActive,
   msgModel,
   msgNoActiveProvider,
+  msgNotSet,
   msgOpenAI,
   msgOpenRouter,
   msgOpenRouterForwardsYourSubmissionCodeAndProblemContextTo,
@@ -44,6 +46,9 @@ import {
   msgWaitForTheCurrentSettingsOperation,
   msgWhenOnCogniPaceAnalyzesCompletedLeetCodeSubmissionsForApproach,
 } from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -233,9 +238,14 @@ export function AiAssessmentSection({
             key={provider}
             disabled={controller.isBusy}
             website={passwordManagerWebsites[provider]}
-            username={`CogniPace ${aiProviderLabels[provider]} API key`}
+            username={uiMessage(msgCogniPaceAPIKey, {
+              value: aiProviderLabels[provider],
+            })}
             password={controller.keyInput}
-            notes={`App: CogniPace\nProvider: ${aiProviderLabels[provider]}\nModel: ${model.trim() || '(not set)'}`}
+            notes={uiMessage(msgAppCogniPaceProviderModel, {
+              value: aiProviderLabels[provider],
+              value2: model.trim() || uiMessage(msgNotSet),
+            })}
           />
           {provider === 'gemini' ? (
             <a

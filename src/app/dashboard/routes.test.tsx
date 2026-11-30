@@ -376,7 +376,12 @@ describe('dashboard routes', () => {
             : 'two-sum'
         if (problemSlug === 'missing-problem')
           return Promise.reject(
-            new Error('Problem "missing-problem" was not found.'),
+            Object.assign(
+              new Error('Problem "missing-problem" was not found.'),
+              {
+                code: 'CP_PROBLEM_NOT_FOUND',
+              },
+            ),
           )
         if (problemSlug === 'binary-search')
           return fixtureResponse(method, createProblemForEditResponse())
@@ -1517,7 +1522,7 @@ describe('dashboard routes', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New Track' })
 
     expect(
-      await within(dialog).findByText('1 selected Library problems'),
+      await within(dialog).findByText('1 selected Library problem'),
     ).toBeVisible()
     expect(
       within(dialog).getByRole('listitem', { name: '1. Binary Search' }),

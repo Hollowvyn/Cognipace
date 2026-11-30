@@ -1,8 +1,8 @@
 import { message as uiMessage } from '@/lib/i18n'
-import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 import {
   msgBackUpRestoreImportOrClearLocalStudyData,
   msgBackupExported,
+  msgBackupExported2e8746,
   msgBackupReadyToRestore,
   msgBackupRestored,
   msgBackupTransferCleanupFailedSelectAFileToRetry,
@@ -14,6 +14,7 @@ import {
   msgDataManagement,
   msgDataManagementFeedback,
   msgDismissDataManagementFeedback,
+  msgExportBackupFirst,
   msgFailedToClearLocalData,
   msgFailedToExportBackup,
   msgFailedToRestoreBackup,
@@ -22,6 +23,7 @@ import {
   msgRestoreFullBackup083c67,
   msgRetrySaving,
   msgRetrySavingbb8d8f,
+  msgSavingIsIncompleteRetrySavingToFinishClearingLocal,
   msgTheRestoreStillNeedsSavingKeepThisExtensionOpen,
   msgThisOlderBackupContainsNoNotesArchiveRestoringReplaces,
   msgThisRecoverableResetClearsActiveNotesSubmissionHistorySaved,
@@ -29,6 +31,9 @@ import {
   msgYourDataIsSavedSyncStatusStillNeedsSaving,
   msgYourProblemDataChangeStillNeedsSavingKeepThis,
 } from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 
@@ -422,7 +427,7 @@ export function DataManagementScreen({
           savingPending={isReplacementPending}
           status={
             isReplacementPending
-              ? 'Saving is incomplete. Retry saving to finish clearing local data.'
+              ? uiMessage(msgSavingIsIncompleteRetrySavingToFinishClearingLocal)
               : undefined
           }
           isPending={resetLocalData.isPending || retryReplacement.isPending}
@@ -443,8 +448,8 @@ export function DataManagementScreen({
           }}
           secondaryActionLabel={
             resetStatus === 'Backup exported.'
-              ? 'Backup exported'
-              : 'Export backup first'
+              ? uiMessage(msgBackupExported2e8746)
+              : uiMessage(msgExportBackupFirst)
           }
           secondaryActionPending={exportBackup.isPending}
           secondaryActionTone={

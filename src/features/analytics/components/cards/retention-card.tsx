@@ -1,8 +1,3 @@
-import {
-  msgRetentionSummaryPages,
-  msgRetentionMethodPages,
-} from '@/lib/i18n/messages'
-import { displayGrouping } from '@/lib/i18n/enum-labels'
 import { message as uiMessage } from '@/lib/i18n'
 import {
   msgActiveNonSuspendedReviewedProblemsWithCurrentFSRSData,
@@ -44,6 +39,7 @@ import {
   msgNearbyMemories,
   msgNearbyMemories2bd676,
   msgNoActiveReviewedProblemsHaveEnoughCurrentFSRSData,
+  msgNoEligibleCurrentFSRSProblems,
   msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget,
   msgOnTargetNowMeansEstimatedRecallAtOrAbove,
   msgOpenPinnedMemory,
@@ -64,8 +60,10 @@ import {
   msgRetentionMapOverview,
   msgRetentionMapScopeAndControls,
   msgRetentionMapStatusCounts,
+  msgRetentionMethodPages,
   msgRetentionProblems,
   msgRetentionProblemse023b6,
+  msgRetentionSummaryPages,
   msgRetentionSummaryStatusCounts,
   msgReturnToMap,
   msgSchedule,
@@ -82,6 +80,8 @@ import {
   msgUnavailable,
   msgUseTheZoomButtonsForTheMapWheelAnd,
 } from '@/lib/i18n/messages'
+
+import { displayGrouping } from '@/lib/i18n/enum-labels'
 
 import { messageParts as uiMessageParts } from '@/lib/i18n/react'
 
@@ -857,8 +857,10 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                       resetKey={reportKey}
                       emptyMessage={
                         view.rows.length
-                          ? 'No reviewed problems are below the FSRS scheduling target.'
-                          : 'No eligible current FSRS problems.'
+                          ? uiMessage(
+                              msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget,
+                            )
+                          : uiMessage(msgNoEligibleCurrentFSRSProblems)
                       }
                     />
                   ) : section === 'method' ? (

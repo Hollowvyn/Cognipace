@@ -12,6 +12,7 @@ import {
   msgFirstRecorded,
   msgFirstRecordedKind,
   msgFollowUpOutcomeChartSeries,
+  msgFollowUpOutcomesChart,
   msgFollowUpOutcomesExactValues,
   msgGoalValue,
   msgGoodEasy,
@@ -19,6 +20,7 @@ import {
   msgLaterRaw,
   msgLaterRawAssessmentNoun,
   msgLongDashesMissingBuckets,
+  msgNewProblemSuccessChart,
   msgNewProblemSuccessExactValues,
   msgNoValidOutcomesInThisBucket,
   msgNoValidOutcomesInThisPeriod,
@@ -411,8 +413,8 @@ export function CombinedProblemOutcomesPlot({
       )}
       name={
         cohort === 'newProblems'
-          ? 'New Problem Success chart'
-          : 'Follow-up outcomes chart'
+          ? uiMessage(msgNewProblemSuccessChart)
+          : uiMessage(msgFollowUpOutcomesChart)
       }
       compact={compact}
       rows={rows}

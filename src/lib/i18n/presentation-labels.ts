@@ -1,3 +1,11 @@
+import {
+  msgBucket,
+  msgDate,
+  msgDifficulty,
+  msgInterval,
+  msgIntervalDifficulty,
+  msgModeledReviews,
+} from './messages'
 import { message } from './index'
 import {
   msgFieldAdditionalLowEvidenceTopics8cc1,
@@ -284,6 +292,12 @@ const labels = new Map<string, string>([
   ['Weighted contribution', msgWeightedContribution],
   ['Weighted points', msgWeightedPoints],
   ['Weighted units', msgWeightedUnits],
+  ['Bucket', msgBucket],
+  ['Date', msgDate],
+  ['Difficulty', msgDifficulty],
+  ['Interval', msgInterval],
+  ['Interval · difficulty', msgIntervalDifficulty],
+  ['Modeled reviews', msgModeledReviews],
 ])
 
 export function displayPresentationLabel(value: string): string {

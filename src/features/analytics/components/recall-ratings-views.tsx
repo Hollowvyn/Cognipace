@@ -6,10 +6,12 @@ import {
   msgCumulativePairedRepeatReviewsLongDashesHoldExistingEvidence,
   msgCumulativeRecalledPairedReviews,
   msgDifference,
+  msgEvidence,
   msgFSRSEstimate,
   msgFSRSEstimate064c04,
   msgFSRSEstimateIsShownWithShortDashesAndDiamonds,
   msgFSRSEstimateShortDashesAndDiamonds,
+  msgFieldProvenancedd35,
   msgHistoricalModelEstimateFromRecordedInputs,
   msgInProgress,
   msgLastUpdateReconstructed,
@@ -18,12 +20,14 @@ import {
   msgLongDashesMissingBuckets6897d6,
   msgMeasured,
   msgMixedRecordedAndInsufficientModelEvidence,
+  msgModeledReviews,
   msgNoNewPairedEvidencePriorValueHeld,
   msgNoPairedEvidenceYet,
   msgNoRepeatReviewsInThisPeriodFirstRecordedReviews,
   msgNoUsablePairedEvidenceInThisBucket,
   msgNone,
   msgNotMeasured,
+  msgObservedEstimate,
   msgObservedRecall,
   msgObservedRecall6fbc0c,
   msgObservedRecallIsShownAsASolidLineWith,
@@ -34,6 +38,7 @@ import {
   msgRecallVsFSRSEstimateChart,
   msgRecallVsFSRSEstimateExactValues,
   msgRecalld23431,
+  msgTargetRecall,
   msgTargetRecall74e8c8,
   msgTargetRecallInterval,
   msgText2b0429,
@@ -556,23 +561,36 @@ function RecallTooltip({
       })}
       values={[
         ...(series.observed
-          ? [['Observed recall', percent(row.observedRecall)] as const]
+          ? [
+              [
+                uiMessage(msgObservedRecall),
+                percent(row.observedRecall),
+              ] as const,
+            ]
           : []),
         ...(series.estimate
-          ? [['FSRS estimate', percent(row.fsrsEstimate)] as const]
+          ? [[uiMessage(msgFSRSEstimate), percent(row.fsrsEstimate)] as const]
           : []),
         ...(series.observed && series.estimate
-          ? [['Observed − estimate', difference(row.difference)] as const]
+          ? [
+              [
+                uiMessage(msgObservedEstimate),
+                difference(row.difference),
+              ] as const,
+            ]
           : []),
-        ['Target Recall', percent(target)],
+        [uiMessage(msgTargetRecall), percent(target)],
         [
-          'Modeled reviews',
+          uiMessage(msgModeledReviews),
           row.modelSampleSize === undefined
             ? '—'
             : formatCount(row.modelSampleSize),
         ],
-        ['Provenance', modelProvenanceText(row.modelProvenance)],
-        ['Evidence', evidenceText(row.evidence)],
+        [
+          uiMessage(msgFieldProvenancedd35),
+          modelProvenanceText(row.modelProvenance),
+        ],
+        [uiMessage(msgEvidence), evidenceText(row.evidence)],
       ]}
     >
       {row.observedRecall === null && row.fsrsEstimate === null ? (

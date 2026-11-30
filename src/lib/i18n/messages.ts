@@ -77,9 +77,6 @@ export const msgActiveTrackd01ad9 = 'active track'
 
 export const msgActiveTrackProgress = 'Active track progress'
 
-export const msgActivityCountsMustMatchTheRecordedKnownCorrectnessAnd =
-  'Activity counts must match the recorded, known-correctness, and successful populations.'
-
 export const msgACurrentGistBackupPreviewIsRequiredPullLatest =
   'A current Gist backup preview is required. Pull latest again and review the selected backup before confirming.'
 
@@ -241,9 +238,6 @@ export const msgAllTime = 'All time'
 
 export const msgAllTimedAssessments = 'All timed assessments'
 
-export const msgAllTimeHasNoHistoricalPreviousPeriodComparison =
-  'All time has no historical previous-period comparison.'
-
 export const msgAllTimeRange = 'All time range'
 
 export const msgAllTopics = 'All topics'
@@ -278,37 +272,13 @@ export const msgAnalytics = 'Analytics'
 
 export const msgAnalyticsAndHistory = 'Analytics and history'
 
-export const msgAnalyticsAsOfMustBeAValidDate =
-  'Analytics as-of must be a valid date.'
-
 export const msgAnalyticsCharts = 'Analytics charts'
 
-export const msgAnalyticsDateKeysMustBeValidCalendarDates =
-  'Analytics date keys must be valid calendar dates.'
-
-export const msgAnalyticsDateKeysMustUseYYYYMMDD =
-  'Analytics date keys must use YYYY-MM-DD.'
-
-export const msgAnalyticsEvidenceCountsMustBeNonNegativeIntegers =
-  'Analytics evidence counts must be non-negative integers.'
-
-export const msgAnalyticsEvidenceKeysAndCountsMustAlign =
-  'Analytics evidence keys and counts must align.'
-
 export const msgAnalyticsPage = 'AnalyticsPage'
-
-export const msgAnalyticsRangeMustBeOneOf1430Or =
-  'Analytics range must be one of 14, 30, or 90 days.'
-
-export const msgAnalyticsRangesMustBe1430Or90Days =
-  'Analytics ranges must be 14, 30, or 90 days.'
 
 export const msgAnalyticsReadiness = '{value} analytics readiness'
 
 export const msgAnalyticsReportStatus = 'Analytics report status'
-
-export const msgAnalyticsSelectionMustBe3090OrAll =
-  'Analytics selection must be 30, 90, or all.'
 
 export const msgAnalyticsSummary = 'Analytics summary'
 
@@ -341,6 +311,12 @@ export const msgAnotherLocalReplacementMustFinishBeforeErasure =
 export const msgAnthropic = 'Anthropic'
 
 export const msgAPIKey = '{value} API key'
+
+export const msgAppCogniPaceProviderModel =
+  'App: CogniPace\nProvider: {value}\nModel: {value2}'
+
+export const msgAppCogniPacePurposeGitHubGistSyncGistID =
+  'App: CogniPace\nPurpose: GitHub Gist sync\nGist ID: {value}'
 
 export const msgAppearance = 'Appearance'
 
@@ -391,9 +367,6 @@ export const msgArchiveStagingRequiresANewGeneration =
 
 export const msgArchiveUsageIsUnavailable = 'Archive usage is unavailable.'
 
-export const msgAReadyRequestedRangeMustNotIncludeARecommended =
-  'A ready requested range must not include a recommended fallback range.'
-
 export const msgAReflectionChangedReviewBothCurrentReflectionsBeforeCombining =
   'A reflection changed. Review both current reflections before combining.'
 
@@ -418,15 +391,6 @@ export const msgAsOfab237d = 'As of {asOf} · {timeZone}{value}'
 export const msgAssessment = 'Assessment'
 
 export const msgAssessment1de9d5 = 'assessment'
-
-export const msgAssessmentDaysAndDistinctProblemsMustMatchRawActivity =
-  'Assessment days and distinct problems must match raw activity.'
-
-export const msgAssessmentDaysCannotExceedTheDisplayedAvailableCalendarDays =
-  'Assessment days cannot exceed the displayed available calendar days.'
-
-export const msgAssessmentDaysMustMatchTheRecordedActivityPopulation =
-  'Assessment days must match the recorded activity population.'
 
 export const msgAssessmentDaysRecordedDistinctProblems = {
   text: '{assessmentDays} {quantity1} · {recordedAssessments} recorded · {distinctProblems} {quantity2}.',
@@ -507,6 +471,8 @@ export const msgAtOrAbove5 = 'At or above 5'
 
 export const msgAtOrAbove55 = 'At or above 5 (≥5)'
 
+export const msgAtOrAbove5Amber = 'At or above 5; amber'
+
 export const msgAtOrAbove5Days = 'At or above 5 days'
 
 export const msgAtOrAboveTarget = 'At or above target'
@@ -585,9 +551,6 @@ export const msgBacklogExactValues = 'Backlog {value} exact values'
 
 export const msgBacklogMethodPages = 'Backlog method pages'
 
-export const msgBacklogMustUseItsIndependentDailyLast30Day =
-  'Backlog must use its independent daily last-30-day calendar.'
-
 export const msgBacklogOverview = 'Backlog Overview'
 
 export const msgBacklogRows = 'Backlog rows'
@@ -608,6 +571,8 @@ export const msgBackupExportCleanupFailedRetryExportOrSelectA =
   'Backup export cleanup failed. Retry export or select a file to retry cleanup.'
 
 export const msgBackupExported = 'Backup exported.'
+
+export const msgBackupExported2e8746 = 'Backup exported'
 
 export const msgBackupFile = 'Backup file'
 
@@ -663,6 +628,8 @@ export const msgBelow5 = 'Below 5'
 
 export const msgBelow5Days = 'Below 5 days'
 
+export const msgBelow5Green = 'Below 5; green'
+
 export const msgBelowFiveWatchStatus = 'Below 5 (<5)'
 
 export const msgBelowQualifyingEvidenceGate = 'Below qualifying evidence gate'
@@ -690,9 +657,6 @@ export const msgBrowserStorageIsUnavailableKeepThisTabOpenUntil =
   'Browser storage is unavailable. Keep this tab open until you save the track. After reloading, select the problems again in Library.'
 
 export const msgBucket = 'Bucket'
-
-export const msgBucketsMustMatchTheSharedHistoryCalendarPlan =
-  'Buckets must match the shared history calendar plan.'
 
 export const msgBulkActionFailed = 'Bulk action failed.'
 
@@ -781,9 +745,6 @@ export const msgChart = 'Chart'
 export const msgChartDisplay = 'Chart display'
 
 export const msgChartfb7feb = '{labelFor} chart'
-
-export const msgChartGoalsMustMatchTheSavedProblemSolvingGoals =
-  'Chart goals must match the saved problem-solving goals.'
 
 export const msgChartSeries = 'Chart series'
 
@@ -896,6 +857,8 @@ export const msgCodeUnavailable = 'Code unavailable'
 
 export const msgCogniPace = 'CogniPace'
 
+export const msgCogniPaceAPIKey = 'CogniPace {value} API key'
+
 export const msgCogniPaceBackup = 'CogniPace Backup {createdAt}'
 
 export const msgCogniPaceCollapsedControls = 'CogniPace collapsed controls'
@@ -904,6 +867,8 @@ export const msgCogniPaceCouldNotFinishSavingLocally =
   'CogniPace could not finish saving locally.'
 
 export const msgCogniPaceDockedOverlay = 'CogniPace docked overlay'
+
+export const msgCogniPaceGitHubSync = 'CogniPace GitHub sync'
 
 export const msgCogniPaceIsStillSyncingThisProblem =
   'CogniPace is still syncing this problem.'
@@ -1361,6 +1326,12 @@ export const msgDayRange = '{requestedDays}-day range'
 
 export const msgDays = ' days'
 
+export const msgDays1d5f65 = {
+  plural: 'medianStrengthDays',
+  one: '{medianStrengthDays} day',
+  other: '{medianStrengthDays} days',
+} as const
+
 export const msgDays25b74d = {
   plural: 'requestedDays',
   one: '{requestedDays} day',
@@ -1448,9 +1419,6 @@ export const msgDifferencePercent = 'Difference percent'
 export const msgDifficulty = 'Difficulty'
 
 export const msgDifficulty2e3033 = '{capitalize} difficulty · {capitalize2}'
-
-export const msgDifficultyCountsMustReconcileToTheCohortTotal =
-  'Difficulty counts must reconcile to the cohort total.'
 
 export const msgDifficultyIsNumericFSRSDifficultyIndependentOfProblemClassification =
   'Difficulty is numeric FSRS difficulty, independent of problem classification and weighted scores.'
@@ -1601,6 +1569,9 @@ export const msgDueOverdue = '{due} Due · {overdue} Overdue'
 
 export const msgDueOverduee3cc13 = 'Due {dueCount} · Overdue {overdueCount}'
 
+export const msgDueOverdueTotal =
+  '{value}{date}. Due {count}. Overdue {count2}. Total {count3}.'
+
 export const msgDueReviewsAreSolidGreenOverdueReviewsAreDiagonally =
   'Due reviews are solid green. Overdue reviews are diagonally hatched pink.'
 
@@ -1696,8 +1667,7 @@ export const msgEligible = '{count} eligible'
 
 export const msgEligibleb8ccc3 = '{eligibleAssessments} eligible · {value}'
 
-export const msgEmptyAndAllTimeFramesRequireTruthfulHistoryMetadata =
-  'Empty and All time frames require truthful history metadata.'
+export const msgEligibleReviews = 'Eligible reviews: {count}'
 
 export const msgEmptyNote = 'Empty note'
 
@@ -1741,6 +1711,9 @@ export const msgErasedReloadPage =
 export const msgEraseInstallationData = 'Erase installation data'
 
 export const msgEraseInstallationDataedbb3c = 'Erase installation data?'
+
+export const msgErasureCouldNotFinishRetryErasureToCompleteThe =
+  'Erasure could not finish. Retry erasure to complete the accepted local deletion.'
 
 export const msgErasureIncompleteBeforeEditing =
   'Installation erasure is incomplete. Open Settings and retry erasure before editing.'
@@ -1798,6 +1771,8 @@ export const msgEverythingInThisFileIsAlreadyPresentNoChanges =
   'Everything in this file is already present. No changes are needed.'
 
 export const msgEvidence = 'Evidence'
+
+export const msgEvidence6646c9 = 'Evidence: {evidenceText}'
 
 export const msgEvidence7ec59c = 'Evidence: {evidence}'
 
@@ -1865,6 +1840,8 @@ export const msgExpectedOutput = 'Expected output'
 export const msgExportBackup = 'Export backup'
 
 export const msgExportBackup4c9da1 = '{value}Export backup'
+
+export const msgExportBackupFirst = 'Export backup first'
 
 export const msgExported = 'Exported'
 
@@ -2140,6 +2117,8 @@ export const msgFixHighlightedSettings = 'Fix highlighted settings'
 export const msgFollowUpAssessments = 'follow-up assessments'
 
 export const msgFollowUpOutcomeChartSeries = 'Follow-up outcome chart series'
+
+export const msgFollowUpOutcomesChart = 'Follow-up outcomes chart'
 
 export const msgFollowUpOutcomesExactValues = 'Follow-up outcomes exact values'
 
@@ -2501,9 +2480,6 @@ export const msgGroupingMonth = {
   other: '{count} months',
 } as const
 
-export const msgGroupingMustMatchTheAvailableHistorySpan =
-  'Grouping must match the available history span.'
-
 export const msgGroupingWeek = {
   plural: 'count',
   one: '{count} week',
@@ -2599,9 +2575,6 @@ export const msgHintsRetriesAndEarlierExposureAreUnknownFollowUp =
 export const msgHintsTimedOutRetryThisProblem =
   'Hints timed out. Retry this problem.'
 
-export const msgHistoricalBucketsMustBeBounded =
-  'Historical buckets must be bounded.'
-
 export const msgHistoricalModelEstimateFromRecordedInputs =
   'Historical model estimate from recorded inputs'
 
@@ -2609,15 +2582,6 @@ export const msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis =
   'Historical overdue backlog could not be reconstructed for this period.'
 
 export const msgHistory = 'History'
-
-export const msgHistoryBoundsMustBeValidCalendarMetadata =
-  'History bounds must be valid calendar metadata.'
-
-export const msgHistoryBoundsMustDescribeTheSharedReportCalendarPolicy =
-  'History bounds must describe the shared report calendar policy.'
-
-export const msgHistoryMustFormValidBoundedCalendarBuckets =
-  'History must form valid bounded calendar buckets.'
 
 export const msgHM = '{hours}h {minutes}m'
 
@@ -2677,6 +2641,8 @@ export const msgInfluence = 'Influence'
 export const msgInlineCode = 'Inline code'
 
 export const msgInProgress = ' (in progress)'
+
+export const msgInProgress0ea84e = '. In progress'
 
 export const msgInProgress431cc1 = ' · In progress'
 
@@ -2844,12 +2810,6 @@ export const msgIReviewedBothReflectionsAndChoseTheFinalMarkdown =
 export const msgIsTheTimeYourMemoriesRemainDurableGettingLonger =
   'Is the time your memories remain durable getting longer?'
 
-export const msgJointGoodAndEasyCountsMustEqualGoodEasy =
-  'Joint Good and Easy counts must equal Good + Easy.'
-
-export const msgJointRatingCountsMustEqualValidRatings =
-  'Joint rating counts must equal valid ratings.'
-
 export const msgJSONBackupJson = 'JSON backup (.json)'
 
 export const msgJSONSchema = 'JSON schema'
@@ -2947,23 +2907,11 @@ export const msgLeetCodeURL = 'LeetCode URL'
 
 export const msgLeetCodeURLOrSlug = 'LeetCode URL or slug'
 
-export const msgLegacyBoundsMustMatchTheirFiniteReportCalendar =
-  'Legacy bounds must match their finite report calendar.'
-
-export const msgLegacyBucketsMustBeTruthfulOrderedCalendarIntervals =
-  'Legacy buckets must be truthful ordered calendar intervals.'
-
 export const msgLegacyCompatibilityEstimate = 'Legacy compatibility estimate'
 
 export const msgLegacyCompatibilityProfile = 'Legacy compatibility profile'
 
 export const msgLegacyDerivedCompatibility = 'Legacy-derived compatibility'
-
-export const msgLegacyFramesMustUseAValidFiniteReportCalendar =
-  'Legacy frames must use a valid finite report calendar.'
-
-export const msgLegacyGroupingMustMatchItsFiniteCalendarPolicy =
-  'Legacy grouping must match its finite calendar policy.'
 
 export const msgLibrary = 'Library'
 
@@ -3184,12 +3132,16 @@ export const msgMedian = 'Median'
 
 export const msgMedian92ae1a = '{lineKey}Median'
 
+export const msgMedianChange = 'Median change: {signedDays}'
+
 export const msgMedianPostReviewFSRSStabilityWithSupportedQ1Q3 =
   'Median post-review FSRS stability with supported Q1–Q3 ranges. Scale: {days}–{days2}. Ranges require at least four eligible reviews. Dashed lines cross periods with no eligible evidence. {historicalGroupingLabel}. {historicalReportContext}'
 
 export const msgMedianSeconds = 'Median seconds'
 
 export const msgMedianStrength = 'Median strength'
+
+export const msgMedianStrength51ea20 = 'Median strength: {value}'
 
 export const msgMedianTimeByDifficulty = 'Median time by difficulty'
 
@@ -3228,12 +3180,16 @@ export const msgMemorySignalsDetailSection = 'Memory Signals detail section'
 
 export const msgMemorySignalsExactProblems = 'Memory Signals exact problems'
 
+export const msgMemorySignalsMethodPages = 'Memory Signals method pages'
+
 export const msgMemorySignalsOverview = 'Memory Signals Overview'
 
 export const msgMemorySignalsProblems = 'Memory Signals problems'
 
 export const msgMemorySignalsRowsThroughOf =
   'Memory Signals rows {start} through {end} of {length}'
+
+export const msgMemorySignalsScopePages = 'Memory Signals scope pages'
 
 export const msgMemoryStrength = 'Memory strength'
 
@@ -3266,6 +3222,8 @@ export const msgMetric = '{label} metric'
 export const msgMetrice051f0 = '{value} metric'
 
 export const msgMiddle50 = '{svg}Middle 50%'
+
+export const msgMiddle500bd1dd = 'Middle 50%: {value}'
 
 export const msgMiddle504e1130 = 'Middle 50%: {value}–{value2}'
 
@@ -3323,6 +3281,8 @@ export const msgModalContent = 'Modal content'
 
 export const msgModel = 'Model'
 
+export const msgModeledReviews = 'Modeled reviews'
+
 export const msgModelEstimatedRecallNowAndTotalModeledDurabilityFrom =
   'Model-estimated recall now and total modeled durability from the latest review to the scheduling target. These are estimates, not observed recall or remaining time.'
 
@@ -3333,6 +3293,9 @@ export const msgModelEstimatedRecallTotalDurability =
   '{statusLabel} · {percent} model-estimated recall · {duration} total durability'
 
 export const msgModelEvidence = 'Model evidence'
+
+export const msgModelProvenance =
+  'Model provenance: {memoryModelProvenanceText}'
 
 export const msgMonthlySummaries = 'Monthly summaries'
 
@@ -3449,6 +3412,8 @@ export const msgNewProblems = 'New problems'
 export const msgNewProblemsSelectsTheFirstRecordedAssessmentInRetained =
   'New problems selects the first recorded assessment in retained history per problem across cards and modes, before rating, period, difficulty or time filters. Follow-up practice contains every later raw assessment. Invalid earliest ratings are excluded from outcomes without promoting a later record. Hints, retries and prior exposure are unknown.'
 
+export const msgNewProblemSuccessChart = 'New Problem Success chart'
+
 export const msgNewProblemSuccessExactValues =
   'New Problem Success exact values'
 
@@ -3543,6 +3508,9 @@ export const msgNoDueReviewsAreAvailableForAReminder =
 export const msgNoDueReviewsOrNewProblemsAreQueuedRight =
   'No due reviews or new problems are queued right now.'
 
+export const msgNoEligibleCurrentFSRSProblems =
+  'No eligible current FSRS problems.'
+
 export const msgNoEligiblePairedReviews = 'No eligible paired reviews'
 
 export const msgNoEligibleRecordedAssessmentTimeForTheSelectedDifficulties =
@@ -3607,6 +3575,8 @@ export const msgNoProblemsInThisGroup = 'No problems in this group.'
 
 export const msgNoProblemsMatchTheseFilters = 'No problems match these filters.'
 
+export const msgNoQualifyingTopics = 'No qualifying topics.'
+
 export const msgNoRatingsWereRecordedInThisPeriod =
   'No ratings were recorded in this period.'
 
@@ -3622,6 +3592,8 @@ export const msgNoRepeatReviewsHaveAValidRatingAndReconstructed =
 
 export const msgNoRepeatReviewsInThisPeriodFirstRecordedReviews =
   'No repeat reviews in this period. First recorded reviews build memory for later comparisons.'
+
+export const msgNoReturnedLowEvidenceTopics = 'No returned low-evidence topics.'
 
 export const msgNoReviewedProblemsAreBelowTheFSRSSchedulingTarget =
   'No reviewed problems are below the FSRS scheduling target.'
@@ -3657,6 +3629,8 @@ export const msgNoTarget = 'No target'
 export const msgNotConfigured = '(not configured)'
 
 export const msgNotConnected = 'Not connected'
+
+export const msgNotConnected13a4cc = '(not connected)'
 
 export const msgNotEnoughAssessedReviewsAcrossTheSelectedAdaptiveTime =
   'Not enough assessed reviews across the selected adaptive time buckets exist for a useful comparison.'
@@ -3704,6 +3678,9 @@ export const msgNoTimerUsedThisReviewWillSaveWithoutSolve =
 
 export const msgNotMeasured = 'Not measured'
 
+export const msgNotMeasuredWatchStatusUnknown =
+  'Not measured. Watch status unknown'
+
 export const msgNoTopic = 'No topic'
 
 export const msgNoTopicHasAtLeast10ValidRatingsAcross =
@@ -3721,6 +3698,8 @@ export const msgNoTopicsSelectedThisWillClearTopics =
   'No topics selected; this will clear topics.'
 
 export const msgNoTracksYet = 'No tracks yet.'
+
+export const msgNotSet = '(not set)'
 
 export const msgNoUsableContentWasFoundCheckTheFormatAnd =
   'No usable content was found. Check the format and reported entries.'
@@ -3769,8 +3748,7 @@ export const msgObservedCorrectness = 'Observed correctness'
 export const msgObservedCorrectnessForTheSelectedPeriod =
   'Observed correctness for the selected period.'
 
-export const msgObservedCorrectnessMustEqualSuccessfulAssessmentsDividedByKnown =
-  'Observed correctness must equal successful assessments divided by known correctness assessments.'
+export const msgObservedEstimate = 'Observed − estimate'
 
 export const msgObservedFSRS = 'Observed / FSRS · {span}'
 
@@ -3785,6 +3763,8 @@ export const msgObservedRecallIsShownAsASolidLineWith =
   'Observed recall is shown as a solid line with circles'
 
 export const msgObservedRecallSolidCircles = 'Observed recall: solid circles. '
+
+export const msgObservedReviews = 'Observed reviews: {count}'
 
 export const msgOf = '{firstRow}-{lastRow} of {filteredCount}'
 
@@ -3830,9 +3810,6 @@ export const msgOnlyAPartialSubmissionWasObservedItsCodeIs =
 
 export const msgOnlyContentFormatVersion1IsSupported =
   'Only content format version 1 is supported.'
-
-export const msgOnlyTodayMayContainOverdueReviews =
-  'Only today may contain overdue reviews.'
 
 export const msgOnTarget = 'On target'
 
@@ -3909,9 +3886,6 @@ export const msgOptions6bf5da = 'Options'
 
 export const msgOrder = 'Order'
 
-export const msgOrderedQuartilesRequireAtLeastFourTimedAssessments =
-  'Ordered quartiles require at least four timed assessments.'
-
 export const msgOriginalSchedulingContextIsAmbiguousUpdateEstimateIsUnavailable =
   'Original scheduling context is ambiguous; Update estimate is unavailable.'
 
@@ -3919,9 +3893,6 @@ export const msgOrphanReviewEvidence = 'orphan review evidence.'
 
 export const msgOutcomeColumnsZeroBaseline =
   '{outcomeLabel} outcome columns, zero baseline.'
-
-export const msgOutcomeCountsAndRatesMustDescribeTheSameValid =
-  'Outcome counts and rates must describe the same valid-rating population.'
 
 export const msgOutcomeMeasure = 'Outcome measure'
 
@@ -3954,6 +3925,12 @@ export const msgOverdueHatchedPink = 'Overdue — hatched pink'
 export const msgOverdueProblems = 'Overdue problems: {value}'
 
 export const msgOverdueProblems1ae43b = 'Overdue problems'
+
+export const msgOverdueProblemsWatchZone = {
+  plural: 'count',
+  one: '{count} overdue problem. {value} watch zone',
+  other: '{count} overdue problems. {value} watch zone',
+} as const
 
 export const msgOverlappingAttemptsCouldNotBeMatchedToDistinctSubmissions =
   'Overlapping attempts could not be matched to distinct submissions.'
@@ -4051,12 +4028,6 @@ export const msgPerformanceRatingsExactValues =
 export const msgPerformanceRows = 'Performance rows'
 
 export const msgPeriod = ' · Period: {scopeDateTime}–{scopeDateKey}'
-
-export const msgPeriodCountsMustAggregateAllSuppliedBuckets =
-  'Period counts must aggregate all supplied buckets.'
-
-export const msgPeriodTimingCountsAndRecordedSecondsMustAggregateAll =
-  'Period timing counts and recorded seconds must aggregate all buckets.'
 
 export const msgPermanentlyRemoveThisInstallationSStudyDataRecoveryCopies =
   "Permanently remove this installation's study data, recovery copies, saved credentials and connection metadata. Remote copies and downloaded backups are unaffected. CogniPace returns to its default catalog."
@@ -4355,8 +4326,6 @@ export const msgProblemTopicIdentity = 'problem-topic identity'
 
 export const msgProblemTopicLinksAdded = 'Problem-topic links added'
 
-export const msgProblemWasNotFound = 'Problem "{problemSlug}" was not found'
-
 export const msgProblemWasNotFoundc64293 =
   'Problem "{problemSlug}" was not found.'
 
@@ -4576,16 +4545,10 @@ export const msgRecallMethodPages = 'Recall method pages'
 
 export const msgRecallOverview = 'Recall Overview'
 
-export const msgRecallPairsMustUseTheSelectedReportRange =
-  'Recall pairs must use the selected report range.'
-
 export const msgRecallQuality = 'Recall quality'
 
 export const msgRecallQualityIsHiddenUntilEnoughAssessmentsExist =
   'Recall quality is hidden until enough assessments exist.'
-
-export const msgRecallRatesDifferencesAndEvidenceMustMatchTheActual =
-  'Recall rates, differences, and evidence must match the actual paired population.'
 
 export const msgRecallRows = 'Recall rows'
 
@@ -4674,9 +4637,6 @@ export const msgRecordedSeconds = {
 export const msgRecordedSeconds1d052a = 'Recorded seconds'
 
 export const msgRecordedSolveTime = 'Recorded solve time'
-
-export const msgRecordedTimeAvailabilityMustMatchItsObservedCount =
-  'Recorded-time availability must match its observed count.'
 
 export const msgRecordedTimeByDifficulty = 'Recorded Time by Difficulty'
 
@@ -4962,9 +4922,13 @@ export const msgRetentionMapStatusCounts = 'Retention Map status counts'
 
 export const msgRetentionMapViewport = 'Retention map viewport'
 
+export const msgRetentionMethodPages = 'Retention method pages'
+
 export const msgRetentionProblems = 'Retention problems'
 
 export const msgRetentionProblemse023b6 = 'Retention Problems'
+
+export const msgRetentionSummaryPages = 'Retention summary pages'
 
 export const msgRetentionSummaryStatusCounts = 'Retention summary status counts'
 
@@ -5118,9 +5082,6 @@ export const msgReviewSuccessGoalsAreManagedInSettings =
 export const msgReviewSuccessIsGoodEasyDividedByValidRatings =
   'Review Success is Good + Easy divided by valid ratings, including initial and repeat reviews. Current direct topic assignments apply to this history. Reviews can belong to multiple topics; topic counts cannot be added into an overall rate.'
 
-export const msgReviewSuccessMustEqualGoodEasyDividedByValid =
-  'Review Success must equal Good + Easy divided by valid ratings.'
-
 export const msgReviewSuccessTargetMustBeAtLeastYourRecall =
   'Review Success target must be at least your Recall target.'
 
@@ -5258,6 +5219,9 @@ export const msgSavingConfiguration = 'Saving configuration…'
 
 export const msgSavingIsIncompleteRetrySavingOrOpenSettingsData =
   'Saving is incomplete. Retry saving, or open Settings → Data Management to recover.'
+
+export const msgSavingIsIncompleteRetrySavingToFinishClearingLocal =
+  'Saving is incomplete. Retry saving to finish clearing local data.'
 
 export const msgSavingKey = 'Saving key…'
 
@@ -5542,9 +5506,6 @@ export const msgSolid = 'Solid'
 
 export const msgSolve = 'Solve'
 
-export const msgSolvedQuestionsMustMatchSuccessfulAssessmentsAndKnownCorrectness =
-  'Solved questions must match successful assessments and known correctness coverage.'
-
 export const msgSolvingOverlay = 'Solving Overlay'
 
 export const msgSomeArchiveRecordsMayReferToTheSameSubmission =
@@ -5683,9 +5644,6 @@ export const msgSuccessByDifficultyExactValues =
   'Success by Difficulty exact values'
 
 export const msgSuccessfulRatingsOnly = 'Successful ratings only'
-
-export const msgSuccessfulRecordedTimeMustReflectActualPositiveTimingAnd =
-  'Successful recorded time must reflect actual positive timing and correctness coverage.'
 
 export const msgSuccessfulTimingMeansValidHardGoodOrEasyRatings =
   'Successful timing means valid Hard, Good or Easy ratings, rather than persisted correctness. Medians need one timed observation; middle 50% needs four. Isolate one difficulty in Trend to see quartiles.'
@@ -5967,9 +5925,6 @@ export const msgTheFileCouldNotBeImported = 'The file could not be imported.'
 export const msgTheFirstGroupPlacementForThisProblemIsRetained =
   'The first group placement for this problem is retained.'
 
-export const msgTheFrameMustMatchItsHistoryBounds =
-  'The frame must match its history bounds.'
-
 export const msgTheFSRSModelEstimateOfRetrievabilityImmediatelyBeforeA =
   'The FSRS model estimate of retrievability immediately before a review, not an observed result or guarantee.'
 
@@ -6167,9 +6122,6 @@ export const msgTheSubmittedObservationDiffersFromTheOriginalCapture =
 export const msgTheSuggestedImplementationCouldNotBeGeneratedPleaseRetry =
   'The suggested implementation could not be generated. Please retry.'
 
-export const msgTheSummaryRangeMustMatchTheRequestedTimeFrame =
-  'The summary range must match the requested time-frame days.'
-
 export const msgTheSuppliedEligiblePairWindowDeterminesDatesSelectedHistory =
   'The supplied eligible-pair window determines dates. Selected-history readiness remains independent of this shorter display frame and is available in Summary.'
 
@@ -6323,9 +6275,6 @@ export const msgTimed = '{timedAssessments} timed'
 
 export const msgTimed467009 = '{timedAssessments}/{eligibleAssessments} timed'
 
-export const msgTimedAssessmentsCannotExceedTheirEligiblePopulation =
-  'Timed assessments cannot exceed their eligible population.'
-
 export const msgTimedEligible = 'Timed / eligible'
 
 export const msgTimeDetails = 'Time Details'
@@ -6374,9 +6323,6 @@ export const msgTimezoneFallback = 'Timezone fallback'
 export const msgTimingCoverageAcrossAllClassifications =
   'Timing coverage across all classifications'
 
-export const msgTimingCoverageMustMatchTheRawAndSuccessfulRating =
-  'Timing coverage must match the raw and successful rating populations.'
-
 export const msgTimingPopulation = 'Timing population'
 
 export const msgTimingPopulationb86d97 = 'Timing population{select}'
@@ -6392,6 +6338,8 @@ export const msgTo = ' to '
 export const msgToday = 'Today · {date}'
 
 export const msgToday24345a = 'Today'
+
+export const msgToday6daff7 = 'Today, '
 
 export const msgToday82646c = 'Today, {date}'
 
@@ -6623,6 +6571,9 @@ export const msgUnavailableComparison = 'Unavailable comparison'
 export const msgUnavailableInsufficientSchedulingEvidence =
   'Unavailable · insufficient scheduling evidence'
 
+export const msgUnavailableNeeds4EligibleReviews =
+  'Unavailable (needs 4 eligible reviews)'
+
 export const msgUnavailableRatings = '{span}Unavailable ratings'
 
 export const msgUnclassified = 'Unclassified'
@@ -6711,9 +6662,6 @@ export const msgUpcomingReviewLoadChart = 'Upcoming Review Load chart'
 export const msgUpcomingReviewLoadDataTable = 'Upcoming Review Load data table'
 
 export const msgUpcomingReviewLoadLegend = 'Upcoming Review Load legend'
-
-export const msgUpcomingReviewLoadMustMarkOnlyItsFirstRow =
-  'Upcoming Review Load must mark only its first row as today.'
 
 export const msgUpcomingReviews = 'Upcoming reviews'
 
@@ -6848,9 +6796,6 @@ export const msgView = 'View'
 export const msgViewDetails = 'View details'
 
 export const msgViewDetailsFor = 'View details for {title}'
-
-export const msgViewFramesMustUseTheSelectedReportInstantTimezone =
-  'View frames must use the selected report instant, timezone, and fallback provenance.'
 
 export const msgViewInNotes = 'View in Notes'
 
@@ -7009,10 +6954,5 @@ export const msgZoomIn = 'Zoom in'
 
 export const msgZoomOut = 'Zoom out'
 
-export const msgMemorySignalsScopePages = 'Memory Signals scope pages'
-
-export const msgMemorySignalsMethodPages = 'Memory Signals method pages'
-
-export const msgRetentionSummaryPages = 'Retention summary pages'
-
-export const msgRetentionMethodPages = 'Retention method pages'
+export const msgRecoveryRequiredBeforeEditing =
+  'Recovery required. Open Settings for local data recovery before making changes.'
