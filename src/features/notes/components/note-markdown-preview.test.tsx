@@ -43,6 +43,36 @@ describe('Notes Markdown preview', () => {
     expect(container.querySelector('pre')).toHaveAttribute('tabindex', '0')
   })
 
+  it.each([
+    { surface: 'dashboard', levels: [2, 3, 4, 6] },
+    { surface: 'overlay', levels: [4, 5, 6, 6] },
+  ])(
+    'nests authored headings within the $surface outline without changing Markdown',
+    async ({ surface, levels }) => {
+      const markdown = '# First\n\n## Second\n\n### Third\n\n###### Last'
+      const { container } = render(
+        <section data-cp-surface={surface}>
+          <NoteMarkdownPreview markdown={markdown} />
+        </section>,
+      )
+      await screen.findByText('Preview ready.')
+      const headings = [...container.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+      expect(
+        headings.map((heading) => Number(heading.tagName.slice(1))),
+      ).toEqual(levels)
+      expect(headings.map((heading) => heading.textContent)).toEqual([
+        'First',
+        'Second',
+        'Third',
+        'Last',
+      ])
+      expect(parseNotesPreviewViaRuntime).toHaveBeenCalledWith({
+        surface: surface === 'overlay' ? 'content-script' : 'dashboard',
+        markdown,
+      })
+    },
+  )
+
   it('keeps raw HTML, images and embedded media inert while retaining image alt text', async () => {
     const { container } = render(
       <NoteMarkdownPreview

@@ -7,11 +7,17 @@ import {
   type NotePreviewToken,
 } from '../api/notes-preview-contracts'
 
+type PreviewRenderOptions = {
+  signal?: AbortSignal
+  yieldToMain?: () => Promise<void>
+  minimumHeadingLevel?: 2 | 4
+}
+
 /** An isolated DOM escape hatch: only this effect-owned subtree is written. */
 export async function renderNotePreview(
   root: HTMLElement,
   tokens: readonly unknown[],
-  options: { signal?: AbortSignal; yieldToMain?: () => Promise<void> } = {},
+  options: PreviewRenderOptions = {},
 ) {
   try {
     await renderTokens(root, tokens, options)
@@ -25,7 +31,7 @@ export async function renderNotePreview(
 async function renderTokens(
   root: HTMLElement,
   tokens: readonly unknown[],
-  options: { signal?: AbortSignal; yieldToMain?: () => Promise<void> },
+  options: PreviewRenderOptions,
 ) {
   if (tokens.length > maxNotePreviewTokens)
     throw new Error(notePreviewLimitMessage)
@@ -56,7 +62,11 @@ async function renderTokens(
       else if (token.kind === 'open') {
         if (parents.length > maxNotePreviewDepth)
           throw new Error(notePreviewLimitMessage)
-        const element = previewElement(root.ownerDocument, token)
+        const element = previewElement(
+          root.ownerDocument,
+          token,
+          options.minimumHeadingLevel ?? 2,
+        )
         parent.append(element)
         parents.push(element)
       } else {
@@ -76,6 +86,7 @@ async function renderTokens(
 function previewElement(
   document: Document,
   token: Extract<NotePreviewToken, { kind: 'open' }>,
+  minimumHeadingLevel: 2 | 4,
 ) {
   const attributes = token.attributes ?? {}
   if (
@@ -97,7 +108,12 @@ function previewElement(
   }
   if (attributes.className && !/^language-[^\s]+$/.test(attributes.className))
     throw new Error('Invalid preview code language.')
-  const element = document.createElement(token.tag)
+  // Authored headings remain unchanged in stored Markdown/parser tokens.
+  // Render them below the owning page or Notes panel heading.
+  const tag = /^h[1-6]$/.test(token.tag)
+    ? `h${Math.min(6, Number(token.tag[1]) + minimumHeadingLevel - 1)}`
+    : token.tag
+  const element = document.createElement(tag)
   if (attributes.href) {
     element.setAttribute('href', attributes.href)
     element.setAttribute('rel', 'noreferrer noopener')

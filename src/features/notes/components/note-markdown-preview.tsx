@@ -28,6 +28,7 @@ export function NoteMarkdownPreview({ markdown }: { markdown: string }) {
         if (controller.signal.aborted || !content.isConnected) return
         await renderNotePreview(content, result.tokens, {
           signal: controller.signal,
+          minimumHeadingLevel: surface === 'content-script' ? 4 : 2,
         })
         if (!controller.signal.aborted) setState({ kind: 'ready' })
       } catch (error) {
