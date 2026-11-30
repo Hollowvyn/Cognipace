@@ -890,7 +890,7 @@ it.each(['reset', 'problem-reset', 'problem-delete'] as const)(
       datasetToken: original.descriptor.datasetToken,
       revision: before!.revision + 1,
     })
-    expect(await local.readCore(head.coreSnapshotId)).toEqual(bytes)
+    expectSnapshotBytesEqual(await local.readCore(head.coreSnapshotId), bytes)
     const scopes = await (
       await import('@/features/notes/data/archive-generation-repository')
     )
@@ -1171,6 +1171,24 @@ it('compares complete snapshot bytes, view windows, metadata and keys exactly', 
       {
         ...actual,
         cores: [new Uint8Array([1, 2, 4]), ...actual.cores.slice(1)],
+      },
+      expected,
+    ),
+  ).toThrow()
+  expect(() =>
+    expectCoreSnapshotsEqual(
+      {
+        ...actual,
+        cores: [new Uint8Array([1, 2, 3, 4]), ...actual.cores.slice(1)],
+      },
+      expected,
+    ),
+  ).toThrow()
+  expect(() =>
+    expectCoreSnapshotsEqual(
+      {
+        ...actual,
+        cores: [new Uint8Array([1, 2, 3]).buffer, ...actual.cores.slice(1)],
       },
       expected,
     ),
