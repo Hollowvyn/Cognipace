@@ -32,9 +32,32 @@ describe('ImportContentPanel', () => {
     vi.resetAllMocks()
   })
 
+  it('nests the Settings import section and its template under Data Management', () => {
+    renderPanel()
+    expect(
+      screen.getByRole('heading', { name: 'Import content', level: 3 }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Start with a template', level: 4 }),
+    ).toBeVisible()
+  })
+
   it('offers a focused track template and file picker in the modal variant', () => {
     const { wrapper } = createQueryTestHarness()
     render(<ImportContentPanel variant="tracks" />, { wrapper })
+
+    expect(
+      screen.getByRole('heading', {
+        name: '1. Start with a template',
+        level: 3,
+      }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', {
+        name: '2. Choose your track file',
+        level: 3,
+      }),
+    ).toBeVisible()
 
     const template = screen.getByRole('link', {
       name: 'Download track template',
@@ -76,6 +99,9 @@ describe('ImportContentPanel', () => {
       createFile(),
     )
     expect(await status()).toHaveTextContent('Review the additions below')
+    expect(
+      screen.getByRole('heading', { name: 'Import preview', level: 3 }),
+    ).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Import 1 addition' }))
     expect(await status()).toHaveTextContent('Retry saving before closing')
     expect(onDismissAvailabilityChange).toHaveBeenLastCalledWith(false)
@@ -93,6 +119,9 @@ describe('ImportContentPanel', () => {
     renderPanel()
 
     await user.upload(fileInput(), createFile())
+    expect(
+      await screen.findByRole('heading', { name: 'Import preview', level: 4 }),
+    ).toBeVisible()
 
     expect(await status()).toHaveTextContent(
       'Review the additions below before importing.',

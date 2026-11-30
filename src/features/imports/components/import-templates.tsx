@@ -78,12 +78,12 @@ export function ImportTemplates({
   }
   return (
     <section aria-labelledby={titleId} className="grid gap-2">
-      <h3
+      <h4
         className="m-0 text-[length:var(--cp-copy-font-size)] font-semibold"
         id={titleId}
       >
         {uiMessage(msgStartWithATemplate)}
-      </h3>
+      </h4>
       <nav
         aria-label={uiMessage(msgPackagedImportFiles)}
         className="flex flex-wrap gap-x-3 gap-y-1"

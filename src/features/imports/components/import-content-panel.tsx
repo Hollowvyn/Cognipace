@@ -108,12 +108,12 @@ export function ImportContentPanel({
     >
       {isTrackImport ? null : (
         <header className="grid gap-1">
-          <h2
+          <h3
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
             {uiMessage(msgImportContent)}
-          </h2>
+          </h3>
           <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
             {uiMessage(msgAddQuestionsTracksCompaniesAndTopicsWhileKeepingYour)}
           </p>
@@ -161,7 +161,12 @@ export function ImportContentPanel({
         </p>
       ) : null}
 
-      {preview ? <ImportPreviewView preview={preview} /> : null}
+      {preview ? (
+        <ImportPreviewView
+          preview={preview}
+          headingLevel={isTrackImport ? 3 : 4}
+        />
+      ) : null}
 
       {status ? (
         <InlineStatus

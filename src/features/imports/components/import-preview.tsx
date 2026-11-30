@@ -60,9 +60,14 @@ const pageSize = 25
 
 interface ImportPreviewViewProps {
   preview: ImportPreviewResponse
+  headingLevel: 3 | 4
 }
 
-export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
+export function ImportPreviewView({
+  preview,
+  headingLevel,
+}: ImportPreviewViewProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h4'
   const [itemPageState, setItemPageState] = useState<{
     items: ImportPreviewResponse['items']
     page: number
@@ -81,9 +86,9 @@ export function ImportPreviewView({ preview }: ImportPreviewViewProps) {
       aria-label={uiMessage(msgImportPreview)}
       className="grid min-w-0 gap-3 rounded-[var(--cp-radius-md)] border border-border bg-muted/40 p-3"
     >
-      <h3 className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
+      <Heading className="m-0 text-[length:var(--cp-copy-font-size)] font-bold">
         {uiMessage(msgImportPreview)}
-      </h3>
+      </Heading>
 
       <div className="grid gap-2">
         <p className="m-0 font-semibold tabular-nums">
