@@ -75,3 +75,15 @@ values, domains, margins and all controls unchanged. Use an exact ID attribute
 selector without weakening CSS lint rules. Final acceptance still requires
 the corrected immutable package's rendered bounds, all-ten-card markup and
 the retained mode/error/convergence checks.
+
+## Explicit return from inspection restores map focus
+
+A meaningful coincident-candidate regression found that Return to map removes
+its focused dialog button and leaves focus on the document body. Gist
+independently accepted using the controller's existing post-mount focus
+request only for explicit disappearing Return-to-map actions. Add an optional
+false-by-default restoreFocus argument; both the single-memory footer and
+coincident-candidate button opt in. Filters and overview-to-Details callers
+retain their current focus behavior. Preserve the pinned candidates and
+viewport. The regression must prove single/coincident focus return and
+reopening, and the independent packaged replay must check the same behavior.

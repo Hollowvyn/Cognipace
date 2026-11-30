@@ -501,7 +501,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
               <Button
                 className="cp-analytics-card-control"
                 onClick={() => {
-                  controller.returnToMap()
+                  controller.returnToMap(true)
                   setMode('overview')
                 }}
                 size="sm"
@@ -684,7 +684,7 @@ export function RetentionCard({ view, timeFrame }: RetentionCardProps) {
                       <Button
                         className="cp-analytics-card-control"
                         onClick={() => {
-                          controller.returnToMap()
+                          controller.returnToMap(true)
                           setMode('overview')
                         }}
                         size="sm"

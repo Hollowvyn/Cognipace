@@ -285,9 +285,10 @@ export function useRetentionMapController({
     setSelection(valid)
     setSelectionOpen(false)
   }
-  function returnToMap() {
+  function returnToMap(restoreFocus = false) {
     cancelHandoff()
     setSelectionOpen(false)
+    if (restoreFocus) setFocusRequested((value) => value + 1)
   }
   function choose(slug: string) {
     cancelHandoff()

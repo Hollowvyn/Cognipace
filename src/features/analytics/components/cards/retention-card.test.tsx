@@ -253,6 +253,7 @@ describe('compact Retention card', () => {
     expect(dialog).toHaveTextContent('FSRS difficulty')
     expect(dialog).toHaveTextContent('4.2')
     await user.click(screen.getByRole('button', { name: 'Return to map' }))
+    expect(inspector()).toHaveFocus()
     expect(inspector()).toHaveAttribute('aria-expanded', 'true')
     fireEvent.keyDown(inspector(), { key: 'Enter' })
     fireEvent.keyDown(inspector(), { key: 'Enter' })
@@ -289,6 +290,22 @@ describe('compact Retention card', () => {
     expect(
       screen.getByRole('dialog', { name: 'Problem 17 memory details' }),
     ).toHaveTextContent('Rank 17')
+  })
+
+  it('returns from coincident candidates to the focused map and reopens the same chooser', async () => {
+    const user = userEvent.setup()
+    render(<RetentionCard view={fixture(17, true)} timeFrame={timeFrame} />)
+    clickPoint(inspector(), 'problem-1')
+    const chooser = screen.getByRole('dialog', { name: 'Nearby memories' })
+    await user.click(
+      within(chooser).getByRole('button', { name: 'Return to map' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(inspector()).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Open pinned memory' }))
+    expect(
+      screen.getByRole('dialog', { name: 'Nearby memories' }),
+    ).toHaveTextContent('Problem 1')
   })
 
   it('keeps the real mounted native target through slow click sequences and restores a previous pin', async () => {
