@@ -40,7 +40,7 @@ export function DashboardNav({
   return (
     <nav
       aria-label={uiMessage(msgDashboard)}
-      className="flex min-w-0 justify-end gap-1 overflow-x-auto lg:flex-col lg:justify-start lg:gap-1.5 lg:overflow-visible"
+      className="flex min-w-0 justify-start gap-1 overflow-x-auto lg:flex-col lg:gap-1.5 lg:overflow-visible"
     >
       {items.map((item) => {
         const Icon = dashboardNavIcons[item.staticData.section]
@@ -56,6 +56,12 @@ export function DashboardNav({
             className={cn(navLinkClassName, 'shrink-0 text-muted-foreground')}
             inactiveProps={{ className: 'text-muted-foreground' }}
             key={item.path}
+            onFocus={(event) => {
+              event.currentTarget.scrollIntoView?.({
+                block: 'nearest',
+                inline: 'nearest',
+              })
+            }}
             title={item.staticData.navLabel}
             to={item.path}
             {...(item.activeExact ? { activeOptions: { exact: true } } : {})}

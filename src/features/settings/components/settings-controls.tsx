@@ -363,7 +363,7 @@ export function RetentionSlider({
 
   return (
     <div className="grid min-w-0 gap-1.5">
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <input
           aria-valuetext={uiMessage(msgTargetRetention4e5523, {
             percentValue: displayPercent(percentValue / 100, {
@@ -371,7 +371,7 @@ export function RetentionSlider({
             }),
           })}
           autoComplete="off"
-          className="h-[var(--cp-control-height)] w-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="h-[var(--cp-control-height)] min-w-0 w-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           id={id}
           max={97}
           min={70}
@@ -384,7 +384,7 @@ export function RetentionSlider({
           value={percentValue}
         />
         <output
-          className="min-w-[3.5rem] rounded-[var(--cp-radius-sm)] border border-border bg-muted px-2 py-1 text-center text-[length:var(--cp-control-font-size)] font-bold tabular-nums text-foreground"
+          className="min-w-0 w-fit max-w-full justify-self-end rounded-[var(--cp-radius-sm)] border border-border bg-muted px-2 py-1 text-center text-[length:var(--cp-control-font-size)] font-bold tabular-nums text-foreground"
           htmlFor={id}
         >
           {uiMessageParts(msgTextd0383a, {
@@ -396,7 +396,7 @@ export function RetentionSlider({
       </div>
       <div
         aria-hidden="true"
-        className="flex justify-between pe-[4.25rem] text-[length:var(--cp-copy-font-size)] text-muted-foreground"
+        className="flex justify-between text-[length:var(--cp-copy-font-size)] text-muted-foreground sm:pe-[4.25rem]"
       >
         <span>{uiMessage(msg70)}</span>
         <span>{uiMessage(msg97)}</span>

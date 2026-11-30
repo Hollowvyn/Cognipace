@@ -100,17 +100,17 @@ export function OtherTracksAccordion({
       className="overflow-hidden rounded-[var(--cp-panel-radius)] border border-border bg-card text-card-foreground shadow-surface"
     >
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-4 bg-muted/40 px-4 py-5 md:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[var(--cp-control-radius)] bg-primary/10 text-primary">
             <LibraryBig aria-hidden="true" className="size-6" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-full">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="m-0 font-sans text-2xl font-bold leading-tight text-foreground">
+              <h2 className="m-0 min-w-0 max-w-full break-words font-sans text-2xl font-bold leading-tight text-foreground">
                 <button
                   aria-controls={isOpen ? collectionId : undefined}
                   aria-expanded={isOpen}
-                  className="rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                  className="max-w-full rounded-sm text-start [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
                   disabled={!canToggle}
                   onClick={toggleCollection}
                   type="button"
@@ -133,7 +133,7 @@ export function OtherTracksAccordion({
         <div
           aria-label={uiMessage(msgAllTracksActions)}
           role="group"
-          className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end"
+          className="flex min-w-0 w-full max-w-full flex-wrap items-center gap-2 md:w-auto md:justify-end [&>a]:h-auto [&>a]:max-w-full [&>a]:flex-wrap [&>a]:whitespace-normal [&>a]:py-2 [&>a]:[overflow-wrap:anywhere] [&>button]:h-auto [&>button]:max-w-full [&>button]:flex-wrap [&>button]:whitespace-normal [&>button]:py-2 [&>button]:[overflow-wrap:anywhere]"
         >
           {newTrackAction}
           {importTrackAction}

@@ -117,9 +117,9 @@ export function SettingsScreen({
         className="grid min-w-0 gap-[var(--cp-surface-gap)]"
         onSubmit={handleSubmit}
       >
-        <Surface className="grid p-0">
+        <Surface className="grid grid-cols-[minmax(0,1fr)] p-0">
           <fieldset
-            className="min-w-0 border-0 px-4 pb-6 pt-4 md:px-5 lg:px-7"
+            className="min-w-0 border-0 px-1 pb-6 pt-4 sm:px-4 md:px-5 lg:px-7"
             disabled={
               gate.activeOperation === 'preferences' ||
               gate.activeOperation === 'reset'

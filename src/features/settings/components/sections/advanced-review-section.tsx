@@ -133,14 +133,14 @@ function TimingTargetsControl({
   numberInputs,
 }: TimingTargetsControlProps) {
   return (
-    <div className="grid w-fit max-w-full grid-cols-3 gap-2 sm:gap-3">
+    <div className="flex min-w-0 w-fit max-w-full flex-wrap gap-2 sm:gap-3">
       {timingTargetFields.map((field) => {
         const error = fieldErrors[field.errorKey]
         const errorId = `${field.id}-error`
 
         return (
           <NumberControl
-            className="w-20 md:w-20"
+            className="w-20 max-w-full md:w-20"
             error={error}
             errorMessageId={errorId}
             id={field.id}

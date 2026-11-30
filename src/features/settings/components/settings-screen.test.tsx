@@ -202,6 +202,9 @@ describe('SettingsScreen', () => {
         vi.advanceTimersByTime(6000)
       })
 
+      expect(screen.getByText(dailyGoalHint)).toBeVisible()
+      fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' })
+
       act(() => {
         vi.advanceTimersByTime(TOOLTIP_EXIT_ANIMATION_MS)
       })

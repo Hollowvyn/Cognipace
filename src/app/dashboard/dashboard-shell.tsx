@@ -93,7 +93,7 @@ export function DashboardShell() {
             data-cp-dashboard-navigation
             className="sticky top-0 z-20 min-w-0 border-b border-border bg-card/95 px-4 py-3 text-card-foreground backdrop-blur lg:h-screen lg:w-[220px] lg:shrink-0 lg:border-b-0 lg:border-e lg:bg-card lg:p-5"
           >
-            <div className="flex min-w-0 items-center gap-3 lg:block">
+            <div className="flex min-w-0 flex-wrap items-center gap-3 lg:block">
               <div className="flex min-w-0 shrink-0 items-center gap-2">
                 <div className="m-0 text-[1rem] font-extrabold leading-tight text-foreground lg:text-[length:var(--cp-title-font-size)]">
                   <Link
@@ -124,7 +124,7 @@ export function DashboardShell() {
                   </Link>
                 </div>
               </div>
-              <div className="min-w-0 flex-1 lg:mt-6">
+              <div className="min-w-0 flex-[1_1_12rem] lg:mt-6">
                 <DashboardNav />
               </div>
             </div>

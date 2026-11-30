@@ -1,0 +1,70 @@
+# Dashboard large text reflow follow-up
+
+This phase completes the dashboard pair for audit fix 55,
+`compact-small-type`. It preserves the accepted 1rem reading text, .75rem
+minimum labels, and 2.75rem pointer targets while making the remaining
+controls usable with Chrome's default font set to 32px at 390px and 320px.
+
+Independent reviewer `gist_privacy` accepted the five-file plan and the
+measured caller refinements before implementation. The original red cases
+are recorded under
+`test-results/frontend-remediation-2026-11-29/reviews/i7-d982dc39-gist-privacy/dashboard-font32-inventory.json`.
+The subsequent native-field diagnostic is
+`reviews/notes-analytics-high-ui/d982dc39/dashboard55-diagnostic.json` under
+the same remediation directory.
+
+## Accepted changes
+
+1. Start-align the existing navigation scroller. Allow the dashboard header
+   to wrap and give its navigation wrapper a 12rem flex basis. At 390px with
+   enlarged text, the brand previously left a 65px scroller for 88px targets.
+   The navigation now gets a separate row when needed; the large-screen
+   sidebar retains its existing layout. Reveal each focused link with nearest
+   scrolling because Chrome can leave a partially visible focused link clipped.
+2. Bound and wrap the All tracks heading and action row. Text actions may
+   grow vertically while icon actions retain their minimum targets.
+3. Constrain the Settings preferences Surface and row grids with zero-minimum
+   tracks. Wrap labels and Details launchers, stack the narrow retention
+   range/output, wrap timing target fields, and bound single Save/Reset
+   actions. Keep values, validation and mutation behavior unchanged.
+4. Below the existing small breakpoint, reduce the preferences fieldset
+   inset to .25rem. Give the native time input .25rem horizontal padding.
+   The 320px/32px-font layout otherwise offered 142px for approximately
+   202px of native editable fields, picker and padding. The accepted inset
+   supplies 190px with an approximately 186px native minimum, preserving the
+   editable segments and picker together.
+5. Keep the Details panel inside its label row horizontally and the larger
+   available space above or below it vertically. Long text scrolls in a
+   named nonmodal help dialog, focused once on explicit open, with an explicit
+   Close action. Escape and Close return to the launcher. Outside focus/click
+   dismissal preserves the newly chosen target. Suspend the existing
+   six-second idle deadline while the reader focuses or hovers the owned
+   launcher or dialog. Preserve actual ownership across Close/reopen and make
+   the closing panel inert so its fading controls cannot receive focus.
+
+The help panel uses flow-capable ancestors. Its focusable content uses dialog
+semantics because [the W3C tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/)
+keeps focus outside a tooltip. No focus trap is introduced.
+
+## Ownership and validation
+
+The phase changes nine production TSX files in dashboard navigation,
+OtherTracksAccordion and Settings, plus focused SettingsRow interaction
+tests. It does not change shared surface CSS, typography, catalog messages,
+the Analytics layout or overlay behavior.
+
+Focused tests cover keyboard entry, Close/Escape return, outside focus, and
+the focused/hovered idle deadline. Existing Settings and TrackActions tests
+cover values, validation and mutations. The implementation probe uses
+transient layout styles on immutable source d982dc39 and is preliminary
+layout evidence, not independent packaged approval.
+
+After the focused checks, root commits this phase and produces one combined
+immutable package. Independent review must confirm all five navigation
+targets by pointer and keyboard, all Track actions, native time segments and
+picker, numeric/range/Save/Reset controls, and the complete scrollable help
+flow at both recorded widths. Run Nu/axe against the open help dialog as part
+of that replay. Root runs the repository's final validation matrix.
+
+The human engineer must separately run the happy-path and edge-case smoke
+checklist and attach screenshots or a recording before review or merge.

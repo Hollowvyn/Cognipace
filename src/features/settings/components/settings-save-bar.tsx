@@ -73,7 +73,7 @@ export function SettingsSaveDock({
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2 md:justify-end">
           <Button
-            className="w-auto shrink-0 text-muted-foreground"
+            className="h-auto w-auto max-w-full shrink-0 flex-wrap whitespace-normal py-2 text-muted-foreground [overflow-wrap:anywhere]"
             disabled={!canResetDefaults}
             onClick={onResetDefaults}
             size="sm"
@@ -85,7 +85,7 @@ export function SettingsSaveDock({
               : uiMessage(msgResetDefaults)}
           </Button>
           <Button
-            className="w-auto shrink-0"
+            className="h-auto w-auto max-w-full shrink-0 flex-wrap whitespace-normal py-2 [overflow-wrap:anywhere]"
             disabled={!canDiscard}
             onClick={onDiscard}
             size="sm"
@@ -96,7 +96,7 @@ export function SettingsSaveDock({
             })}
           </Button>
           <Button
-            className="w-auto shrink-0"
+            className="h-auto w-auto max-w-full shrink-0 flex-wrap whitespace-normal py-2 [overflow-wrap:anywhere]"
             disabled={!canSave}
             size="sm"
             type="submit"
