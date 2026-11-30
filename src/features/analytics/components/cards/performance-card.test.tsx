@@ -74,7 +74,7 @@ function view(
 }
 async function details(section: string) {
   await userEvent.click(
-    screen.getByRole('button', { name: 'Performance Details' }),
+    screen.getByRole('button', { name: 'Performance Breakdown' }),
   )
   await userEvent.selectOptions(
     screen.getByLabelText('Performance detail section'),
@@ -130,7 +130,7 @@ describe('PerformanceCard', () => {
     expect(screen.getByTestId('performance-score')).toHaveTextContent('68/100')
     expect(screen.getByText('100 valid ratings')).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Performance Details' }),
+      screen.getByRole('button', { name: 'Performance Breakdown' }),
     ).toHaveTextContent('Breakdown')
     expect(screen.getByText('No new ratings')).toBeVisible()
     expect(screen.getByText(/Last update/)).toHaveTextContent(
@@ -733,7 +733,7 @@ it.each([
     )
     rerender(<PerformanceCard view={source} timeFrame={{ ...timeFrame }} />)
     await userEvent.click(
-      screen.getByRole('button', { name: 'Performance Details' }),
+      screen.getByRole('button', { name: 'Performance Breakdown' }),
     )
     expect(
       screen.getByRole('button', { name: 'Previous Performance rows' }),
@@ -743,7 +743,7 @@ it.each([
     )
     rerender(<PerformanceCard view={source} timeFrame={refreshed} />)
     await userEvent.click(
-      screen.getByRole('button', { name: 'Performance Details' }),
+      screen.getByRole('button', { name: 'Performance Breakdown' }),
     )
     expect(
       screen.getByRole('button', { name: 'Previous Performance rows' }),

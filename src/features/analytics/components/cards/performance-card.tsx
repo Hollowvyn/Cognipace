@@ -80,7 +80,7 @@ import {
   msgPerformance,
   msgPerformanceCumulativeChart,
   msgPerformanceDetailSection,
-  msgPerformanceDetails,
+  msgPerformanceBreakdown,
   msgPerformanceDifficultyExactValues,
   msgPerformanceDifficultyOutcomesExactValues,
   msgPerformanceEvidenceExactValues,
@@ -842,7 +842,7 @@ export function PerformanceCard({
           ref={headerRef}
           aria-label={
             mode === 'overview'
-              ? uiMessage(msgPerformanceDetails)
+              ? uiMessage(msgPerformanceBreakdown)
               : uiMessage(msgPerformanceOverview)
           }
           className="cp-analytics-card-control"

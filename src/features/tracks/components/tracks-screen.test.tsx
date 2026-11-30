@@ -930,7 +930,7 @@ describe('TracksScreen', () => {
       name: 'Grind 75',
     })
     expect(
-      within(otherRow).getByRole('button', { name: 'Set Grind 75 active' }),
+      within(otherRow).getByRole('button', { name: 'Set active: Grind 75' }),
     ).toHaveTextContent('Set active')
     expect(
       within(otherRow).getByRole('progressbar', {
@@ -1166,7 +1166,7 @@ describe('TracksScreen', () => {
     await within(preview).findByText('Arrays and Hashing')
     const actions = screen.getByLabelText('Grind 75 catalog actions')
     await user.click(
-      within(actions).getByRole('button', { name: 'Set Grind 75 active' }),
+      within(actions).getByRole('button', { name: 'Set active: Grind 75' }),
     )
     expect(sendMessage).toHaveBeenCalledWith('tracks.setActiveTrack', {
       surface: 'dashboard',
@@ -1285,14 +1285,14 @@ describe('TracksScreen', () => {
     ).toBeVisible()
     expect(
       within(activeRowActions).queryByRole('button', {
-        name: 'Set LeetCode 75 active',
+        name: 'Set active: LeetCode 75',
       }),
     ).not.toBeInTheDocument()
     expect(screen.getByText('Grind 75')).toBeVisible()
     expect(screen.getByText('10 of 75 completed')).toBeVisible()
     expect(screen.getByLabelText('Grind 75 progress: 10 of 75')).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Set Grind 75 active' }),
+      screen.getByRole('button', { name: 'Set active: Grind 75' }),
     ).toBeVisible()
     expect(
       queryTrackProblemRow('Container With Most Water'),
@@ -1313,7 +1313,7 @@ describe('TracksScreen', () => {
 
     await screen.findByRole('button', { name: 'All tracks' })
     await user.click(
-      screen.getByRole('button', { name: 'Set Grind 75 active' }),
+      screen.getByRole('button', { name: 'Set active: Grind 75' }),
     )
 
     expect(sendMessage).toHaveBeenCalledWith('tracks.setActiveTrack', {
@@ -1381,7 +1381,7 @@ describe('TracksScreen', () => {
     const actions = screen.getByLabelText('Grind 75 catalog actions')
 
     const setActiveButton = within(actions).getByRole('button', {
-      name: 'Set Grind 75 active',
+      name: 'Set active: Grind 75',
     })
     const editLink = within(actions).getByRole('link', { name: 'Edit Track' })
     const resetButton = within(actions).getByRole('button', {

@@ -804,14 +804,14 @@ describe('dashboard routes', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Performance Details' }),
+        screen.getByRole('button', { name: 'Performance Breakdown' }),
       ).toBeEnabled(),
     )
     const performance = within(
       await screen.findByRole('region', { name: 'Performance' }),
     )
     await user.click(
-      performance.getByRole('button', { name: 'Performance Details' }),
+      performance.getByRole('button', { name: 'Performance Breakdown' }),
     )
     await user.selectOptions(
       performance.getByLabelText('Performance detail section'),

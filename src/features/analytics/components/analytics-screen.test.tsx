@@ -153,7 +153,9 @@ describe('AnalyticsScreen', () => {
     ).not.toBeInTheDocument()
     for (const name of titles) {
       const card = within(await findLoadedRegion({ name }))
-      await user.click(card.getByRole('button', { name: /Details$/ }))
+      await user.click(
+        card.getByRole('button', { name: /(?:Details|Breakdown)$/ }),
+      )
       await user.click(card.getByRole('button', { name: /Overview$/ }))
     }
   })
@@ -208,7 +210,7 @@ describe('AnalyticsScreen', () => {
       const card = within(region)
       if (panel === 'Performance') {
         await user.click(
-          card.getByRole('button', { name: 'Performance Details' }),
+          card.getByRole('button', { name: 'Performance Breakdown' }),
         )
         await user.selectOptions(
           card.getByLabelText('Performance detail section'),
@@ -497,10 +499,12 @@ describe('AnalyticsScreen', () => {
     const region = await findLoadedRegion({ name: 'Performance' })
     const card = within(region)
     expect(
-      card.getByRole('button', { name: 'Performance Details' }),
+      card.getByRole('button', { name: 'Performance Breakdown' }),
     ).toHaveTextContent('Breakdown')
     expect(card.getByText('No new ratings')).toBeVisible()
-    await user.click(card.getByRole('button', { name: 'Performance Details' }))
+    await user.click(
+      card.getByRole('button', { name: 'Performance Breakdown' }),
+    )
     await user.selectOptions(
       card.getByLabelText('Performance detail section'),
       'pooled',
@@ -879,7 +883,7 @@ async function openEvidence(
   scope = 'requested',
 ) {
   const card = within(await findLoadedRegion({ name: 'Performance' }))
-  await user.click(card.getByRole('button', { name: 'Performance Details' }))
+  await user.click(card.getByRole('button', { name: 'Performance Breakdown' }))
   await user.selectOptions(
     card.getByLabelText('Performance detail section'),
     'evidence',
@@ -941,7 +945,7 @@ async function findLoadedRegion(options: { name: string }) {
     () => {
       expect(
         within(screen.getByRole('region', options)).getByRole('button', {
-          name: /Details$/,
+          name: /(?:Details|Breakdown)$/,
         }),
       ).toBeEnabled()
     },

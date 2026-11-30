@@ -4044,7 +4044,7 @@ export const msgPerformance = 'Performance'
 
 export const msgPerformanceCumulativeChart = 'Performance cumulative chart'
 
-export const msgPerformanceDetails = 'Performance Details'
+export const msgPerformanceBreakdown = 'Performance Breakdown'
 
 export const msgPerformanceDetailSection = 'Performance detail section'
 
@@ -5480,7 +5480,7 @@ export const msgSendsALocalNotificationAtTheSetTimeOn =
 export const msgSequentialBackgroundServiceReadsOneWarmupAndFiveTimed =
   'Sequential background service reads; one warmup and five timed calls per operation. These exclude runtime messaging and are separate from the health checks above.'
 
-export const msgSetActive = 'Set {title} active'
+export const msgSetActive = 'Set active: {title}'
 
 export const msgSetActivebbf8a9 = 'Set active'
 
