@@ -170,7 +170,9 @@ describe('Analytics target editor', () => {
   })
 
   it('retains a failed draft through refresh, then cancels to the latest saved caption', async () => {
-    const save = vi.fn().mockRejectedValue(new Error('synthetic-private-goals-storage-detail'))
+    const save = vi
+      .fn()
+      .mockRejectedValue(new Error('synthetic-private-goals-storage-detail'))
     const { user, rerender } = await open('firstAttemptSuccess', save)
     change('100')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -268,7 +270,9 @@ describe('controlled Goals surface', () => {
     const user = userEvent.setup()
     const save = vi
       .fn()
-      .mockRejectedValueOnce(new Error('synthetic-private-goals-failure-detail'))
+      .mockRejectedValueOnce(
+        new Error('synthetic-private-goals-failure-detail'),
+      )
       .mockResolvedValueOnce(undefined)
     render(<ControlledGoals save={save} />)
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
@@ -279,7 +283,9 @@ describe('controlled Goals surface', () => {
     ).not.toBeInTheDocument()
     change('80')
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     expect(input()).toHaveAttribute('aria-invalid', 'true')
     expect(input().getAttribute('aria-describedby')).toContain(
       screen.getByRole('alert').id,
@@ -288,7 +294,9 @@ describe('controlled Goals surface', () => {
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Goals' }))
     expect(input()).toHaveValue(80)
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not save targets. Please try again.')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Goals' })).toHaveFocus(),
