@@ -1094,7 +1094,7 @@
     --cp-analytics-good: light-dark(#258e86, #5bdcc9);
     --cp-analytics-easy: light-dark(#34865a, #8fdfa9);
     --cp-analytics-healthy: var(--cp-analytics-observed);
-    --cp-analytics-rating-label: light-dark(#000000, #173c28);
+    --cp-analytics-rating-label: light-dark(#000, #173c28);
     --cp-analytics-empty: light-dark(#e2e7e3, #334038);
     --cp-analytics-hatch: light-dark(#85958a, #778b7d);
     min-width: 0;

@@ -32,9 +32,11 @@
     "typecheck": "npm run prepare:wxt && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "npm run db:check && npm run typecheck && npm run lint && npm run test",
+    "check": "npm run db:check && npm run typecheck && npm run lint && npm run lint:css && npm run lint:css:controls && npm run test",
     "format": "prettier --check .",
-    "format:write": "prettier --write ."
+    "format:write": "prettier --write .",
+    "lint:css": "stylelint \"src/**/*.css\" --config stylelint.config.mjs --max-warnings 0",
+    "lint:css:controls": "node scripts/verify-css-lint.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.71",

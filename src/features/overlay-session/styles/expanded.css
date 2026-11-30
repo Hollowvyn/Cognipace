@@ -1,7 +1,7 @@
 /* Emit deferred utilities only; the entry owns theme, reset and surface rules. */
+@import 'tailwindcss/utilities' source(none);
 @reference 'tailwindcss';
 @reference '../../../styles/tokens.css';
-@import 'tailwindcss/utilities' source(none);
 
 @source '../components/modes/expanded';
 @source '../../notes/components';
