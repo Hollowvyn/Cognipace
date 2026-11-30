@@ -4,6 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { finalizeProductionArtifacts } from './scripts/build-artifact-hygiene'
 import { workerSafeAliases } from './scripts/worker-safe-resolution'
+import {
+  configureOverlayEsmBuild,
+  overlayChunkPattern,
+  overlayModulePath,
+  overlayResourceMatches,
+} from './scripts/overlay-esm-build'
 import { defineConfig } from 'wxt'
 import { driveManifestConfiguration } from './src/platform/google/drive-configuration'
 
@@ -65,6 +71,19 @@ export default defineConfig({
         'https://generativelanguage.googleapis.com/*',
         'https://openrouter.ai/*',
       ],
+      ...(isDevelopment
+        ? {}
+        : {
+            web_accessible_resources: [
+              {
+                resources: [overlayModulePath, overlayChunkPattern],
+                matches: [...overlayResourceMatches],
+                // Chrome redirects dynamic module URLs to its static origin;
+                // relative imports need static URLs. CSS remains dynamic.
+                use_dynamic_url: false,
+              },
+            ],
+          }),
       content_security_policy: {
         extension_pages:
           "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; base-uri 'none'; form-action 'none';",
@@ -72,6 +91,9 @@ export default defineConfig({
     }
   },
   hooks: {
+    'vite:build:extendConfig': (entrypoints, config) => {
+      configureOverlayEsmBuild(entrypoints, config)
+    },
     'build:done': async (wxt, output) => {
       if (wxt.config.mode !== 'production') return
       const revision =

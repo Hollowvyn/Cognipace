@@ -12,8 +12,8 @@ import { getLeetCodeSolveTimeTargetSeconds } from '@/features/assessment'
 import {
   useProblemNotesController,
   useSavedAiNotes,
-  type ProblemNotesPanelProps,
-} from '@/features/notes'
+} from '@/features/notes/client'
+import type { ProblemNotesPanelProps } from '@/features/notes'
 import type {
   LeetCodeProblemLocation,
   LeetCodeProblemMetadata,

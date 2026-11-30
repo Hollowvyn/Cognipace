@@ -62,6 +62,23 @@ Entrypoints in `src/entrypoints` are thin boot files:
 
 Entrypoints should not own product logic. They connect WXT to the app layer.
 
+The production isolated LeetCode entry uses one ES module graph so the expanded
+panel and its styles load on interaction. WXT's typed build hook emits the
+classic manifest bootstrap at `content-scripts/leetcode.js`, the initial module
+at `content-scripts/leetcode-module.js`, and shared/deferred JavaScript beneath
+`content-scripts/overlay-modules/`. The bootstrap awaits WXT's existing startup
+promise; a failed load shows owned, generic reload guidance without taking host
+focus. Context invalidation prevents a late asynchronous mount. The MAIN-world
+editor bridge and development entry formats retain WXT's normal behavior.
+
+Only those JavaScript module resources and the existing startup stylesheet are
+public on the existing LeetCode hosts. JavaScript uses static resource URLs for
+Chrome's relative module imports; the stylesheet retains dynamic URLs. The build and
+store gates reject deferred UI/style modules in the initial static closure or a
+broader public-resource declaration. Notes runtime hooks have a lightweight
+`features/notes/client` entry so importing a controller does not pull the preview
+renderer into startup.
+
 ### App Layer
 
 The app layer owns surface composition:

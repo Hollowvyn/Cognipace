@@ -165,3 +165,14 @@ recordings remain required before review/merge. Agent browser proof cannot
 satisfy that gate. Prepare an exact surface/security/privacy checklist and leave
 the requested single PR as draft when this is the only outstanding gate. Push
 only the remediation branch; do not merge, deploy or publish a Store release.
+
+## Corrective build phase for ranks14/22
+
+The independent7c7fbc0e package review found that WXT inlined the source lazy
+expanded-overlay import and its CSS into the initial content IIFE. The
+coordinator accepted a production-only typed Vite override with one shared ESM
+overlay graph and a classic fixed-path bootstrap, bounded to existing LeetCode
+resource scopes. Follow the [concrete design and phase plan](2026-11-29-overlay-module-bundling.md);
+independent design acceptance precedes production edits. Deferred execution alone
+does not close these findings. A different reviewer must confirm emitted bytes,
+browser requests, focus/recovery and every affected rule/surface pair.
