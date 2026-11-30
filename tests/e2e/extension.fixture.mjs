@@ -161,11 +161,46 @@ export async function launchExtension({
         '--force-device-scale-factor=1',
       ],
     })
-    const [debuggerPort, debuggerPath] = (
-      await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8')
-    )
-      .trim()
-      .split('\n')
+    let debuggerPort
+    let debuggerPath
+    // The pipe connection can be ready before Chromium writes its TCP endpoint.
+    // Observe the genuine complete file; browser launch is outside app timings.
+    await expect
+      .poll(
+        async () => {
+          if (!context.browser()?.isConnected()) {
+            throw new Error('BROWSER_ENDPOINT_GATE: Chromium disconnected')
+          }
+          let contents
+          try {
+            contents = await fs.readFile(
+              path.join(profile, 'DevToolsActivePort'),
+              'utf8',
+            )
+          } catch (error) {
+            if (error.code === 'ENOENT') return false
+            throw error
+          }
+          const lines = contents.trim().split('\n')
+          const [port, endpoint] = lines
+          if (
+            lines.length !== 2 ||
+            !/^\d{1,5}$/.test(port) ||
+            Number(port) < 1 ||
+            Number(port) > 65535 ||
+            !/^\/devtools\/browser\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+              endpoint,
+            )
+          ) {
+            return false
+          }
+          debuggerPort = port
+          debuggerPath = endpoint
+          return true
+        },
+        { message: 'BROWSER_ENDPOINT_GATE: genuine Chromium endpoint ready' },
+      )
+      .toBe(true)
     context.setDefaultTimeout(12_000)
     await context.addInitScript(installFixedClock, fixedTime)
     const failures = []
