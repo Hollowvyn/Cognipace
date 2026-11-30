@@ -3,10 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sendMessage } from '@/extension/runtime-client'
 import type { OverlayAppShellData } from '@/features/app-shell'
-import {
-  getOverlayAppShellDataViaRuntime,
-  openDashboardViaRuntime,
-} from '@/features/app-shell'
+import { openDashboardViaRuntime } from '@/features/app-shell/client'
 import {
   analyzeLeetCodeSubmissionViaRuntime,
   generateLeetCodeImplementationViaRuntime,
@@ -138,27 +135,12 @@ vi.mock('@/features/practice', () => ({
   saveReviewResultViaRuntime: vi.fn(),
 }))
 
-vi.mock('@/features/app-shell', async () => {
-  const { useQuery } = await import('@tanstack/react-query')
-  const appShellQueryKeys = {
-    overlay: (problemSlug?: string | null) =>
-      ['app-shell-data', 'overlay', problemSlug ?? null] as const,
-  }
-  const getOverlayAppShellDataViaRuntime =
-    vi.fn<(problemSlug?: string | null) => Promise<OverlayAppShellData>>()
-
-  return {
-    appShellQueryKeys,
-    getOverlayAppShellDataViaRuntime,
-    openDashboardViaRuntime: vi.fn(),
-    useOverlayAppShellData: (problemSlug?: string | null) =>
-      useQuery({
-        enabled: problemSlug !== null && problemSlug !== undefined,
-        queryKey: appShellQueryKeys.overlay(problemSlug),
-        queryFn: () => getOverlayAppShellDataViaRuntime(problemSlug),
-      }),
-  }
-})
+// Keep the production query hook, keys, enabled policy and query function.
+// Only the navigation side effect is replaced; shell data crosses the RPC stub.
+vi.mock('@/features/app-shell/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/app-shell/client')>()),
+  openDashboardViaRuntime: vi.fn(),
+}))
 
 const problemLocation =
   leetcodeMockState.problemLocation satisfies LeetCodeProblemLocation
@@ -209,7 +191,8 @@ const nextStep = {
 const analyze = vi.mocked(analyzeLeetCodeSubmissionViaRuntime)
 const saveReview = vi.mocked(saveReviewResultViaRuntime)
 const overrideReview = vi.mocked(overrideLastReviewResultViaRuntime)
-const loadOverlayData = vi.mocked(getOverlayAppShellDataViaRuntime)
+const loadOverlayData =
+  vi.fn<(problemSlug?: string | null) => Promise<OverlayAppShellData>>()
 
 const generateHints = vi.mocked(generateLeetCodeHintsViaRuntime)
 const hintConnection = {
@@ -229,7 +212,7 @@ describe('useLeetCodeOverlaySession', () => {
     vi.mocked(upsertProblemFromPageViaRuntime).mockResolvedValue(problemRecord)
     saveReview.mockResolvedValue(createSavedResult())
     overrideReview.mockResolvedValue(createSavedResult())
-    loadOverlayData.mockResolvedValue(createOverlayData())
+    loadOverlayData.mockReset().mockResolvedValue(createOverlayData())
     remote.readProblemContent.mockReset().mockResolvedValue({
       ok: true,
       content: makeCompleteCapture().problemContent,
@@ -290,11 +273,39 @@ describe('useLeetCodeOverlaySession', () => {
       .mockResolvedValue({ requestId: 'ignored', cancelled: true })
     vi.mocked(sendMessage)
       .mockReset()
-      .mockImplementation((method) =>
-        Promise.resolve(
+      .mockImplementation((method, data) => {
+        if (method === 'app.getShellData')
+          return loadOverlayData((data as { problemSlug?: string }).problemSlug)
+        return Promise.resolve(
           method === 'genai.getHintConnection' ? hintConnection : undefined,
-        ),
-      )
+        )
+      })
+  })
+
+  it('loads only after a known slug and refetches through the production app-shell key', async () => {
+    const { queryClient, result } = renderOverlaySession()
+    await flushEffects()
+    expect(loadOverlayData).not.toHaveBeenCalled()
+    emitPageReady()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(loadOverlayData).toHaveBeenCalledExactlyOnceWith('two-sum')
+    expect(
+      queryClient.getQueryData(queryKeys.appShell.overlay('two-sum')),
+    ).toEqual(createOverlayData())
+    loadOverlayData.mockResolvedValueOnce(
+      createOverlayData({ timing: { strictTiming: true } }),
+    )
+    await act(async () => {
+      await invalidateTaggedQueries(queryClient, ['app-shell'])
+    })
+    await waitFor(() =>
+      expect(result.current.context?.timing.strictTiming).toBe(true),
+    )
+    expect(loadOverlayData).toHaveBeenCalledTimes(2)
+    expect(vi.mocked(sendMessage)).toHaveBeenCalledWith('app.getShellData', {
+      surface: 'overlay',
+      problemSlug: 'two-sum',
+    })
   })
 
   it.each([
@@ -307,7 +318,9 @@ describe('useLeetCodeOverlaySession', () => {
     async (settings) => {
       const scope = { datasetToken: 'dataset', problemToken: 'problem' }
       const captureLeaseId = '019aaa00-0000-7000-8000-000000000001'
-      vi.mocked(sendMessage).mockImplementation((method) => {
+      vi.mocked(sendMessage).mockImplementation((method, data) => {
+        if (method === 'app.getShellData')
+          return loadOverlayData((data as { problemSlug?: string }).problemSlug)
         if (method === 'notes.getSubmissionCaptureScope')
           return Promise.resolve({ scope })
         if (method === 'notes.beginSubmissionCapture')
@@ -472,7 +485,9 @@ describe('useLeetCodeOverlaySession', () => {
       emitCompleteProblemContent()
       act(() => result.current.actions.toggleHints())
       await waitFor(() => expect(result.current.hints.status).toBe('ready'))
-      vi.mocked(sendMessage).mockImplementation(async (method) => {
+      vi.mocked(sendMessage).mockImplementation(async (method, data) => {
+        if (method === 'app.getShellData')
+          return loadOverlayData((data as { problemSlug?: string }).problemSlug)
         if (method !== 'genai.getHintConnection') return undefined
         if (recovery === 'fail') throw new Error('Fresh metadata unavailable')
         return new Promise(() => {})
@@ -698,7 +713,9 @@ describe('useLeetCodeOverlaySession', () => {
   it('keeps a saved review submitted when the next-step refresh fails', async () => {
     loadOverlayData
       .mockResolvedValueOnce(createOverlayData())
-      .mockRejectedValueOnce(new Error('Next problem unavailable.'))
+      .mockRejectedValueOnce(
+        new Error('private synthetic next-step path /user/secret-token'),
+      )
     const { result } = await renderReadySession()
 
     await runOverlayAction(result.current.actions.submitReview)
@@ -707,7 +724,7 @@ describe('useLeetCodeOverlaySession', () => {
     expect(result.current.overlay.submittedSession?.rating).toBe('good')
     expect(result.current.overlay.nextStep.status).toBe('error')
     expect(result.current.overlay.nextStep.message).toBe(
-      'Review saved. Next problem unavailable.',
+      'Review saved, but the next recommendation did not load.',
     )
   })
 
@@ -759,7 +776,7 @@ describe('useLeetCodeOverlaySession', () => {
     await waitFor(() => {
       expect(saveReview).toHaveBeenCalledOnce()
       expect(result.current.overlay.feedback?.message).toBe(
-        'Review save failed.',
+        'Review could not be confirmed. Retry to confirm it is saved.',
       )
     })
 
@@ -853,6 +870,7 @@ describe('useLeetCodeOverlaySession', () => {
           .mocked(sendMessage)
           .mock.calls.filter(
             ([method]) =>
+              method !== 'app.getShellData' &&
               method !== 'genai.getHintConnection' &&
               method !== 'notes.getSubmissionCaptureScope',
           ),
@@ -986,11 +1004,16 @@ describe('useLeetCodeOverlaySession', () => {
       saveReview.mockReturnValueOnce(deferredSave.promise)
       const { result } = await renderReadySession()
 
-      const savePromise = runOverlayAction(result.current.actions.submitReview)
-
+      let savePromise!: Promise<void>
+      act(() => {
+        savePromise = result.current.actions.submitReview()
+      })
+      expect(saveReview).toHaveBeenCalledOnce()
       emitNextPage()
-      finishSave(deferredSave)
-      await savePromise
+      await act(async () => {
+        finishSave(deferredSave)
+        await savePromise
+      })
 
       expect(result.current.status).toBe('reading-page')
       expect(result.current.overlay.submittedSession).toBeNull()
@@ -1021,6 +1044,7 @@ describe('useLeetCodeOverlaySession', () => {
         .mocked(sendMessage)
         .mock.calls.filter(
           ([method]) =>
+            method !== 'app.getShellData' &&
             method !== 'genai.getHintConnection' &&
             method !== 'notes.getSubmissionCaptureScope',
         ),
@@ -1080,9 +1104,13 @@ describe('useLeetCodeOverlaySession', () => {
       await waitFor(() =>
         expect(result.current.aiAnalysis.status).toBe('ready'),
       )
-      if (action === 'restart')
+      if (action === 'restart') {
+        // Auto-detection must finish the durable save before restarting is allowed.
+        await waitFor(() =>
+          expect(result.current.overlay.reviewStatus).toBe('submitted-clean'),
+        )
         act(() => result.current.actions.restartLocalSession())
-      else emitNextPage()
+      } else emitNextPage()
       expect(result.current.aiAnalysis.status).toBe(
         action === 'restart' ? 'idle' : 'disabled',
       )
@@ -1704,7 +1732,9 @@ function createOverlayData(options?: {
         autoDetectSolved: options?.autoDetectSolved ?? false,
       },
       problem: overlayProblem,
-      practice: options?.practice ?? createPracticeDetails(),
+      practice: toPracticeDisplaySummary(
+        options?.practice ?? createPracticeDetails(),
+      ),
       timing: {
         ...defaultTiming,
         ...options?.timing,
@@ -1714,6 +1744,36 @@ function createOverlayData(options?: {
       aiAssessmentAvailable: options?.aiAssessmentAvailable ?? false,
       ...options?.overlay,
     },
+  }
+}
+
+function toPracticeDisplaySummary(
+  details: NonNullable<OverlayAppShellData['overlay']['practice']>,
+) {
+  return {
+    problemSlug: details.problemSlug,
+    phase: details.phase,
+    isStarted: details.isStarted,
+    isDue: details.isDue,
+    isOverdue: details.isOverdue,
+    dueAt: details.dueAt,
+    lastReviewedAt: details.lastReviewedAt,
+    generation: details.generation,
+    latestAttempt: details.latestAttempt
+      ? {
+          id: details.latestAttempt.id,
+          rating: details.latestAttempt.rating,
+          isCorrect: details.latestAttempt.isCorrect,
+          elapsedSeconds: details.latestAttempt.elapsedSeconds,
+          reviewedAt: details.latestAttempt.reviewedAt,
+        }
+      : null,
+    practice: details.practice
+      ? {
+          lastRating: details.practice.lastRating,
+          bestElapsedSeconds: details.practice.bestElapsedSeconds,
+        }
+      : null,
   }
 }
 
@@ -1872,7 +1932,7 @@ function createSavedResult(
   const attempt = current.latestAttempt!
   return {
     status: 'saved',
-    current,
+    current: toPracticeDisplaySummary(current),
     acknowledgement: {
       schemaVersion: 1,
       operation: 'save',

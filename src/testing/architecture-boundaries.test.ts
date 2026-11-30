@@ -107,7 +107,10 @@ describe('architecture boundaries', () => {
 
   it('keeps global styles free of legacy product class selectors', () => {
     const styleFiles = [
-      join(srcRoot, 'app/styles.css'),
+      ...['dashboard', 'popup', 'overlay'].map((surface) =>
+        join(srcRoot, `app/${surface}.css`),
+      ),
+      join(srcRoot, 'features/overlay-session/styles/expanded.css'),
       join(srcRoot, 'styles/base.css'),
       join(srcRoot, 'styles/surfaces.css'),
       join(srcRoot, 'styles/tokens.css'),
