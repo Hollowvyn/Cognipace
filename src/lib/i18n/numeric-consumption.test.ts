@@ -10,6 +10,7 @@ const config = ts.readConfigFile(
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, projectRoot)
 const program = ts.createProgram(parsed.fileNames, parsed.options)
 const checker = program.getTypeChecker()
+const nonNumericCallables = new WeakMap<ts.Type, boolean>()
 const legacyTimerIsActive = program
   .getSourceFiles()
   .some(
@@ -41,11 +42,30 @@ it('formats typed numbers before constructing presentation strings', () => {
     )
       continue
     function visit(node: ts.Node): void {
+      const candidate =
+        (ts.isJsxExpression(node) &&
+          node.expression &&
+          !ts.isJsxAttribute(node.parent)) ||
+        (ts.isBinaryExpression(node) &&
+          node.operatorToken.kind === ts.SyntaxKind.PlusToken) ||
+        ts.isTemplateExpression(node) ||
+        (ts.isCallExpression(node) &&
+          ((node.expression.getText(source) === 'String' &&
+            node.arguments[0]) ||
+            (ts.isPropertyAccessExpression(node.expression) &&
+              /^(?:toString|toFixed|toPrecision|join)$/.test(
+                node.expression.name.text,
+              ))))
+      if (candidate && canonicalContext(node, source, file)) {
+        ts.forEachChild(node, visit)
+        return
+      }
       let constructsNumber = false
       if (
         ts.isJsxExpression(node) &&
         node.expression &&
-        !ts.isJsxAttribute(node.parent)
+        !ts.isJsxAttribute(node.parent) &&
+        !definitelyNonNumericExpression(node.expression)
       ) {
         const type = checker.getTypeAtLocation(node.expression)
         const members = type.isUnion() ? type.types : [type]
@@ -80,7 +100,12 @@ it('formats typed numbers before constructing presentation strings', () => {
           constructsNumber = hasNumber(
             checker.getTypeAtLocation(node.arguments[0]),
           )
-        if (ts.isPropertyAccessExpression(node.expression)) {
+        if (
+          ts.isPropertyAccessExpression(node.expression) &&
+          /^(?:toString|toFixed|toPrecision|join)$/.test(
+            node.expression.name.text,
+          )
+        ) {
           const receiver = checker.getTypeAtLocation(node.expression.expression)
           if (
             /^(?:toString|toFixed|toPrecision)$/.test(node.expression.name.text)
@@ -110,6 +135,73 @@ function hasNumber(type: ts.Type): boolean {
   return type.isUnion()
     ? type.types.some(hasNumber)
     : Boolean(type.flags & ts.TypeFlags.NumberLike)
+}
+
+function definitelyNonNumericExpression(
+  node: ts.Expression,
+  typeChecker: ts.TypeChecker = checker,
+): boolean {
+  if (ts.isParenthesizedExpression(node))
+    return definitelyNonNumericExpression(node.expression, typeChecker)
+  if (
+    ts.isStringLiteralLike(node) ||
+    node.kind === ts.SyntaxKind.NullKeyword ||
+    node.kind === ts.SyntaxKind.TrueKeyword ||
+    node.kind === ts.SyntaxKind.FalseKeyword
+  )
+    return true
+  if (ts.isConditionalExpression(node))
+    return (
+      definitelyNonNumericExpression(node.whenTrue, typeChecker) &&
+      definitelyNonNumericExpression(node.whenFalse, typeChecker)
+    )
+  if (!ts.isCallExpression(node)) return false
+
+  // A declared nonnumeric return needs no per-call generic instantiation.
+  // Every uncertain or numeric return retains the full expression query.
+  const callable = typeChecker.getTypeAtLocation(node.expression)
+  const cached = nonNumericCallables.get(callable)
+  if (cached !== undefined) return cached
+  const signatures = typeChecker.getSignaturesOfType(
+    callable,
+    ts.SignatureKind.Call,
+  )
+  const result =
+    signatures.length > 0 &&
+    signatures.every((signature) =>
+      definiteNonNumber(
+        typeChecker.getReturnTypeOfSignature(signature),
+        typeChecker,
+      ),
+    )
+  nonNumericCallables.set(callable, result)
+  return result
+}
+
+function definiteNonNumber(
+  type: ts.Type,
+  typeChecker: ts.TypeChecker,
+): boolean {
+  if (type.isUnion())
+    return type.types.every((member) => definiteNonNumber(member, typeChecker))
+  if (type.flags & ts.TypeFlags.TypeParameter) {
+    const constraint = typeChecker.getBaseConstraintOfType(type)
+    return Boolean(
+      constraint &&
+      constraint !== type &&
+      definiteNonNumber(constraint, typeChecker),
+    )
+  }
+  return Boolean(
+    type.flags &
+    (ts.TypeFlags.StringLike |
+      ts.TypeFlags.BooleanLike |
+      ts.TypeFlags.Null |
+      ts.TypeFlags.Undefined |
+      ts.TypeFlags.Void |
+      ts.TypeFlags.Never |
+      ts.TypeFlags.Object),
+  )
 }
 
 function canonicalContext(
@@ -215,4 +307,92 @@ it('keeps visible numeric units guarded while allowing canonical ids and CSS', (
       canonicalContext(node, source, 'src/app/guard.tsx'),
     ),
   ).toEqual([false, true, true])
+})
+
+it('proves only nonnumeric callable contracts and retains uncertain generic and overload queries', () => {
+  const fileName = resolve(projectRoot, 'typed-callables-proof.tsx')
+  const source = ts.createSourceFile(
+    fileName,
+    [
+      'declare namespace JSX { interface Element {} interface ElementChildrenAttribute { children: {} } interface IntrinsicElements { span: { children?: unknown } } }',
+      'declare const count: number, active: boolean',
+      'declare function text<T extends string>(value: T): T',
+      'declare function chainedText<T extends string, U extends T>(value: U): U',
+      'declare function numeric(): number',
+      'declare function identity<T>(value: T): T',
+      'declare function mixed<T extends string | number>(value: T): T',
+      'declare function conditional<T extends boolean>(value: T): T extends true ? number : string',
+      'declare function overloaded(value: number): number',
+      'declare function overloaded(value: string): string',
+      'declare function unknownReturn(): unknown',
+      'declare function chainedNumber<T extends number, U extends T>(value: U): U',
+      'declare function chainedMixed<T extends string | number, U extends T>(value: U): U',
+      'declare function formattedAsNumber<T extends string>(value: T): number',
+      'const examples = [',
+      '<span>{text("x")}</span>,',
+      '<span>{chainedText("x")}</span>,',
+      '<span>{numeric()}</span>,',
+      '<span>{identity(count)}</span>,',
+      '<span>{mixed(count)}</span>,',
+      '<span>{conditional(true)}</span>,',
+      '<span>{overloaded(count)}</span>,',
+      '<span>{overloaded("x")}</span>,',
+      '<span>{unknownReturn()}</span>,',
+      '<span>{chainedNumber(count)}</span>,',
+      '<span>{chainedMixed(count)}</span>,',
+      '<span>{active ? text("x") : identity(count)}</span>,',
+      '<span>{active ? chainedText("x") : text("y")}</span>,',
+      '<span>{formattedAsNumber("x")}</span>,',
+      '<span>{false}</span>,',
+      '<span>{null}</span>,',
+      '<span>{12345}</span>,',
+      ']; void examples',
+    ].join('\n'),
+    ts.ScriptTarget.ES2023,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  const options: ts.CompilerOptions = {
+    jsx: ts.JsxEmit.Preserve,
+    target: ts.ScriptTarget.ES2023,
+    types: [],
+    skipLibCheck: true,
+    noEmit: true,
+  }
+  const host = ts.createCompilerHost(options)
+  const getSourceFile = host.getSourceFile.bind(host)
+  host.getSourceFile = (name, ...args) =>
+    name === fileName ? source : getSourceFile(name, ...args)
+  const fixture = ts.createProgram([fileName], options, host)
+  expect(fixture.getSyntacticDiagnostics(source)).toEqual([])
+  expect(fixture.getSemanticDiagnostics(source)).toEqual([])
+  const fixtureChecker = fixture.getTypeChecker()
+  const classified: boolean[] = []
+  function collect(node: ts.Node) {
+    if (ts.isJsxExpression(node) && node.expression)
+      classified.push(
+        definitelyNonNumericExpression(node.expression, fixtureChecker),
+      )
+    ts.forEachChild(node, collect)
+  }
+  collect(source)
+  expect(classified).toEqual([
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    false,
+  ])
 })
