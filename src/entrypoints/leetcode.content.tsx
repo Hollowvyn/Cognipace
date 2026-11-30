@@ -6,6 +6,7 @@ import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 
 import '@/app/overlay.css'
 import { OverlayApp } from '@/app/overlay/overlay-app'
+import { installOverlayContextDisposal } from '@/app/overlay/install-overlay-context-disposal'
 import { AppProviders } from '@/app/providers/app-providers'
 import { parseLeetCodeProblemLocation } from '@/lib/leetcode'
 import { markOverlayStartup } from '@/lib/performance/overlay-startup-timing'
@@ -20,9 +21,11 @@ export default defineContentScript({
   runAt: 'document_idle',
   cssInjectionMode: 'ui',
   async main(ctx) {
-    if (!parseLeetCodeProblemLocation(window.location.href)) {
+    if (ctx.isInvalid || !parseLeetCodeProblemLocation(window.location.href)) {
       return
     }
+
+    installOverlayContextDisposal(ctx)
 
     const ui = await createShadowRootUi<Root>(ctx, {
       name: 'cognipace-overlay',
@@ -47,6 +50,10 @@ export default defineContentScript({
       onRemove: (root) => root?.unmount(),
     })
 
+    if (ctx.isInvalid || !parseLeetCodeProblemLocation(window.location.href)) {
+      ui.remove()
+      return
+    }
     ui.mount()
   },
 })

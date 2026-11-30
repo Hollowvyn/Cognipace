@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import type { UiSurface } from '@/extension/runtime-client'
 
@@ -16,6 +16,14 @@ type AppProvidersProps = {
 
 export function AppProviders({ children, surface }: AppProvidersProps) {
   const [queryClient] = useState(createAppQueryClient)
+
+  useEffect(
+    () => () => {
+      void queryClient.cancelQueries()
+      queryClient.clear()
+    },
+    [queryClient],
+  )
 
   return (
     <ErrorBoundary surface={surface === 'content-script' ? 'overlay' : surface}>
