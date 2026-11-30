@@ -23,7 +23,7 @@ import {
   getDashboardUrl,
   type DashboardRoute,
 } from '@/platform/chrome/extension-pages'
-import { createLeetCodeProblemUrl } from '@/lib/leetcode'
+import { createLeetCodeProblemUrl } from '@/lib/leetcode/domain/problem-url'
 import { readErrorMessage } from '@/utils/errors'
 
 import type {

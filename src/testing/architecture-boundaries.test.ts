@@ -317,7 +317,11 @@ function findNestedFeatureImports(file: string) {
     const importPath = match[1]
     const featureName = match[2]
 
-    if (importPath && featureName) {
+    if (
+      importPath &&
+      featureName &&
+      importPath !== '@/features/problems/badges'
+    ) {
       imports.push({ featureName, importPath })
     }
   }

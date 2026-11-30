@@ -276,6 +276,9 @@ views; all stored scheduling evidence, receipts and logs remain in Practice.
   runtime request helpers. These entrypoints must not export components,
   repositories, services or worker implementations. Common providers and compact
   surfaces use these entries to preserve deferred feature loading.
+- `features/problems/badges` is a public presentation-only entrypoint for the
+  existing difficulty badge and helpers. Popup and Overview use it without
+  initializing Library, forms or their runtime contracts through the root barrel.
 - Sender and method authorization lives in
   `src/extension/background/runtime-policy.ts`.
 - Background handler registration lives in

@@ -25,7 +25,7 @@ import type {
   PopupControllerStatus,
   PopupRecommendationView,
 } from '@/features/app-shell'
-import { ProblemDifficultyBadge } from '@/features/problems'
+import { ProblemDifficultyBadge } from '@/features/problems/badges'
 
 import { ScopedStatus } from './scoped-status'
 
