@@ -7,7 +7,12 @@ import { getPracticeDetails } from '@/features/practice/server/practice-service'
 import { createSettingsRepository } from '@/features/settings/data/settings-repository'
 import { updateSettings } from '@/features/settings/server/settings-service'
 import { recordActiveTrackProblemCompletion } from '@/features/tracks/server/tracks-service'
-import { problemPractice, tracks, trackSession } from '@/platform/db/schema'
+import {
+  problems,
+  problemPractice,
+  tracks,
+  trackSession,
+} from '@/platform/db/schema'
 import { createTestDb } from '@/platform/db/test-db'
 
 import {
@@ -258,6 +263,30 @@ describe('app-shell service', () => {
       nextProblem: null,
     })
     expect(payload.settings.practice.mode).toBe('freePractice')
+  })
+
+  it('returns exactly five Overview items from six eligible queue candidates', async () => {
+    const handle = await createTestDb({ seed: false })
+    const slugs = Array.from({ length: 6 }, (_, index) => `queue-cap-${index}`)
+    await handle.db.insert(problems).values(
+      slugs.map((slug) => ({
+        slug,
+        title: slug,
+        difficulty: 'easy' as const,
+        isPremium: false,
+        createdAt: Date.parse(generatedAt),
+        updatedAt: Date.parse(generatedAt),
+      })),
+    )
+    await updateSettings(handle.db, { practice: { dailyGoal: 6 } })
+    const dashboard = await getDashboardPayload(handle)
+    expect(
+      dashboard.overview.queuePreview.map((item) => item.problem.problemSlug),
+    ).toEqual(slugs.slice(0, 5))
+    const popup = await getPopupPayload(handle)
+    expect(
+      popup.popup.queuePreview.map((item) => item.problem.problemSlug),
+    ).toEqual(slugs.slice(0, 3))
   })
 
   it('composes dashboard payload with a larger queue preview', async () => {
