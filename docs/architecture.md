@@ -279,8 +279,17 @@ views; all stored scheduling evidence, receipts and logs remain in Practice.
 - `features/problems/badges` is a public presentation-only entrypoint for the
   existing difficulty badge and helpers. Popup and Overview use it without
   initializing Library, forms or their runtime contracts through the root barrel.
+- `features/notes/drafts` exposes only the existing dashboard draft provider.
+  Dashboard shell retains its document-scoped draft lifetime without importing
+  Notes preview, detail or history UI. These provider/presentation entries remain
+  separate from the hooks-only `client.ts` entrypoints.
 - Sender and method authorization lives in
   `src/extension/background/runtime-policy.ts`.
+- Public runtime errors preserve only explicit controlled codes and messages.
+  `CP_RECOVERY_REQUIRED` directs the user to Settings while detailed replacement
+  causes remain local; `CP_PROBLEM_NOT_FOUND` drives the missing-problem route
+  without parsing display text. Transfer-owner capability denials return the
+  controlled invalid-request response.
 - Background handler registration lives in
   `src/extension/background/register-handlers.ts`.
 - Feature service functions live in `src/features/*/server`.
@@ -1122,6 +1131,15 @@ clears restored extension tabs' session drafts before their app mounts; content
 scripts never clear LeetCode's Web Storage. No migration or remote deletion is
 introduced. Interrupted stages use explicit Retry erasure and the same accepted
 command; routine cleanup and recoverable replacement keep their existing rules.
+
+The overlay also owns a local WXT context-validity check every 250ms and checks
+visibility, focus and page presentation. Extension invalidation removes the
+shadow UI even if the erasure notification was missed. This reads no restricted
+Chrome local storage and sends no periodic worker messages. Hidden timers can
+throttle; local presentation events recheck validity. Provider teardown cancels
+reads and clears its query/mutation caches; it does not clear host editor or
+Web Storage contents. Pending-erasure write fences and explicit recovery remain
+separate from this completion/reload disposal.
 
 The database name remains `cognipace-local-v1`, now at IndexedDB version 3.
 `records` stores the versioned local head and technical state; `coreSnapshots`

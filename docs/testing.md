@@ -36,6 +36,50 @@ npm run build
 
 This writes the production-style extension to `dist/chrome-mv3`.
 
+## Front-End Regression Gates
+
+`npm run check` includes database consistency, types, JavaScript and CSS lint,
+CSS negative controls, full production-file coverage and six actual source
+mutations across the dashboard, overlay and popup. Vitest uses two workers to
+bound concurrent SQLite/runtime contention without extending test timeouts.
+Coverage records all four metrics per production file and globally; CI cannot
+record a new baseline. Review any deliberate baseline change with its source and
+fresh complete collection.
+
+After `npm run build`, run `npm run test:package-budget`,
+`node --test tests/e2e/package-budget.selfcheck.mjs tests/e2e/startup-ownership.selfcheck.mjs`,
+`npm run test:packaged` and `npm run test:packaged:controls` on the pinned Linux
+runner. For the same browser and screenshot environment locally, use
+`npm run test:packaged:linux`. These gates exercise the actual toolbar target,
+owned overlay shadow tree and dashboard with disposable synthetic data. See the
+[maintained harness and human checklist](../tests/e2e/README.md) for the exact
+flows, explicit screenshot update command and runtime calibration procedure.
+
+Packaged browser, axe, validator, screenshot and fault-injection results are
+agent/CI evidence. A human must separately run happy-path and edge-case realtime
+smoke and attach screenshots or a recording before PR review or merge. Record
+the source revision, package hash, Chrome/OS and assistive technology used.
+
+For this remediation, include these privacy/recovery edge cases in that proof:
+
+- Connect a synthetic private existing Gist: connecting must not upload; the
+  first archive upload requires explicit confirmation. Reject public or unknown
+  visibility before every write, including visibility changed after connecting.
+  Retest local-dirty and remote-changed overwrite guards.
+- Distinguish active reset (with recoverable data) from explicit installation
+  erasure. In a disposable profile only, open all three surfaces, confirm erasure,
+  miss one notification and verify private views/caches disappear after reload.
+  Verify host storage/editor remain, interrupted erasure fences writes and can
+  resume, then fresh data survives a late retry. Foreground overlay disposal uses
+  a local 250ms validity check; hidden timers may throttle and visibility/focus
+  rechecks on presentation. This does not grant content scripts local-secret
+  storage access or claim synchronous pending-marker observation.
+- Open an unknown problem address: verify safe not-found guidance and Back to
+  Library without creating a problem. With synthetic corrupt replacement
+  metadata, verify controlled Settings recovery guidance, preserved roots and
+  continued write fencing. Private error messages, causes and credentials must
+  remain absent from the visible response.
+
 ## Load The Extension In Chrome
 
 1. Open `chrome://extensions`.
