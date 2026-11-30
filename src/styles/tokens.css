@@ -35,6 +35,8 @@
   [data-cp-theme='light'],
   [data-cp-theme='system'] {
     color-scheme: light;
+    --cp-font-size-copy: 1rem;
+    --cp-font-size-label: 0.75rem;
     --cp-font-sans:
       ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
       sans-serif;

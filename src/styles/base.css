@@ -19,6 +19,7 @@
     overflow-x: hidden;
     background: var(--cp-color-background);
     color: var(--cp-color-foreground);
+    font-size: var(--cp-font-size-copy);
   }
 
   button,
@@ -55,6 +56,7 @@
   }
 
   :where(p, li, dd) {
+    font-size: var(--cp-font-size-copy);
     text-wrap: pretty;
   }
 

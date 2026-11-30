@@ -125,7 +125,7 @@ The typography strategy balances editorial authority with functional utility.
 - **Brand/Titles**: Literata is used sparingly for page titles and high-level section headers to provide a grounded, authoritative voice.
 - **UI/Body**: Nunito Sans handles all interface elements, navigation, and body copy. It is selected for its high legibility at small sizes.
 - **Data/Metrics**: For all numerical values, timers, and coordinates, `tabular-nums` must be enabled to ensure alignment in dashboards and lists.
-- **Mobile Scaling**: Headlines scale down by 15% on mobile devices, while body text remains consistent at 14px to ensure readability.
+- **Mobile Scaling**: Headlines scale down by 15% on mobile devices. Reading copy remains at least 1rem, while meaningful small labels and captions remain at least .75rem. Both scale with browser text preferences; compact controls reflow to keep their text and actions reachable.
 
 ## Layout & Spacing
 
