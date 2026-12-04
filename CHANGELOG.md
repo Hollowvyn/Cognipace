@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.4.0](https://github.com/Hollowvyn/Cognipace/compare/v2.3.1...v2.4.0) (2026-12-04)
+
+
+### Features
+
+* **notes:** add durable learning archives and full v7 backups ([#218](https://github.com/Hollowvyn/Cognipace/issues/218)) ([d93f7fc](https://github.com/Hollowvyn/Cognipace/commit/d93f7fcc2872841452bc0adbe3548ed998ee282c))
+* **notes:** add persistent notes and submission history ([#221](https://github.com/Hollowvyn/Cognipace/issues/221)) ([2062708](https://github.com/Hollowvyn/Cognipace/commit/20627082582014f7bc12f80b036d03ff30681ad8))
+
+
+### Bug Fixes
+
+* **ai:** recover unusable assessment output ([#220](https://github.com/Hollowvyn/Cognipace/issues/220)) ([fdebfdc](https://github.com/Hollowvyn/Cognipace/commit/fdebfdcfb7f71b0334b671187769bbd35dd11283))
+* **popup:** show Continue track and share UX review tools ([#223](https://github.com/Hollowvyn/Cognipace/issues/223)) ([cd12f10](https://github.com/Hollowvyn/Cognipace/commit/cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3))
+
 ## [2.3.1](https://github.com/Hollowvyn/Cognipace/compare/v2.3.0...v2.3.1) (2026-10-31)
 
 
