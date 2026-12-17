@@ -280,6 +280,60 @@ UI hook or surface action
   invalidation.
 - Broadcast invalidation tags for every query family affected by a write.
 
+### Popup Study-Mode Toggle
+
+The popup toggles between Study Plan and Free Practice. This diagram follows a
+successful request from the popup to the worker and back.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Popup
+    participant Worker as Background worker
+    participant Repo as Settings repository
+    participant DB as SQLite
+    participant Store as Snapshot storage
+
+    User->>Popup: Click the study-mode toggle
+    Popup->>Worker: Extension message settings.toggleStudyMode with surface=popup
+    Worker->>Worker: Parse request, authorize sender, and queue mutation
+    Worker->>Repo: Run settings service and toggleStudyMode
+    Repo->>DB: Read settings and upsert the flipped mode in one transaction
+    DB-->>Repo: Commit
+    Repo-->>Worker: Return updated settings
+    Worker->>Store: Flush SQLite snapshot
+    Store-->>Worker: Snapshot publication completes
+    Worker->>Worker: Broadcast settings cache invalidation
+    Worker-->>Popup: Extension response null
+    Popup->>Popup: Invalidate settings queries
+```
+
+1. The [toggle button](../src/app/popup/components/study-mode-card.tsx#L317)
+   invokes the action wired by the
+   [popup shell](../src/app/popup/popup-shell.tsx#L81). The
+   [popup controller](../src/features/app-shell/hooks/use-popup-app-shell-controller.ts#L200)
+   calls the mutation with `surface: 'popup'`.
+2. The [settings hook](../src/features/settings/api/settings-api.ts#L40) sends
+   `settings.toggleStudyMode` across the extension boundary. The
+   [background handler](../src/extension/background/register-handlers.ts#L1975)
+   parses the payload and applies the
+   [sender policy](../src/extension/background/runtime-policy.ts#L180) before
+   dispatching the write.
+3. The [worker's queued mutation](../src/extension/background/register-handlers.ts#L2639)
+   invokes the [settings service](../src/features/settings/server/settings-service.ts#L14).
+   The [repository](../src/features/settings/data/settings-repository.ts#L31)
+   reads the current settings, flips the mode, and upserts the `user-settings`
+   row in `settings_kv` within one transaction.
+4. The [worker waits for snapshot publication](../src/extension/background/register-handlers.ts#L2662).
+   The [persistence layer](../src/platform/db/instance.ts#L521) uses the active
+   IndexedDB snapshot store when available and Chrome local storage otherwise
+   when available. On a publication error, the worker records a pending save and
+   can return the recovered result on retry without flipping the mode again.
+5. After publication, the
+   [settings mutation broadcasts invalidation](../src/extension/background/register-handlers.ts#L2444).
+   The [handler replies with `null`](../src/extension/background/register-handlers.ts#L1987),
+   and the [popup hook invalidates settings queries](../src/features/settings/api/settings-api.ts#L46).
+
 ### Content Import
 
 The `imports` feature owns the v1 content format and shared import workflow in
