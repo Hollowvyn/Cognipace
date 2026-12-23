@@ -1,8 +1,26 @@
-import { isAiAssessmentAvailable } from '@/features/genai/server/genai-settings-service'
+import { message as uiMessage } from '@/lib/i18n'
 import {
-  serializeNormalizedPracticeState,
-  serializePracticeDetails,
-} from '@/features/practice/api/practice-serializers'
+  msgChooseATrackToRestoreGuidedProgression,
+  msgExtraPractice,
+  msgFreePracticeUsesQueueRecommendationsOnly,
+  msgNext,
+  msgNextInTrack,
+  msgNoActiveTrack,
+  msgNoMoreProblemsInTrack,
+  msgNoNextProblemQueued,
+  msgReview,
+  msgReviewQueueIsClearForNow,
+  msgStart,
+  msgTrackGuidanceDisabled,
+  msgUnhandledAppShellValue,
+  msgUnknownDifficulty,
+  msgNextProblemCategoryDifficulty,
+  msgDifficultyEasyLowercase,
+  msgDifficultyMediumLowercase,
+  msgDifficultyHardLowercase,
+} from '@/lib/i18n/messages'
+import { isAiAssessmentAvailable } from '@/features/genai/server/genai-settings-service'
+import { serializePracticeDisplaySummary } from '@/features/practice/api/practice-serializers'
 import {
   getPracticeDetails,
   getPracticeProgressSummary,
@@ -24,7 +42,6 @@ import type {
   AppShellQueueItem,
   AppShellRequest,
   OverlayNextStep,
-  PopupAppShellData,
 } from '../api/app-shell-contracts'
 import { createAppShellMetrics } from '../domain/app-shell-metrics'
 import { buildAppShellRecommendation } from '../domain/popup-app-shell'
@@ -47,27 +64,53 @@ export async function getAppShellData(
 }
 
 async function getPopupAppShellData(db: Db, now: Date) {
-  const { baseData, queueItems } = await getMainAppShellData(db, now)
+  const { settings, queue, activeTrack, practiceProgress } =
+    await getMainAppShellData(db, now)
 
   return {
-    ...baseData,
+    generatedAt: now.toISOString(),
     surface: 'popup',
-    popup: { queuePreview: queueItems.slice(0, 3) },
+    metrics: createAppShellMetrics({
+      dueCount: queue.dueCount,
+      practiceProgress,
+    }),
+    recommendation: buildAppShellRecommendation(
+      queue.topRecommendation
+        ? serializeQueueItem(queue.topRecommendation)
+        : null,
+    ),
+    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
+    settings: {
+      appearance: { themeMode: settings.appearance.themeMode },
+      practice: { mode: settings.practice.mode },
+    },
+    popup: { queuePreview: queue.items.slice(0, 3).map(serializeQueueItem) },
   } satisfies AppShellData
 }
 
 async function getDashboardAppShellData(db: Db, now: Date) {
-  const { baseData, queueItems } = await getMainAppShellData(db, now)
-  const queuePreview = queueItems.slice(0, 5)
+  const { settings, queue, activeTrack, practiceProgress } =
+    await getMainAppShellData(db, now)
 
   return {
-    ...baseData,
+    generatedAt: now.toISOString(),
     surface: 'dashboard',
+    recommendation: buildAppShellRecommendation(
+      queue.topRecommendation
+        ? serializeQueueItem(queue.topRecommendation)
+        : null,
+    ),
+    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
+    queue: { dueCount: queue.dueCount },
     overview: {
-      practiceProgress: baseData.practiceProgress,
-      queuePreview,
+      practiceProgress: {
+        completedToday: practiceProgress.completedToday,
+        recordedSecondsToday: practiceProgress.recordedSecondsToday,
+        dailyGoal: practiceProgress.dailyGoal,
+        currentStreak: practiceProgress.currentStreak,
+      },
+      queuePreview: queue.items.slice(0, 5).map(serializeQueueItem),
     },
-    dashboard: { queuePreview },
   } satisfies AppShellData
 }
 
@@ -83,42 +126,11 @@ async function getMainAppShellData(db: Db, now: Date) {
       now,
     }),
   ])
-  const queueItems = queue.items.map(serializeQueueItem)
-  const baseData = {
-    generatedAt: now.toISOString(),
-    status: {
-      label: 'Practice ready',
-      detail: `${queue.dueCount} due, ${queue.newCount} new.`,
-    },
-    metrics: createAppShellMetrics({
-      dueCount: queue.dueCount,
-      practiceProgress,
-    }),
-    practiceProgress,
-    recommendation: buildAppShellRecommendation(
-      queue.topRecommendation
-        ? serializeQueueItem(queue.topRecommendation)
-        : null,
-    ),
-    activeTrack: serializeActiveTrack(activeTrack, settings.practice.mode),
-    queue: {
-      dueCount: queue.dueCount,
-      newCount: queue.newCount,
-      reinforcementCount: queue.reinforcementCount,
-      items: queueItems,
-    },
-    settings: {
-      appearance: settings.appearance,
-      practice: settings.practice,
-      review: settings.review,
-      assessment: settings.assessment,
-      aiAssessment: settings.aiAssessment,
-    },
-  } satisfies Omit<PopupAppShellData, 'surface' | 'popup'>
-
   return {
-    baseData,
-    queueItems,
+    settings,
+    queue,
+    activeTrack,
+    practiceProgress,
   }
 }
 
@@ -190,7 +202,7 @@ async function getOverlayPayload(
     appearance: settings.appearance,
     automation: serializeOverlayAutomation(settings),
     problem: currentProblem,
-    practice: serializePracticeDetails(practice),
+    practice: serializePracticeDisplaySummary(practice),
     timing: settings.assessment,
     nextStep: serializeOverlayNextStep({
       activeTrackNextProblem,
@@ -219,7 +231,9 @@ function serializeOverlayNextStep(input: {
     return {
       kind: 'track',
       title: input.activeTrackNextProblem.title,
-      detail: `Next in track · ${formatDifficulty(input.activeTrackNextProblem.difficulty)}`,
+      detail: uiMessage(msgNextInTrack, {
+        difficulty: formatDifficulty(input.activeTrackNextProblem.difficulty),
+      }),
       problem: input.activeTrackNextProblem,
       category: null,
       dueAt: null,
@@ -234,7 +248,10 @@ function serializeOverlayNextStep(input: {
     return {
       kind: 'recommendation',
       title: recommendation.problem.title,
-      detail: `${formatQueueCategory(recommendation.category)} · ${formatDifficulty(recommendation.problem.difficulty)}`,
+      detail: uiMessage(msgNextProblemCategoryDifficulty, {
+        category: formatQueueCategory(recommendation.category),
+        difficulty: formatDifficulty(recommendation.problem.difficulty),
+      }),
       problem: recommendation.problem,
       category: recommendation.category,
       dueAt: recommendation.state.dueAt,
@@ -243,8 +260,8 @@ function serializeOverlayNextStep(input: {
 
   return {
     kind: 'empty',
-    title: 'No next problem queued',
-    detail: 'Review queue is clear for now.',
+    title: uiMessage(msgNoNextProblemQueued),
+    detail: uiMessage(msgReviewQueueIsClearForNow),
     problem: null,
     category: null,
     dueAt: null,
@@ -259,7 +276,7 @@ function serializeActiveTrack(
     return {
       state: 'disabled-free-practice' as const,
       trackId: null,
-      title: 'Track guidance disabled',
+      title: uiMessage(msgTrackGuidanceDisabled),
       description: null,
       groupTitle: null,
       dueAt: null,
@@ -268,7 +285,7 @@ function serializeActiveTrack(
         totalCount: 0,
         percent: 0,
       },
-      detail: 'Free Practice uses queue recommendations only.',
+      detail: uiMessage(msgFreePracticeUsesQueueRecommendationsOnly),
       nextProblem: null,
     }
   }
@@ -277,7 +294,7 @@ function serializeActiveTrack(
     return {
       state: 'no-active-track' as const,
       trackId: null,
-      title: 'No active track',
+      title: uiMessage(msgNoActiveTrack),
       description: null,
       groupTitle: null,
       dueAt: null,
@@ -286,7 +303,7 @@ function serializeActiveTrack(
         totalCount: 0,
         percent: 0,
       },
-      detail: 'Choose a track to restore guided progression.',
+      detail: uiMessage(msgChooseATrackToRestoreGuidedProgression),
       nextProblem: null,
     }
   }
@@ -310,10 +327,10 @@ function serializeActiveTrack(
 
 function readActiveTrackDetail(activeTrack: ActiveTrack) {
   if (activeTrack.nextProblem) {
-    return `Next: ${activeTrack.nextProblem.title}`
+    return uiMessage(msgNext, { title: activeTrack.nextProblem.title })
   }
 
-  return 'No more problems in track.'
+  return uiMessage(msgNoMoreProblemsInTrack)
 }
 
 function serializeQueueItem(item: QueueItem): AppShellQueueItem {
@@ -326,7 +343,11 @@ function serializeQueueItem(item: QueueItem): AppShellQueueItem {
       difficulty: item.difficulty,
       isPremium: item.isPremium,
     },
-    state: serializeNormalizedPracticeState(item.state),
+    state: {
+      cardId: item.state.cardId,
+      dueAt: item.state.dueAt?.toISOString() ?? null,
+      isOverdue: item.state.isOverdue,
+    },
   }
 }
 
@@ -340,16 +361,16 @@ function serializeProblemSummary(problem: Problem): AppShellProblemSummary {
 }
 
 const queueCategoryLabelByCategory = {
-  due: 'Review',
-  new: 'Start',
-  reinforcement: 'Extra Practice',
+  due: uiMessage(msgReview),
+  new: uiMessage(msgStart),
+  reinforcement: uiMessage(msgExtraPractice),
 } as const satisfies Record<AppShellQueueItem['category'], string>
 
 const difficultyLabelByDifficulty = {
-  easy: 'easy',
-  medium: 'medium',
-  hard: 'hard',
-  unknown: 'unknown difficulty',
+  easy: msgDifficultyEasyLowercase,
+  medium: msgDifficultyMediumLowercase,
+  hard: msgDifficultyHardLowercase,
+  unknown: uiMessage(msgUnknownDifficulty),
 } as const satisfies Record<AppShellProblemSummary['difficulty'], string>
 
 function formatQueueCategory(category: AppShellQueueItem['category']) {
@@ -357,10 +378,10 @@ function formatQueueCategory(category: AppShellQueueItem['category']) {
 }
 
 function formatDifficulty(difficulty: AppShellProblemSummary['difficulty']) {
-  return difficultyLabelByDifficulty[difficulty]
+  return uiMessage(difficultyLabelByDifficulty[difficulty])
 }
 
 function assertNever(value: never): never {
   void value
-  throw new Error('Unhandled app-shell value')
+  throw new Error(uiMessage(msgUnhandledAppShellValue))
 }

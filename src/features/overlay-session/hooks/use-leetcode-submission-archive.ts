@@ -1,7 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgMissingLeetCodeProblem } from '@/lib/i18n/messages'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   createLeetCodeCaptureRemoteClient,
   type SubmissionCapturePollRequest,
@@ -499,7 +501,7 @@ export function useLeetCodeSubmissionArchive(problemSlug: string | null) {
     enabled: Boolean(problemSlug),
     retry: false,
     queryFn: async () => {
-      if (!problemSlug) throw new Error('Missing LeetCode problem.')
+      if (!problemSlug) throw new Error(uiMessage(msgMissingLeetCodeProblem))
       const result = await sendMessage('notes.getSubmissionCaptureScope', {
         surface: 'content-script',
         problemSlug,

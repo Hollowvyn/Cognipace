@@ -1,3 +1,13 @@
+import { displayDate, message as uiMessage } from '@/lib/i18n'
+import {
+  msgDaysLate,
+  msgDaysLeft,
+  msgTrackTargetComplete,
+  msgTrackTargetDueToday,
+  msgTrackTargetOverdue,
+  msgTrackTargetUpcoming,
+} from '@/lib/i18n/quantity-messages'
+import { msgComplete1f5a1a, msgDueToday, msgOverdue } from '@/lib/i18n/messages'
 export type TrackTargetStatusKind =
   | 'none'
   | 'upcoming'
@@ -34,21 +44,6 @@ export interface TrackTargetStatus {
 
 const dayMs = 24 * 60 * 60 * 1000
 
-const monthLabels = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-]
-
 export function getTrackTargetStatus({
   dueAt,
   generatedAt,
@@ -78,56 +73,66 @@ export function getTrackTargetStatus({
 
   if (isComplete(progress)) {
     return {
-      catalogLabel: `Target ${compactDateLabel} · Complete`,
+      catalogLabel: uiMessage(msgTrackTargetComplete, {
+        date: compactDateLabel,
+      }),
       compactDateLabel,
       dateLabel,
       daysDelta,
       detailLabel: null,
       hasTarget: true,
       kind: 'complete',
-      popupLabel: 'Complete',
-      statusLabel: 'Complete',
+      popupLabel: uiMessage(msgComplete1f5a1a),
+      statusLabel: uiMessage(msgComplete1f5a1a),
       tone: 'success',
     }
   }
 
   if (daysDelta === 0) {
     return {
-      catalogLabel: `Target ${compactDateLabel} · Due today`,
+      catalogLabel: uiMessage(msgTrackTargetDueToday, {
+        date: compactDateLabel,
+      }),
       compactDateLabel,
       dateLabel,
       daysDelta,
       detailLabel: null,
       hasTarget: true,
       kind: 'due-today',
-      popupLabel: 'Due today',
-      statusLabel: 'Due today',
+      popupLabel: uiMessage(msgDueToday),
+      statusLabel: uiMessage(msgDueToday),
       tone: 'warning',
     }
   }
 
   if (daysDelta < 0) {
     const daysLate = Math.abs(daysDelta)
-    const detailLabel = `${daysLate} ${pluralizeDay(daysLate)} late`
+    const detailLabel = uiMessage(msgDaysLate, { count: daysLate })
 
     return {
-      catalogLabel: `Target ${compactDateLabel} · Overdue · ${detailLabel}`,
+      catalogLabel: uiMessage(msgTrackTargetOverdue, {
+        date: compactDateLabel,
+        count: daysLate,
+      }),
       compactDateLabel,
       dateLabel,
       daysDelta,
       detailLabel,
       hasTarget: true,
       kind: 'overdue',
-      popupLabel: 'Overdue',
-      statusLabel: 'Overdue',
+      popupLabel: uiMessage(msgOverdue),
+      statusLabel: uiMessage(msgOverdue),
       tone: 'danger',
     }
   }
 
-  const label = `${daysDelta} ${pluralizeDay(daysDelta)} left`
+  const label = uiMessage(msgDaysLeft, { count: daysDelta })
 
   return {
-    catalogLabel: `Target ${compactDateLabel} · ${label}`,
+    catalogLabel: uiMessage(msgTrackTargetUpcoming, {
+      date: compactDateLabel,
+      count: daysDelta,
+    }),
     compactDateLabel,
     dateLabel,
     daysDelta,
@@ -248,31 +253,18 @@ function toLocalDateInputValue(value: Date): string {
 }
 
 function formatDateLabel(dateKey: string): string {
-  const { day, month, year } = parseDateKey(dateKey)
-
-  return `${monthLabels[month - 1]} ${day}, ${year}`
+  return displayDate(`${dateKey}T12:00:00.000Z`, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function formatCompactDateLabel(dateKey: string): string {
-  const { day, month } = parseDateKey(dateKey)
-
-  return `${monthLabels[month - 1]} ${day}`
-}
-
-function parseDateKey(dateKey: string): {
-  day: number
-  month: number
-  year: number
-} {
-  const [year, month, day] = dateKey.split('-').map(Number)
-
-  return {
-    day: day ?? 1,
-    month: month ?? 1,
-    year: year ?? 0,
-  }
-}
-
-function pluralizeDay(count: number): string {
-  return count === 1 ? 'day' : 'days'
+  return displayDate(`${dateKey}T12:00:00.000Z`, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
 }

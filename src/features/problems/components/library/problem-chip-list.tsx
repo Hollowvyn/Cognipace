@@ -1,3 +1,6 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import { msgNone, msgText53cdea } from '@/lib/i18n/messages'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/utils/cn'
 
@@ -7,7 +10,7 @@ interface ProblemChip {
 }
 
 export function ProblemChipList({
-  emptyLabel = 'None',
+  emptyLabel = uiMessage(msgNone),
   items,
   limit = 3,
   wrap = false,
@@ -18,7 +21,11 @@ export function ProblemChipList({
   wrap?: boolean
 }) {
   if (items.length === 0) {
-    return <span className="text-muted-foreground">{emptyLabel}</span>
+    return (
+      <span className="text-muted-foreground">
+        <bdi>{emptyLabel}</bdi>
+      </span>
+    )
   }
 
   const visibleItems = items.slice(0, limit)
@@ -48,7 +55,7 @@ export function ProblemChipList({
             'text-[length:var(--cp-badge-font-size)] font-semibold leading-none text-muted-foreground',
           )}
         >
-          +{hiddenCount}
+          {uiMessageParts(msgText53cdea, { hiddenCount: hiddenCount })}
         </span>
       ) : null}
     </span>

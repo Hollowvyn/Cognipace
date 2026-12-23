@@ -1,5 +1,10 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { readLocalDataHead } from '@/platform/db/instance'
 import { z } from 'zod'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 
 import {
   syncActionReasonSchema,
@@ -12,16 +17,16 @@ const syncMetadataKey = 'cognipace_sync_metadata_v1'
 const syncMetadataSchema = z.strictObject({
   enabled: z.boolean(),
   gistId: z.string().nullable(),
-  lastSyncAt: z.iso.datetime().nullable(),
+  lastSyncAt: utcIsoDatetimeSchema.nullable(),
   lastSyncDirection: z.enum(['push', 'pull', 'no-change']).nullable(),
   lastRemoteVersion: z.string().nullable(),
-  lastRemoteUpdatedAt: z.iso.datetime().nullable(),
-  localDataUpdatedAt: z.iso.datetime().nullable(),
+  lastRemoteUpdatedAt: utcIsoDatetimeSchema.nullable(),
+  localDataUpdatedAt: utcIsoDatetimeSchema.nullable(),
   dirtySinceLastSync: z.boolean(),
   autoSyncRetryAttempt: z.number().int().min(0).default(0),
-  lastAutoSyncAt: z.iso.datetime().nullable().default(null),
-  lastPullAt: z.iso.datetime().nullable().default(null),
-  lastPushAt: z.iso.datetime().nullable().default(null),
+  lastAutoSyncAt: utcIsoDatetimeSchema.nullable().default(null),
+  lastPullAt: utcIsoDatetimeSchema.nullable().default(null),
+  lastPushAt: utcIsoDatetimeSchema.nullable().default(null),
   lastBlockingReason: syncActionReasonSchema.nullable().default(null),
   lastError: syncErrorSummarySchema.nullable(),
   conflict: syncConflictSummarySchema.nullable(),
@@ -74,6 +79,8 @@ export async function writeSyncMetadata(
   const current = await readStoredSyncMetadata()
   const next = syncMetadataSchema.parse({ ...current, ...patch })
 
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await readChromeLocalStorage().set({ [syncMetadataKey]: next })
 
   return next

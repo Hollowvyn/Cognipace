@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAINotesSaved,
+  msgLoadingSavedAssessment,
+  msgRemoveFromNotes,
+  msgRemoving,
+  msgRetryChange,
+  msgRetryLoading,
+  msgRetryReport,
+  msgSavedAINotes,
+  msgSavedAINotesCouldNotBeLoaded,
+  msgTheAssessmentCouldNotBeLoaded,
+  msgThisAssessmentIsUnavailable,
+} from '@/lib/i18n/messages'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { SavedAssessmentView } from '@/features/leetcode-review-assistant'
@@ -36,17 +50,20 @@ export function SavedAiNotes({
     return null
 
   return (
-    <section aria-label="Saved AI notes" className="grid min-w-0 gap-2">
+    <section
+      aria-label={uiMessage(msgSavedAINotes)}
+      className="grid min-w-0 gap-2"
+    >
       {controller.status === 'error' ? (
         <div className="flex flex-wrap items-center gap-2" role="alert">
-          <span>Saved AI notes could not be loaded.</span>
+          <span>{uiMessage(msgSavedAINotesCouldNotBeLoaded)}</span>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => controller.reload()}
           >
-            Retry loading
+            {uiMessage(msgRetryLoading)}
           </Button>
         </div>
       ) : null}
@@ -60,7 +77,7 @@ export function SavedAiNotes({
               size="sm"
               onClick={() => controller.retry()}
             >
-              Retry change
+              {uiMessage(msgRetryChange)}
             </Button>
           ) : null}
         </div>
@@ -86,7 +103,9 @@ export function SavedAiNotes({
             className="min-w-0 rounded-md border border-border"
           >
             <summary className="cursor-pointer rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <span className="font-semibold">AI notes · Saved</span>
+              <span className="font-semibold">
+                {uiMessage(msgAINotesSaved)}
+              </span>
               <span className="block break-words text-xs text-muted-foreground">
                 {source}
               </span>
@@ -115,8 +134,8 @@ export function SavedAiNotes({
                   >
                     {mutation.status === 'saving' &&
                     mutation.assessmentId === item.assessmentId
-                      ? 'Removing…'
-                      : 'Remove from notes'}
+                      ? uiMessage(msgRemoving)
+                      : uiMessage(msgRemoveFromNotes)}
                   </Button>
                 </div>
               </div>
@@ -158,7 +177,7 @@ function SavedAiNoteBody({
   if (query.isPending)
     return (
       <p role="status" className="text-muted-foreground">
-        Loading saved assessment…
+        {uiMessage(msgLoadingSavedAssessment)}
       </p>
     )
   if (query.isError)
@@ -167,7 +186,7 @@ function SavedAiNoteBody({
         <span>
           {stale
             ? staleNotesReadMessage
-            : 'The assessment could not be loaded.'}
+            : uiMessage(msgTheAssessmentCouldNotBeLoaded)}
         </span>
         <Button
           type="button"
@@ -184,13 +203,15 @@ function SavedAiNoteBody({
             else void query.refetch()
           }}
         >
-          Retry report
+          {uiMessage(msgRetryReport)}
         </Button>
       </div>
     )
   if (!query.data)
     return (
-      <p className="text-muted-foreground">This assessment is unavailable.</p>
+      <p className="text-muted-foreground">
+        {uiMessage(msgThisAssessmentIsUnavailable)}
+      </p>
     )
   return (
     <SavedAssessmentView

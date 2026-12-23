@@ -1,3 +1,18 @@
+import { getDateFormatter, message as uiMessage } from '@/lib/i18n'
+import {
+  msg3DaySummaries,
+  msgAsOf959720,
+  msgCompleteInterval,
+  msgDailySummaries,
+  msgDayShortenedInterval,
+  msgInProgressb6bd42,
+  msgMonthlySummaries,
+  msgNoHistoricalIntervals,
+  msgQuarterlySummaries,
+  msgWeeklySummaries,
+  msgYearSummaries,
+  msgYearlySummaries,
+} from '@/lib/i18n/messages'
 import {
   addAnalyticsCalendarDays,
   getAnalyticsDateKey,
@@ -36,14 +51,21 @@ export function formatHistoricalDate(
   timeFrame?: HistoricalChartTimeFrame,
   includeYear = false,
 ): string {
-  const [year, month, day] = dateKey.split('-')
+  const year = dateKey.slice(0, 4)
   const reportYear = timeFrame
-    ? new Intl.DateTimeFormat('en-US', {
-        timeZone: timeFrame.timeZone,
-        year: 'numeric',
-      }).format(new Date(timeFrame.asOf))
+    ? getAnalyticsDateKey(new Date(timeFrame.asOf), timeFrame.timeZone).slice(
+        0,
+        4,
+      )
     : year
-  return `${month}/${day}${includeYear || year !== reportYear ? `/${year?.slice(-2)}` : ''}`
+  // A date key is already a study-calendar day. UTC prevents a display locale
+  // from shifting that day across a time-zone boundary.
+  return getDateFormatter({
+    timeZone: 'UTC',
+    month: '2-digit',
+    day: '2-digit',
+    ...(includeYear || year !== reportYear ? { year: '2-digit' as const } : {}),
+  }).format(new Date(`${dateKey}T12:00:00.000Z`))
 }
 
 export function formatHistoricalBucket(
@@ -60,21 +82,25 @@ export function formatHistoricalBucket(
 export function historicalGroupingLabel(timeFrame?: HistoricalChartTimeFrame) {
   if (timeFrame?.grouping !== undefined) {
     const grouping = timeFrame.grouping
-    if (grouping === null) return 'No historical intervals'
+    if (grouping === null) return uiMessage(msgNoHistoricalIntervals)
     if (grouping.unit === 'day')
-      return grouping.step === 1 ? 'Daily summaries' : '3-day summaries'
-    if (grouping.unit === 'week') return 'Weekly summaries'
+      return grouping.step === 1
+        ? uiMessage(msgDailySummaries)
+        : uiMessage(msg3DaySummaries)
+    if (grouping.unit === 'week') return uiMessage(msgWeeklySummaries)
     if (grouping.unit === 'month')
-      return grouping.step === 1 ? 'Monthly summaries' : 'Quarterly summaries'
+      return grouping.step === 1
+        ? uiMessage(msgMonthlySummaries)
+        : uiMessage(msgQuarterlySummaries)
     return grouping.step === 1
-      ? 'Yearly summaries'
-      : `${grouping.step}-year summaries`
+      ? uiMessage(msgYearlySummaries)
+      : uiMessage(msgYearSummaries, { step: grouping.step })
   }
   return timeFrame?.requestedDays === 14
-    ? 'Daily summaries'
+    ? uiMessage(msgDailySummaries)
     : timeFrame?.requestedDays === 90
-      ? 'Weekly summaries'
-      : '3-day summaries'
+      ? uiMessage(msgWeeklySummaries)
+      : uiMessage(msg3DaySummaries)
 }
 
 export function historicalIntervalContext(
@@ -103,9 +129,11 @@ export function historicalIntervalContext(
   return [
     historicalGroupingLabel(timeFrame),
     !row.isPartial && expectedDays !== null && intervalDays < expectedDays
-      ? `${intervalDays}-day shortened interval`
+      ? uiMessage(msgDayShortenedInterval, { intervalDays: intervalDays })
       : null,
-    row.isPartial ? 'In progress' : 'Complete interval',
+    row.isPartial
+      ? uiMessage(msgInProgressb6bd42)
+      : uiMessage(msgCompleteInterval),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -113,11 +141,14 @@ export function historicalIntervalContext(
 
 export function historicalReportContext(timeFrame?: HistoricalChartTimeFrame) {
   if (!timeFrame) return ''
-  return `As of ${new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+  return uiMessage(msgAsOf959720, {
+    undefined: getDateFormatter({
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: timeFrame.timeZone,
+    }).format(new Date(timeFrame.asOf)),
     timeZone: timeFrame.timeZone,
-  }).format(new Date(timeFrame.asOf))} (${timeFrame.timeZone})`
+  })
 }
 
 function dateKeyFromOrdinal(ordinal: number): string {

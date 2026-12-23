@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgHintInputIsIncompleteOrInconsistentRetryThisProblem,
+  msgHintsCouldNotFinishRetryThisProblem,
+  msgHintsTimedOutRetryThisProblem,
+  msgSaveAnAIProviderModelAndKeyInSettings,
+  msgTheSavedAIConnectionChangedRetryWithTheCurrent,
+} from '@/lib/i18n/messages'
 import { readAiHintConnectionSnapshot } from '@/features/genai/server/genai-settings-service'
 import { AiDeadlineError, withAiDeadline } from '@/lib/ai/operation'
 import type { Db } from '@/platform/db'
@@ -21,8 +29,7 @@ export async function generateLeetCodeHintsInBackground(
     status: 'error',
     ...identity,
     code: 'stale-configuration',
-    message:
-      'The saved AI connection changed. Retry with the current connection.',
+    message: uiMessage(msgTheSavedAIConnectionChangedRetryWithTheCurrent),
   })
 
   try {
@@ -32,8 +39,9 @@ export async function generateLeetCodeHintsInBackground(
         status: 'error',
         ...identity,
         code: 'bad-request',
-        message:
-          'Hint input is incomplete or inconsistent. Retry this problem.',
+        message: uiMessage(
+          msgHintInputIsIncompleteOrInconsistentRetryThisProblem,
+        ),
       }
     request = parsed.data
     return await withAiDeadline(
@@ -48,8 +56,7 @@ export async function generateLeetCodeHintsInBackground(
             status: 'error',
             ...identity,
             code: 'not-configured',
-            message:
-              'Save an AI provider, model, and key in Settings to request hints.',
+            message: uiMessage(msgSaveAnAIProviderModelAndKeyInSettings),
           }
         if (
           snapshot.status.revision !== request.connectionRevision ||
@@ -88,8 +95,8 @@ export async function generateLeetCodeHintsInBackground(
       code: error instanceof AiDeadlineError ? error.code : 'unknown',
       message:
         error instanceof AiDeadlineError && error.code === 'timeout'
-          ? 'Hints timed out. Retry this problem.'
-          : 'Hints could not finish. Retry this problem.',
+          ? uiMessage(msgHintsTimedOutRetryThisProblem)
+          : uiMessage(msgHintsCouldNotFinishRetryThisProblem),
     }
   }
 }

@@ -1,7 +1,26 @@
 import type {
   SerializedNormalizedPracticeState,
   SerializedPracticeDetails,
+  SerializedPracticeDisplaySummary,
 } from '@/features/practice/api/practice-contracts'
+
+export function createSerializedPracticeDisplaySummary(
+  overrides: Partial<SerializedPracticeDisplaySummary> = {},
+): SerializedPracticeDisplaySummary {
+  return {
+    problemSlug: 'two-sum',
+    phase: 'new',
+    isStarted: false,
+    isDue: false,
+    isOverdue: false,
+    dueAt: null,
+    lastReviewedAt: null,
+    generation: null,
+    latestAttempt: null,
+    practice: null,
+    ...overrides,
+  }
+}
 
 export function createSerializedNormalizedPracticeState(
   overrides: Partial<SerializedNormalizedPracticeState> = {},

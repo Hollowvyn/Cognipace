@@ -1,0 +1,12 @@
+{
+  "tip": "f8b0733bac87053f1b572ecc438adcac6b5a94cd",
+  "fixes": 98,
+  "acceptedFixes": 96,
+  "acceptedDistinctFindings": 211,
+  "allDistinctFindings": 217,
+  "allFixFindingLinks": 220,
+  "originalUnverified": 15,
+  "held": ["per-surface-performance-budget", "coverage-thresholds"],
+  "missingEvidenceFiles": [],
+  "note": "Manual report grouping and authorship partitions independently inspected; general-suite status is not used as finding-level acceptance."
+}

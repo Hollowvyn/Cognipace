@@ -5,7 +5,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { useSyncAction } from '@/features/sync/api/sync-api'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
@@ -19,7 +19,7 @@ import {
 } from '../api/backup-contracts'
 import { DataManagementScreen } from './data-management-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -30,6 +30,14 @@ vi.mock('@/features/sync', () => ({
 }))
 
 describe('DataManagementScreen', () => {
+  it('routes keyboard file selection through one visible chooser with format and file-status help', () => {
+    const { wrapper } = createQueryTestHarness()
+    render(<DataManagementScreen />, { wrapper })
+    const input = screen.getByLabelText('Backup file')
+    expect(input).toHaveAttribute('tabindex', '-1')
+    const chooser = screen.getByRole('button', { name: 'Choose backup file' })
+    expect(chooser).toHaveAccessibleDescription(/JSON.*No backup file selected/)
+  })
   beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal('File', NodeFile)
@@ -399,7 +407,10 @@ describe('DataManagementScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Clear local data' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Clear local data?' })
-    expect(dialog).toHaveTextContent('Are you sure?')
+    expect(dialog).toHaveTextContent('recoverable reset')
+    expect(dialog).toHaveTextContent(
+      'retains one local recovery copy and saved connection credentials',
+    )
 
     await user.click(
       within(dialog).getByRole('button', { name: 'Export backup first' }),
@@ -560,12 +571,20 @@ describe('DataManagementScreen', () => {
       expect(
         await screen.findByRole('button', { name: 'Retry saving' }),
       ).toBeEnabled()
-      expect(sendMessage).toHaveBeenCalledTimes(2)
-      expect(sendMessage).toHaveBeenNthCalledWith(
-        2,
-        'backup.getPendingReplacement',
-        { surface: 'dashboard' },
-      )
+      const calls = vi.mocked(sendMessage).mock.calls
+      expect(
+        calls.filter(([method]) => method === 'backup.getPendingReplacement'),
+      ).toEqual([
+        ['backup.getPendingReplacement', { surface: 'dashboard' }],
+        ['backup.getPendingReplacement', { surface: 'dashboard' }],
+      ])
+      expect(
+        calls.filter(
+          ([method]) =>
+            method !== 'backup.getPendingReplacement' &&
+            method !== 'backup.getInstallationErasureState',
+        ),
+      ).toEqual([])
       expectReplacementActionsDisabled()
     },
   )
@@ -1143,6 +1162,8 @@ function mockTransferRuntime(
   }
   let uploaded = ''
   vi.mocked(sendMessage).mockImplementation(async (method, data) => {
+    if (method === 'backup.getInstallationErasureState')
+      return { pending: false }
     if (method === 'backup.beginTransfer') {
       const request = data as { direction: 'import' | 'export' }
       if (request.direction === 'export') await implementation(method, data)

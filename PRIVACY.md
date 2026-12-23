@@ -1,6 +1,6 @@
 # CogniPace Privacy Policy
 
-Effective date: October 31, 2026
+Effective date: November 29, 2026
 
 CogniPace is a local-first Chrome extension for planning and recording deliberate LeetCode practice. This policy explains what information the extension handles, why it handles it, and the optional third-party services a user can choose to connect.
 
@@ -41,7 +41,7 @@ Google account.
 
 ### GitHub Gist sync data
 
-If the user enables GitHub Gist sync, CogniPace stores the user-provided GitHub token locally, calls GitHub to validate it, reads the associated GitHub login, and transfers a CogniPace backup envelope to or from a Gist. New Gists created by CogniPace are private; if the user connects an existing Gist, its existing visibility may be public or private and remains governed by the user's GitHub settings. Gist content and retention are also governed by the user's GitHub account and GitHub's policies.
+If the user enables GitHub Gist sync, CogniPace stores the user-provided GitHub token locally, calls GitHub to validate it, reads the associated GitHub login, and transfers a CogniPace backup envelope to or from a Gist. Creating a Gist sends only a fixed initialization marker. Connecting an existing Gist uploads no study data. The first full archive upload requires confirmation that names the verified private destination and the included data. Every upload checks the current Gist identity and private visibility; public or unknown destinations are blocked, including force push. The user controls visibility and retention in GitHub, and remote copies remain governed by that account and GitHub's policies.
 
 The current Gist adapter cannot verify a complete remote backup. Automatic uploads pause with action-needed guidance; manual uploads are best effort, explicitly unverified, and retain pending local changes. A successful upload response does not prove remote completeness.
 
@@ -102,8 +102,11 @@ Raw GitHub tokens and AI-provider API keys are kept in local extension storage. 
 ## Retention and Deletion
 
 Local information remains in the browser profile until the user changes or clears it, restores another backup, removes the extension and its associated browser data, or the browser removes that data.
-The Settings page provides backup export, backup restore, and local-data clear controls. Archives have no age-based learning-data eviction. Replacement retains one prior local core/archive pair for recovery, and temporary technical records may survive until safe cleanup. Reset, delete and Clear change active data; they do not promise secure erasure of recovery copies, browser storage, exported files or third-party copies. The local-data clear control resets local study and database data; it does not clear GitHub or AI-provider secrets stored separately in `chrome.storage.local` or sync metadata. Those secrets require their separate removal or revocation controls, or extension-data removal where applicable. Because backups intentionally exclude credentials, GitHub and AI-provider secrets must be re-entered after moving to another extension installation.
-Deleting local data does not delete information already sent to an optional third-party service. Users must manage Gist visibility and delete Gists through GitHub, and manage provider-side assessment data through the selected AI provider.
+The Settings page provides backup export, backup restore, recoverable local-data reset and a separate **Erase installation data** action. Archives have no age-based learning-data eviction. Ordinary replacement retains one prior local core/archive pair for recovery, and temporary technical records may survive until safe cleanup. Clear local data resets active study data to defaults while retaining that recovery copy, stored credentials and connection metadata.
+
+After a separate explicit confirmation, Erase installation data resets to the default catalog and removes previous study records, all local recovery generations, notes, submission code, saved AI, transfer sources, technical receipts, saved GitHub and provider keys, connection metadata and extension-owned drafts. The fresh SQLite database is rebuilt before publication so deleted text is not retained in its free pages. An interrupted erasure remains pending and blocks ordinary writes until Retry erasure completes it. Extension pages and the overlay discard their old session state and reload. A random completion epoch and fresh technical scopes remain to prevent old tabs and commands from restoring erased data; they contain no previous study data or credentials. This is logical deletion from extension storage, not a guarantee to overwrite physical browser files or browser/operating-system backups. Because backups intentionally exclude credentials, GitHub and AI-provider secrets must be re-entered after moving to another extension installation.
+
+Local deletion does not delete downloaded backups or information already sent to an optional third-party service. Manage or delete Drive backups in Google Drive, Gists in GitHub, and provider-side assessment data through the selected AI provider. Chrome-managed identity tokens are cleared when the installed build has the existing Drive identity permission; no remote deletion request is made.
 
 ## Security
 

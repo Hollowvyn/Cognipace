@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDailyReminder,
+  msgEnterAReminderTime,
+  msgReminderTime,
+  msgReminders,
+  msgSendsALocalNotificationAtTheSetTimeOn,
+} from '@/lib/i18n/messages'
 import type { UserSettings } from '../../domain'
 import type { SettingsDraftActions } from '../../hooks/use-settings-draft'
 import { SwitchControl } from '../settings-controls'
@@ -17,12 +25,12 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
   const hasTimeError = enabled && time === ''
 
   return (
-    <SettingsSection id="reminders-settings" title="Reminders">
+    <SettingsSection id="reminders-settings" title={uiMessage(msgReminders)}>
       <SettingsRow
         controlClassName="w-full md:max-w-28"
-        hint="Sends a local notification at the set time on days you have reviews due."
+        hint={uiMessage(msgSendsALocalNotificationAtTheSetTimeOn)}
         id="reminders-enabled-row"
-        label="Daily reminder"
+        label={uiMessage(msgDailyReminder)}
         labelFor="reminders-enabled"
       >
         <SwitchControl
@@ -34,14 +42,14 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
       </SettingsRow>
       <SettingsRow
         id="reminders-time-row"
-        label="Reminder time"
+        label={uiMessage(msgReminderTime)}
         labelFor="reminders-time"
       >
-        <div className="grid gap-1">
+        <div className="grid min-w-0 max-w-full gap-1">
           <input
             aria-describedby={hasTimeError ? 'reminders-time-error' : undefined}
             aria-invalid={hasTimeError || undefined}
-            className="h-[var(--cp-control-height)] rounded-[var(--cp-control-radius)] border border-border bg-background px-3 text-[length:var(--cp-control-font-size)] text-foreground shadow-sm transition-[background-color,border-color,box-shadow,opacity] disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-[var(--cp-control-height)] min-w-0 w-full max-w-full rounded-[var(--cp-control-radius)] border border-border bg-background px-1 text-[length:var(--cp-control-font-size)] text-foreground shadow-sm transition-[background-color,border-color,box-shadow,opacity] disabled:cursor-not-allowed disabled:opacity-60"
             disabled={!enabled}
             id="reminders-time"
             onChange={(event) =>
@@ -56,7 +64,7 @@ export function RemindersSection({ actions, draft }: RemindersSectionProps) {
               id="reminders-time-error"
               role="alert"
             >
-              Enter a reminder time
+              {uiMessage(msgEnterAReminderTime)}
             </span>
           ) : null}
         </div>

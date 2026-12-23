@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgInvalidValue,
+  msgRequired,
+  msgUseAWholeNumber,
+} from '@/lib/i18n/messages'
 import {
   dailyGoalSchema,
   timeTargetsMinutesSchema,
@@ -136,11 +142,11 @@ function readParsedTimingTargets(
 
 function validateNumberInput(value: string, schema: typeof dailyGoalSchema) {
   if (value.trim() === '') {
-    return 'Required'
+    return uiMessage(msgRequired)
   }
 
   if (!/^\d+$/.test(value)) {
-    return 'Use a whole number'
+    return uiMessage(msgUseAWholeNumber)
   }
 
   const parsed = Number(value)
@@ -148,5 +154,5 @@ function validateNumberInput(value: string, schema: typeof dailyGoalSchema) {
 
   return result.success
     ? null
-    : (result.error.issues[0]?.message ?? 'Invalid value')
+    : (result.error.issues[0]?.message ?? uiMessage(msgInvalidValue))
 }

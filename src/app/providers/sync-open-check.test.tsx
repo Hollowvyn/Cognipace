@@ -7,8 +7,8 @@ import { SyncOpenCheck } from './sync-open-check'
 
 const requestOpenCheck = vi.fn<(surface: 'popup') => Promise<null>>()
 
-vi.mock('@/features/sync', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/features/sync')>()
+vi.mock('@/features/sync/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/sync/client')>()
 
   return {
     ...actual,

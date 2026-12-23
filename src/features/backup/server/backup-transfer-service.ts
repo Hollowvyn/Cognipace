@@ -1,3 +1,25 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgBackupSelectionIsStaleReselectTheFileBeforeContinuing,
+  msgBackupTransferSpaceBudgetIsFullCancelATransfer,
+  msgBackupTransferSpaceIsFullCancelATransferBefore,
+  msgConflictingTransferRetry,
+  msgExportIsIncompleteOrSequenceUnavailable,
+  msgInvalidTransferChunk,
+  msgInvalidTransferCleanupCursor,
+  msgSourceRevisionChangedRequestAFreshExport,
+  msgTransferBeginIdentityConflicts,
+  msgTransferCleanupBudgetDoesNotMatchBodyCharges,
+  msgTransferCleanupFoundAMissingOrInvalidBodyChunk,
+  msgTransferConfirmationDoesNotMatchItsCompletedReceipt,
+  msgTransferConfirmationDoesNotMatchItsPreview,
+  msgTransferDirectionDoesNotMatch,
+  msgTransferFinalDigestDoesNotMatch,
+  msgTransferIsIncomplete,
+  msgTransferOwnerCapabilityDoesNotMatchThisDashboardDocument,
+  msgTransferRecoveryIdentityDoesNotMatchItsAcceptedRestore,
+  msgTransferSequenceIsOutOfOrder,
+} from '@/lib/i18n/messages'
 import {
   replacementCommandKey,
   replacementCommandRecordSchema,
@@ -188,14 +210,14 @@ export function createBackupTransferService<
   function assertOwner(record: Record, owner: string, handle: TransferHandle) {
     if (record.abandoned)
       throw new Error(
-        'Backup selection is stale. Reselect the file before continuing.',
+        uiMessage(msgBackupSelectionIsStaleReselectTheFileBeforeContinuing),
       )
     if (
       record.documentOwner !== owner ||
       record.ownerToken !== handle.ownerToken
     )
       throw new Error(
-        'Transfer owner capability does not match this dashboard document.',
+        uiMessage(msgTransferOwnerCapabilityDoesNotMatchThisDashboardDocument),
       )
   }
   function update<T>(
@@ -259,7 +281,7 @@ export function createBackupTransferService<
       !bytes ||
       bytes > backupTransferChunkBytes
     )
-      throw new Error('Invalid transfer chunk.')
+      throw new Error(uiMessage(msgInvalidTransferChunk))
     const before = await owned(owner, handle)
     if (sequence < before.nextSequence) {
       if (
@@ -267,15 +289,15 @@ export function createBackupTransferService<
           transferChunkKey(handle.sessionId, sequence),
         )) !== text
       )
-        throw new Error('Conflicting transfer retry.')
+        throw new Error(uiMessage(msgConflictingTransferRetry))
       return before
     }
     return update(owner, handle, (record, store, budget) => {
       if (record.status !== 'receiving' || sequence !== record.nextSequence)
-        throw new Error('Transfer sequence is out of order.')
+        throw new Error(uiMessage(msgTransferSequenceIsOutOfOrder))
       if (budget.bytes + bytes > budgetBytes)
         throw new Error(
-          'Backup transfer space budget is full. Cancel a transfer before trying again.',
+          uiMessage(msgBackupTransferSpaceBudgetIsFullCancelATransfer),
         )
       store.put(text, transferChunkKey(record.sessionId, sequence))
       const next = {
@@ -302,7 +324,9 @@ export function createBackupTransferService<
         receipt.ownerToken !== handle.ownerToken
       )
         throw new Error(
-          'Transfer owner capability does not match this dashboard document.',
+          uiMessage(
+            msgTransferOwnerCapabilityDoesNotMatchThisDashboardDocument,
+          ),
         )
       return null
     }
@@ -332,7 +356,7 @@ export function createBackupTransferService<
         record.sourceRevision !== revision
       ) {
         await cancel(owner, record)
-        throw new Error('Source revision changed. Request a fresh export.')
+        throw new Error(uiMessage(msgSourceRevisionChangedRequestAFreshExport))
       }
       const object = z.record(z.string(), z.unknown()).parse(backup)
       const header = record.pinnedHeader ?? {
@@ -370,7 +394,7 @@ export function createBackupTransferService<
     if (input.resume) {
       const record = await owned(owner, input.resume)
       if (record.direction !== input.direction)
-        throw new Error('Transfer direction does not match.')
+        throw new Error(uiMessage(msgTransferDirectionDoesNotMatch))
       if (
         record.direction === 'export' &&
         record.status === 'receiving' &&
@@ -378,7 +402,7 @@ export function createBackupTransferService<
         record.sourceRevision !== (await dependencies.currentRevision())
       ) {
         await cancel(owner, input.resume)
-        throw new Error('Source revision changed. Request a fresh export.')
+        throw new Error(uiMessage(msgSourceRevisionChangedRequestAFreshExport))
       }
       const rotated = await update(owner, input.resume, (current) => {
         const next = { ...current, ownerToken: crypto.randomUUID() }
@@ -400,7 +424,7 @@ export function createBackupTransferService<
           record.documentOwner !== owner ||
           record.direction !== input.direction
         )
-          throw new Error('Transfer begin identity conflicts.')
+          throw new Error(uiMessage(msgTransferBeginIdentityConflicts))
         // Lost begin responses return the durable receipt first; an explicit
         // resume then regenerates a pinned export under the full gate.
         return record
@@ -432,7 +456,7 @@ export function createBackupTransferService<
             const allocate = () => {
               if (budget.sessions >= 16)
                 throw new Error(
-                  'Backup transfer space is full. Cancel a transfer before trying again.',
+                  uiMessage(msgBackupTransferSpaceIsFullCancelATransferBefore),
                 )
               stores.records.put(
                 { ...budget, sessions: budget.sessions + 1 },
@@ -467,7 +491,9 @@ export function createBackupTransferService<
                           existing.documentOwner !== owner ||
                           existing.direction !== input.direction
                         )
-                          throw new Error('Transfer begin identity conflicts.')
+                          throw new Error(
+                            uiMessage(msgTransferBeginIdentityConflicts),
+                          )
                         done(existing)
                       } catch (error) {
                         fail(error)
@@ -497,7 +523,7 @@ export function createBackupTransferService<
       sequence < 0 ||
       sequence >= record.nextSequence
     )
-      throw new Error('Export is incomplete or sequence unavailable.')
+      throw new Error(uiMessage(msgExportIsIncompleteOrSequenceUnavailable))
     const text = z
       .string()
       .parse(
@@ -536,7 +562,7 @@ export function createBackupTransferService<
       digest !== expectedDigest ||
       (record.digest && digest !== record.digest)
     )
-      throw new Error('Transfer final digest does not match.')
+      throw new Error(uiMessage(msgTransferFinalDigestDoesNotMatch))
     // Keep original spool bytes in the checksum and accept one file-leading
     // BOM in the parsing input, as File.text() did before streaming imports.
     return JSON.parse(text.startsWith('\ufeff') ? text.slice(1) : text)
@@ -573,14 +599,14 @@ export function createBackupTransferService<
       input.chunks !== record.nextSequence ||
       !input.chunks
     )
-      throw new Error('Transfer is incomplete.')
+      throw new Error(uiMessage(msgTransferIsIncomplete))
     if (record.status === 'complete') {
       if (
         input.digest !== record.digest ||
         input.confirmationToken !== record.confirmationToken
       )
         throw new Error(
-          'Transfer confirmation does not match its completed receipt.',
+          uiMessage(msgTransferConfirmationDoesNotMatchItsCompletedReceipt),
         )
       const result = record.completionResult as Result
       return record.spoolCharged === false
@@ -591,7 +617,7 @@ export function createBackupTransferService<
       input.confirmationToken &&
       record.confirmationToken !== input.confirmationToken
     )
-      throw new Error('Transfer confirmation does not match its preview.')
+      throw new Error(uiMessage(msgTransferConfirmationDoesNotMatchItsPreview))
     const backup = await readVerifiedInput(record, input.digest)
     if (input.confirmationToken) {
       const result = await dependencies.restore(
@@ -737,7 +763,9 @@ export async function reconcileCompletedBackupTransfers(local: LocalIdbStore) {
                         ])
                     )
                       throw new Error(
-                        'Transfer recovery identity does not match its accepted restore.',
+                        uiMessage(
+                          msgTransferRecoveryIdentityDoesNotMatchItsAcceptedRestore,
+                        ),
                       )
                     const completionResult =
                       backupReplacementResultSchema.parse({
@@ -960,7 +988,7 @@ export async function collectBackupTransferTechnicalBatch(
             const budget = budgetSchema.parse(budgetRequest.result)
             const begin = record.cleanupNextSequence ?? 0
             if (begin > record.nextSequence)
-              throw new Error('Invalid transfer cleanup cursor.')
+              throw new Error(uiMessage(msgInvalidTransferCleanupCursor))
             const end = Math.min(begin + 64, record.nextSequence)
             let sequence = begin,
               bytes = 0
@@ -976,7 +1004,9 @@ export async function collectBackupTransferTechnicalBatch(
                 try {
                   if (typeof chunk.result !== 'string')
                     throw new Error(
-                      'Transfer cleanup found a missing or invalid body chunk.',
+                      uiMessage(
+                        msgTransferCleanupFoundAMissingOrInvalidBodyChunk,
+                      ),
                     )
                   bytes += encoder.encode(chunk.result).byteLength
                   s.records.delete(
@@ -996,7 +1026,7 @@ export async function collectBackupTransferTechnicalBatch(
                 (end === record.nextSequence && remaining !== 0)
               )
                 throw new Error(
-                  'Transfer cleanup budget does not match body charges.',
+                  uiMessage(msgTransferCleanupBudgetDoesNotMatchBodyCharges),
                 )
               const complete = end === record.nextSequence
               const nextBudget = budgetSchema.parse({

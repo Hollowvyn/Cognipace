@@ -38,6 +38,175 @@ const rawGistFixture = {
   rawSize: 1_100_000,
 }
 
+describe('Gist destination privacy', () => {
+  it.each([true, null, undefined])(
+    'blocks connecting visibility %s without exporting study data',
+    async (visibility) => {
+      const harness = createHarness()
+      harness.githubClient.getGist.mockResolvedValue({
+        ...createGistSummary({ id: 'gist_1' }),
+        public: visibility,
+      } as GitHubGistSummary)
+      const result = await harness.service.connectGithubGist('gist_1')
+      expect(result).toMatchObject({ outcome: 'blocked', reason: 'permission' })
+      expect(harness.exportFullBackup).not.toHaveBeenCalled()
+      expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+      expect(harness.getMetadata().gistId).toBeNull()
+    },
+  )
+
+  it('connects an empty verified private Gist without uploading and asks before its first archive transfer', async () => {
+    const harness = createHarness()
+    const destination = {
+      ...createGistSummary({ id: 'gist_1', remoteVersion: 'remote_1' }),
+      public: false,
+    }
+    harness.githubClient.getGist.mockResolvedValue(destination)
+    harness.githubClient.updateSyncGist.mockResolvedValue(destination)
+    await expect(
+      harness.service.connectGithubGist('gist_1'),
+    ).resolves.toMatchObject({ outcome: 'success' })
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+    const request = await harness.service.pushLocal()
+    expect(request).toMatchObject({
+      outcome: 'confirmation-required',
+      reason: 'initial-upload-required',
+    })
+    expect(request.message).toMatch(/gist_1/)
+    expect(request.message).toMatch(/submission code/)
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({ outcome: 'success' })
+    expect(harness.githubClient.updateSyncGist).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([true, null, undefined])(
+    'blocks forced uploads to visibility %s before exporting',
+    async (visibility) => {
+      const harness = configuredPullHarness()
+      harness.githubClient.getGist.mockResolvedValue({
+        ...pullGist(),
+        public: visibility,
+      } as GitHubGistSummary)
+      await expect(
+        harness.service.pushLocal({
+          confirmRemoteOverwrite: true,
+          confirmInitialUploadTo: 'gist_1',
+        }),
+      ).resolves.toMatchObject({ outcome: 'blocked', reason: 'permission' })
+      expect(harness.exportFullBackup).not.toHaveBeenCalled()
+      expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+    },
+  )
+
+  it('does not accept first-upload confirmation for a different destination', async () => {
+    const harness = configuredPullHarness()
+    await expect(
+      harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'another-gist',
+      }),
+    ).resolves.toMatchObject({
+      outcome: 'confirmation-required',
+      reason: 'initial-upload-required',
+    })
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+  })
+
+  it('rejects a mismatched response identity before exporting', async () => {
+    const harness = configuredPullHarness()
+    harness.githubClient.getGist.mockResolvedValue({
+      ...pullGist(),
+      id: 'another-gist',
+      public: false,
+    })
+    await expect(
+      harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
+    ).resolves.toMatchObject({ outcome: 'blocked', reason: 'permission' })
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+  })
+
+  it('checks privacy again after a previously private destination becomes public', async () => {
+    const harness = createHarness()
+    harness.githubClient.getGist.mockResolvedValueOnce({
+      ...createGistSummary({ id: 'gist_1' }),
+      public: false,
+    })
+    await harness.service.connectGithubGist('gist_1')
+    harness.githubClient.getGist.mockResolvedValueOnce({
+      ...createGistSummary({ id: 'gist_1' }),
+      public: true,
+    })
+    await expect(
+      harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
+    ).resolves.toMatchObject({ outcome: 'blocked', reason: 'permission' })
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+  })
+
+  it('does not reuse an earlier connection upload timestamp to suppress first-transfer confirmation', async () => {
+    const harness = createHarness()
+    harness.setMetadata({ gistId: 'old-gist', lastPushAt: currentTime })
+    harness.githubClient.getGist.mockResolvedValue(
+      createGistSummary({ id: 'gist_1', remoteVersion: 'r1' }),
+    )
+    await harness.service.connectGithubGist('gist_1')
+    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+      outcome: 'confirmation-required',
+      reason: 'initial-upload-required',
+    })
+    expect(harness.getMetadata().lastPushAt).toBeNull()
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+  })
+
+  it.each([true, null])(
+    'never exports after new destination visibility %s',
+    async (visibility) => {
+      const harness = createHarness()
+      harness.githubClient.createSyncGist.mockResolvedValue({
+        ...createGistSummary({ id: 'gist_1' }),
+        public: visibility,
+      })
+      await expect(harness.service.createGithubGist()).resolves.toMatchObject({
+        outcome: 'blocked',
+        reason: 'permission',
+      })
+      expect(harness.exportFullBackup).not.toHaveBeenCalled()
+      expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+      expect(harness.getMetadata().gistId).toBeNull()
+    },
+  )
+
+  it('creates only an initialization marker and never exports the local archive', async () => {
+    const harness = createHarness()
+    const gist = {
+      ...createGistSummary({ id: 'gist_1', remoteVersion: 'remote_1' }),
+      public: false,
+    }
+    harness.githubClient.createSyncGist.mockResolvedValue(gist)
+    harness.githubClient.getGist.mockResolvedValue(gist)
+    await expect(harness.service.createGithubGist()).resolves.toMatchObject({
+      outcome: 'success',
+      status: { needsPush: true, lastPushAt: null },
+    })
+    expect(
+      harness.githubClient.createSyncGist,
+    ).toHaveBeenCalledExactlyOnceWith()
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
+  })
+})
+
 const backup: BackupFile = {
   schemaVersion: backupSchemaVersion,
   notesArchive: emptyNotesArchive(),
@@ -344,7 +513,9 @@ describe('sync service', () => {
       lastBlockingReason: 'remote-changed',
     })
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
       outcome: 'confirmation-required',
@@ -830,7 +1001,9 @@ describe('sync service', () => {
       createGistSummary({ id: 'gist_1', remoteVersion: 'remote_2' }),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       outcome: 'success',
       direction: 'push',
     })
@@ -1148,7 +1321,9 @@ describe('sync service', () => {
       }),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
       outcome: 'success',
@@ -1189,7 +1364,9 @@ describe('sync service', () => {
       }),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
       outcome: 'success',
@@ -1226,7 +1403,9 @@ describe('sync service', () => {
       }),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
       outcome: 'confirmation-required',
@@ -1270,7 +1449,10 @@ describe('sync service', () => {
     )
 
     await expect(
-      harness.service.pushLocal({ confirmRemoteOverwrite: true }),
+      harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
     ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
@@ -1300,7 +1482,9 @@ describe('sync service', () => {
       new Error('Failed to fetch with Bearer ghp_secret'),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       action: 'push-local',
       direction: 'push',
       outcome: 'error',
@@ -1313,37 +1497,24 @@ describe('sync service', () => {
     expect(harness.getMetadata().dirtySinceLastSync).toBe(true)
   })
 
-  it('creates a private Gist from current backup', async () => {
+  it('creates a verified private destination without transferring the current backup', async () => {
     const harness = createHarness()
-    harness.githubClient.createSyncGist.mockResolvedValue(
-      createGistSummary({
-        id: 'gist_1',
-        updatedAt: currentTime,
-        remoteVersion: 'remote_1',
-        content: '{}',
-      }),
-    )
-
+    const gist = createGistSummary({ id: 'gist_1', remoteVersion: 'remote_1' })
+    harness.githubClient.createSyncGist.mockResolvedValue(gist)
+    harness.githubClient.getGist.mockResolvedValue(gist)
     await expect(harness.service.createGithubGist()).resolves.toMatchObject({
-      message: 'GitHub Gist created.',
-      status: {
-        configured: true,
-        tokenStatus,
-      },
+      outcome: 'success',
+      status: { configured: true, lastPushAt: null, needsPush: true },
     })
-
-    const content = harness.githubClient.createSyncGist.mock.calls[0]?.[0]
-    expect(JSON.parse(content ?? '{}')).toMatchObject({
-      app: 'cognipace',
-      dataUpdatedAt: currentTime,
-      backup,
-    })
+    expect(
+      harness.githubClient.createSyncGist,
+    ).toHaveBeenCalledExactlyOnceWith()
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
     expect(harness.getMetadata()).toMatchObject({
-      enabled: true,
+      enabled: false,
       gistId: 'gist_1',
-      dirtySinceLastSync: false,
-      lastRemoteVersion: 'remote_1',
-      lastSyncDirection: 'push',
+      dirtySinceLastSync: true,
+      lastSyncDirection: null,
     })
   })
 
@@ -1711,7 +1882,9 @@ describe('sync service', () => {
       }),
     )
 
-    await expect(harness.service.pushLocal()).resolves.toMatchObject({
+    await expect(
+      harness.service.pushLocal({ confirmInitialUploadTo: 'gist_1' }),
+    ).resolves.toMatchObject({
       message: 'Local data pushed to Gist.',
     })
     expect(harness.githubClient.updateSyncGist).toHaveBeenCalled()
@@ -1737,7 +1910,9 @@ describe('sync service', () => {
     )
     harness.githubClient.updateSyncGist.mockReturnValue(push.promise)
 
-    const syncPromise = harness.service.pushLocal()
+    const syncPromise = harness.service.pushLocal({
+      confirmInitialUploadTo: 'gist_1',
+    })
     await waitUntil(() => {
       expect(harness.githubClient.updateSyncGist).toHaveBeenCalled()
     })
@@ -1798,7 +1973,9 @@ describe('sync service', () => {
     )
     harness.githubClient.updateSyncGist.mockReturnValue(push.promise)
 
-    const syncPromise = harness.service.pushLocal()
+    const syncPromise = harness.service.pushLocal({
+      confirmInitialUploadTo: 'gist_1',
+    })
     await waitUntil(() => {
       expect(harness.githubClient.updateSyncGist).toHaveBeenCalled()
     })
@@ -2152,7 +2329,7 @@ function createHarness(
       .mockResolvedValue({ ok: true, login: 'octocat' }),
     getGist: vi.fn<(gistId: string) => Promise<GitHubGistSummary>>(),
     readRawSyncContent: vi.fn<(gist: GitHubGistSummary) => Promise<string>>(),
-    createSyncGist: vi.fn<(content: string) => Promise<GitHubGistSummary>>(),
+    createSyncGist: vi.fn<() => Promise<GitHubGistSummary>>(),
     updateSyncGist:
       vi.fn<(gistId: string, content: string) => Promise<GitHubGistSummary>>(),
   }
@@ -2303,6 +2480,7 @@ function createGistSummary(
 ): GitHubGistSummary {
   return {
     id: input.id,
+    public: input.public === undefined ? false : input.public,
     htmlUrl: input.htmlUrl ?? `https://gist.github.com/${input.id}`,
     updatedAt: input.updatedAt ?? currentTime,
     remoteVersion: input.remoteVersion ?? null,
@@ -2350,6 +2528,7 @@ it('queued background sync export resolves the adopted database after remote I/O
       await gate
       return {
         id: 'gist',
+        public: false,
         updatedAt: currentTime,
         remoteVersion: 'v1',
         content: null,
@@ -2370,7 +2549,10 @@ it('queued background sync export resolves the adopted database after remote I/O
       syncCoordinator: createSyncOperationCoordinator(),
       withDb: (work) => work(current),
     })
-    const pending = service.pushLocal({ confirmRemoteOverwrite: true })
+    const pending = service.pushLocal({
+      confirmRemoteOverwrite: true,
+      confirmInitialUploadTo: 'gist',
+    })
     await waiting
     current = newDb
     release()
@@ -2435,6 +2617,7 @@ describe('complete archive backup policy', () => {
     harness.githubClient.updateSyncGist.mockResolvedValue(pullGist())
     const result = await harness.service.pushLocal({
       confirmRemoteOverwrite: true,
+      confirmInitialUploadTo: 'gist_1',
     })
     expect(result).toMatchObject({
       outcome: 'success',
@@ -2480,6 +2663,7 @@ describe('complete archive backup policy', () => {
     })
     const result = await harness.service.pushLocal({
       confirmRemoteOverwrite: true,
+      confirmInitialUploadTo: 'gist_1',
     })
     expect(harness.githubClient.verifyCompleteBackup).toHaveBeenCalledWith(
       'gist_1',
@@ -2499,7 +2683,10 @@ describe('complete archive backup policy', () => {
       new Error('Backup readback mismatch'),
     )
     expect(
-      await harness.service.pushLocal({ confirmRemoteOverwrite: true }),
+      await harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
     ).toMatchObject({ outcome: 'error' })
     expect(acknowledgeVerifiedRevision).not.toHaveBeenCalled()
   })
@@ -2622,7 +2809,10 @@ it('keeps a note-only save durable and blocks automatic pull after failed dirty 
       new Error('network offline'),
     )
     expect(
-      await harness.service.pushLocal({ confirmRemoteOverwrite: true }),
+      await harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
     ).toMatchObject({ outcome: 'error', retryable: true })
     expect(
       await repository.readDocument('two-sum', { kind: 'problem' }),
@@ -2633,7 +2823,10 @@ it('keeps a note-only save durable and blocks automatic pull after failed dirty 
     })
     // A manual upload cannot acknowledge or undo the already committed local note.
     expect(
-      await harness.service.pushLocal({ confirmRemoteOverwrite: true }),
+      await harness.service.pushLocal({
+        confirmRemoteOverwrite: true,
+        confirmInitialUploadTo: 'gist_1',
+      }),
     ).toMatchObject({ status: { needsPush: true } })
     const uploaded = JSON.parse(
       harness.githubClient.updateSyncGist.mock.calls[0]![1],
@@ -2671,10 +2864,12 @@ it.each(['create', 'connect-empty'] as const)(
         : await harness.service.connectGithubGist('gist_1')
     expect(syncActionResultSchema.parse(result)).toMatchObject({
       outcome: 'success',
-      reason: 'backup-verification-unavailable',
+      reason: null,
       status: { needsPush: true },
     })
-    expect(result.message).toMatch(/unverified.*pending/i)
+    expect(result.message).toMatch(/No study data was uploaded/i)
+    expect(harness.exportFullBackup).not.toHaveBeenCalled()
+    expect(harness.githubClient.updateSyncGist).not.toHaveBeenCalled()
     expect(acknowledgeVerifiedRevision).not.toHaveBeenCalled()
   },
 )

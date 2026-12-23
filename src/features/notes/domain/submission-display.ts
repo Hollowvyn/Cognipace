@@ -1,17 +1,28 @@
+import { getDateFormatter, message as uiMessage } from '@/lib/i18n'
+import {
+  msgAccepted,
+  msgCompileError,
+  msgMemoryLimitExceeded,
+  msgOutputLimitExceeded,
+  msgRuntimeError,
+  msgTimeLimitExceeded,
+  msgUnknownResult,
+  msgWrongAnswer,
+} from '@/lib/i18n/messages'
 import type { SubmissionRecord } from './notes-records'
 
 const statusLabels: Record<SubmissionRecord['status'], string> = {
-  accepted: 'Accepted',
-  'wrong-answer': 'Wrong answer',
-  'compile-error': 'Compile error',
-  'runtime-error': 'Runtime error',
-  'time-limit-exceeded': 'Time limit exceeded',
-  'memory-limit-exceeded': 'Memory limit exceeded',
-  'output-limit-exceeded': 'Output limit exceeded',
-  unknown: 'Unknown result',
+  accepted: uiMessage(msgAccepted),
+  'wrong-answer': uiMessage(msgWrongAnswer),
+  'compile-error': uiMessage(msgCompileError),
+  'runtime-error': uiMessage(msgRuntimeError),
+  'time-limit-exceeded': uiMessage(msgTimeLimitExceeded),
+  'memory-limit-exceeded': uiMessage(msgMemoryLimitExceeded),
+  'output-limit-exceeded': uiMessage(msgOutputLimitExceeded),
+  unknown: uiMessage(msgUnknownResult),
 }
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const dateFormat = getDateFormatter({ dateStyle: 'medium' })
 
 export function formatSubmissionDate(value: string) {
   return dateFormat.format(new Date(value))

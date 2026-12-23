@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCodeExceedsStorageLimit,
+  msgCodeSaved,
+  msgCodeUnavailable,
+  msgLoadingSubmissions,
+  msgNoSavedSubmissionsForThisProblem,
+  msgPartialCapture,
+  msgRetryHistory,
+  msgSubmissionsCouldNotBeLoaded,
+  msgView,
+  msgViewSubmissionFrom,
+} from '@/lib/i18n/messages'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,12 +33,12 @@ type Surface = NotesRequest<'notes.listSubmissions'>['surface']
 type Submission = NotesResult<'notes.listSubmissions'>['items'][number]
 
 function codeLabel(submission: Submission) {
-  if (submission.completeness === 'complete') return 'Code saved'
+  if (submission.completeness === 'complete') return uiMessage(msgCodeSaved)
   if (submission.codeUnavailableReason === 'oversized')
-    return 'Code exceeds storage limit'
+    return uiMessage(msgCodeExceedsStorageLimit)
   return submission.completeness === 'partial'
-    ? 'Partial capture'
-    : 'Code unavailable'
+    ? uiMessage(msgPartialCapture)
+    : uiMessage(msgCodeUnavailable)
 }
 
 export function RecentSubmissions({
@@ -56,14 +69,16 @@ export function RecentSubmissions({
   if (list.isPending)
     return (
       <p role="status" className="text-muted-foreground">
-        Loading submissions…
+        {uiMessage(msgLoadingSubmissions)}
       </p>
     )
   if (list.isError)
     return (
       <div role="alert" className="flex flex-wrap items-center gap-2">
         <span>
-          {stale ? staleNotesReadMessage : 'Submissions could not be loaded.'}
+          {stale
+            ? staleNotesReadMessage
+            : uiMessage(msgSubmissionsCouldNotBeLoaded)}
         </span>
         <Button
           type="button"
@@ -80,14 +95,14 @@ export function RecentSubmissions({
             else void list.refetch()
           }}
         >
-          Retry history
+          {uiMessage(msgRetryHistory)}
         </Button>
       </div>
     )
   if (!list.data.items.length)
     return (
       <p className="text-muted-foreground">
-        No saved submissions for this problem.
+        {uiMessage(msgNoSavedSubmissionsForThisProblem)}
       </p>
     )
 
@@ -100,14 +115,16 @@ export function RecentSubmissions({
         >
           <div className="min-w-0 break-words">
             <p className="font-medium">{formatSubmissionStatus(item.status)}</p>
-            <p className="text-xs text-muted-foreground">
-              {[
-                formatSubmissionDate(item.submittedAt),
-                item.language,
-                codeLabel(item),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
+            <p className="text-base text-muted-foreground">
+              <bdi>
+                {[
+                  formatSubmissionDate(item.submittedAt),
+                  item.language,
+                  codeLabel(item),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </bdi>
             </p>
           </div>
           {onOpenSubmission ? (
@@ -116,9 +133,12 @@ export function RecentSubmissions({
               variant="ghost"
               size="sm"
               onClick={() => onOpenSubmission(item.id)}
-              aria-label={`View ${formatSubmissionStatus(item.status).toLowerCase()} submission from ${formatSubmissionDate(item.submittedAt)}`}
+              aria-label={uiMessage(msgViewSubmissionFrom, {
+                toLowerCase: formatSubmissionStatus(item.status).toLowerCase(),
+                submissionDate: formatSubmissionDate(item.submittedAt),
+              })}
             >
-              View
+              {uiMessage(msgView)}
             </Button>
           ) : null}
         </li>

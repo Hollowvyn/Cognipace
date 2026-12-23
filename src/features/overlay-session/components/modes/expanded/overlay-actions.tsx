@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgICouldnTFinish,
+  msgRestart,
+  msgRetryReview,
+  msgReviewActions,
+  msgSubmit,
+  msgSubmitting,
+  msgUpdate,
+  msgUpdating,
+} from '@/lib/i18n/messages'
 import { Check, RotateCcw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -37,7 +49,7 @@ export function OverlayActions({
     commandStatus === 'error' || commandStatus === 'persistence-pending'
 
   return (
-    <section className="grid gap-2" aria-label="Review actions">
+    <section className="grid gap-2" aria-label={uiMessage(msgReviewActions)}>
       {isSubmitted ? (
         <div className="grid grid-cols-2 gap-2">
           <Button
@@ -46,8 +58,9 @@ export function OverlayActions({
             type="button"
             variant="outline"
           >
-            <RotateCcw aria-hidden="true" />
-            Restart
+            {uiMessageParts(msgRestart, {
+              rotateCcw: <RotateCcw aria-hidden="true" />,
+            })}
           </Button>
           <Button
             disabled={!hasSubmittedChanges || isMutating}
@@ -56,7 +69,7 @@ export function OverlayActions({
             variant="primary"
           >
             <Check aria-hidden="true" />
-            {isUpdating ? 'Updating...' : 'Update'}
+            {isUpdating ? uiMessage(msgUpdating) : uiMessage(msgUpdate)}
           </Button>
         </div>
       ) : (
@@ -68,7 +81,7 @@ export function OverlayActions({
             variant="primary"
           >
             <Check aria-hidden="true" />
-            {isSaving ? 'Submitting...' : 'Submit'}
+            {isSaving ? uiMessage(msgSubmitting) : uiMessage(msgSubmit)}
           </Button>
           <Button
             disabled={isMutating}
@@ -76,14 +89,14 @@ export function OverlayActions({
             type="button"
             variant="outline"
           >
-            I Couldn't Finish
+            {uiMessage(msgICouldnTFinish)}
           </Button>
         </>
       )}
 
       {canRetry ? (
         <Button onClick={onRetry} type="button" variant="primary">
-          Retry review
+          {uiMessage(msgRetryReview)}
         </Button>
       ) : null}
 

@@ -1,3 +1,11 @@
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msg70,
+  msg97,
+  msgTargetRetention4e5523,
+  msgTextd0383a,
+} from '@/lib/i18n/messages'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import {
@@ -40,9 +48,12 @@ export function NumberControl({
 }: NumberControlProps) {
   const [isFocused, setIsFocused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
+  const [dismissedError, setDismissedError] = useState<string | null>(null)
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const resolvedErrorId = errorMessageId ?? `${id}-error`
-  const isErrorHintOpen = Boolean(error && (isFocused || isHovered))
+  const isErrorHintOpen = Boolean(
+    error && error !== dismissedError && (isFocused || isHovered),
+  )
   const tooltip = useTooltipPresence(isErrorHintOpen)
 
   function updateErrorPlacement(target: HTMLElement) {
@@ -55,6 +66,7 @@ export function NumberControl({
     <span
       className="relative inline-grid w-fit max-w-full"
       onPointerEnter={(event) => {
+        setDismissedError(null)
         updateErrorPlacement(event.currentTarget)
         setIsHovered(true)
       }}
@@ -64,7 +76,7 @@ export function NumberControl({
     >
       {label ? (
         <label
-          className="pointer-events-none absolute left-2 top-0 z-10 -translate-y-1/2 bg-card px-1 text-[0.6875rem] font-semibold leading-none text-muted-foreground"
+          className="pointer-events-none absolute left-2 top-0 z-10 -translate-y-1/2 bg-card px-1 text-[0.75rem] font-semibold leading-none text-muted-foreground"
           htmlFor={id}
         >
           {label}
@@ -95,30 +107,38 @@ export function NumberControl({
           onChange(event.target.value)
         }}
         onFocus={(event) => {
+          setDismissedError(null)
           updateErrorPlacement(event.currentTarget)
           setIsFocused(true)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && isErrorHintOpen) {
+            event.stopPropagation()
+            setDismissedError(error ?? null)
+          }
         }}
         placeholder={placeholder}
         type="number"
         value={value}
       />
+      {error ? (
+        <span className="sr-only" id={resolvedErrorId}>
+          {error}
+        </span>
+      ) : null}
       {error && tooltip.isPresent ? (
         <span
-          aria-live="polite"
+          aria-hidden={!isErrorHintOpen}
           className={cn(
             tooltipContentClassName,
-            'absolute left-1/2 w-max max-w-[min(14rem,calc(100vw-2rem))] -translate-x-1/2 border-[color:var(--cp-tone-danger-border)] bg-[color:var(--cp-tone-danger-bg)] px-2 py-1 text-left text-[length:var(--cp-copy-font-size)] font-semibold leading-snug text-[color:var(--cp-tone-danger-fg)]',
+            'absolute left-1/2 w-max max-w-[min(14rem,calc(100vw-2rem))] -translate-x-1/2 border-[color:var(--cp-tone-danger-border)] bg-[color:var(--cp-tone-danger-bg)] px-2 py-1 text-start text-[length:var(--cp-copy-font-size)] font-semibold leading-snug text-[color:var(--cp-tone-danger-fg)]',
             placement === 'bottom' ? 'top-full mt-1.5' : 'bottom-full mb-1.5',
           )}
           data-cp-tooltip-motion=""
           data-state={tooltip.state}
-          id={resolvedErrorId}
+          id={`${resolvedErrorId}-tooltip`}
           role="tooltip"
         >
-          {error}
-        </span>
-      ) : error ? (
-        <span className="sr-only" id={resolvedErrorId}>
           {error}
         </span>
       ) : null}
@@ -251,10 +271,10 @@ export function SwitchControl({
           aria-hidden={!isReasonOpen}
           className={cn(
             tooltipContentClassName,
-            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-left text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
+            'absolute left-0 w-72 max-w-[min(18rem,calc(100vw-2rem))] bg-background px-3 py-2 text-start text-[length:var(--cp-copy-font-size)] leading-snug text-foreground',
             placement === 'bottom' && 'top-full mt-2',
             placement === 'top' && 'bottom-full mb-2',
-            placement === 'right' && 'left-full top-1/2 ml-2 -translate-y-1/2',
+            placement === 'right' && 'left-full top-1/2 ms-2 -translate-y-1/2',
           )}
           data-cp-tooltip-motion=""
           data-state={tooltip.state}
@@ -316,7 +336,7 @@ export function SegmentedControl<TValue extends string>({
               type="radio"
               value={option.value}
             />
-            <span className="pointer-events-none flex min-h-[var(--cp-control-height-sm)] min-w-[6.75rem] max-w-full items-center justify-center rounded-[calc(var(--cp-control-radius)-2px)] border border-transparent bg-transparent px-3 py-1 text-center text-[length:var(--cp-control-font-size)] font-semibold leading-tight text-muted-foreground text-pretty transition-[background-color,border-color,color,box-shadow] peer-checked:border-border peer-checked:bg-muted peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card">
+            <span className="pointer-events-none flex min-h-[var(--cp-control-height-sm)] min-w-[min(6.75rem,100%)] max-w-full items-center justify-center rounded-[calc(var(--cp-control-radius)-2px)] border border-transparent bg-transparent px-3 py-1 text-center text-[length:var(--cp-control-font-size)] font-semibold leading-tight text-muted-foreground text-pretty [overflow-wrap:anywhere] transition-[background-color,border-color,color,box-shadow] peer-checked:border-border peer-checked:bg-muted peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card">
               {option.label}
             </span>
           </label>
@@ -343,11 +363,15 @@ export function RetentionSlider({
 
   return (
     <div className="grid min-w-0 gap-1.5">
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <div className="grid min-w-0 grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <input
-          aria-valuetext={`${percentValue}% target retention`}
+          aria-valuetext={uiMessage(msgTargetRetention4e5523, {
+            percentValue: displayPercent(percentValue / 100, {
+              maximumFractionDigits: 0,
+            }),
+          })}
           autoComplete="off"
-          className="h-[var(--cp-control-height)] w-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="h-[var(--cp-control-height)] min-w-0 w-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           id={id}
           max={97}
           min={70}
@@ -360,18 +384,22 @@ export function RetentionSlider({
           value={percentValue}
         />
         <output
-          className="min-w-[3.5rem] rounded-[var(--cp-radius-sm)] border border-border bg-muted px-2 py-1 text-center text-[length:var(--cp-control-font-size)] font-bold tabular-nums text-foreground"
+          className="min-w-0 w-fit max-w-full justify-self-end rounded-[var(--cp-radius-sm)] border border-border bg-muted px-2 py-1 text-center text-[length:var(--cp-control-font-size)] font-bold tabular-nums text-foreground"
           htmlFor={id}
         >
-          {percentValue}%
+          {uiMessageParts(msgTextd0383a, {
+            percentValue: displayPercent(percentValue / 100, {
+              maximumFractionDigits: 0,
+            }),
+          })}
         </output>
       </div>
       <div
         aria-hidden="true"
-        className="flex justify-between pr-[4.25rem] text-[length:var(--cp-copy-font-size)] text-muted-foreground"
+        className="flex justify-between text-[length:var(--cp-copy-font-size)] text-muted-foreground sm:pe-[4.25rem]"
       >
-        <span>70%</span>
-        <span>97%</span>
+        <span>{uiMessage(msg70)}</span>
+        <span>{uiMessage(msg97)}</span>
       </div>
     </div>
   )

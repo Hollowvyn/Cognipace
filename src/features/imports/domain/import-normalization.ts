@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnEarlierValueForThisIdentityIsRetained,
+  msgExpectedACognipaceContentObject,
+  msgExpectedAnArrayOrNull,
+  msgOnlyContentFormatVersion1IsSupported,
+  msgTheContentFileExceedsThe50000ArrayEntry,
+  msgTheContentFileExceedsThe5MiBLimit,
+  msgTheContentFileIsNotValidJSON,
+  msgTheFirstGroupPlacementForThisProblemIsRetained,
+  msgTheSchemaFieldMustBeAStringWhenSupplied,
+  msgThisFieldIsNotPartOfTheCognipaceContent,
+} from '@/lib/i18n/messages'
 import {
   contentFormat,
   contentVersion,
@@ -85,7 +98,7 @@ function takeFirst<T>(
       severity: 'warning',
       code: 'conflicting-value',
       path,
-      message: 'An earlier value for this identity is retained.',
+      message: uiMessage(msgAnEarlierValueForThisIdentityIsRetained),
     })
   }
   return current
@@ -186,7 +199,7 @@ function placementDiagnostic(path: string, diagnostics: ImportDiagnostic[]) {
     severity: 'warning',
     code: 'placement-preserved',
     path,
-    message: 'The first group placement for this problem is retained.',
+    message: uiMessage(msgTheFirstGroupPlacementForThisProblemIsRetained),
   })
 }
 
@@ -279,35 +292,41 @@ function foldTracks(
 
 export function normalizeImportFile(fileText: string): NormalizationResult {
   if (new TextEncoder().encode(fileText).byteLength > maxImportBytes) {
-    return fatal('file-too-large', 'The content file exceeds the 5 MiB limit.')
+    return fatal(
+      'file-too-large',
+      uiMessage(msgTheContentFileExceedsThe5MiBLimit),
+    )
   }
 
   let parsed: unknown
   try {
     parsed = JSON.parse(fileText) as unknown
   } catch {
-    return fatal('invalid-json', 'The content file is not valid JSON.')
+    return fatal('invalid-json', uiMessage(msgTheContentFileIsNotValidJSON))
   }
 
   if (!isPlainRecord(parsed) || parsed.format !== contentFormat) {
-    return fatal('invalid-envelope', 'Expected a cognipace-content object.')
+    return fatal(
+      'invalid-envelope',
+      uiMessage(msgExpectedACognipaceContentObject),
+    )
   }
   if (parsed.version !== contentVersion) {
     return fatal(
       'unsupported-version',
-      'Only content format version 1 is supported.',
+      uiMessage(msgOnlyContentFormatVersion1IsSupported),
     )
   }
   if ('$schema' in parsed && typeof parsed.$schema !== 'string') {
     return fatal(
       'invalid-envelope',
-      'The $schema field must be a string when supplied.',
+      uiMessage(msgTheSchemaFieldMustBeAStringWhenSupplied),
     )
   }
   if (exceedsArrayEntryLimit(parsed, maxImportArrayEntries)) {
     return fatal(
       'too-many-entries',
-      'The content file exceeds the 50,000 array-entry limit.',
+      uiMessage(msgTheContentFileExceedsThe50000ArrayEntry),
     )
   }
 
@@ -318,7 +337,7 @@ export function normalizeImportFile(fileText: string): NormalizationResult {
         severity: 'warning',
         code: 'unknown-field',
         path: fieldPath('$', key),
-        message: 'This field is not part of the cognipace-content format.',
+        message: uiMessage(msgThisFieldIsNotPartOfTheCognipaceContent),
       })
     }
   }
@@ -330,7 +349,7 @@ export function normalizeImportFile(fileText: string): NormalizationResult {
         severity: 'error',
         code: 'invalid-section',
         path: section,
-        message: 'Expected an array or null.',
+        message: uiMessage(msgExpectedAnArrayOrNull),
       })
     }
   }

@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgAddProblem, msgEdit8fbb11 } from '@/lib/i18n/messages'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -16,7 +18,7 @@ export function NewProblemModalPage() {
     <RouteModal
       closeTo={dashboardModalRouteMeta.problemNew.closeTo}
       showCloseButton={false}
-      title="Add problem"
+      title={uiMessage(msgAddProblem)}
       variant="form"
     >
       <ProblemForm
@@ -77,7 +79,9 @@ function ProblemEditModal({
       <ProblemForm
         mode="edit"
         onCancel={onClose}
-        onLoaded={(problem) => setTitle(`Edit: ${problem.title}`)}
+        onLoaded={(problem) =>
+          setTitle(uiMessage(msgEdit8fbb11, { title: problem.title }))
+        }
         onSaved={onClose}
         problemSlug={problemSlug}
       />

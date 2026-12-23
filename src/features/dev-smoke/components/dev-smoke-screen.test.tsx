@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { DevSmokeReport } from '@/features/dev-smoke'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { DevSmokeScreen } from './dev-smoke-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

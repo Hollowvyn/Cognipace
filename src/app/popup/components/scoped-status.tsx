@@ -11,7 +11,7 @@ export function ScopedStatus({
 
   return (
     <p
-      className="mt-2 text-[0.75rem] leading-snug text-muted-foreground"
+      className="mt-2 text-base leading-snug text-muted-foreground"
       role={status.isError ? 'alert' : 'status'}
     >
       {status.message}

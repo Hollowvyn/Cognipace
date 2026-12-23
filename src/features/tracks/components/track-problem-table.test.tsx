@@ -62,12 +62,24 @@ describe('TrackProblemTable pagination', () => {
     expect(screen.getByText('Rows per page: 15')).toBeVisible()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
     expect(screen.getByText('1-15 of 31')).toBeVisible()
+    expect(
+      screen.getByRole('table', { name: 'Track group problems' }),
+    ).toBeVisible()
+    const pagination = screen.getByRole('navigation', {
+      name: 'Track group problems pagination',
+    })
+    expect(within(pagination).getByRole('status')).toHaveTextContent(
+      '1-15 of 31',
+    )
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(problemLinks()).toHaveLength(15)
     expect(problemLinks()[0]).toHaveTextContent('Problem 16')
     expect(screen.getByText('16-30 of 31')).toBeVisible()
+    expect(within(pagination).getByRole('status')).toHaveTextContent(
+      '16-30 of 31',
+    )
     expect(within(screen.getByRole('table')).getByText('16')).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Next page' }))

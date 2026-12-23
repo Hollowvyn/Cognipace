@@ -1,3 +1,13 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAtLeastOneGroupIsRequired,
+  msgGroupTitleIsRequired,
+  msgGroupc31f25,
+  msgMain,
+  msgProblemCanOnlyAppearOnceInATrack0bf93c,
+  msgTargetDateMustBeTodayOrLater,
+  msgTitleIsRequired,
+} from '@/lib/i18n/messages'
 import { useReducer } from 'react'
 
 import type { ProblemLibraryRow } from '@/features/problems'
@@ -142,7 +152,9 @@ function trackFormReducer(
       const nextGroup: TrackFormGroupState = {
         key: `new-group-${state.nextGroupNumber}`,
         problemSlugs: [],
-        title: `Group ${state.nextGroupNumber}`,
+        title: uiMessage(msgGroupc31f25, {
+          nextGroupNumber: state.nextGroupNumber,
+        }),
       }
 
       return {
@@ -371,7 +383,7 @@ function createFallbackMainGroup(): TrackFormGroupState {
   return {
     key: 'group-1',
     problemSlugs: [],
-    title: 'Main',
+    title: uiMessage(msgMain),
   }
 }
 
@@ -381,21 +393,26 @@ function deriveFieldErrors(state: TrackFormState): TrackFormFieldErrors {
 
   for (const group of state.groups) {
     if (group.title.trim().length === 0) {
-      groupTitles[group.key] = 'Group title is required.'
+      groupTitles[group.key] = uiMessage(msgGroupTitleIsRequired)
     }
   }
 
   return {
     dueAt: isInvalidPastDueAt(state)
-      ? 'Target date must be today or later.'
+      ? uiMessage(msgTargetDateMustBeTodayOrLater)
       : null,
     groupTitles,
     groups:
-      state.groups.length === 0 ? 'At least one group is required.' : null,
+      state.groups.length === 0
+        ? uiMessage(msgAtLeastOneGroupIsRequired)
+        : null,
     problemSlugs: duplicateProblemSlug
-      ? `Problem "${duplicateProblemSlug}" can only appear once in a track.`
+      ? uiMessage(msgProblemCanOnlyAppearOnceInATrack0bf93c, {
+          duplicateProblemSlug: duplicateProblemSlug,
+        })
       : null,
-    title: state.title.trim().length === 0 ? 'Title is required.' : null,
+    title:
+      state.title.trim().length === 0 ? uiMessage(msgTitleIsRequired) : null,
   }
 }
 

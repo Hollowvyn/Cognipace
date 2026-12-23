@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import { FINGERPRINT_KEY, SNAPSHOT_KEY, base64ToBytes } from './snapshot'
 
@@ -70,7 +71,7 @@ export const SNAPSHOT_RECOVERY_KEYS: readonly SnapshotRecoveryKey[] = [
 const recoveryRecordSchema = z.strictObject({
   version: z.literal(1),
   raw: z.record(z.string(), z.unknown()),
-  savedAt: z.iso.datetime(),
+  savedAt: utcIsoDatetimeSchema,
 })
 
 function stableValue(value: unknown): unknown {

@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSystem,
+  msgCurrentTheme,
+  msgCycleThemeModeCurrentTheme,
+  msgDark,
+  msgLight,
+} from '@/lib/i18n/messages'
 import { Monitor, Moon, Sun } from 'lucide-react'
 
 import { IconButton } from '@/components/ui/icon-button'
@@ -16,9 +24,9 @@ const themeModeIcons = {
 } satisfies Record<ThemeMode, typeof Monitor>
 
 const themeModeLabels = {
-  system: 'System',
-  light: 'Light',
-  dark: 'Dark',
+  system: uiMessage(msgSystem),
+  light: uiMessage(msgLight),
+  dark: uiMessage(msgDark),
 } satisfies Record<ThemeMode, string>
 
 export function ThemeModeButton({
@@ -31,9 +39,13 @@ export function ThemeModeButton({
   return (
     <IconButton
       disabled={isPending}
-      label={`Cycle theme mode. Current theme: ${readThemeModeLabel(themeMode)}`}
+      label={uiMessage(msgCycleThemeModeCurrentTheme, {
+        readThemeModeLabel: readThemeModeLabel(themeMode),
+      })}
       onClick={onCycleThemeMode}
-      tooltip={`Current theme: ${readThemeModeLabel(themeMode)}`}
+      tooltip={uiMessage(msgCurrentTheme, {
+        readThemeModeLabel: readThemeModeLabel(themeMode),
+      })}
       variant="ghost"
     >
       <ThemeIcon aria-hidden="true" />

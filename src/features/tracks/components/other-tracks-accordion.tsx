@@ -1,3 +1,25 @@
+import { msgTrackCount } from '@/lib/i18n/quantity-messages'
+import { displayPercent, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgActive,
+  msgAllTracks,
+  msgAllTracksActions,
+  msgCatalogActions,
+  msgCompletion,
+  msgFailedToSetActiveTrack,
+  msgHideAllTracks,
+  msgOfCompleted717800,
+  msgPreview13c9ac,
+  msgPreviewb8ec73,
+  msgProgressOf,
+  msgSetActive,
+  msgSetActivebbf8a9,
+  msgShowAllTracks,
+  msgTexte5544c,
+  msgTrackCollection,
+  msgYourCompleteStudyCollection,
+} from '@/lib/i18n/messages'
 import { Check, ChevronDown, ChevronUp, LibraryBig } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
@@ -67,60 +89,69 @@ export function OtherTracksAccordion({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Failed to set active track.',
+          : uiMessage(msgFailedToSetActiveTrack),
       )
     }
   }
 
   return (
     <section
-      aria-label="All tracks"
+      aria-label={uiMessage(msgAllTracks)}
       className="overflow-hidden rounded-[var(--cp-panel-radius)] border border-border bg-card text-card-foreground shadow-surface"
     >
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-4 bg-muted/40 px-4 py-5 md:px-5">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[var(--cp-control-radius)] bg-primary/10 text-primary">
             <LibraryBig aria-hidden="true" className="size-6" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-full">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="m-0 font-sans text-2xl font-bold leading-tight text-foreground">
+              <h2 className="m-0 min-w-0 max-w-full break-words font-sans text-2xl font-bold leading-tight text-foreground">
                 <button
-                  aria-controls={collectionId}
+                  aria-controls={isOpen ? collectionId : undefined}
                   aria-expanded={isOpen}
-                  className="rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+                  className="max-w-full rounded-sm text-start [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
                   disabled={!canToggle}
                   onClick={toggleCollection}
                   type="button"
                 >
-                  All tracks
+                  {uiMessage(msgAllTracks)}
                 </button>
               </h2>
               <Badge
                 className="rounded-full bg-card tabular-nums"
                 variant="outline"
               >
-                {tracks.length} {tracks.length === 1 ? 'track' : 'tracks'}
+                {uiMessage(msgTrackCount, { count: tracks.length })}
               </Badge>
             </div>
             <p className="m-0 mt-1 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-              Your complete study collection
+              {uiMessage(msgYourCompleteStudyCollection)}
             </p>
           </div>
         </div>
         <div
-          aria-label="All tracks actions"
-          className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end"
+          aria-label={uiMessage(msgAllTracksActions)}
+          role="group"
+          className="flex min-w-0 w-full max-w-full flex-wrap items-center gap-2 md:w-auto md:justify-end [&>a]:h-auto [&>a]:max-w-full [&>a]:flex-wrap [&>a]:whitespace-normal [&>a]:py-2 [&>a]:[overflow-wrap:anywhere] [&>button]:h-auto [&>button]:max-w-full [&>button]:flex-wrap [&>button]:whitespace-normal [&>button]:py-2 [&>button]:[overflow-wrap:anywhere]"
         >
           {newTrackAction}
           {importTrackAction}
           {tracks.length > 0 ? (
             <IconButton
-              aria-controls={collectionId}
+              aria-controls={isOpen ? collectionId : undefined}
               aria-expanded={isOpen}
-              label={isOpen ? 'Hide all tracks' : 'Show all tracks'}
+              label={
+                isOpen
+                  ? uiMessage(msgHideAllTracks)
+                  : uiMessage(msgShowAllTracks)
+              }
               onClick={toggleCollection}
-              tooltip={isOpen ? 'Hide all tracks' : 'Show all tracks'}
+              tooltip={
+                isOpen
+                  ? uiMessage(msgHideAllTracks)
+                  : uiMessage(msgShowAllTracks)
+              }
               variant="ghost"
             >
               {isOpen ? (
@@ -139,27 +170,31 @@ export function OtherTracksAccordion({
               {error}
             </InlineStatus>
           ) : null}
-          <div className="grid gap-2 p-3">
+          <ul
+            aria-label={uiMessage(msgTrackCollection)}
+            className="m-0 grid list-none gap-2 p-3"
+          >
             {tracks.map((row) => (
-              <OtherTrackRow
-                key={row.track.id}
-                disabled={setActiveTrack.isPending}
-                isActive={row.track.id === activeTrackId}
-                isPreviewOpen={row.track.id === expandedTrackId}
-                onTogglePreview={() => {
-                  setExpandedTrackId((current) =>
-                    current === row.track.id ? null : row.track.id,
-                  )
-                }}
-                onSetActive={() => {
-                  void setActive(row.track.id)
-                }}
-                generatedAt={generatedAt}
-                renderEditTrackAction={renderEditTrackAction}
-                row={row}
-              />
+              <li key={row.track.id}>
+                <OtherTrackRow
+                  disabled={setActiveTrack.isPending}
+                  isActive={row.track.id === activeTrackId}
+                  isPreviewOpen={row.track.id === expandedTrackId}
+                  onTogglePreview={() => {
+                    setExpandedTrackId((current) =>
+                      current === row.track.id ? null : row.track.id,
+                    )
+                  }}
+                  onSetActive={() => {
+                    void setActive(row.track.id)
+                  }}
+                  generatedAt={generatedAt}
+                  renderEditTrackAction={renderEditTrackAction}
+                  row={row}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ) : null}
     </section>
@@ -200,7 +235,7 @@ function OtherTrackRow({
       className={cn(
         'min-w-0 overflow-hidden rounded-[var(--cp-control-radius)] border-2 border-transparent',
         isActive
-          ? 'border-l-4 border-primary/50 border-l-primary bg-primary/10'
+          ? 'border-s-4 border-primary/50 border-s-primary bg-primary/10'
           : isPreviewOpen
             ? 'border-muted-foreground/70 bg-muted/20'
             : 'border-t-border',
@@ -213,9 +248,9 @@ function OtherTrackRow({
         )}
       >
         <button
-          aria-controls={previewId}
+          aria-controls={isPreviewOpen ? previewId : undefined}
           aria-expanded={isPreviewOpen}
-          aria-label={`Preview ${row.track.title}`}
+          aria-label={uiMessage(msgPreviewb8ec73, { title: row.track.title })}
           className="absolute inset-0 cursor-pointer rounded-[var(--cp-control-radius)] transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/70"
           onClick={onTogglePreview}
           ref={previewToggleRef}
@@ -227,21 +262,22 @@ function OtherTrackRow({
               className="m-0 min-w-0 break-words text-base font-bold leading-tight text-foreground"
               id={titleId}
             >
-              {row.track.title}
+              <bdi>{row.track.title}</bdi>
             </h3>
             {isActive ? (
               <Badge
                 className="shrink-0 rounded-full border-primary bg-primary text-primary-foreground"
                 tone="success"
               >
-                <Check aria-hidden="true" className="size-3" />
-                Active
+                {uiMessageParts(msgActive, {
+                  check: <Check aria-hidden="true" className="size-3" />,
+                })}
               </Badge>
             ) : null}
           </div>
           {row.track.description ? (
-            <p className="m-0 mt-1 line-clamp-2 text-[length:var(--cp-badge-font-size)] leading-snug text-muted-foreground">
-              {row.track.description}
+            <p className="m-0 mt-1 line-clamp-2 text-[length:var(--cp-copy-font-size)] leading-snug text-muted-foreground">
+              <bdi>{row.track.description}</bdi>
             </p>
           ) : null}
           <div className="mt-3 grid gap-2 text-[length:var(--cp-badge-font-size)] text-muted-foreground">
@@ -262,19 +298,21 @@ function OtherTrackRow({
         </div>
         <div className="relative">
           <TrackActions
-            ariaLabel={`${row.track.title} catalog actions`}
+            ariaLabel={uiMessage(msgCatalogActions, { title: row.track.title })}
             className="justify-start md:justify-end"
             renderEditTrackAction={renderEditTrackAction}
             setActiveAction={
               isActive ? null : (
                 <Button
-                  aria-label={`Set ${row.track.title} active`}
+                  aria-label={uiMessage(msgSetActive, {
+                    title: row.track.title,
+                  })}
                   disabled={disabled}
                   onClick={onSetActive}
                   size="sm"
                   variant="outline"
                 >
-                  Set active
+                  {uiMessage(msgSetActivebbf8a9)}
                 </Button>
               )
             }
@@ -285,7 +323,7 @@ function OtherTrackRow({
       </div>
       {isPreviewOpen ? (
         <section
-          aria-label={`${row.track.title} preview`}
+          aria-label={uiMessage(msgPreview13c9ac, { title: row.track.title })}
           className="border-t border-border bg-background/20 px-3 py-4 md:px-4"
           id={previewId}
         >
@@ -302,17 +340,32 @@ function OtherTrackRow({
 function ProgressText({ row }: { row: SerializedTrackWorkspaceRow }) {
   const percent = Math.max(0, Math.min(row.progress.percent, 100))
   return (
-    <div className="grid w-full max-w-[22rem] gap-1.5">
+    <div
+      aria-label={uiMessage(msgProgressOf, {
+        title: row.track.title,
+        completedCount: row.progress.completedCount,
+        totalCount: row.progress.totalCount,
+      })}
+      className="grid w-full max-w-[22rem] gap-1.5"
+      role="group"
+    >
       <div className="flex justify-between gap-3 tabular-nums">
-        <span
-          aria-label={`${row.track.title} progress: ${row.progress.completedCount} of ${row.progress.totalCount}`}
-        >
-          {row.progress.completedCount} of {row.progress.totalCount} completed
+        <span>
+          {uiMessageParts(msgOfCompleted717800, {
+            completedCount: row.progress.completedCount,
+            totalCount: row.progress.totalCount,
+          })}
         </span>
-        <span className="font-semibold text-foreground">{percent}%</span>
+        <span className="font-semibold text-foreground">
+          {uiMessageParts(msgTexte5544c, {
+            percent: displayPercent(percent / 100, {
+              maximumFractionDigits: 2,
+            }),
+          })}
+        </span>
       </div>
       <div
-        aria-label={`${row.track.title} completion`}
+        aria-label={uiMessage(msgCompletion, { title: row.track.title })}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={percent}

@@ -1,7 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCancel,
+  msgRetrySaving,
+  msgSavingIsIncompleteRetrySavingOrOpenSettingsData,
+} from '@/lib/i18n/messages'
 import { Loader2 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useModalFocus } from '@/components/ui/use-modal-focus'
 
 export function ProblemConfirmationDialog({
   confirmLabel,
@@ -23,21 +30,28 @@ export function ProblemConfirmationDialog({
   title: string
 }) {
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const titleId = `problem-confirmation-${title.toLowerCase().replace(/\W+/g, '-')}`
   const descriptionId = `${titleId}-description`
 
-  useEffect(() => {
-    cancelButtonRef.current?.focus()
-  }, [])
+  const handleKeyDown = useModalFocus({
+    dialogRef,
+    initialFocusRef: cancelButtonRef,
+    onDismiss: onCancel,
+    dismissDisabled: pending || savingPending,
+    fallbackFocus: () => {
+      const heading = document.querySelector<HTMLElement>(
+        'main h1, main h2, main h3',
+      )
+      if (heading) heading.tabIndex = -1
+      return heading
+    },
+  })
 
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-background/75 p-4"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !pending && !savingPending) {
-          onCancel()
-        }
-      }}
+      onKeyDown={handleKeyDown}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) {
           event.preventDefault()
@@ -52,27 +66,28 @@ export function ProblemConfirmationDialog({
         aria-describedby={descriptionId}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="grid w-full max-w-md gap-4 rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface"
+        className="grid max-h-[calc(100dvh-2rem)] w-full max-w-md gap-4 overflow-y-auto rounded-[var(--cp-panel-radius)] border border-border bg-card p-[var(--cp-panel-padding)] text-card-foreground shadow-surface"
         role="dialog"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="grid gap-2">
           <h2
             className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight"
             id={titleId}
           >
-            {title}
+            <bdi>{title}</bdi>
           </h2>
           <p
             className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground"
             id={descriptionId}
           >
-            {description}
+            <bdi>{description}</bdi>
           </p>
         </div>
         {savingPending ? (
           <p role="status">
-            Saving is incomplete. Retry saving, or open Settings → Data
-            Management to recover.
+            {uiMessage(msgSavingIsIncompleteRetrySavingOrOpenSettingsData)}
           </p>
         ) : null}
         {error ? <p role="alert">{error}</p> : null}
@@ -84,7 +99,7 @@ export function ProblemConfirmationDialog({
             size="sm"
             variant="ghost"
           >
-            Cancel
+            {uiMessage(msgCancel)}
           </Button>
           <Button
             disabled={pending}
@@ -98,7 +113,9 @@ export function ProblemConfirmationDialog({
                 className="animate-spin motion-reduce:animate-none"
               />
             ) : null}
-            {savingPending ? 'Retry saving' : confirmLabel}
+            <bdi>
+              {savingPending ? uiMessage(msgRetrySaving) : confirmLabel}
+            </bdi>
           </Button>
         </div>
       </section>

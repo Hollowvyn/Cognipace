@@ -1,3 +1,9 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSavedAINotesChangedReviewTheCurrentListAnd,
+  msgTheProblemNotesChangedAfterThisPageOpenedOpen,
+  msgTheSavedAINotesChangeCouldNotBeConfirmed,
+} from '@/lib/i18n/messages'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import {
@@ -86,8 +92,8 @@ export function useSavedAiNotes({
               status: 'conflict',
               message:
                 outcome.status === 'stale-scope'
-                  ? 'The problem notes changed after this page opened. Open the current notes and try again.'
-                  : 'Saved AI notes changed. Review the current list and try again.',
+                  ? uiMessage(msgTheProblemNotesChangedAfterThisPageOpenedOpen)
+                  : uiMessage(msgSavedAINotesChangedReviewTheCurrentListAnd),
             }
       setStored({ session, mutation })
     } catch {
@@ -98,7 +104,7 @@ export function useSavedAiNotes({
         mutation: {
           status: 'unsaved',
           assessmentId,
-          message: 'The saved AI notes change could not be confirmed.',
+          message: uiMessage(msgTheSavedAINotesChangeCouldNotBeConfirmed),
         },
       })
     }

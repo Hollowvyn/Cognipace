@@ -1,3 +1,18 @@
+import { msgClearProblemsData } from '@/lib/i18n/quantity-messages'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDeleteProblem,
+  msgDeleteProblem32cf3b,
+  msgDeleteProblems,
+  msgDeleteSelectedProblems2aa10a,
+  msgProblemActionFailed,
+  msgResetProblem,
+  msgResetProblem6d0279,
+  msgResetSelectedProblemsed80ad,
+  msgThisClearsNotesSubmissionHistorySavedAIPracticeHistory846329,
+  msgThisPermanentlyDeletesSelectedProblemsTheirTrackPlacementsNotes,
+  msgThisPermanentlyDeletesThisProblemItsTrackPlacementsNotes,
+} from '@/lib/i18n/messages'
 import { useRef, useState } from 'react'
 
 import {
@@ -53,7 +68,9 @@ export function useProblemDataConfirmation() {
       intent.onDurable?.()
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : 'Problem action failed.',
+        caught instanceof Error
+          ? caught.message
+          : uiMessage(msgProblemActionFailed),
       )
     }
   }
@@ -72,28 +89,35 @@ export function useProblemDataConfirmation() {
       <ProblemConfirmationDialog
         confirmLabel={
           resetIntent
-            ? 'Reset problem'
+            ? uiMessage(msgResetProblem)
             : intent.bulk
-              ? 'Delete Problems'
-              : 'Delete Problem'
+              ? uiMessage(msgDeleteProblems)
+              : uiMessage(msgDeleteProblem)
         }
         title={
           intent.bulk
             ? resetIntent
-              ? 'Reset selected problems?'
-              : 'Delete selected problems?'
+              ? uiMessage(msgResetSelectedProblemsed80ad)
+              : uiMessage(msgDeleteSelectedProblems2aa10a)
             : resetIntent
-              ? 'Reset problem?'
-              : 'Delete problem?'
+              ? uiMessage(msgResetProblem6d0279)
+              : uiMessage(msgDeleteProblem32cf3b)
         }
         description={
           resetIntent
             ? intent.bulk
-              ? `This clears notes, submission history, saved AI, practice history, and schedules for ${count} selected ${count === 1 ? 'problem' : 'problems'}.`
-              : 'This clears notes, submission history, saved AI, practice history, and the schedule for this problem. The problem and its track placements are kept.'
+              ? uiMessage(msgClearProblemsData, { count })
+              : uiMessage(
+                  msgThisClearsNotesSubmissionHistorySavedAIPracticeHistory846329,
+                )
             : intent.bulk
-              ? `This permanently deletes ${count} selected problems, their track placements, notes, submission history, saved AI, practice history, and schedules.`
-              : 'This permanently deletes this problem, its track placements, notes, submission history, saved AI, practice history, and schedule.'
+              ? uiMessage(
+                  msgThisPermanentlyDeletesSelectedProblemsTheirTrackPlacementsNotes,
+                  { count: count },
+                )
+              : uiMessage(
+                  msgThisPermanentlyDeletesThisProblemItsTrackPlacementsNotes,
+                )
         }
         onCancel={() => setIntent(null)}
         onConfirm={() => {

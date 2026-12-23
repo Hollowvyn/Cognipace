@@ -1,3 +1,21 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgFullBackupRestoresRequireDetachedPairPreparation,
+  msgGistRestoreConfirmationIdentityConflictsReviewAFreshPreview,
+  msgLocalDataChangedButSyncMetadataCouldNotBe,
+  msgLocalNotesStorageIsUnavailable,
+  msgProblemDataCommandIdentityConflictRefreshAndTryAgain,
+  msgProblemDoesNotExist,
+  msgRefreshRequiredReloadCogniPaceBeforeResettingOrDeletingProblem,
+  msgSavedAIConnectionCouldNotBeLoadedPleaseRetry,
+  msgSavedAIKeysCouldNotBeLoadedPleaseRetry,
+  msgSyncConflictDetectedLocalDataChangedBeforeRemoteData,
+  msgTheAIKeyRemovalCouldNotBeCompletedPlease,
+  msgTheAIKeySaveCouldNotBeCompletedPlease,
+  msgThePreviousAssessmentRequestCouldNotBeRecoveredRetry,
+  msgThePreviousSuggestedCodeRequestCouldNotBeRecovered,
+  msgUseBoundedBackupTransferSessions,
+} from '@/lib/i18n/messages'
 import { createDriveBackupStore } from '@/features/sync/data/drive-backup-store'
 import {
   createDriveBackupService,
@@ -162,6 +180,10 @@ import {
   type AppShellRequest,
 } from '@/features/app-shell/api/app-shell-contracts'
 import { getAppShellData } from '@/features/app-shell/server/app-shell-service'
+import {
+  settingsAppearanceRequestSchema,
+  settingsAppearanceSchema,
+} from '@/features/settings/api/appearance-contracts'
 import { getAnalyticsSummary } from '@/features/analytics/server/analytics-service'
 import {
   clearAiProviderSecret,
@@ -182,6 +204,7 @@ import {
   readLeetCodeProblemContentInBackground,
   readLeetCodeProblemMetadataInBackground,
   readLeetCodeSubmissionResultInBackground,
+  releaseLeetCodeSubmissionAttemptCache,
 } from '@/features/leetcode-capture/server/leetcode-capture-service'
 import {
   analysisIdentity,
@@ -212,10 +235,7 @@ import {
   acceptedPracticeReviewCommandSchema,
   type AcceptedPracticeReviewCommand,
 } from '@/features/practice/domain'
-import {
-  serializeNormalizedPracticeState,
-  serializePracticeDetails,
-} from '@/features/practice/api/practice-serializers'
+import { serializePracticeDetails } from '@/features/practice/api/practice-serializers'
 import {
   getPracticeDetails,
   previewPracticeReview,
@@ -287,6 +307,13 @@ import {
 } from './dev-smoke-service'
 import { registerImportHandlers } from './import-handlers'
 import { createBackupReplacementCoordinator } from './backup-replacement'
+import { createBackgroundInstallationErasure } from './installation-erasure'
+import { readErasureMarker } from '@/platform/storage/installation-erasure-state'
+import {
+  eraseInstallationRequestSchema,
+  installationErasureStateSchema,
+  installationErasedResultSchema,
+} from '@/features/backup/api/installation-erasure-contracts'
 import {
   assertCanSenderCallExtensionMethod,
   assertHintProblemSender,
@@ -414,7 +441,7 @@ const dueNotification = createDueNotification({
   notify: async (title, message) => {
     await browser.notifications.create('due-review-reminder', {
       type: 'basic',
-      iconUrl: '/icons.svg',
+      iconUrl: '/icon-128.png',
       title,
       message,
     })
@@ -427,12 +454,26 @@ const dueNotification = createDueNotification({
 })
 
 export function registerBackgroundHandlers() {
+  let installationErasure:
+    | ReturnType<typeof createBackgroundInstallationErasure>
+    | undefined
+  const requireInstallationErasure = () => {
+    installationErasure ??= createBackgroundInstallationErasure(async () => {
+      await backupReplacement.ready()
+      backupReplacement.assertIdle()
+      await resumePendingLocalSave()
+      await getAppDb()
+      await flushDbSnapshot()
+    })
+    return installationErasure
+  }
   const notesLocal =
     typeof indexedDB === 'undefined'
       ? undefined
       : createLocalIdbStore(indexedDB)
   const requireNotesLocal = () => {
-    if (!notesLocal) throw new Error('Local Notes storage is unavailable.')
+    if (!notesLocal)
+      throw new Error(uiMessage(msgLocalNotesStorageIsUnavailable))
     return notesLocal
   }
   driveBackupStore = notesLocal && createDriveBackupStore(notesLocal)
@@ -604,7 +645,9 @@ export function registerBackgroundHandlers() {
   ) {
     if (!input.commandId)
       throw new Error(
-        'Refresh required: reload CogniPace before resetting or deleting problem data.',
+        uiMessage(
+          msgRefreshRequiredReloadCogniPaceBeforeResettingOrDeletingProblem,
+        ),
       )
     const commandId = input.commandId
     const fingerprint = problemDataRequestFingerprint(input)
@@ -620,7 +663,7 @@ export function registerBackgroundHandlers() {
           command.kind !== input.kind
         )
           throw new Error(
-            'Problem data command identity conflict. Refresh and try again.',
+            uiMessage(msgProblemDataCommandIdentityConflictRefreshAndTryAgain),
           )
         const continuation = await replacementStore?.readContinuation()
         if (continuation?.replacementId === commandId)
@@ -638,7 +681,7 @@ export function registerBackgroundHandlers() {
       if (accepted) {
         if (accepted.fingerprint !== fingerprint)
           throw new Error(
-            'Problem data command identity conflict. Refresh and try again.',
+            uiMessage(msgProblemDataCommandIdentityConflictRefreshAndTryAgain),
           )
         if (backupReplacement.getState().status !== 'idle') {
           accepted.result = backupReplacementResultSchema.parse(
@@ -888,7 +931,7 @@ export function registerBackgroundHandlers() {
     return runConsistentRead(() =>
       withBackgroundDb(async ({ db }) => {
         if (!(await getProblemContext(db, route.problemSlug))) {
-          throw new Error('Problem does not exist.')
+          throw new Error(uiMessage(msgProblemDoesNotExist))
         }
       }),
     ).then(open)
@@ -903,7 +946,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.validateFullBackup', ({ data, sender }) => {
     const request = backupPayloadRequestSchema.parse(data)
@@ -912,7 +955,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.restoreFullBackup', ({ data, sender }) => {
     const request = backupPayloadRequestSchema.parse(data)
@@ -921,7 +964,7 @@ export function registerBackgroundHandlers() {
       request.surface,
       sender,
     )
-    throw new Error('Use bounded backup transfer sessions.')
+    throw new Error(uiMessage(msgUseBoundedBackupTransferSessions))
   })
   onMessage('backup.beginTransfer', ({ data, sender }) => {
     const request = beginTransferRequestSchema.parse(data)
@@ -1229,6 +1272,9 @@ export function registerBackgroundHandlers() {
         await runQueuedSyncAction(db, (service) =>
           service.pushLocal({
             confirmRemoteOverwrite: request.confirmRemoteOverwrite,
+            ...(request.confirmInitialUploadTo
+              ? { confirmInitialUploadTo: request.confirmInitialUploadTo }
+              : {}),
           }),
         ),
       )
@@ -1327,6 +1373,30 @@ export function registerBackgroundHandlers() {
       { kind: 'reset', problemSlugs: [], commandId: request.commandId },
       request.surface,
     )
+  })
+
+  onMessage('backup.getInstallationErasureState', ({ data, sender }) => {
+    const request = backupRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'backup.getInstallationErasureState',
+      request.surface,
+      sender,
+    )
+    return readErasureMarker(chrome.storage.local).then((marker) =>
+      installationErasureStateSchema.parse({ pending: marker !== null }),
+    )
+  })
+
+  onMessage('backup.eraseInstallation', ({ data, sender }) => {
+    const request = eraseInstallationRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'backup.eraseInstallation',
+      request.surface,
+      sender,
+    )
+    return requireInstallationErasure()
+      .erase(request.commandId)
+      .then((result) => installationErasedResultSchema.parse(result))
   })
 
   onMessage('backup.getPendingReplacement', ({ data, sender }) => {
@@ -1746,6 +1816,7 @@ export function registerBackgroundHandlers() {
           request.at ? new Date(request.at) : undefined,
           request.intent,
         ),
+        request,
       ),
     )
   })
@@ -1942,6 +2013,21 @@ export function registerBackgroundHandlers() {
     )
   })
 
+  onMessage('settings.getAppearance', ({ data, sender }) => {
+    const request = settingsAppearanceRequestSchema.parse(data)
+    assertCanSenderCallExtensionMethod(
+      'settings.getAppearance',
+      request.surface,
+      sender,
+    )
+    return withBackgroundDb(async ({ db }) => {
+      const settings = await getSettings(db)
+      return settingsAppearanceSchema.parse({
+        themeMode: settings.appearance.themeMode,
+      })
+    })
+  })
+
   onMessage('settings.getSettings', ({ data, sender }) => {
     const request = settingsRequestSchema.parse(data)
 
@@ -2013,7 +2099,7 @@ export function registerBackgroundHandlers() {
     return getAiProviderSecretPresence()
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error('Saved AI keys could not be loaded. Please retry.')
+        throw new Error(uiMessage(msgSavedAIKeysCouldNotBeLoadedPleaseRetry))
       })
   })
 
@@ -2035,7 +2121,7 @@ export function registerBackgroundHandlers() {
     })
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error('The AI key save could not be completed. Please retry.')
+        throw new Error(uiMessage(msgTheAIKeySaveCouldNotBeCompletedPlease))
       })
   })
 
@@ -2056,9 +2142,7 @@ export function registerBackgroundHandlers() {
     })
       .then((presence) => aiProviderSecretPresenceSchema.parse(presence))
       .catch(() => {
-        throw new Error(
-          'The AI key removal could not be completed. Please retry.',
-        )
+        throw new Error(uiMessage(msgTheAIKeyRemovalCouldNotBeCompletedPlease))
       })
   })
 
@@ -2089,7 +2173,9 @@ export function registerBackgroundHandlers() {
         return hintConnectionStatusSchema.parse(status)
       })
     }).catch(() => {
-      throw new Error('Saved AI connection could not be loaded. Please retry.')
+      throw new Error(
+        uiMessage(msgSavedAIConnectionCouldNotBeLoadedPleaseRetry),
+      )
     })
   })
 
@@ -2183,8 +2269,9 @@ export function registerBackgroundHandlers() {
               status: 'error',
               ...implementationIdentity(request),
               code: 'invalid-output',
-              message:
-                'The previous suggested code request could not be recovered. Retry to start a new request.',
+              message: uiMessage(
+                msgThePreviousSuggestedCodeRequestCouldNotBeRecovered,
+              ),
             })
           }
           const response = await generate(signal)
@@ -2277,8 +2364,9 @@ export function registerBackgroundHandlers() {
               status: 'error',
               ...analysisIdentity(request),
               code: 'invalid-output',
-              message:
-                'The previous assessment request could not be recovered. Retry to start a new request.',
+              message: uiMessage(
+                msgThePreviousAssessmentRequestCouldNotBeRecoveredRetry,
+              ),
             })
           }
           const response = await generate(signal)
@@ -2356,11 +2444,17 @@ export function registerBackgroundHandlers() {
       return readLeetCodeSubmissionResultInBackground(request)
     assertNotesProblemSender(sender, request.location.slug)
     assertHintProblemSender(sender, request.location)
-    return notes.archivePoll(
-      notesEditOwner(request.surface, sender),
-      request,
-      readLeetCodeSubmissionResultInBackground,
-    )
+    return notes
+      .archivePoll(
+        notesEditOwner(request.surface, sender),
+        request,
+        readLeetCodeSubmissionResultInBackground,
+      )
+      .then((response) => {
+        if (response.archive?.status === 'saved')
+          releaseLeetCodeSubmissionAttemptCache(request)
+        return response
+      })
   })
 }
 
@@ -2505,7 +2599,9 @@ function createSyncServiceForDbInQueue(db: Db, isInsideMutationQueue: boolean) {
         const command = replacementCommandRecordSchema.parse(raw)
         if (command.kind !== 'gist-pull')
           throw new Error(
-            'Gist restore confirmation identity conflicts. Review a fresh preview.',
+            uiMessage(
+              msgGistRestoreConfirmationIdentityConflictsReviewAFreshPreview,
+            ),
           )
         const continuation = await replacementStore?.readContinuation()
         return continuation?.replacementId === confirmationToken
@@ -2555,7 +2651,9 @@ function createSyncServiceForDbInQueue(db: Db, isInsideMutationQueue: boolean) {
         runRemoteRestoreInMutationQueue(work, isInsideMutationQueue, context),
       runReplacement: () =>
         Promise.reject(
-          new Error('Full backup restores require detached pair preparation.'),
+          new Error(
+            uiMessage(msgFullBackupRestoresRequireDetachedPairPreparation),
+          ),
         ),
     },
   )
@@ -2571,9 +2669,7 @@ function runQueuedSyncAction<T>(
     const dirtyMarkReady = await retryPendingDirtyMark()
 
     if (!dirtyMarkReady) {
-      throw new Error(
-        'Local data changed but sync metadata could not be saved.',
-      )
+      throw new Error(uiMessage(msgLocalDataChangedButSyncMetadataCouldNotBe))
     }
 
     return action(createSyncServiceForDbInQueue(db, true))
@@ -2738,7 +2834,7 @@ function runRemoteRestoreInMutationQueue<T>(
 
     if (metadata.dirtySinceLastSync && context.confirmLocalOverwrite !== true) {
       throw new Error(
-        'Sync conflict detected. Local data changed before remote data could be applied.',
+        uiMessage(msgSyncConflictDetectedLocalDataChangedBeforeRemoteData),
       )
     }
 
@@ -2823,28 +2919,32 @@ function broadcastDataManagementInvalidation(
   })
 }
 
-function serializeTodayQueue(queue: TodayQueue): SerializedTodayQueue {
+function serializeTodayQueue(
+  queue: TodayQueue,
+  request: {
+    surface: 'popup' | 'dashboard'
+    intent: 'automatic' | 'extra-practice'
+  },
+): SerializedTodayQueue {
   const serializeItem = (item: QueueItem) => ({
-    category: item.category,
     problemSlug: item.problemSlug,
     title: item.title,
     difficulty: item.difficulty,
     isPremium: item.isPremium,
-    state: serializeNormalizedPracticeState(item.state),
-    reason: item.reason,
   })
 
   return todayQueueSchema.parse({
     generatedAt: queue.generatedAt.toISOString(),
-    dueCount: queue.dueCount,
-    dueToday: queue.dueToday,
-    newCount: queue.newCount,
-    newAvailable: queue.newAvailable,
-    queueLoad: queue.queueLoad,
-    reinforcementCount: queue.reinforcementCount,
-    excludedCount: queue.excludedCount,
-    recommendationReason: queue.recommendationReason,
-    items: queue.items.map(serializeItem),
+    items: queue.items
+      .slice(
+        0,
+        request.intent === 'extra-practice'
+          ? 1
+          : request.surface === 'popup'
+            ? 3
+            : 5,
+      )
+      .map(serializeItem),
     topRecommendation: queue.topRecommendation
       ? serializeItem(queue.topRecommendation)
       : null,

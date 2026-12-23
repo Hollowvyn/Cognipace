@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
 import { BacklogCard } from './backlog-card'
 const summary = createSerializedAnalyticsSummary()
@@ -19,7 +19,20 @@ const view = {
   peak: 6,
   scale: { domain: [0, 10] as [number, number], ticks: [0, 5, 10] },
 }
+afterEach(() => vi.restoreAllMocks())
+
 describe('BacklogCard', () => {
+  it.each(['de-DE', 'ar-EG'])(
+    'formats the current backlog using the %s browser preference',
+    (locale) => {
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue([locale])
+      render(<BacklogCard view={{ ...view, currentBacklog: 12345 }} />)
+      expect(screen.getByTestId('backlog-current')).toHaveTextContent(
+        new Intl.NumberFormat(locale).format(12345),
+      )
+    },
+  )
+
   it('keeps current unknown unavailable and exact strict markers without crossing observations', () => {
     const { container } = render(<BacklogCard view={view} />)
     expect(screen.getByTestId('backlog-current')).toHaveTextContent(

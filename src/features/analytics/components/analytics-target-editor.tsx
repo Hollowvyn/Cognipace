@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgCancel,
+  msgCheckYourTarget,
+  msgCouldNotSaveTargetsPleaseTryAgain,
+  msgEditor,
+  msgSave,
+  msgSaving,
+  msgText13cade,
+  msgText4345cb,
+  msgTextcc1759,
+  msgUseWholePercentagesFrom0To100,
+} from '@/lib/i18n/messages'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
@@ -23,9 +37,9 @@ interface AnalyticsTargetEditorProps {
 }
 
 const inputClassName =
-  'h-[var(--cp-control-height)] w-full min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60'
+  'h-[var(--cp-control-height)] w-full min-w-0 rounded-[var(--cp-control-radius)] border border-border bg-background px-3 text-base tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60'
 const buttonClassName =
-  'rounded-[var(--cp-control-radius)] border border-border px-3 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60'
+  'rounded-[var(--cp-control-radius)] border border-border px-3 py-1.5 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60'
 
 export function AnalyticsTargetEditor({
   targets,
@@ -99,7 +113,10 @@ export function AnalyticsTargetEditor({
       setDraft(null)
     } catch (error) {
       setSaveError(
-        readErrorMessage(error, 'Could not save targets. Please try again.'),
+        readErrorMessage(
+          error,
+          uiMessage(msgCouldNotSaveTargetsPleaseTryAgain),
+        ),
       )
     } finally {
       savingRef.current = false
@@ -116,7 +133,7 @@ export function AnalyticsTargetEditor({
         <button
           aria-controls={`${id}-editor`}
           aria-expanded={open}
-          className="inline-flex max-w-full items-center gap-2 rounded px-1 py-1 text-right text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          className="inline-flex max-w-full items-center gap-2 rounded px-1 py-1 text-end text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           disabled={saving}
           onClick={() => {
             if (open) close()
@@ -135,15 +152,15 @@ export function AnalyticsTargetEditor({
             style={{ borderColor: referenceColor }}
           />
           {label} {formatPercent(value)}
-          <span aria-hidden="true" className="text-[10px]">
-            ▾
+          <span aria-hidden="true" className="text-[0.75rem]">
+            {uiMessage(msgText13cade)}
           </span>
         </button>
       ) : null}
       {open ? (
         <form
-          aria-label={`${label} editor`}
-          className={`grid w-full min-w-0 gap-2 rounded-[var(--cp-control-radius)] border border-border bg-muted/30 p-2 text-left ${surface === 'goals' ? 'max-w-full' : 'max-w-72'}`}
+          aria-label={uiMessage(msgEditor, { label: label })}
+          className={`grid w-full min-w-0 gap-2 rounded-[var(--cp-control-radius)] border border-border bg-muted/30 p-2 text-start ${surface === 'goals' ? 'max-w-full' : 'max-w-72'}`}
           id={`${id}-editor`}
           noValidate
           onKeyDown={(event) => {
@@ -161,13 +178,13 @@ export function AnalyticsTargetEditor({
           <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0">
             <legend
               className={
-                surface === 'goals' ? 'mb-2 text-sm font-semibold' : 'sr-only'
+                surface === 'goals' ? 'mb-2 text-base font-semibold' : 'sr-only'
               }
             >
               {label}
             </legend>
             <label className="sr-only" htmlFor={`${id}-value`}>
-              {label} (%)
+              {uiMessageParts(msgTextcc1759, { label: label })}
             </label>
             <div
               className="flex min-w-0 flex-wrap items-center gap-2"
@@ -197,7 +214,7 @@ export function AnalyticsTargetEditor({
                   aria-hidden="true"
                   className="text-xs text-muted-foreground"
                 >
-                  %
+                  {uiMessage(msgText4345cb)}
                 </span>
               </div>
               <button
@@ -206,25 +223,25 @@ export function AnalyticsTargetEditor({
                 onClick={close}
                 type="button"
               >
-                Cancel
+                {uiMessage(msgCancel)}
               </button>
               <button
                 className={`${buttonClassName} border-primary bg-primary text-primary-foreground`}
                 disabled={saving || Boolean(validation.error)}
                 type="submit"
               >
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? uiMessage(msgSaving) : uiMessage(msgSave)}
               </button>
             </div>
             <p
-              className={`m-0 leading-relaxed text-muted-foreground ${surface === 'goals' ? 'text-xs' : 'text-[11px]'}`}
+              className={`m-0 leading-relaxed text-muted-foreground ${surface === 'goals' ? 'text-xs' : 'text-[0.75rem]'}`}
               id={`${id}-hint`}
             >
               {hint}
             </p>
             {error ? (
               <p
-                className="m-0 text-xs text-[color:var(--cp-tone-danger-fg)]"
+                className="m-0 text-base text-[color:var(--cp-tone-danger-fg)]"
                 id={`${id}-error`}
                 role="alert"
               >
@@ -254,7 +271,7 @@ function validateDraft(
     value < 0 ||
     value > 100
   ) {
-    return { patch: null, error: 'Use whole percentages from 0 to 100.' }
+    return { patch: null, error: uiMessage(msgUseWholePercentagesFrom0To100) }
   }
   const patch = { [key]: value / 100 }
   const result = analyticsTargetsSchema.safeParse({ ...targets, ...patch })
@@ -262,6 +279,6 @@ function validateDraft(
     ? { patch, error: null }
     : {
         patch: null,
-        error: result.error.issues[0]?.message ?? 'Check your target.',
+        error: result.error.issues[0]?.message ?? uiMessage(msgCheckYourTarget),
       }
 }

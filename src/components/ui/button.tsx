@@ -57,6 +57,7 @@ export function Button({
 
   return (
     <Comp
+      data-cp-control=""
       className={cn(buttonVariants({ className, size, variant }))}
       {...(!asChild ? { type } : {})}
       {...props}

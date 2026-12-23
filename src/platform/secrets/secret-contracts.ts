@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 export const secretProviderIdSchema = z.enum([
@@ -13,7 +14,7 @@ export type SecretProviderId = z.infer<typeof secretProviderIdSchema>
 export const secretStatusSchema = z.strictObject({
   provider: secretProviderIdSchema,
   configured: z.boolean(),
-  updatedAt: z.iso.datetime().nullable(),
+  updatedAt: utcIsoDatetimeSchema.nullable(),
   fingerprint: z.string().nullable(),
 })
 
@@ -22,7 +23,7 @@ export type SecretStatus = z.infer<typeof secretStatusSchema>
 export const storedSecretSchema = z.strictObject({
   provider: secretProviderIdSchema,
   value: z.string().min(1),
-  updatedAt: z.iso.datetime(),
+  updatedAt: utcIsoDatetimeSchema,
   fingerprint: z.string().min(8),
 })
 

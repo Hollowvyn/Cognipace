@@ -255,7 +255,7 @@ describe('merged Practice Rhythm chart', () => {
     expect(table.getAllByRole('row')[1]).toHaveTextContent('1 (16.7%)')
   })
 
-  it('keeps zero shares at zero and 12px labels clear of target, count bridges and oversized measured text without changing geometry', async () => {
+  it('keeps zero shares at zero and scalable labels clear of target, count bridges and oversized measured text without changing geometry', async () => {
     const user = userEvent.setup()
     const props = {
       view: view(
@@ -287,7 +287,7 @@ describe('merged Practice Rhythm chart', () => {
     inspect('ArrowLeft')
     expect(tooltip()).toHaveTextContent('Completed reviewsUnavailable')
     const easy = part('ratings-easy-label-1')
-    expect(easy).toHaveAttribute('font-size', '12')
+    expect(easy).toHaveAttribute('font-size', '0.75rem')
     expect(easy).not.toBeVisible()
     expect(part('ratings-good-label-1')).not.toBeVisible()
     const height = part('ratings-easy-1').getAttribute('height')
@@ -306,7 +306,7 @@ describe('merged Practice Rhythm chart', () => {
       />,
     )
     expect(part('ratings-easy-label-0')).not.toBeVisible()
-    expect(part('ratings-easy-label-0')).toHaveAttribute('font-size', '12')
+    expect(part('ratings-easy-label-0')).toHaveAttribute('font-size', '0.75rem')
     inspect()
     expect(tooltip()).toHaveTextContent('Easy2 (20%)')
   })

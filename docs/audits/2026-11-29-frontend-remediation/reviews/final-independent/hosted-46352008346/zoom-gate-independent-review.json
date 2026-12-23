@@ -1,0 +1,28 @@
+{
+  "file": "tests/e2e/accessibility.pw.mjs",
+  "sha256": "af4c8da4a5d9fe78baf5613d135bb4450a30527b4fbde16df302be60143764e8",
+  "focusedProof": "test-results/packaged-linux/run-1796012559657/packaged-extension/results.json",
+  "focusedProofSha256": "b9e032f13a26ddfd597d54d2f5c41089d09130cda37229b5f2fa5ccf9482c3b1",
+  "stats": {
+    "startTime": "2026-11-30T04:23:00.310Z",
+    "duration": 19608.751,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "actualZoom": [
+    {
+      "tabId": 492098481,
+      "factor": 3.9999999999999996,
+      "width": 320,
+      "height": 200
+    }
+  ],
+  "spec": "accepted",
+  "quality": "accepted",
+  "reviewer": "/root/final_independent",
+  "authoredBy": "/root/audit_plan_review",
+  "fullHostedRun": "pending",
+  "reviewedCommit": "14adceb64a99e95958ff313443532aa620b372e9"
+}

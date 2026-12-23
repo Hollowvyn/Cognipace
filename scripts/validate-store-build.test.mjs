@@ -89,6 +89,109 @@ function driveManifest(overrides = {}) {
   })
 }
 
+const overlayModuleFiles = [
+  'content-scripts/leetcode.js',
+  'content-scripts/leetcode-module.js',
+  'content-scripts/overlay-modules/expanded-fixture.js',
+]
+const overlayModuleResources = [
+  'content-scripts/leetcode.css',
+  'content-scripts/leetcode-module.js',
+  'content-scripts/overlay-modules/*.js',
+]
+function withOverlay(manifest) {
+  return {
+    ...manifest,
+    content_scripts: [
+      {
+        matches: ['https://leetcode.com/problems/*'],
+        js: ['content-scripts/leetcode.js'],
+      },
+    ],
+    web_accessible_resources: [
+      {
+        resources: overlayModuleResources.slice(1),
+        matches: ['https://leetcode.com/*', 'https://www.leetcode.com/*'],
+        use_dynamic_url: false,
+      },
+      {
+        resources: ['content-scripts/leetcode.css'],
+        matches: ['https://leetcode.com/*', 'https://www.leetcode.com/*'],
+        use_dynamic_url: true,
+      },
+    ],
+  }
+}
+
+describe('overlay module public-resource boundary', () => {
+  it('accepts the bounded module resources for default and optional Drive packages', async () => {
+    for (const [manifest, env] of [
+      [releaseManifest(), {}],
+      [driveManifest(), driveEnv],
+    ]) {
+      const rootDir = await createFixture({
+        manifest: withOverlay(manifest),
+        files: [...Object.values(completeIcons), ...overlayModuleFiles],
+      })
+      await validateStoreBuild({ rootDir, env })
+    }
+  })
+  it.each([
+    { resources: ['content-scripts/*'] },
+    { resources: [...overlayModuleResources, 'background.js'] },
+    {
+      resources: [
+        ...overlayModuleResources,
+        'content-scripts/overlay-modules/*.map',
+      ],
+    },
+    { matches: ['<all_urls>'] },
+    { use_dynamic_url: true },
+  ])('rejects broadened overlay module disclosure %j', async (change) => {
+    const manifest = withOverlay(releaseManifest())
+    Object.assign(manifest.web_accessible_resources[0], change)
+    const rootDir = await createFixture({
+      manifest,
+      files: [...Object.values(completeIcons), ...overlayModuleFiles],
+    })
+    await assert.rejects(validateStoreBuild({ rootDir }), /overlay module/)
+  })
+  it('rejects disabling dynamic URLs for the existing stylesheet', async () => {
+    const manifest = withOverlay(releaseManifest())
+    manifest.web_accessible_resources[1].use_dynamic_url = false
+    const rootDir = await createFixture({
+      manifest,
+      files: [...Object.values(completeIcons), ...overlayModuleFiles],
+    })
+    await assert.rejects(
+      validateStoreBuild({ rootDir }),
+      /wrong dynamic URL policy: content-scripts\/leetcode.css/,
+    )
+  })
+  it('rejects a missing module or an exposed map in the dedicated module folder', async () => {
+    const missing = await createFixture({
+      manifest: withOverlay(releaseManifest()),
+      files: [...Object.values(completeIcons), overlayModuleFiles[0]],
+    })
+    await assert.rejects(
+      validateStoreBuild({ rootDir: missing }),
+      /overlay module/,
+    )
+    const mapped = await createFixture({
+      manifest: withOverlay(releaseManifest()),
+      files: [
+        ...Object.values(completeIcons),
+        ...overlayModuleFiles,
+        'content-scripts/overlay-modules/expanded.js.map',
+      ],
+    })
+    await assert.rejects(
+      validateStoreBuild({ rootDir: mapped }),
+      /overlay module/,
+    )
+  })
+})
+
 describe('validateStoreBuild', () => {
   it('accepts the approved optional Drive release configuration', async () => {
     const rootDir = await createFixture({

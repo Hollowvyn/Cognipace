@@ -42,6 +42,17 @@ jobs:
       - name: Run checks
         run: npm run check
 
+      - name: Preserve coverage and mutation evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: quality-gates-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            test-results/coverage/
+            test-results/mutation/
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -69,6 +80,64 @@ jobs:
 
       - name: Build extension
         run: npm run build
+
+  packaged-extension:
+    name: Packaged Extension (${{ matrix.sample }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:766137e2d9caad4744187e53cdc89320ba6f2eb57cff097374020944b44dd0a9
+      options: --ipc=host
+    env:
+      CI: 'true'
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install pinned npm
+        run: npm install --global npm@11.19.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production package
+        run: npm run build
+
+      - name: Verify initial package graphs and budget gate selfchecks
+        run: |
+          npm run test:package-budget
+          node --test tests/e2e/package-budget.selfcheck.mjs tests/e2e/startup-ownership.selfcheck.mjs
+
+      - name: Exercise packaged persistence, recovery, accessibility, performance and reviewed pixels
+        run: npm run test:packaged
+
+      - name: Require the actual gates to reject deliberate regressions
+        run: npm run test:packaged:controls
+
+      - name: Preserve synthetic gate reports and screenshot differences
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: packaged-extension-${{ github.sha }}-${{ github.run_attempt }}-${{ matrix.sample }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            test-results/packaged-preflight/
+            test-results/packaged-extension/
+            test-results/packaged-report/
+            test-results/packaged-controls/
 
   format:
     name: Format
@@ -121,6 +190,7 @@ jobs:
     needs:
       - check
       - build
+      - packaged-extension
       - format
       - dependency-review
     runs-on: ubuntu-latest
@@ -130,12 +200,14 @@ jobs:
         env:
           CHECK_RESULT: ${{ needs.check.result }}
           BUILD_RESULT: ${{ needs.build.result }}
+          PACKAGED_RESULT: ${{ needs.packaged-extension.result }}
           FORMAT_RESULT: ${{ needs.format.result }}
           EVENT_NAME: ${{ github.event_name }}
           DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
         run: |
           echo "Check: $CHECK_RESULT"
           echo "Build: $BUILD_RESULT"
+          echo "Packaged Extension: $PACKAGED_RESULT"
           echo "Format: $FORMAT_RESULT"
           echo "Event: $EVENT_NAME"
           echo "Dependency Review: $DEPENDENCY_REVIEW_RESULT"
@@ -155,6 +227,7 @@ jobs:
 
           if [[ "$CHECK_RESULT" != "success" ]] ||
             [[ "$BUILD_RESULT" != "success" ]] ||
+            [[ "$PACKAGED_RESULT" != "success" ]] ||
             [[ "$FORMAT_RESULT" != "success" ]] ||
             [[ "$DEPENDENCY_REVIEW_RESULT" != "$expected_dependency_review_result" ]]; then
             echo "One or more required jobs did not produce the expected result." >&2

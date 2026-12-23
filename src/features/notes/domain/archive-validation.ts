@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgArchivePayloadIntegrityDoesNotMatch,
+  msgArchivePayloadIsAbsentOrHasTheWrongKind,
+  msgArchiveReferencesAnAbsentProblem,
+  msgAssessmentSubmissionOwnershipDoesNotMatch,
+  msgDuplicateArchive,
+  msgDuplicateArchiveExternalSubmissionAlias,
+  msgDuplicateArchiveObservedAttemptAlias,
+  msgProblemNote,
+  msgSavedAIAssessmentOwnershipDoesNotMatch,
+  msgSavedAICollectionRevisionIsAbsent,
+  msgSavedAIInclusion,
+} from '@/lib/i18n/messages'
 import {
   notesArchiveSchema,
   type NotesArchive,
@@ -36,7 +50,7 @@ export async function assertParsedArchiveReferences(
   const payloads = uniqueMap(archive.payloads, (row) => row.id, 'payload')
   for (const [id, kind] of references)
     if (payloads.get(id)?.kind !== kind)
-      throw new Error('Archive payload is absent or has the wrong kind.')
+      throw new Error(uiMessage(msgArchivePayloadIsAbsentOrHasTheWrongKind))
   for (const payload of archive.payloads)
     await assertArchivePayloadIntegrity(payload)
 }
@@ -60,12 +74,12 @@ export function collectArchivePayloadReferences(
   const notes = uniqueMap(
     archive.notes,
     (row) => row.problemSlug,
-    'problem note',
+    uiMessage(msgProblemNote),
   )
   uniqueMap(
     archive.savedAiNotes,
     (row) => JSON.stringify([row.problemSlug, row.assessmentId]),
-    'saved AI inclusion',
+    uiMessage(msgSavedAIInclusion),
   )
 
   const externalAliases = new Set<string>()
@@ -77,25 +91,25 @@ export function collectArchivePayloadReferences(
         submission.externalSubmissionId,
       ])
       if (externalAliases.has(alias))
-        throw new Error('Duplicate archive external submission alias.')
+        throw new Error(uiMessage(msgDuplicateArchiveExternalSubmissionAlias))
       externalAliases.add(alias)
     }
     for (const alias of submission.observedAttemptIds) {
       if (attemptAliases.has(alias))
-        throw new Error('Duplicate archive observed attempt alias.')
+        throw new Error(uiMessage(msgDuplicateArchiveObservedAttemptAlias))
       attemptAliases.add(alias)
     }
   }
 
   const requireProblem = (problemSlug: string) => {
     if (!problems.has(problemSlug))
-      throw new Error('Archive references an absent problem.')
+      throw new Error(uiMessage(msgArchiveReferencesAnAbsentProblem))
   }
   const references = new Map<string, NotesPayload['kind']>()
   const requirePayload = (payloadId: string, kind: NotesPayload['kind']) => {
     const previous = references.get(payloadId)
     if (previous && previous !== kind)
-      throw new Error('Archive payload is absent or has the wrong kind.')
+      throw new Error(uiMessage(msgArchivePayloadIsAbsentOrHasTheWrongKind))
     references.set(payloadId, kind)
   }
   for (const note of archive.notes) requireProblem(note.problemSlug)
@@ -110,7 +124,7 @@ export function collectArchivePayloadReferences(
       submissions.get(assessment.submissionId)?.problemSlug !==
       assessment.problemSlug
     )
-      throw new Error('Assessment submission ownership does not match.')
+      throw new Error(uiMessage(msgAssessmentSubmissionOwnershipDoesNotMatch))
     requirePayload(assessment.feedbackPayloadId, 'feedback-v1')
     if (assessment.implementationPayloadId !== null)
       requirePayload(assessment.implementationPayloadId, 'implementation-v1')
@@ -118,12 +132,12 @@ export function collectArchivePayloadReferences(
   for (const inclusion of archive.savedAiNotes) {
     requireProblem(inclusion.problemSlug)
     if (!notes.has(inclusion.problemSlug))
-      throw new Error('Saved AI collection revision is absent.')
+      throw new Error(uiMessage(msgSavedAICollectionRevisionIsAbsent))
     if (
       assessments.get(inclusion.assessmentId)?.problemSlug !==
       inclusion.problemSlug
     )
-      throw new Error('Saved AI assessment ownership does not match.')
+      throw new Error(uiMessage(msgSavedAIAssessmentOwnershipDoesNotMatch))
   }
   return references
 }
@@ -141,7 +155,7 @@ export async function assertArchivePayloadIntegrity(payload: NotesPayload) {
     byte.toString(16).padStart(2, '0'),
   ).join('')
   if (bytes.byteLength !== payload.byteLength || sha256 !== payload.sha256)
-    throw new Error('Archive payload integrity does not match.')
+    throw new Error(uiMessage(msgArchivePayloadIntegrityDoesNotMatch))
 }
 
 function uniqueMap<T>(
@@ -152,7 +166,8 @@ function uniqueMap<T>(
   const result = new Map<string, T>()
   for (const row of rows) {
     const identity = key(row)
-    if (result.has(identity)) throw new Error(`Duplicate archive ${label}.`)
+    if (result.has(identity))
+      throw new Error(uiMessage(msgDuplicateArchive, { label: label }))
     result.set(identity, row)
   }
   return result

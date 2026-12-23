@@ -314,6 +314,7 @@ describe('DashboardSyncActionsView', () => {
 
     expect(onPushLocal).toHaveBeenLastCalledWith({
       confirmRemoteOverwrite: true,
+      confirmInitialUploadTo: 'gist_1',
     })
     expect(
       await screen.findByRole('dialog', { name: /Push complete/i }),

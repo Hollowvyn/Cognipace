@@ -36,6 +36,50 @@ npm run build
 
 This writes the production-style extension to `dist/chrome-mv3`.
 
+## Front-End Regression Gates
+
+`npm run check` includes database consistency, types, JavaScript and CSS lint,
+CSS negative controls, full production-file coverage and six actual source
+mutations across the dashboard, overlay and popup. Vitest uses two workers to
+bound concurrent SQLite/runtime contention without extending test timeouts.
+Coverage records all four metrics per production file and globally; CI cannot
+record a new baseline. Review any deliberate baseline change with its source and
+fresh complete collection.
+
+After `npm run build`, run `npm run test:package-budget`,
+`node --test tests/e2e/package-budget.selfcheck.mjs tests/e2e/startup-ownership.selfcheck.mjs`,
+`npm run test:packaged` and `npm run test:packaged:controls` on the pinned Linux
+runner. For the same browser and screenshot environment locally, use
+`npm run test:packaged:linux`. These gates exercise the actual toolbar target,
+owned overlay shadow tree and dashboard with disposable synthetic data. See the
+[maintained harness and human checklist](../tests/e2e/README.md) for the exact
+flows, explicit screenshot update command and runtime calibration procedure.
+
+Packaged browser, axe, validator, screenshot and fault-injection results are
+agent/CI evidence. A human must separately run happy-path and edge-case realtime
+smoke and attach screenshots or a recording before PR review or merge. Record
+the source revision, package hash, Chrome/OS and assistive technology used.
+
+For this remediation, include these privacy/recovery edge cases in that proof:
+
+- Connect a synthetic private existing Gist: connecting must not upload; the
+  first archive upload requires explicit confirmation. Reject public or unknown
+  visibility before every write, including visibility changed after connecting.
+  Retest local-dirty and remote-changed overwrite guards.
+- Distinguish active reset (with recoverable data) from explicit installation
+  erasure. In a disposable profile only, open all three surfaces, confirm erasure,
+  miss one notification and verify private views/caches disappear after reload.
+  Verify host storage/editor remain, interrupted erasure fences writes and can
+  resume, then fresh data survives a late retry. Foreground overlay disposal uses
+  a local 250ms validity check; hidden timers may throttle and visibility/focus
+  rechecks on presentation. This does not grant content scripts local-secret
+  storage access or claim synchronous pending-marker observation.
+- Open an unknown problem address: verify safe not-found guidance and Back to
+  Library without creating a problem. With synthetic corrupt replacement
+  metadata, verify controlled Settings recovery guidance, preserved roots and
+  continued write fencing. Private error messages, causes and credentials must
+  remain absent from the visible response.
+
 ## Load The Extension In Chrome
 
 1. Open `chrome://extensions`.
@@ -976,6 +1020,28 @@ Expected: the popup stays compact, does not jump around during feedback, and
 keeps recommendation guidance separate from track guidance. Review timing
 labels are mutually exclusive, and combined counts are not labeled Due Today.
 
+### Internal Runtime Data Projection
+
+Use a disposable extension installation with synthetic data for these checks.
+
+1. Configure an identifiable dummy AI model and record several Practice attempts
+   with distinct synthetic log markers. Open Overview and the native toolbar
+   popup. Verify their worker responses omit the unused provider/model, review
+   and assessment configuration, historical attempts and free-text logs. Popup
+   has at most three preview rows and Overview at most five.
+2. Open the practiced problem in the overlay. Confirm the summary, last submitted
+   date, next due date and latest rating still display. Inspect the shell response
+   for a current Practice summary without history arrays, currentLog or attempt
+   log fields. Save, update and retry a review, checking the current summary in
+   the acknowledgement has the same projection and valid generation.
+3. Request Extra Practice from both Overview and the popup. Confirm the displayed
+   candidate still opens correctly and its response contains one candidate with
+   no full Practice state or historical logs. Exercise the empty result too.
+4. Open the actual problem details/history view and confirm its explicit detail
+   read still shows the saved attempts and synthetic log text. Capture happy-path
+   and edge-case screenshots or a screen recording as the separate human smoke
+   gate; agent response assertions do not replace that proof.
+
 ### Dashboard Settings
 
 1. Open the dashboard.
@@ -987,6 +1053,18 @@ labels are mutually exclusive, and combined counts are not labeled Due Today.
 
 Expected: settings changes save through the extension runtime and persist
 locally.
+
+Repeat at a 32px browser default font and 320px and 390px viewport widths.
+Confirm each navigation link scrolls fully into view when focused, every
+setting and Save/Discard/Reset action remains reachable, and all native time
+segments and the picker can be edited without horizontal clipping. Open a
+long Details help dialog by keyboard and pointer. Confirm focus enters the
+named nonmodal dialog, its full text scrolls, and it stays available beyond
+six seconds while focus or hover remains with the help or its launcher.
+Close and Escape must return to the launcher; moving focus to another
+setting must keep that new focus. During dismissal, the fading Close button
+must leave the tab order. Capture human happy-path and edge-case screenshots
+or a recording; automated dialog assertions remain separate evidence.
 
 ### Settings Data Management
 
@@ -1007,6 +1085,48 @@ Expected: backup validation happens before restore, restore and clear require
 confirmation, restore success resets the import card, and clear offers backup
 first inside the confirmation dialog. After that backup export succeeds, the
 dialog button changes to a success state labeled Backup exported.
+
+### Installation Erasure Human Smoke
+
+Use a disposable extension profile and synthetic study data. Export a full backup
+first when comparing the recoverable reset. Do not erase a working user profile.
+
+1. Create a synthetic note, completed submission/code, saved AI report, practice
+   review, custom problem and track, dummy provider key, Gist metadata and a prior
+   recovery generation. Keep two dashboard tabs, the toolbar popup and the
+   LeetCode overlay open. Leave an unsubmitted track-selection draft in one tab.
+2. Open Settings > Clear local data. Verify the confirmation describes a
+   recoverable reset retaining one prior copy and saved connection credentials.
+   Cancel once. In the disposable profile, confirm a reset and verify the active
+   archive resets while the described recovery and credentials remain.
+3. Re-seed synthetic data. Open the separate Erase installation data confirmation.
+   Verify it names active data, recovery copies, credentials, metadata and drafts,
+   explains the default catalog, and says remote/downloaded copies are unaffected.
+   Capture this dialog, cancel, and confirm no storage or UI state changed.
+4. Confirm erasure. Verify old popup, dashboard and overlay study state disappears
+   and pages reload or ask to reload. Reopen each surface and verify the default
+   catalog, no prior study history or saved key, no connected backup and no old
+   track draft. Confirm the host LeetCode editor/session remains intact.
+5. Inspect only aggregate storage inventories in the disposable profile: one
+   fresh active core/head/readiness plus fresh scope metadata, no prior recovery
+   pointers, old cores, notes/submissions/reports/payloads, transfer sources,
+   outboxes, leases or old receipts. Chrome local storage retains only the random
+   erasure epoch until new activity. Never attach raw keys, note text or code to
+   public evidence. Capture redacted counts and visible confirmation/results.
+6. Edge path: restore/reopen the second old dashboard tab after erasure. Verify
+   its prior session draft is removed before the app mounts and old pending
+   review/note actions cannot restore erased history. Exercise popup and overlay
+   reload too. Retained downloaded backups and remote Drive/Gist copies must
+   remain unchanged.
+7. The automated synthetic suite injects failures at every phase/marker boundary,
+   checks rollback and restart retry, blocks late key saves and stale queued
+   writes, and scans the vacuumed SQLite binary for a private sentinel. If testing
+   such a failure with a local fixture, verify Retry installation erasure remains
+   available while ordinary writes are blocked and completes the same accepted
+   operation without a second reset. Capture the controlled failure and recovery.
+
+Human installed-extension happy-path and edge-case proof remains required before
+PR review or merge; automated/agent evidence does not satisfy this gate.
 
 ### Settings Content Import
 
@@ -1260,11 +1380,18 @@ ID and its published Google OAuth client.
 4. Generate and copy the token in a test account, return to the still-open
    CogniPace dialog, enter the token, confirm it is masked, use Test token, then
    Save token.
-5. Create a new private Gist or connect an existing Gist ID from the same
-   dialog. Existing connected Gists may be public or private under GitHub
-   visibility settings.
-6. Close the dialog and confirm Settings shows Connected and Auto-sync on.
-7. Use Push local from Settings.
+5. Create a new private Gist or connect an existing private Gist ID from the same
+   dialog. Confirm connection names the verified destination and transfers no
+   study data. New Gists contain only the fixed initialization marker. Public,
+   missing-visibility and mismatched destinations must be blocked without an
+   export or upload. Use synthetic API fixtures for these defensive cases.
+6. Close the dialog and confirm Settings shows Connected. A new or empty Gist
+   remains paused with a pending first upload; it must not claim a completed push.
+7. Use Push local from Settings. Confirm the dialog names the verified Gist ID
+   and full study archive, including notes, submission code and saved assessments.
+   Cancel once and verify no upload; reopen and choose Upload full archive.
+   For an existing remote backup, confirm the overwrite dialog names the same
+   destination and archive before deliberately choosing Force push. Capture proof.
 8. Export a backup and confirm the token value is absent from the JSON.
 9. Load CogniPace in a second Chrome profile or browser install.
 10. Save the same token, connect the Gist ID, and use Pull latest.
@@ -1296,6 +1423,14 @@ ID and its published Google OAuth client.
     cancel once before intentionally confirming.
 25. Confirm force push replaces the Gist with local data only after
     confirmation.
+26. Edge path: change the disposable destination to public after connecting.
+    Confirm normal and forced push both block, without exporting or transmitting
+    local study data. Confirm a first-upload acknowledgement for a different Gist
+    cannot authorize this destination. Use synthetic API fixtures for a missing
+    visibility flag and for the visibility change between preparation and PATCH.
+27. Show and hide a newly entered token with the keyboard. Confirm the action
+    announces its state, saving masks and clears the draft, and the stored-token
+    placeholder never offers a reveal action.
 
 Expected: Gist offers explicit recovery actions and reports the limits of Gist
 upload verification. A truncated legacy file requests raw-host permission only
@@ -2555,6 +2690,30 @@ reset is a separate action; unsupported or corrupt snapshots require recovery.
 - Reload the extension.
 - Reload the dashboard tab.
 - Check the service worker console for runtime or database errors.
+
+### Controlled Runtime Failure Smoke
+
+Status: **human installed-extension smoke pending**. Use disposable synthetic
+data and attach the tested build SHA plus redacted screenshots or a recording.
+
+- [ ] Open Overview, the native toolbar popup and the overlay's Solve, AI and
+      Notes views. Successful reads and actions still complete normally.
+- [ ] In a test-only transport harness, reject an authorized request with an
+      exception containing a synthetic token, private note, stack, cause and
+      custom property. Inspect the reply: it contains only the controlled
+      `code` and `message`. Each affected surface displays controlled fallback
+      text and remains usable; no synthetic private fragment appears on screen.
+- [ ] Retry a temporary failure successfully. Preserve a stale Notes read and
+      an oversized preview case: they retain the archive-change and preview-limit
+      guidance, with the Markdown and editing draft unchanged.
+- [ ] Inspect the worker console. Its diagnostic includes only method, fixed
+      categories and bounded background bundle line/column coordinates, without
+      messages, URLs, paths, credentials or request content. In a render-failure
+      fixture for all three surfaces, confirm that Retry restores the view and
+      remains reachable with keyboard navigation and high zoom.
+
+Automated transport, hostile-error and render-boundary regressions are separate
+agent evidence and do not complete this human smoke gate.
 
 ### Overlay Does Not Appear On LeetCode
 

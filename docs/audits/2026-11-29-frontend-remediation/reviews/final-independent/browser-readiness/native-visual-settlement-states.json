@@ -1,0 +1,354 @@
+[
+  {
+    "case": "reviewed pixels light 1280 @visual",
+    "label": "Start freestyle mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 1280 @visual",
+    "label": "Continue track",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 1280 @visual",
+    "label": "Start study mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 1280 @visual",
+    "label": "Open Extra Practice",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 320 @visual",
+    "label": "Start freestyle mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 320 @visual",
+    "label": "Continue track",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 320 @visual",
+    "label": "Start study mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels light 320 @visual",
+    "label": "Open Extra Practice",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(1 0 0)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 1280 @visual",
+    "label": "Start freestyle mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 1280 @visual",
+    "label": "Continue track",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 1280 @visual",
+    "label": "Start study mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.284138 0.007094 196.76)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.284138 0.007094 196.76)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 1280 @visual",
+    "label": "Open Extra Practice",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 320 @visual",
+    "label": "Start freestyle mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 320 @visual",
+    "label": "Continue track",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 320 @visual",
+    "label": "Start study mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.284138 0.007094 196.76)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.284138 0.007094 196.76)",
+      "animations": []
+    }
+  },
+  {
+    "case": "reviewed pixels dark 320 @visual",
+    "label": "Open Extra Practice",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.957834 0.004457 179.733)",
+      "background": "oklch(0.239407 0.005925 196.763)",
+      "animations": []
+    }
+  }
+]

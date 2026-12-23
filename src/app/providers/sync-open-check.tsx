@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
-import type { UiSurface } from '@/extension/messaging'
-import { requestOpenCheckViaRuntime } from '@/features/sync'
+import type { UiSurface } from '@/extension/runtime-client'
+import { requestOpenCheckViaRuntime } from '@/features/sync/client'
 
 type SyncOpenCheckProps = {
   surface: UiSurface

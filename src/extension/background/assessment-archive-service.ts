@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import {
   assessmentArchiveArtifactSchema,
@@ -52,7 +53,7 @@ const storedReceiptSchema = z.strictObject({
   configStamp: z.string().min(1).max(1024),
   feedbackPayloadId: id.nullable(),
   proof: z
-    .strictObject({ digest: digestSchema, generatedAt: z.iso.datetime() })
+    .strictObject({ digest: digestSchema, generatedAt: utcIsoDatetimeSchema })
     .nullable(),
 })
 type StoredReceipt = z.infer<typeof storedReceiptSchema>

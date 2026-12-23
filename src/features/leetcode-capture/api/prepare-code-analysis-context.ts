@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgSubmissionCaptureCouldNotFinishRetryThisSubmission } from '@/lib/i18n/messages'
 import {
   createLeetCodeReviewContext,
   type LeetCodeCaptureState,
@@ -22,8 +24,9 @@ export type PreparedCodeAnalysisContext =
     }
 
 const captureTimeoutMs = 15_000
-const unavailableMessage =
-  'Submission capture could not finish. Retry this submission.'
+const unavailableMessage = uiMessage(
+  msgSubmissionCaptureCouldNotFinishRetryThisSubmission,
+)
 
 /** Prepares one matching submission without generating or persisting analysis. */
 export async function prepareLeetCodeAnalysisContext(

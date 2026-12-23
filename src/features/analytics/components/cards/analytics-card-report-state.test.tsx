@@ -82,9 +82,9 @@ describe('hidden Analytics detail pages', () => {
       const user = userEvent.setup()
       const data = createSerializedAnalyticsSummary()
       const { rerender } = render(card(name, data))
-      await user.click(
-        screen.getByRole('button', { name: `${controls} Details` }),
-      )
+      const detailActionName =
+        name === 'Performance' ? 'Performance Breakdown' : `${controls} Details`
+      await user.click(screen.getByRole('button', { name: detailActionName }))
       await user.selectOptions(
         screen.getByLabelText(`${controls} detail section`),
         section,
@@ -97,9 +97,7 @@ describe('hidden Analytics detail pages', () => {
         screen.getByRole('button', { name: `${controls} Overview` }),
       )
       rerender(card(name, structuredClone(data)))
-      await user.click(
-        screen.getByRole('button', { name: `${controls} Details` }),
-      )
+      await user.click(screen.getByRole('button', { name: detailActionName }))
       expect(screen.getByRole('navigation', { name: pager })).toHaveTextContent(
         '2–2 of',
       )
@@ -112,9 +110,7 @@ describe('hidden Analytics detail pages', () => {
           timeFrame: { ...data.timeFrame, asOf: '2026-08-23T12:00:00.000Z' },
         }),
       )
-      await user.click(
-        screen.getByRole('button', { name: `${controls} Details` }),
-      )
+      await user.click(screen.getByRole('button', { name: detailActionName }))
       const navigation = screen.getByRole('navigation', { name: pager })
       expect(navigation).toHaveTextContent('1–1 of')
       expect(

@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgImportFileExceedsTheMaximumUTF8Size } from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { maxImportBytes } from './content-file-contracts'
@@ -9,7 +11,7 @@ const requestFileTextSchema = z
   .refine(
     (fileText) =>
       new TextEncoder().encode(fileText).byteLength <= maxImportBytes,
-    'Import file exceeds the maximum UTF-8 size.',
+    uiMessage(msgImportFileExceedsTheMaximumUTF8Size),
   )
 
 export const importPreviewRequestSchema = z.strictObject({

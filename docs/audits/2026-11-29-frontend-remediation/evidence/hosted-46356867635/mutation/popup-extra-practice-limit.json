@@ -1,0 +1,169 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 1,
+  "numFailedTestSuites": 2,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 14,
+  "numPassedTests": 0,
+  "numFailedTests": 1,
+  "numPendingTests": 13,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796015696577,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue uses the eligible due waterfall then new work without future cards",
+          "status": "skipped",
+          "title": "uses the eligible due waterfall then new work without future cards",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue caps by daily goal after due items first",
+          "status": "skipped",
+          "title": "caps by daily goal after due items first",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue orders overdue cards by eligible day before raw due time",
+          "status": "skipped",
+          "title": "orders overdue cards by eligible day before raw due time",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue excludes manually suspended and premium-filtered candidates",
+          "status": "skipped",
+          "title": "excludes manually suspended and premium-filtered candidates",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue presents a legacy mastered card when its review is due",
+          "status": "skipped",
+          "title": "presents a legacy mastered card when its review is due",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue orders explicitly requested extra practice by lowest current retrievability",
+          "status": "failed",
+          "title": "orders explicitly requested extra practice by lowest current retrievability",
+          "duration": 10.86581799999999,
+          "failureMessages": [
+            "AssertionError: expected [] to deeply equal [ 'low-retrievability' ]\n    at /home/runner/work/Cognipace/Cognipace/src/features/queue/domain/queue.test.ts:275:57\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue limits extra practice to future reviewed cards that pass suspension and premium filters",
+          "status": "skipped",
+          "title": "limits extra practice to future reviewed cards that pass suspension and premium filters",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue puts unavailable retrievability after finite extra practice values",
+          "status": "skipped",
+          "title": "puts unavailable retrievability after finite extra practice values",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue breaks extra practice ties by due date before problem identity",
+          "status": "skipped",
+          "title": "breaks extra practice ties by due date before problem identity",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue ignores the persisted review order setting",
+          "status": "skipped",
+          "title": "ignores the persisted review order setting",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue uses stable title then slug ordering within the new lane",
+          "status": "skipped",
+          "title": "uses stable title then slug ordering within the new lane",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue exposes shared summary aliases for due, new, load, and recommendation reason",
+          "status": "skipped",
+          "title": "exposes shared summary aliases for due, new, load, and recommendation reason",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["buildTodayQueue"],
+          "fullName": "buildTodayQueue returns null topRecommendation for an empty queue",
+          "status": "skipped",
+          "title": "returns null topRecommendation for an empty queue",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["QueueCandidate track independence"],
+          "fullName": "QueueCandidate track independence accepts only problem and practice state — no track membership fields",
+          "status": "skipped",
+          "title": "accepts only problem and practice state — no track membership fields",
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796015698013,
+      "endTime": 1796015698023.8657,
+      "status": "failed",
+      "message": "",
+      "name": "/home/runner/work/Cognipace/Cognipace/src/features/queue/domain/queue.test.ts"
+    }
+  ]
+}

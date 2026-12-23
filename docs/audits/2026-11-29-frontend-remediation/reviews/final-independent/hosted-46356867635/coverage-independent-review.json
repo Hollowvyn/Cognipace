@@ -1,0 +1,219 @@
+{
+  "run": 46356867635,
+  "reviewedHead": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+  "workflowSuccess": true,
+  "jobs": [
+    {
+      "name": "Format",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Packaged Extension (1)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Dependency Review",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Packaged Extension (2)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Packaged Extension (3)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Required Checks",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "fullUnitCounts": {
+    "success": true,
+    "numTotalTests": 5434,
+    "numPassedTests": 5413,
+    "numFailedTests": 0,
+    "numPendingTests": 21
+  },
+  "productionFiles": 626,
+  "globalMetrics": {
+    "lines": {
+      "total": 26585,
+      "covered": 24706,
+      "skipped": 0,
+      "pct": 92.93
+    },
+    "statements": {
+      "total": 27938,
+      "covered": 25738,
+      "skipped": 0,
+      "pct": 92.12
+    },
+    "functions": {
+      "total": 6582,
+      "covered": 6092,
+      "skipped": 0,
+      "pct": 92.55
+    },
+    "branches": {
+      "total": 19704,
+      "covered": 17065,
+      "skipped": 0,
+      "pct": 86.6
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "allPerFileAndGlobalFloorsRetained": true,
+  "independentActualCoverageCliControls": [
+    {
+      "name": "coverage-final-positive",
+      "expectedPass": true,
+      "exitCode": 0,
+      "requiredMarker": "all four metrics retained across 626 production files",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-per-file-drop",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "COVERAGE_GATE:",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-missing-file",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "production files missing from collection",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-failed-run",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "only a successful complete unit run",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-added-uncovered",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "COVERAGE_GATE:",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-ci-record-denied",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "CI must never rewrite the reviewed baseline.",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-restored-positive",
+      "expectedPass": true,
+      "exitCode": 0,
+      "requiredMarker": "all four metrics retained across 626 production files",
+      "markerObserved": true,
+      "controlPassed": true
+    }
+  ],
+  "numericInventoryActualHostedCases": 199,
+  "mutationBaselineCounts": {
+    "success": true,
+    "numTotalTests": 116,
+    "numPassedTests": 116,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "mutationMinimumScore": 100,
+  "actualMutationScore": 100,
+  "mutationScope": "Versioned six-mutant behavior boundary sample; not a repository-wide score.",
+  "actualMutants": [
+    {
+      "id": "dashboard-five-item-cap",
+      "surface": "dashboard",
+      "source": "src/features/app-shell/server/app-shell-service.ts",
+      "actualTargetedAssertion": "returns exactly five Overview items from six eligible queue candidates",
+      "actualFailure": "AssertionError: expected [ 'queue-cap-0', 'queue-cap-1', \u2026(2) ] to deeply equal [ 'queue-cap-0', 'queue-cap-1', \u2026(3) ]",
+      "actualAppliedMarker": true,
+      "reportSha256": "8f4e82795933219b37462f7b3918ba2d81bbd15d9d4b2f0c3d15d550d018648f"
+    },
+    {
+      "id": "overlay-tab-selection",
+      "surface": "overlay",
+      "source": "src/features/overlay-session/domain/overlay-session-state.ts",
+      "actualTargetedAssertion": "preserves tab selection through modes and context refresh",
+      "actualFailure": "AssertionError: expected 'solve' to be 'ai' // Object.is equality",
+      "actualAppliedMarker": true,
+      "reportSha256": "7631b86a760897fade15c25b9c044e7b7a763e9389353886a66cc7989e56eea1"
+    },
+    {
+      "id": "overlay-rating-lock",
+      "surface": "overlay",
+      "source": "src/features/overlay-session/domain/overlay-session-state.ts",
+      "actualTargetedAssertion": "retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+      "actualFailure": "AssertionError: expected { activeProblemSlug: null, \u2026(12) } to be { activeProblemSlug: null, \u2026(12) } // Object.is equality",
+      "actualAppliedMarker": true,
+      "reportSha256": "dfe92e6494f43675515c1a786d646b05746a29f5e0063bd1592f44ad12e1521b"
+    },
+    {
+      "id": "overlay-context-enabled",
+      "surface": "overlay",
+      "source": "src/features/app-shell/api/app-shell-api.ts",
+      "actualTargetedAssertion": "loads only after a known slug and refetches through the production app-shell key",
+      "actualFailure": "AssertionError: expected 'syncing-problem' to be 'ready' // Object.is equality",
+      "actualAppliedMarker": true,
+      "reportSha256": "70317c8d85e57975fbf8b6592233bd8aa0d896e9fa204ba0b3403f6dacaead5b"
+    },
+    {
+      "id": "popup-recommendation-selection",
+      "surface": "popup",
+      "source": "src/features/app-shell/domain/popup-app-shell.ts",
+      "actualTargetedAssertion": "rotates recommendations across queue preview candidates",
+      "actualFailure": "AssertionError: expected 'two-sum' to be 'valid-parentheses' // Object.is equality",
+      "actualAppliedMarker": true,
+      "reportSha256": "4d58cb9285da9de933359acdad62df93d2b68ccc2880d13d429d0aaf2ede6c2b"
+    },
+    {
+      "id": "popup-extra-practice-limit",
+      "surface": "popup",
+      "source": "src/features/queue/domain/queue.ts",
+      "actualTargetedAssertion": "orders explicitly requested extra practice by lowest current retrievability",
+      "actualFailure": "AssertionError: expected [] to deeply equal [ 'low-retrievability' ]",
+      "actualAppliedMarker": true,
+      "reportSha256": "917973bd659c9814894ed61310e16310eb01aa9e13e33687c2f4b7ff0b79249e"
+    }
+  ],
+  "fix56Spec": "accepted",
+  "fix56Quality": "accepted",
+  "reviewer": "/root/final_independent",
+  "humanSmoke": "pending; not self-certified",
+  "originalUnverifiedSeparate": 15
+}

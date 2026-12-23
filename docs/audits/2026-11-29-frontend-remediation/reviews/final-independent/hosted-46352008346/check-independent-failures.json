@@ -1,0 +1,68 @@
+{
+  "run": 46352008346,
+  "testedMerge": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+  "reportSha256": "fd4f9c71db659d701c45e8765daf18d582b5b1c23867b00e2eec1ec186f1bf72",
+  "summarySha256": "0836677301dea8a8b36da1d92b7eb1e10ea27ac4b8a69be72b4ada321c78e28c",
+  "counts": {
+    "success": false,
+    "numTotalTests": 5238,
+    "numPassedTests": 5215,
+    "numFailedTests": 2,
+    "numPendingTests": 21,
+    "numTotalTestSuites": 814,
+    "numPassedTestSuites": 812,
+    "numFailedTestSuites": 2
+  },
+  "failures": [
+    {
+      "file": "/home/runner/work/Cognipace/Cognipace/src/extension/background/replacement-restart.test.ts",
+      "name": "registered generic Retry restores original problem-delete command and scopes after restart",
+      "durationMs": 5002.200970000005,
+      "failureMessages": [
+        "Error: STACK_TRACE_ERROR\n    at task (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at Object.chain (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:7\n    at Array.forEach (<anonymous>)\n    at file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:2021:10\n    at /home/runner/work/Cognipace/Cognipace/src/extension/background/replacement-restart.test.ts:807:63\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async VitestModuleEvaluator._runInlinedModule (file:///home/runner/work/Cognipace/Cognipace/node_modules/vitest/dist/module-evaluator.js:206:4)"
+      ]
+    },
+    {
+      "file": "/home/runner/work/Cognipace/Cognipace/src/lib/i18n/numeric-consumption.test.ts",
+      "name": "formats typed numbers before constructing presentation strings",
+      "durationMs": 8709.805957,
+      "failureMessages": [
+        "Error: STACK_TRACE_ERROR\n    at task (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/runner/work/Cognipace/Cognipace/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/runner/work/Cognipace/Cognipace/src/lib/i18n/numeric-consumption.test.ts:28:1\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async VitestModuleEvaluator._runInlinedModule (file:///home/runner/work/Cognipace/Cognipace/node_modules/vitest/dist/module-evaluator.js:206:4)\n    at async VitestModuleRunner.directRequest (file:///home/runner/work/Cognipace/Cognipace/node_modules/vite/dist/node/module-runner.js:1581:64)\n    at async VitestModuleRunner.cachedRequest (file:///home/runner/work/Cognipace/Cognipace/node_modules/vite/dist/node/module-runner.js:1492:73)\n    at async VitestModuleRunner.import (file:///home/runner/work/Cognipace/Cognipace/node_modules/vite/dist/node/module-runner.js:1436:69)"
+      ]
+    }
+  ],
+  "diagnosticCoverage": {
+    "lines": {
+      "total": 26585,
+      "covered": 24706,
+      "skipped": 0,
+      "pct": 92.93
+    },
+    "statements": {
+      "total": 27938,
+      "covered": 25739,
+      "skipped": 0,
+      "pct": 92.12
+    },
+    "functions": {
+      "total": 6582,
+      "covered": 6092,
+      "skipped": 0,
+      "pct": 92.55
+    },
+    "branches": {
+      "total": 19704,
+      "covered": 17067,
+      "skipped": 0,
+      "pct": 86.61
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "productionFiles": 626,
+  "decision": "Fix 56 held: failed test report must not pass or record gate; no timeout raise approved."
+}

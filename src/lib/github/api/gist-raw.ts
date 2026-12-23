@@ -1,3 +1,19 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgGitHubGistDownloadFailedDueToANetworkError,
+  msgGitHubGistDownloadIsUnauthorized,
+  msgGitHubGistDownloadReachedTheRateLimit,
+  msgGitHubGistDownloadTimedOut,
+  msgGitHubGistRawSyncFileContainsInvalidUTF8,
+  msgGitHubGistRawSyncFileDoesNotMatchThe,
+  msgGitHubGistRawSyncFileDoesNotNameA,
+  msgGitHubGistRawSyncFileHasAnInvalidURL,
+  msgGitHubGistRawSyncFileIsEmpty,
+  msgGitHubGistRawSyncFileResponseWasInvalid,
+  msgGitHubGistRawSyncFileSizeDoesNotMatch,
+  msgGitHubGistRawSyncFileSizeIsMissingOr,
+  msgGitHubGistRawSyncFileWasNotFound,
+} from '@/lib/i18n/messages'
 import { cognipaceGistFileName, type GitHubGistSummary } from './gist-contracts'
 
 const rawOrigin = 'https://gist.githubusercontent.com'
@@ -14,7 +30,7 @@ function pinnedRawUrl(gist: GitHubGistSummary) {
     url.length > 2048 ||
     /[\s\\?#]/.test(url)
   ) {
-    throw new Error('GitHub Gist raw sync file has an invalid URL.')
+    throw new Error(uiMessage(msgGitHubGistRawSyncFileHasAnInvalidURL))
   }
   const parsed = new URL(url)
   const match =
@@ -27,30 +43,28 @@ function pinnedRawUrl(gist: GitHubGistSummary) {
     match[2] !== gist.id ||
     match[4] !== cognipaceGistFileName
   ) {
-    throw new Error(
-      'GitHub Gist raw sync file does not match the selected Gist.',
-    )
+    throw new Error(uiMessage(msgGitHubGistRawSyncFileDoesNotMatchThe))
   }
   const revision = match[3] ?? gist.remoteVersion
   if (!revision || !revisionPattern.test(revision)) {
-    throw new Error('GitHub Gist raw sync file does not name a fixed revision.')
+    throw new Error(uiMessage(msgGitHubGistRawSyncFileDoesNotNameA))
   }
   return `${rawOrigin}/${match[1]}/${gist.id}/raw/${revision}/${cognipaceGistFileName}`
 }
 
 function responseError(status: number) {
   if (status === 401 || status === 403)
-    return new Error('GitHub Gist download is unauthorized.')
+    return new Error(uiMessage(msgGitHubGistDownloadIsUnauthorized))
   if (status === 404)
-    return new Error('GitHub Gist raw sync file was not found.')
+    return new Error(uiMessage(msgGitHubGistRawSyncFileWasNotFound))
   if (status === 429)
-    return new Error('GitHub Gist download reached the rate limit.')
+    return new Error(uiMessage(msgGitHubGistDownloadReachedTheRateLimit))
   if (status >= 500) return networkError()
-  return new Error('GitHub Gist raw sync file response was invalid.')
+  return new Error(uiMessage(msgGitHubGistRawSyncFileResponseWasInvalid))
 }
 
 function networkError() {
-  return new Error('GitHub Gist download failed due to a network error.')
+  return new Error(uiMessage(msgGitHubGistDownloadFailedDueToANetworkError))
 }
 
 async function readExactUtf8(
@@ -65,10 +79,10 @@ async function readExactUtf8(
     rawLength !== null &&
     (!/^\d+$/.test(rawLength) || Number(rawLength) !== size)
   ) {
-    throw new Error('GitHub Gist raw sync file size does not match.')
+    throw new Error(uiMessage(msgGitHubGistRawSyncFileSizeDoesNotMatch))
   }
   const reader = response.body?.getReader()
-  if (!reader) throw new Error('GitHub Gist raw sync file is empty.')
+  if (!reader) throw new Error(uiMessage(msgGitHubGistRawSyncFileIsEmpty))
   const cancel = () => void reader.cancel().catch(() => {})
   signal.addEventListener('abort', cancel, { once: true })
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
@@ -78,7 +92,7 @@ async function readExactUtf8(
     try {
       return decoder.decode(bytes, { stream: bytes !== undefined })
     } catch {
-      throw new Error('GitHub Gist raw sync file contains invalid UTF-8.')
+      throw new Error(uiMessage(msgGitHubGistRawSyncFileContainsInvalidUTF8))
     }
   }
   try {
@@ -89,11 +103,11 @@ async function readExactUtf8(
       if (chunk.done) break
       length += chunk.value.byteLength
       if (length > size)
-        throw new Error('GitHub Gist raw sync file size does not match.')
+        throw new Error(uiMessage(msgGitHubGistRawSyncFileSizeDoesNotMatch))
       text += decode(chunk.value)
     }
     if (length !== size)
-      throw new Error('GitHub Gist raw sync file size does not match.')
+      throw new Error(uiMessage(msgGitHubGistRawSyncFileSizeDoesNotMatch))
     return text + decode()
   } catch (error) {
     cancel()
@@ -117,14 +131,14 @@ export async function readRawGistSyncContent(
     size < 1 ||
     size > maxRawBytes
   ) {
-    throw new Error('GitHub Gist raw sync file size is missing or unsupported.')
+    throw new Error(uiMessage(msgGitHubGistRawSyncFileSizeIsMissingOr))
   }
   const expectedSize = size
   const url = pinnedRawUrl(gist)
   const controller = new AbortController()
   let response: Response | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Error('GitHub Gist download timed out.')
+  const timeout = new Error(uiMessage(msgGitHubGistDownloadTimedOut))
   const deadline = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => {
       controller.abort()
@@ -153,7 +167,7 @@ export async function readRawGistSyncContent(
       (response.url && response.url !== url) ||
       response.headers.has('Location')
     ) {
-      throw new Error('GitHub Gist raw sync file response was invalid.')
+      throw new Error(uiMessage(msgGitHubGistRawSyncFileResponseWasInvalid))
     }
     if (response.status !== 200) throw responseError(response.status)
     return readExactUtf8(response, expectedSize, controller.signal)

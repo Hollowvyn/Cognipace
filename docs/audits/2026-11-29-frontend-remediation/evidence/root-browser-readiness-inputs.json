@@ -1,0 +1,14 @@
+{
+  "harnessBranchHead": "1c0685c89419014d2fa827a189d234580e32f7cf",
+  "productSourceRevision": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "flow": "Disposable Chrome launch -> actual endpoint readiness -> real Browser.getVersion; native popup mode -> same enabled action animation/paint -> unchanged screenshot.",
+  "browserPlugin": "The Browser plugin/browser skill are not listed in this session. Main Chrome DevTools is available; the pinned Playwright/Chromium harness was chosen for the requested disposable packaged extension and native-action verification.",
+  "inputs": {
+    "tests/e2e/extension.fixture.mjs": "ba98329fb0e05afb09479abe4f243f3c1a7944d91aa7cd00f7f5725cf30f0179",
+    "tests/e2e/visual.pw.mjs": "c711dd0dc2646d577cf7b828df1f2ab823325ebd73de6cbba8281e9b19447fee",
+    "tests/diagnostics/endpoint-readiness.pw.mjs": "238a98d2c116ce827e3a79b2e79222c7167b4f6d61a74cdcb358e441fcd9d3f5",
+    "endpoint.config.mjs": "7dd4db77a9ae7ebe3f9c902b4445b1e45a034ef79a32364f06cbe56ea3545bf3",
+    "package.json": "8b9cda629906ecfb3367ffa80226b5e641baeb4a0339e6d56486801c338fb7ab",
+    "package-lock.json": "dc64b09d552a836dd0340e383663a263eb419b5771526f34484c812079edd49a"
+  }
+}

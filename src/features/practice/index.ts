@@ -16,6 +16,7 @@ export {
   fsrsCardSnapshotSchema,
   practiceDetailsRequestSchema,
   practiceDetailsSchema,
+  practiceDisplaySummarySchema,
   practiceLogPatchSchema,
   practiceLogSnapshotSchema,
   practiceOverrideLastReviewResultRequestSchema,
@@ -40,11 +41,13 @@ export {
   type PracticeSetSuspendedRequest,
   type SerializedNormalizedPracticeState,
   type SerializedPracticeDetails,
+  type SerializedPracticeDisplaySummary,
   type SerializedReviewResult,
 } from './api/practice-contracts'
 export {
   serializeNormalizedPracticeState,
   serializePracticeDetails,
+  serializePracticeDisplaySummary,
   serializeReviewResult,
 } from './api/practice-serializers'
 export {

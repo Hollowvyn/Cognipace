@@ -1,3 +1,23 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgBulkActionFailed,
+  msgBulkActions,
+  msgClearSelection,
+  msgDeleteProblems,
+  msgDeleteSelectedProblems,
+  msgDeletedSelectedProblems,
+  msgEditMetadatacd155b,
+  msgEditSelectedMetadata,
+  msgResetProblem,
+  msgResetSelectedProblems,
+  msgResume,
+  msgResumeSelected,
+  msgSelected,
+  msgSuspend,
+  msgSuspendSelected,
+  msgUpdatedSelectedProblems,
+} from '@/lib/i18n/messages'
 import type { ProblemDataConfirmation } from '../problem-row/use-problem-data-confirmation'
 import { useMemo, useState, type ReactNode } from 'react'
 import {
@@ -71,7 +91,7 @@ export function ProblemBulkActionBar({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Bulk action failed.',
+          : uiMessage(msgBulkActionFailed),
       )
     }
   }
@@ -100,13 +120,13 @@ export function ProblemBulkActionBar({
 
       setIsMetadataDialogOpen(false)
       onClearSelection()
-      setMessage('Updated selected problems.')
+      setMessage(uiMessage(msgUpdatedSelectedProblems))
     })
   }
 
   return (
     <section
-      aria-label="Bulk actions"
+      aria-label={uiMessage(msgBulkActions)}
       className="flex min-w-0 flex-wrap items-center gap-2"
     >
       {error ? (
@@ -118,7 +138,7 @@ export function ProblemBulkActionBar({
       {selectedRows.length > 0 ? (
         <>
           <span className="whitespace-nowrap font-semibold text-foreground">
-            {selectedRows.length} selected
+            {uiMessageParts(msgSelected, { length: selectedRows.length })}
           </span>
           {renderSelectedRowsAction
             ? renderSelectedRowsAction(selectedRows, { disabled: isPending })
@@ -126,25 +146,25 @@ export function ProblemBulkActionBar({
           <div className="inline-flex items-center gap-1">
             <IconButton
               disabled={isPending}
-              label="Suspend"
+              label={uiMessage(msgSuspend)}
               onClick={() => setSelectedSuspended(true)}
-              tooltip="Suspend selected"
+              tooltip={uiMessage(msgSuspendSelected)}
               variant="ghost"
             >
               <CirclePause aria-hidden="true" />
             </IconButton>
             <IconButton
               disabled={isPending}
-              label="Resume"
+              label={uiMessage(msgResume)}
               onClick={() => setSelectedSuspended(false)}
-              tooltip="Resume selected"
+              tooltip={uiMessage(msgResumeSelected)}
               variant="ghost"
             >
               <CirclePlay aria-hidden="true" />
             </IconButton>
             <IconButton
               disabled={isPending}
-              label="Reset problem"
+              label={uiMessage(msgResetProblem)}
               onClick={() => {
                 externalConfirmation.begin({
                   kind: 'reset',
@@ -153,16 +173,16 @@ export function ProblemBulkActionBar({
                   onDurable: onClearSelection,
                 })
               }}
-              tooltip="Reset selected problems"
+              tooltip={uiMessage(msgResetSelectedProblems)}
               variant="ghost"
             >
               <RotateCcw aria-hidden="true" />
             </IconButton>
             <IconButton
               disabled={isPending}
-              label="Edit Metadata"
+              label={uiMessage(msgEditMetadatacd155b)}
               onClick={() => setIsMetadataDialogOpen(true)}
-              tooltip="Edit selected metadata"
+              tooltip={uiMessage(msgEditSelectedMetadata)}
               variant="ghost"
             >
               <Pencil aria-hidden="true" />
@@ -170,7 +190,7 @@ export function ProblemBulkActionBar({
             <IconButton
               className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               disabled={isPending}
-              label="Delete Problems"
+              label={uiMessage(msgDeleteProblems)}
               onClick={() => {
                 externalConfirmation.begin({
                   kind: 'delete',
@@ -178,11 +198,11 @@ export function ProblemBulkActionBar({
                   problemSlugs: selectedProblemSlugs,
                   onDurable: () => {
                     onClearSelection()
-                    setMessage('Deleted selected problems.')
+                    setMessage(uiMessage(msgDeletedSelectedProblems))
                   },
                 })
               }}
-              tooltip="Delete selected problems"
+              tooltip={uiMessage(msgDeleteSelectedProblems)}
               variant="ghost"
             >
               <Trash2 aria-hidden="true" />
@@ -190,9 +210,9 @@ export function ProblemBulkActionBar({
             <IconButton
               className="text-muted-foreground hover:text-foreground"
               disabled={isPending}
-              label="Clear selection"
+              label={uiMessage(msgClearSelection)}
               onClick={onClearSelection}
-              tooltip="Clear selection"
+              tooltip={uiMessage(msgClearSelection)}
               variant="ghost"
             >
               <X aria-hidden="true" />

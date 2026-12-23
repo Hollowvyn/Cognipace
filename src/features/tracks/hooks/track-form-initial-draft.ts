@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompany,
+  msgDifficulty,
+  msgEasy,
+  msgHard,
+  msgMain,
+  msgMedium,
+  msgNoCompany,
+  msgNoTopic,
+  msgNone,
+  msgTopic,
+  msgUnknown,
+} from '@/lib/i18n/messages'
 import type { ProblemLibraryRow } from '@/features/problems'
 
 import type { TrackFormGroupState } from './use-track-form'
@@ -5,10 +19,10 @@ import type { TrackFormGroupState } from './use-track-form'
 export type TrackFormGroupBy = 'none' | 'difficulty' | 'topic' | 'company'
 
 export const trackFormGroupByOptions = [
-  { label: 'None', value: 'none' },
-  { label: 'Difficulty', value: 'difficulty' },
-  { label: 'Topic', value: 'topic' },
-  { label: 'Company', value: 'company' },
+  { label: uiMessage(msgNone), value: 'none' },
+  { label: uiMessage(msgDifficulty), value: 'difficulty' },
+  { label: uiMessage(msgTopic), value: 'topic' },
+  { label: uiMessage(msgCompany), value: 'company' },
 ] as const satisfies ReadonlyArray<{
   label: string
   value: TrackFormGroupBy
@@ -30,21 +44,22 @@ export function createGroupsFromInitialDraftRows(
       {
         key: 'draft-group-1',
         problemSlugs: problemRows.map((row) => row.problem.slug),
-        title: 'Main',
+        title: uiMessage(msgMain),
       },
     ]
   }
 
   if (groupBy === 'difficulty') {
     return createGroupsFromBuckets(problemRows, [
-      { key: 'easy', title: 'Easy' },
-      { key: 'medium', title: 'Medium' },
-      { key: 'hard', title: 'Hard' },
-      { key: 'unknown', title: 'Unknown' },
+      { key: 'easy', title: uiMessage(msgEasy) },
+      { key: 'medium', title: uiMessage(msgMedium) },
+      { key: 'hard', title: uiMessage(msgHard) },
+      { key: 'unknown', title: uiMessage(msgUnknown) },
     ])
   }
 
-  const fallbackTitle = groupBy === 'topic' ? 'No topic' : 'No company'
+  const fallbackTitle =
+    groupBy === 'topic' ? uiMessage(msgNoTopic) : uiMessage(msgNoCompany)
 
   return createGroupsFromRows(problemRows, (row) =>
     groupBy === 'topic'

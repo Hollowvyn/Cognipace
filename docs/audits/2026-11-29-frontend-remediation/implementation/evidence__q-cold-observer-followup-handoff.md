@@ -1,0 +1,19 @@
+# Packaged gate follow-up source freeze
+
+Author: `/root/audit_plan_review`. This is implementation evidence, not independent acceptance of Q18/19/26/68 or rank91.
+
+Frozen owned paths for root to commit: `tests/e2e/extension.fixture.mjs`, `native-popup.mjs`, new `native-popup-startup.mjs`, `package-budget.mjs`, `package-budget.selfcheck.mjs`, `performance.pw.mjs`, `visual.pw.mjs`. No package, lockfile, production extension code, permission, host, CSP or CI change is included.
+
+Cold native resource observation originally returned empty arrays when attaching after the initial load. Empty observations are now rejected. The disposable Chrome profile exposes a port0 debugger on127.0.0.1; a separate flat CDP observer arms before action.openPopup, enables Network on newly created other/page targets, then resumes them. Chrome creates the native action as other before changing it to page. Final target ID/type/exact owned popup URL is validated before accepting its observed resource paths. Unexpected paused targets resume; auto-attach and its loopback socket close in finally, including failure paths. Ordinary native control retains the existing CDP connection. The measured opening upper bound includes observer overhead.
+
+`native-popup-target-type-b8ca3421.json` and `native-popup-autoattach-diagnostic-page-b8ca3421.json` preserve the actual type lifecycle. The browser rejected non-flattened browser auto-attach; a page-only filter then missed the transient other target. These diagnostic failures were resolved by flat routing and the exact final-target validation, without altering package behavior.
+
+Actual host Chrome proof: `native-popup-startup-observed-b8ca3421.json` observes popup.html, popup CSS and four initial JS files,356.7ms opening upper bound, no errors. `native-popup-observer-cleanup-b8ca3421.json` passes unexpected-page resume, non-owned final-target rejection and successful new native observation after failure cleanup.
+
+Pinned Linux actual cold-action proof: `test-results/packaged-linux/run-1796005793137`, one performance case with three fresh browser/profile/worker samples passes. Open upper bounds1833.06/1982.78/1935.86ms; Shuffle37.0/32.5/33.9ms; all three complete observed graphs match the static closure. Extracted evidence: `reviewer-native-observed-performance-b8ca3421.json`. Product revisionb8ca34211cc9ca4d12cb05f0a59a3b1101808d1b; all packaged file digests accompany the samples. This local amd64-on-arm64 run is labeled; three hosted runner executions remain the runtime calibration authority.
+
+The shared observed-resource assertion rejects missing required JS/CSS before checking for extra assets. Actual gate selfchecks include positive popup observations and empty/partial negative observations; all11 controls pass (`q-cold-observer-selfchecks.log`). All20 harness modules (19e2e modules plus playwright.config.mjs) pass ESLint (`q-followup-all-eslint.log`) and Node24 syntax validation (`q-cold-observer-syntax.log`). Prettier was run on all seven paths.
+
+Visual readiness now scopes to exactly one card-header action and requires it enabled; footer controls no longer create strict-locator ambiguity. Loading placeholders remain ineligible as baselines. Actual final-product visual generation and comparison are still pending; no screenshots were updated during this follow-up.
+
+Other actual maintained controls at the same frozen product: `run-1796005996629` accepts the exact configured notification icon then rejects a valid fully transparent128×128 replacement; `run-1796005997777` accepts the original package then rejects an oversized initial JS file. Source byte caps were separately reviewed and committed at700e7305. No runtime cap was changed. The earlier emulated dashboard/overlay timing failures remain recorded in `q-b8ca3421-performance.log`.

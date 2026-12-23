@@ -1,4 +1,38 @@
-import type { CSSProperties } from 'react'
+import { displayDate, message as uiMessage } from '@/lib/i18n'
+import {
+  msgRatingShortDate,
+  msgRatingPastShortDate,
+  msgRatingNextPreview,
+  msgRatingNextOriginal,
+  msgRatingPastOriginal,
+} from '@/lib/i18n/quantity-messages'
+import {
+  msgAgain,
+  msgAgainFailedSaveThisWhenYouCouldNotFinish,
+  msgAssessment,
+  msgCompatibilityEstimateFromVerifiedLegacyEvidence,
+  msgEasy,
+  msgEasyFastYouSolvedItQuicklyWithClearRecall,
+  msgEstimateFailed,
+  msgEstimateLoading,
+  msgEstimatesCouldNotLoadReviewSavingIsStillAvailable,
+  msgEstimating,
+  msgFailed,
+  msgFailedAttemptSavedAsAgain,
+  msgFast,
+  msgGood,
+  msgGoodStableConceptIsClearImplementationWasSteady,
+  msgHard,
+  msgHardLaggingYouFinishedButRecallOrImplementationWas,
+  msgLagging,
+  msgNoEstimate,
+  msgReviewAssessment,
+  msgStable,
+  msgStrictTimingOvertimeForcesAgainForThisAttempt,
+  msgUnavailable,
+  msgUnhandledAssessmentRating,
+} from '@/lib/i18n/messages'
+import { useId, type CSSProperties } from 'react'
 
 import type { AssessmentLockReason } from '@/features/assessment'
 import type { ReviewRating } from '@/lib/fsrs'
@@ -14,26 +48,26 @@ type AssessmentOption = {
 
 const assessmentOptions = [
   {
-    label: 'Easy',
-    meaning: 'Fast',
+    label: uiMessage(msgEasy),
+    meaning: uiMessage(msgFast),
     rating: 'easy',
     token: 'easy',
   },
   {
-    label: 'Good',
-    meaning: 'Stable',
+    label: uiMessage(msgGood),
+    meaning: uiMessage(msgStable),
     rating: 'good',
     token: 'good',
   },
   {
-    label: 'Hard',
-    meaning: 'Lagging',
+    label: uiMessage(msgHard),
+    meaning: uiMessage(msgLagging),
     rating: 'hard',
     token: 'hard',
   },
   {
-    label: 'Again',
-    meaning: 'Failed',
+    label: uiMessage(msgAgain),
+    meaning: uiMessage(msgFailed),
     rating: 'again',
     token: 'again',
   },
@@ -54,21 +88,23 @@ export function OverlayAssessmentRail({
   preview,
   onSelectRating,
 }: OverlayAssessmentRailProps) {
+  const idPrefix = useId()
   const selectedOption = assessmentOptions.find(
     (option) => option.rating === selectedRating,
   )
 
   return (
     <section aria-labelledby="overlay-assessment-heading">
-      <div
-        className="mb-2 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+      <h4
+        className="mb-2 font-mono text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         id="overlay-assessment-heading"
       >
-        Assessment
-      </div>
+        {uiMessage(msgAssessment)}
+      </h4>
       <div
-        aria-label="Review assessment"
-        className="grid grid-cols-4 overflow-hidden border border-border"
+        aria-label={uiMessage(msgReviewAssessment)}
+        className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-card"
+        data-cp-rating-options
         role="group"
       >
         {assessmentOptions.map((option) => {
@@ -76,13 +112,15 @@ export function OverlayAssessmentRail({
           const isOptionDisabled =
             isDisabled || (Boolean(lockReason) && !selected)
           const estimate = formatRatingEstimate(preview, option.rating)
+          const optionId = `${idPrefix}-${option.rating}`
 
           return (
             <button
-              aria-label={`${option.label}, ${option.meaning}. ${estimate.accessible}`}
+              aria-labelledby={`${optionId}-label ${optionId}-meaning ${optionId}-date`}
+              aria-describedby={`${optionId}-description`}
               aria-pressed={selected}
               className={cn(
-                'min-w-0 border-r border-border bg-card px-2 py-3 text-center transition-colors last:border-r-0',
+                'min-w-0 break-words bg-card px-2 py-3 text-center transition-colors',
                 'focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 'disabled:cursor-not-allowed disabled:opacity-35',
                 selected
@@ -95,35 +133,44 @@ export function OverlayAssessmentRail({
               style={ratingStyle(option.token)}
               type="button"
             >
-              <span className="block truncate font-semibold">
+              <span className="block font-semibold" id={`${optionId}-label`}>
                 {option.label}
-              </span>
-              <span className="mt-1 block truncate font-mono text-[0.72rem] uppercase tracking-[0.12em] opacity-80">
+              </span>{' '}
+              <span
+                className="mt-1 block break-words font-mono text-[0.75rem] uppercase tracking-[0.08em]"
+                id={`${optionId}-meaning`}
+              >
                 {option.meaning}
-              </span>
-              <span className="mt-1 block text-[0.68rem] leading-tight opacity-85">
+              </span>{' '}
+              <span
+                className="mt-1 block break-words text-[0.75rem] leading-snug"
+                id={`${optionId}-date`}
+              >
                 {estimate.short}
+              </span>
+              <span hidden id={`${optionId}-description`}>
+                {estimate.accessible}
               </span>
             </button>
           )
         })}
       </div>
       {preview.status === 'unavailable' ? (
-        <p className="mt-2 text-xs text-muted-foreground" role="status">
+        <p className="mt-2 text-base text-muted-foreground" role="status">
           {preview.reason}
         </p>
       ) : preview.status === 'error' ? (
-        <p className="mt-2 text-xs text-muted-foreground" role="status">
-          Estimates could not load. Review saving is still available.
+        <p className="mt-2 text-base text-muted-foreground" role="status">
+          {uiMessage(msgEstimatesCouldNotLoadReviewSavingIsStillAvailable)}
         </p>
       ) : preview.status === 'ready' &&
         preview.result.evidence === 'legacy-derived' ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Compatibility estimate from verified legacy evidence.
+        <p className="mt-2 text-base text-muted-foreground">
+          {uiMessage(msgCompatibilityEstimateFromVerifiedLegacyEvidence)}
         </p>
       ) : null}
       <p
-        className="mt-3 border-l-2 border-[color:var(--overlay-rating-fg)] pl-2 text-[0.78rem] leading-snug text-foreground"
+        className="mt-3 border-s-2 border-[color:var(--overlay-rating-fg)] ps-2 text-base leading-snug text-foreground"
         style={ratingStyle(selectedOption?.token ?? 'good')}
       >
         {formatAssessmentHelper(selectedRating, lockReason)}
@@ -137,25 +184,28 @@ function formatRatingEstimate(
   rating: ReviewRating,
 ): { short: string; accessible: string } {
   if (preview.status === 'loading') {
-    return { short: 'Estimating…', accessible: 'Estimate loading.' }
+    return {
+      short: uiMessage(msgEstimating),
+      accessible: uiMessage(msgEstimateLoading),
+    }
   }
   if (preview.status === 'error') {
-    return { short: 'No estimate', accessible: 'Estimate failed.' }
+    return {
+      short: uiMessage(msgNoEstimate),
+      accessible: uiMessage(msgEstimateFailed),
+    }
   }
   if (preview.status === 'unavailable') {
-    return { short: 'Unavailable', accessible: preview.reason }
+    return { short: uiMessage(msgUnavailable), accessible: preview.reason }
   }
   const result = preview.result.ratings[rating]
   const date = new Date(`${result.eligibleOn}T12:00:00`)
-  const shortDate = new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-  }).format(date)
-  const fullDate = new Intl.DateTimeFormat(undefined, {
+  const shortDate = displayDate(date, { month: 'short', day: 'numeric' })
+  const fullDate = displayDate(date, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(date)
+  })
   const today = new Date()
   const todayKey = [
     today.getFullYear(),
@@ -164,13 +214,22 @@ function formatRatingEstimate(
   ].join('-')
   const past = result.eligibleOn < todayKey
   const update = preview.result.identity.mode === 'update'
-  const days = `${result.studyDays} ${result.studyDays === 1 ? 'day' : 'days'}`
   return {
-    short:
-      past && update
-        ? `Past ${shortDate} · ${result.studyDays}d`
-        : `${shortDate} · ${result.studyDays}d`,
-    accessible: `Estimated next study date ${fullDate}, ${days} after ${update ? 'the original review' : 'this preview'}.${past && update ? ' Past study date.' : ''}`,
+    short: uiMessage(
+      past && update ? msgRatingPastShortDate : msgRatingShortDate,
+      {
+        date: shortDate,
+        count: result.studyDays,
+      },
+    ),
+    accessible: uiMessage(
+      update
+        ? past
+          ? msgRatingPastOriginal
+          : msgRatingNextOriginal
+        : msgRatingNextPreview,
+      { date: fullDate, count: result.studyDays },
+    ),
   }
 }
 
@@ -186,22 +245,22 @@ function formatAssessmentHelper(
   lockReason: AssessmentLockReason | null,
 ) {
   if (lockReason === 'hard-mode-overtime') {
-    return 'Strict timing: overtime forces Again for this attempt.'
+    return uiMessage(msgStrictTimingOvertimeForcesAgainForThisAttempt)
   }
 
   if (lockReason === 'failed') {
-    return 'Failed attempt saved as Again.'
+    return uiMessage(msgFailedAttemptSavedAsAgain)
   }
 
   switch (rating) {
     case 'easy':
-      return 'Easy/Fast: You solved it quickly with clear recall.'
+      return uiMessage(msgEasyFastYouSolvedItQuicklyWithClearRecall)
     case 'good':
-      return 'Good/Stable: Concept is clear, implementation was steady.'
+      return uiMessage(msgGoodStableConceptIsClearImplementationWasSteady)
     case 'hard':
-      return 'Hard/Lagging: You finished, but recall or implementation was slow.'
+      return uiMessage(msgHardLaggingYouFinishedButRecallOrImplementationWas)
     case 'again':
-      return 'Again/Failed: Save this when you could not finish confidently.'
+      return uiMessage(msgAgainFailedSaveThisWhenYouCouldNotFinish)
     default:
       return assertNever(rating)
   }
@@ -209,5 +268,5 @@ function formatAssessmentHelper(
 
 function assertNever(value: never): never {
   void value
-  throw new Error('Unhandled assessment rating')
+  throw new Error(uiMessage(msgUnhandledAssessmentRating))
 }

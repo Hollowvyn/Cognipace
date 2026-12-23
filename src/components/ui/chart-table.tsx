@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgChart, msgChartDisplay, msgTable } from '@/lib/i18n/messages'
 import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 
@@ -17,11 +19,11 @@ export interface ChartTableProps {
 /** A visible, semantic exact-value alternative for a feature-owned chart. */
 export function ChartTable({
   chart,
-  chartLabel = 'Chart',
+  chartLabel = uiMessage(msgChart),
   className,
   defaultView = 'chart',
   table,
-  tableLabel = 'Table',
+  tableLabel = uiMessage(msgTable),
 }: ChartTableProps) {
   const [view, setView] = useState<ChartTableView>(defaultView)
   const tabListId = useId()
@@ -34,7 +36,11 @@ export function ChartTable({
 
   return (
     <div className={cn('grid min-w-0 gap-3', className)}>
-      <div aria-label="Chart display" className="flex gap-1" role="tablist">
+      <div
+        aria-label={uiMessage(msgChartDisplay)}
+        className="flex gap-1"
+        role="tablist"
+      >
         <button
           aria-controls={chartPanelId}
           aria-selected={view === 'chart'}
@@ -52,7 +58,7 @@ export function ChartTable({
           tabIndex={view === 'chart' ? 0 : -1}
           type="button"
         >
-          {chartLabel}
+          <bdi>{chartLabel}</bdi>
         </button>
         <button
           aria-controls={tablePanelId}
@@ -71,7 +77,7 @@ export function ChartTable({
           tabIndex={view === 'table' ? 0 : -1}
           type="button"
         >
-          {tableLabel}
+          <bdi>{tableLabel}</bdi>
         </button>
       </div>
       <div
@@ -97,7 +103,7 @@ export function ChartTable({
 
 function tabClassName(selected: boolean) {
   return cn(
-    'rounded-[var(--cp-control-radius)] border px-3 py-2 text-sm font-semibold',
+    'rounded-[var(--cp-control-radius)] border px-3 py-2 text-base font-semibold',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
     selected
       ? 'border-primary bg-primary text-primary-foreground'

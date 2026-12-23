@@ -1,0 +1,84 @@
+{
+  "maintainedSourceSha256": "c711dd0dc2646d577cf7b828df1f2ab823325ebd73de6cbba8281e9b19447fee",
+  "matchesMainTestedReplay": true,
+  "mainStats": {
+    "startTime": "2026-11-30T04:46:18.865Z",
+    "duration": 74753.566,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "unchangedBaselineFiles": 52,
+  "baselineMismatches": [],
+  "actualAnimationStats": {
+    "startTime": "2026-11-30T04:55:43.938Z",
+    "duration": 18802.592,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "actualAnimationObserved": {
+    "label": "Start study mode",
+    "before": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 1,
+      "opacity": "0.35",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": [
+        {
+          "playState": "running",
+          "currentTime": 0
+        }
+      ]
+    },
+    "after": {
+      "sameAction": true,
+      "enabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    }
+  },
+  "unchangedBarrierInDiagnostic": true,
+  "diagnosticSourceSha256": "18130935c35aac89954079f67b38b8d369bdb44272c7402c63202b27b04396c7",
+  "actualVisualControl": {
+    "positive": {
+      "startTime": "2026-11-30T04:49:03.260Z",
+      "duration": 20171.847,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "negative": {
+      "startTime": "2026-11-30T04:49:24.515Z",
+      "duration": 14401.675,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "intendedMarker": "VISUAL_GATE:library-bulk-dialog",
+    "negativeContainsMarker": true
+  },
+  "proofSHA256s": {
+    "test-results/visual-readiness/results.json": "37ba77075eea50f6aac5f0c87ad7aafe4811bbfacd8b9239ce389e60aa794e79",
+    "test-results/native-animation-readiness/results.json": "207a1906d40e87b74c2d0cfa409ffd8f5758585f22b7661894ca320b86a186f2",
+    "test-results/packaged-controls/results.json": "bcb22023f04f1688fb608a9e38ce9a5eccbcc2ad17266c9a196f6ab332f701c3",
+    "test-results/packaged-controls/visual-positive/results.json": "aec364d8b1cba38e63397695d5e359ebe3f7776f9b8b4ed652671aec63bdfb13",
+    "test-results/packaged-controls/visual-negative/results.json": "cbdc3581085c146e817de36c551962ec0d4f53378ffda48c329d8b096133966c"
+  },
+  "spec": "accepted",
+  "quality": "accepted",
+  "reviewer": "/root/final_independent",
+  "author": "/root",
+  "reviewedCommit": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "exactCommitScope": true,
+  "committedSourceMatchesInspected": true
+}

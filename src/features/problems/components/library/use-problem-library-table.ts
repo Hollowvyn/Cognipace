@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   getCoreRowModel,
   getExpandedRowModel,
@@ -50,9 +50,48 @@ export function useProblemLibraryTable(rows: readonly ProblemLibraryRow[]) {
   ])
   const columns = useMemo(() => createProblemLibraryColumns(), [])
   const data = useMemo(() => [...rows], [rows])
+  const [appliedSearch, setAppliedSearch] = useState('')
+  useEffect(() => {
+    if (filters.search === appliedSearch) return
+    const timer = window.setTimeout(() => setAppliedSearch(filters.search), 150)
+    return () => window.clearTimeout(timer)
+  }, [appliedSearch, filters.search])
+  const {
+    companyIds,
+    difficultyValues,
+    hidePremium,
+    hideSuspended,
+    includeSubtopics,
+    statusValues,
+    topicIds,
+    topicMatchMode,
+    trackIds,
+  } = filters
   const columnFilters = useMemo(
-    () => createProblemLibraryColumnFilters(filters),
-    [filters],
+    () =>
+      createProblemLibraryColumnFilters({
+        ...defaultProblemLibraryFilters,
+        companyIds,
+        difficultyValues,
+        hidePremium,
+        hideSuspended,
+        includeSubtopics,
+        statusValues,
+        topicIds,
+        topicMatchMode,
+        trackIds,
+      }),
+    [
+      companyIds,
+      difficultyValues,
+      hidePremium,
+      hideSuspended,
+      includeSubtopics,
+      statusValues,
+      topicIds,
+      topicMatchMode,
+      trackIds,
+    ],
   )
 
   const setFilters = useCallback((nextFilters: ProblemLibraryFilters) => {
@@ -84,7 +123,7 @@ export function useProblemLibraryTable(rows: readonly ProblemLibraryRow[]) {
       columnFilters,
       columnVisibility: hiddenFilterColumns,
       expanded,
-      globalFilter: filters.search,
+      globalFilter: appliedSearch,
       pagination,
       rowSelection,
       sorting,

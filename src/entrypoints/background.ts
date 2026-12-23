@@ -1,3 +1,5 @@
+import '@/platform/validation/configure-zod'
+
 import { defineBackground } from 'wxt/utils/define-background'
 
 import { registerBackgroundHandlers } from '@/extension/background/register-handlers'

@@ -1,9 +1,22 @@
+import { msgProblemsMatchingFilters } from '@/lib/i18n/quantity-messages'
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msg0ProblemsAreTracked,
+  msg0ProblemsMatchTheseFilters,
+  msgFailedToLoadTheLibrary,
+  msgLibraryResults,
+  msgLoadingLibrary,
+  msgNoProblemsAreTrackedYet,
+  msgNoProblemsMatchTheseFilters,
+  msgRetry49ce3f,
+} from '@/lib/i18n/messages'
 import {
   useProblemDataConfirmation,
   type ProblemDataConfirmation,
 } from '../problem-row/use-problem-data-confirmation'
 import { RefreshCw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -48,12 +61,29 @@ function ProblemLibraryScreenContent({
         dueCount: 0,
         suspendedCount: 0,
       }
+  const resultMessage = !library
+    ? ''
+    : library.rows.length === 0
+      ? uiMessage(msg0ProblemsAreTracked)
+      : summary.filteredCount === 0
+        ? uiMessage(msg0ProblemsMatchTheseFilters)
+        : uiMessage(msgProblemsMatchingFilters, {
+            count: summary.filteredCount,
+          })
+  const [resultAnnouncement, setResultAnnouncement] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setResultAnnouncement(resultMessage),
+      200,
+    )
+    return () => window.clearTimeout(timer)
+  }, [resultMessage])
 
   if (libraryQuery.isPending) {
     return (
       <ProblemLibraryFrame>
         <Surface className="w-full">
-          <InlineStatus>Loading Library…</InlineStatus>
+          <InlineStatus>{uiMessage(msgLoadingLibrary)}</InlineStatus>
         </Surface>
       </ProblemLibraryFrame>
     )
@@ -64,7 +94,7 @@ function ProblemLibraryScreenContent({
       <ProblemLibraryFrame>
         <Surface className="grid w-full gap-3">
           <InlineStatus role="alert" tone="danger">
-            Failed to load the Library.
+            {uiMessage(msgFailedToLoadTheLibrary)}
           </InlineStatus>
           <div>
             <Button
@@ -74,8 +104,9 @@ function ProblemLibraryScreenContent({
               size="sm"
               variant="outline"
             >
-              <RefreshCw aria-hidden="true" />
-              Retry
+              {uiMessageParts(msgRetry49ce3f, {
+                refreshCw: <RefreshCw aria-hidden="true" />,
+              })}
             </Button>
           </div>
         </Surface>
@@ -85,7 +116,16 @@ function ProblemLibraryScreenContent({
 
   return (
     <ProblemLibraryFrame>
-      <Surface className="grid w-full overflow-visible p-0">
+      <Surface className="grid w-full grid-cols-[minmax(0,1fr)] overflow-visible p-0">
+        <p
+          aria-atomic="true"
+          aria-label={uiMessage(msgLibraryResults)}
+          aria-live="polite"
+          className="sr-only"
+          role="status"
+        >
+          {resultAnnouncement}
+        </p>
         <ProblemLibraryHeader
           newProblemAction={newProblemAction}
           summary={summary}
@@ -127,7 +167,7 @@ function ProblemLibraryFrame({ children }: { children: ReactNode }) {
 function ProblemLibraryEmptyState() {
   return (
     <div className="border-t border-border px-4 py-5 md:px-5">
-      <InlineStatus>No problems are tracked yet.</InlineStatus>
+      <InlineStatus>{uiMessage(msgNoProblemsAreTrackedYet)}</InlineStatus>
     </div>
   )
 }
@@ -135,7 +175,7 @@ function ProblemLibraryEmptyState() {
 function ProblemLibraryNoResults() {
   return (
     <div className="border-t border-border px-4 py-5 md:px-5">
-      <InlineStatus>No problems match these filters.</InlineStatus>
+      <p className="m-0">{uiMessage(msgNoProblemsMatchTheseFilters)}</p>
     </div>
   )
 }

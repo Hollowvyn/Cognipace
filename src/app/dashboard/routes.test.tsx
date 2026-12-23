@@ -11,7 +11,7 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage, type ProtocolMap } from '@/extension/runtime-client'
 import {
   readyPreview,
   validTwoQuestionTrackFileText,
@@ -45,11 +45,24 @@ import {
 } from './navigation/routes'
 import { dashboardModalRouteMeta } from './navigation/route-manifest'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
-let analyticsSummary = createSerializedAnalyticsSummary()
+let analyticsSummary: ReturnType<ProtocolMap['analytics.getSummary']> =
+  createSerializedAnalyticsSummary()
+const dashboardShellFixture: ReturnType<ProtocolMap['app.getShellData']> =
+  createDashboardAppShellData()
+const settingsFixture: ReturnType<ProtocolMap['settings.getSettings']> =
+  defaultUserSettings
+const unexpectedMethods: string[] = []
+
+function fixtureResponse<M extends keyof ProtocolMap>(
+  _method: M,
+  value: ReturnType<ProtocolMap[M]>,
+) {
+  return Promise.resolve(value)
+}
 const manifest = {
   name: 'CogniPace test extension',
   version: '0.0.0',
@@ -81,31 +94,205 @@ function renderDashboard(initialEntry = '/') {
 }
 
 describe('dashboard routes', () => {
+  it('uses the route topic as its only H1', async () => {
+    renderDashboard('/library')
+    const heading = await screen.findByRole('heading', {
+      name: 'Library',
+      level: 1,
+    })
+    expect(screen.getAllByRole('heading', { level: 1 })).toEqual([heading])
+  })
+
+  it('retains one Settings H1 after data-management sections finish loading', async () => {
+    renderDashboard('/settings')
+    await screen.findByRole('region', { name: 'Data Management' })
+    expect(screen.getAllByRole('heading', { level: 1 })).toEqual([
+      screen.getByRole('heading', { name: 'Settings', level: 1 }),
+    ])
+    expect(
+      screen.getByRole('heading', { name: 'Data Management', level: 2 }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', {
+        name: 'Erase installation data',
+        level: 3,
+      }),
+    ).toBeVisible()
+  })
+
+  it('moves navigation focus to the destination heading and updates the document title', async () => {
+    const { user } = renderDashboard('/')
+    await screen.findByRole('heading', { name: 'Overview' })
+    await user.click(screen.getByRole('link', { name: 'Library' }))
+    const heading = await screen.findByRole('heading', { name: 'Library' })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe('Library · CogniPace')
+  })
+
+  it('names a loaded problem and selected History view in the browser title', async () => {
+    renderDashboard('/library/problems/two-sum?view=history')
+    await screen.findByRole('heading', { name: 'Two Sum', level: 1 })
+    await waitFor(() =>
+      expect(document.title).toBe('Two Sum · History · CogniPace'),
+    )
+  })
+
+  it.each([
+    ['/library/problems/two-sum/edit', 'Edit: Two Sum'],
+    ['/tracks/leetcode-75/edit', 'Edit: LeetCode 75'],
+  ])(
+    'names the loaded edited record in the browser title for %s',
+    async (path, title) => {
+      renderDashboard(path)
+      await screen.findByRole('dialog', { name: title })
+      await waitFor(() => expect(document.title).toBe(`${title} · CogniPace`))
+    },
+  )
+
+  it.each([false, true])(
+    'hands off a replaced pending heading without taking focus back from the user: %s',
+    async (moveFocus) => {
+      const bridge = vi.mocked(sendMessage)
+      const defaultResponse = bridge.getMockImplementation()!
+      let finish!: () => void
+      const delayed = new Promise<void>((resolve) => {
+        finish = resolve
+      })
+      bridge.mockImplementation((method, request) => {
+        if (method === 'problems.getProblemForEdit')
+          return delayed.then(() => defaultResponse(method, request))
+        return defaultResponse(method, request)
+      })
+      const { router } = renderDashboard('/library')
+      await screen.findByRole('heading', { name: 'Library', level: 1 })
+      await act(async () => {
+        await router.navigate({
+          to: '/library/problems/$problemSlug',
+          params: { problemSlug: 'two-sum' },
+        })
+      })
+      const pending = await screen.findByRole('heading', {
+        name: 'Problem details',
+        level: 1,
+      })
+      await waitFor(() => expect(pending).toHaveFocus())
+      const other = screen.getByRole('link', { name: 'Tracks' })
+      if (moveFocus) act(() => other.focus())
+      await act(async () => {
+        finish()
+        await delayed
+      })
+      const final = await screen.findByRole('heading', {
+        name: 'Two Sum',
+        level: 1,
+      })
+      await waitFor(() => expect(moveFocus ? other : final).toHaveFocus())
+    },
+  )
+
+  it('enables route transitions only with browser support and the current motion preference', async () => {
+    let preferenceChanged = () => {}
+    const preference = {
+      matches: true,
+      addEventListener: (_event: string, callback: () => void) => {
+        preferenceChanged = callback
+      },
+      removeEventListener: vi.fn(),
+    }
+    const previousTransition = Object.getOwnPropertyDescriptor(
+      document,
+      'startViewTransition',
+    )
+    vi.stubGlobal('matchMedia', () => preference)
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: vi.fn(),
+    })
+    try {
+      const { router } = renderDashboard('/library')
+      await screen.findByRole('heading', { name: 'Library' })
+      expect(router.options.defaultViewTransition).toBe(false)
+      act(() => {
+        preference.matches = false
+        preferenceChanged()
+      })
+      expect(router.options.defaultViewTransition).toBe(true)
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true,
+        value: undefined,
+      })
+      act(() => preferenceChanged())
+      expect(router.options.defaultViewTransition).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+      if (previousTransition)
+        Object.defineProperty(
+          document,
+          'startViewTransition',
+          previousTransition,
+        )
+      else Reflect.deleteProperty(document, 'startViewTransition')
+    }
+  })
+
   afterEach(() => {
     sessionStorage.clear()
     vi.restoreAllMocks()
     window.history.replaceState(null, '', '/')
+    expect(unexpectedMethods).toEqual([])
   })
 
   beforeEach(() => {
     vi.clearAllMocks()
+    unexpectedMethods.length = 0
     vi.spyOn(browser.runtime, 'getManifest').mockReturnValue(manifest)
     analyticsSummary = createSerializedAnalyticsSummary()
     vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'app.getShellData') {
-        return Promise.resolve(createDashboardAppShellData())
+        return fixtureResponse(method, dashboardShellFixture)
       }
 
+      if (method === 'settings.getSettings')
+        return fixtureResponse(method, settingsFixture)
+      if (method === 'settings.getAppearance')
+        return fixtureResponse(method, {
+          themeMode: settingsFixture.appearance.themeMode,
+        })
+      if (method === 'genai.getAiProviderSecretPresence')
+        return fixtureResponse(method, {
+          openai: false,
+          anthropic: false,
+          gemini: false,
+          openrouter: false,
+        } satisfies ReturnType<
+          ProtocolMap['genai.getAiProviderSecretPresence']
+        >)
+      if (method === 'backup.getPendingReplacement')
+        return fixtureResponse(method, { status: 'idle' } satisfies ReturnType<
+          ProtocolMap['backup.getPendingReplacement']
+        >)
+      if (method === 'backup.getInstallationErasureState')
+        return fixtureResponse(method, { pending: false } satisfies ReturnType<
+          ProtocolMap['backup.getInstallationErasureState']
+        >)
+      if (method === 'notes.listSubmissionIdentityConflicts')
+        return fixtureResponse(method, {
+          scope: { datasetToken: 'dataset', problemToken: 'scope' },
+          conflicts: [],
+        } satisfies ReturnType<
+          ProtocolMap['notes.listSubmissionIdentityConflicts']
+        >)
+
       if (method === 'analytics.getSummary') {
-        return Promise.resolve(analyticsSummary)
+        return fixtureResponse(method, analyticsSummary)
       }
 
       if (method === 'sync.getStatus') {
-        return Promise.resolve(notConfiguredSyncStatus)
+        return fixtureResponse(method, notConfiguredSyncStatus)
       }
 
       if (method === 'driveBackup.getStatus') {
-        return Promise.resolve({
+        return fixtureResponse(method, {
           mode: 'disconnected',
           pending: false,
           cleanupPending: false,
@@ -116,7 +303,7 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'tracks.getWorkspace') {
-        return Promise.resolve(createTrackWorkspaceResponse())
+        return fixtureResponse(method, createTrackWorkspaceResponse())
       }
 
       if (method === 'tracks.getTrackForEdit') {
@@ -125,7 +312,8 @@ describe('dashboard routes', () => {
           request !== null &&
           'trackId' in request
         ) {
-          return Promise.resolve(
+          return fixtureResponse(
+            method,
             createTrackForEditResponse({
               track: createSerializedTrack({
                 dueAt: '2026-06-15T00:00:00.000Z',
@@ -154,7 +342,8 @@ describe('dashboard routes', () => {
           )
         }
 
-        return Promise.resolve(
+        return fixtureResponse(
+          method,
           createTrackForEditResponse({
             track: null,
             groups: [],
@@ -171,11 +360,11 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'tracks.createTrack' || method === 'tracks.updateTrack') {
-        return Promise.resolve(null)
+        return fixtureResponse(method, createTrackForEditResponse())
       }
 
       if (method === 'problems.getLibrary') {
-        return Promise.resolve(createProblemLibraryResponse())
+        return fixtureResponse(method, createProblemLibraryResponse())
       }
 
       if (method === 'problems.getProblemForEdit') {
@@ -187,11 +376,17 @@ describe('dashboard routes', () => {
             : 'two-sum'
         if (problemSlug === 'missing-problem')
           return Promise.reject(
-            new Error('Problem "missing-problem" was not found.'),
+            Object.assign(
+              new Error('Problem "missing-problem" was not found.'),
+              {
+                code: 'CP_PROBLEM_NOT_FOUND',
+              },
+            ),
           )
         if (problemSlug === 'binary-search')
-          return Promise.resolve(createProblemForEditResponse())
-        return Promise.resolve(
+          return fixtureResponse(method, createProblemForEditResponse())
+        return fixtureResponse(
+          method,
           createProblemForEditResponse({
             problem: createSerializedProblem({
               slug: problemSlug === 'new' ? 'new' : 'two-sum',
@@ -202,7 +397,7 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'practice.getDetails')
-        return Promise.resolve(createSerializedPracticeDetails())
+        return fixtureResponse(method, createSerializedPracticeDetails())
 
       const note = {
         scope: { datasetToken: 'dataset', problemToken: 'scope' },
@@ -214,21 +409,31 @@ describe('dashboard routes', () => {
         },
       }
       if (method === 'notes.openEditor')
-        return Promise.resolve({ ...note, editLeaseId: 'editor-lease' })
-      if (method === 'notes.readEditor') return Promise.resolve(note)
+        return fixtureResponse(method, { ...note, editLeaseId: 'editor-lease' })
+      if (method === 'notes.readEditor') return fixtureResponse(method, note)
+      if (method === 'notes.parsePreview') {
+        const preview = request as Parameters<
+          ProtocolMap['notes.parsePreview']
+        >[0]
+        const result: ReturnType<ProtocolMap['notes.parsePreview']> = {
+          tokens: [{ kind: 'text', value: preview.markdown }],
+        }
+        return fixtureResponse(method, result)
+      }
       if (method === 'notes.getProblemNotes')
-        return Promise.resolve({
+        return fixtureResponse(method, {
           ...note,
           collectionRevision: 0,
           savedAiNotes: [],
         })
       if (method === 'notes.listSavedAiNoteSummaries')
-        return Promise.resolve({ items: [] })
+        return fixtureResponse(method, { collectionRevision: 0, items: [] })
       if (method === 'notes.listSubmissions')
-        return Promise.resolve({ items: [], nextCursor: null })
-      if (method === 'notes.getSubmission') return Promise.resolve(null)
+        return fixtureResponse(method, { items: [], nextCursor: null })
+      if (method === 'notes.getSubmission') return fixtureResponse(method, null)
 
-      return Promise.resolve(defaultUserSettings)
+      unexpectedMethods.push(method)
+      throw new Error(`Unexpected dashboard test runtime method: ${method}`)
     })
   })
 
@@ -511,7 +716,9 @@ describe('dashboard routes', () => {
       await screen.findByRole('heading', { name: 'Settings' }),
     ).toBeVisible()
 
-    await user.click(screen.getByRole('link', { name: 'Open Overview' }))
+    await user.click(
+      screen.getByRole('link', { name: 'CogniPace, open Overview' }),
+    )
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/')
@@ -597,14 +804,14 @@ describe('dashboard routes', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Performance Details' }),
+        screen.getByRole('button', { name: 'Performance Breakdown' }),
       ).toBeEnabled(),
     )
     const performance = within(
       await screen.findByRole('region', { name: 'Performance' }),
     )
     await user.click(
-      performance.getByRole('button', { name: 'Performance Details' }),
+      performance.getByRole('button', { name: 'Performance Breakdown' }),
     )
     await user.selectOptions(
       performance.getByLabelText('Performance detail section'),
@@ -667,7 +874,8 @@ describe('dashboard routes', () => {
   })
 
   it('renders the hidden dev smoke route without adding it to primary navigation', async () => {
-    vi.mocked(sendMessage).mockImplementation((method) => {
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'devSmoke.run') {
         return Promise.resolve({
           generatedAt: '2026-06-07T12:00:00.000Z',
@@ -683,14 +891,14 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'app.getShellData') {
-        return Promise.resolve(createDashboardAppShellData())
+        return Promise.resolve(dashboardShellFixture)
       }
 
       if (method === 'sync.getStatus') {
         return Promise.resolve(notConfiguredSyncStatus)
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     renderDashboard('/dev/smoke')
@@ -732,9 +940,10 @@ describe('dashboard routes', () => {
         themeMode: 'dark' as const,
       },
     }
-    vi.mocked(sendMessage).mockImplementation((method) => {
-      if (method === 'settings.getSettings') {
-        return Promise.resolve(darkSettings)
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
+      if (method === 'settings.getAppearance') {
+        return Promise.resolve({ themeMode: darkSettings.appearance.themeMode })
       }
 
       if (method === 'settings.cycleThemeMode') {
@@ -742,14 +951,14 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'app.getShellData') {
-        return Promise.resolve(createDashboardAppShellData())
+        return Promise.resolve(dashboardShellFixture)
       }
 
       if (method === 'tracks.getWorkspace') {
         return Promise.resolve(createTrackWorkspaceResponse())
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     const { user } = renderDashboard('/')
@@ -771,9 +980,10 @@ describe('dashboard routes', () => {
   })
 
   it('renders configured dashboard sync shortcuts and runs dashboard sync actions', async () => {
-    vi.mocked(sendMessage).mockImplementation((method) => {
-      if (method === 'settings.getSettings') {
-        return Promise.resolve(defaultUserSettings)
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
+      if (method === 'settings.getAppearance') {
+        return defaultResponse(method, request)
       }
 
       if (method === 'sync.getStatus') {
@@ -789,7 +999,7 @@ describe('dashboard routes', () => {
       }
 
       if (method === 'app.getShellData') {
-        return Promise.resolve(createDashboardAppShellData())
+        return Promise.resolve(dashboardShellFixture)
       }
 
       throw new Error(
@@ -817,7 +1027,8 @@ describe('dashboard routes', () => {
   })
 
   it('renders the Overview queue-clear route with Library and Tracks actions', async () => {
-    vi.mocked(sendMessage).mockImplementation((method) => {
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'app.getShellData') {
         return Promise.resolve(
           createDashboardAppShellData({
@@ -827,12 +1038,11 @@ describe('dashboard routes', () => {
               category: null,
               problem: null,
               dueAt: null,
+              reason: null,
+              isOverdue: false,
             },
             queue: {
               dueCount: 0,
-              newCount: 0,
-              reinforcementCount: 0,
-              items: [],
             },
             overview: {
               practiceProgress: {
@@ -840,19 +1050,14 @@ describe('dashboard routes', () => {
                 recordedSecondsToday: 0,
                 dailyGoal: 4,
                 currentStreak: 3,
-                goalMetToday: true,
-                todayDateKey: '2026-05-25',
               },
-              queuePreview: [],
-            },
-            dashboard: {
               queuePreview: [],
             },
           }),
         )
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     renderDashboard('/')
@@ -1200,7 +1405,7 @@ describe('dashboard routes', () => {
     expect(dialog).toBeVisible()
     expect(await within(dialog).findByLabelText('Title')).toBeVisible()
     expect(
-      within(dialog).getByRole('button', { name: 'Select Main' }),
+      within(dialog).getByRole('button', { name: 'Select Main 0 problems' }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(within(dialog).queryByLabelText('Group title')).toBeNull()
     const searchInput = within(dialog).getByLabelText('Search Library problems')
@@ -1245,7 +1450,8 @@ describe('dashboard routes', () => {
     const draft = createLibrarySelectionTrackDraft(['binary-search'], {
       id: 'failed-library-load',
     })
-    vi.mocked(sendMessage).mockImplementation((method) => {
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'problems.getLibrary') {
         return Promise.reject(new Error('library failed'))
       }
@@ -1254,7 +1460,7 @@ describe('dashboard routes', () => {
         return Promise.resolve(createTrackWorkspaceResponse())
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     const { router, user } = renderDashboard(
@@ -1316,7 +1522,7 @@ describe('dashboard routes', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New Track' })
 
     expect(
-      await within(dialog).findByText('1 selected Library problems'),
+      await within(dialog).findByText('1 selected Library problem'),
     ).toBeVisible()
     expect(
       within(dialog).getByRole('listitem', { name: '1. Binary Search' }),
@@ -1336,11 +1542,11 @@ describe('dashboard routes', () => {
     )
     const groups = within(dialog).getByLabelText('Groups')
     const arraysRow = within(groups).getByRole('listitem', {
-      name: /Arrays and Hashing, 1 problem/i,
+      name: /^Arrays and Hashing 1 problem$/,
     })
     expect(
       within(arraysRow).getByRole('button', {
-        name: 'Select Arrays and Hashing',
+        name: 'Select Arrays and Hashing 1 problem',
       }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(within(arraysRow).queryByLabelText('Group title')).toBeNull()
@@ -1358,7 +1564,7 @@ describe('dashboard routes', () => {
     expect(
       screen.getByRole('link', { name: 'View details for Two Sum' }),
     ).toHaveAttribute('href', '/library/problems/two-sum')
-    await user.click(screen.getByRole('link', { name: 'Edit' }))
+    await user.click(screen.getByRole('link', { name: 'Edit Two Sum' }))
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(
@@ -1375,7 +1581,8 @@ describe('dashboard routes', () => {
   })
 
   it('shows a Close link while track modal form data is loading', async () => {
-    vi.mocked(sendMessage).mockImplementation((method) => {
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'tracks.getWorkspace') {
         return Promise.resolve(createTrackWorkspaceResponse())
       }
@@ -1384,7 +1591,7 @@ describe('dashboard routes', () => {
         return new Promise(() => undefined)
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     renderDashboard('/tracks/new')
@@ -1399,7 +1606,8 @@ describe('dashboard routes', () => {
   })
 
   it('shows a Close link when track modal form data fails to load', async () => {
-    vi.mocked(sendMessage).mockImplementation((method) => {
+    const defaultResponse = vi.mocked(sendMessage).getMockImplementation()!
+    vi.mocked(sendMessage).mockImplementation((method, request) => {
       if (method === 'tracks.getWorkspace') {
         return Promise.resolve(createTrackWorkspaceResponse())
       }
@@ -1408,7 +1616,7 @@ describe('dashboard routes', () => {
         return Promise.reject(new Error('load failed'))
       }
 
-      return Promise.resolve(defaultUserSettings)
+      return defaultResponse(method, request)
     })
 
     renderDashboard('/tracks/new')

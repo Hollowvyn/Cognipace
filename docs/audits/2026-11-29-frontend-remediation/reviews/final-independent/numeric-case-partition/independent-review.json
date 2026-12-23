@@ -1,0 +1,70 @@
+{
+  "sourceSha256": "e95611ee5452a62def78f062cf07badf5065f2783fc1dd3e4b19add689879cc1",
+  "baselineCommittedSourceSha256": "2b24a56052c4314dce5ec744a86f5ee66613acf61ab40bbeaca4778614853907",
+  "independentProtectedSectionsByteIdentical": {
+    "initialization": true,
+    "visitor": true,
+    "helpersAndBothOriginalControlTests": true
+  },
+  "independentRawPairEqual": {
+    "visited": true,
+    "visitedByFile": true,
+    "eligiblePaths": true,
+    "findings": true,
+    "programSources": true,
+    "controlDiagnostics": true
+  },
+  "virtualSources": ["src/app/numeric-display-proof.tsx"],
+  "productionPaths": 197,
+  "productionNodes": 191793,
+  "pairedFindings": 21,
+  "actualFullUniquePathsMatchInventory": true,
+  "actualCounts": {
+    "success": true,
+    "numPassedTests": 199,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "productionTotalDurationMs": 3385.2476279999937,
+  "productionMaxDurationMs": 281.71299999999974,
+  "latePositiveCounts": {
+    "success": true,
+    "numPassedTests": 200,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "lateNegativeCounts": {
+    "success": false,
+    "numPassedTests": 199,
+    "numFailedTests": 1,
+    "numPendingTests": 0
+  },
+  "lateExactFailure": [
+    {
+      "name": "formats typed numbers before constructing presentation strings: src/features/problems/components/library/problem-row-actions.tsx",
+      "message": "AssertionError: src/features/problems/components/library/problem-row-actions.tsx:50: {123456}: expected [ Array(1) ] to deeply equal []"
+    }
+  ],
+  "perCaseTimeoutMs": 5000,
+  "formerAggregateAllowanceMs": 5000,
+  "newAggregateTheoreticalAllowanceMs": 985000,
+  "costReductionClaim": false,
+  "spec": "accepted",
+  "quality": "accepted; required complete hosted Check remains held",
+  "reviewer": "/root/final_independent",
+  "author": "/root/audit_plan_review",
+  "rawProofSHA256s": {
+    "original-final.json": "11f15d339cc9c70d1ffbfaa7e407d1c68a39be2d5be56975931df720c6df6bc8",
+    "partitioned-final.json": "af8e6552e2314e3d3ece891b46e2415b3a39a887e853dc72c3d06aa2c697fccf",
+    "coverage-final-test-results.json": "26f9ac747289f58fb671df038729bd22f02440c5d6945ece75ed1e4dbe709f07",
+    "late-positive-results.json": "c843148b1bec7494408d420c298ee39aaa81b53264ff4d41207135710f590b22",
+    "late-negative-results.json": "ffe43ad95155987646c272c512e27c105a8f303de996908b2c462fce00175ff1"
+  },
+  "reviewedCommit": "04361d9f9cd968e4554075c47527b62a73baf9a4",
+  "commitFiles": [
+    "docs/superpowers/plans/2026-11-29-numeric-inventory-case-boundaries.md",
+    "src/lib/i18n/numeric-consumption.test.ts"
+  ],
+  "exactCommitScope": true,
+  "committedSourceMatchesInspected": true
+}

@@ -1,4 +1,91 @@
 import {
+  displayNumber,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgAsOfab237d,
+  msgAtLocalDayEnd,
+  msgAtOrAbove5,
+  msgAtOrAbove55,
+  msgAtOrAbove5Amber,
+  msgBacklogChartScope,
+  msgBelow5,
+  msgBelow5Green,
+  msgBelowFiveWatchStatus,
+  msgDailyOverdueProblemsOverTheLast30LocalDates,
+  msgDailySummariesLast30Days,
+  msgDailySummariesOverTheLast30DaysHistoricalScheduling,
+  msgDate63b1e2,
+  msgDate8be752,
+  msgDue,
+  msgDue88edec,
+  msgDueOverdueTotal,
+  msgDueOverduee3cc13,
+  msgDueReviewsAreSolidGreenOverdueReviewsAreDiagonally,
+  msgDueSolidGreen,
+  msgDuef1b33a,
+  msgFallback,
+  msgFixed14DayActiveScheduleSnapshotWithDueAnd,
+  msgFixedScheduleSnapshotForTodayPlusTheNext13,
+  msgGreenIsBelowFiveProblemsAmberIsAtOr,
+  msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis,
+  msgBacklogObservation,
+  msgBacklogObservationInProgress,
+  msgInProgress431cc1,
+  msgInspect,
+  msgInteractiveDailyLine,
+  msgInteractiveStackedDailyColumns,
+  msgKnownDaysBelow5ProblemsKnownDaysAtOr,
+  msgKnownDaysOfCurrentBacklogKnownPeak,
+  msgLegacyDerivedCompatibility,
+  msgMixedSchedulingEvidence,
+  msgNext14LocalDatesThroughFixedScheduleSnapshot,
+  msgNextPage,
+  msgNextbc9819,
+  msgNoReviewsAreCurrentlyScheduledInTheNext14,
+  msgNotMeasured,
+  msgNotMeasuredWatchStatusUnknown,
+  msgOverdue,
+  msgOverdue0dc9af,
+  msgOverdueCardsAppearOnlyInTodaySSegment,
+  msgOverdueDiagonallyHatchedPink,
+  msgOverdueProblems,
+  msgOverdueProblems1ae43b,
+  msgOverdueProblemsWatchZone,
+  msgOverduef8c716,
+  msgPrevious,
+  msgPreviousPage,
+  msgRecentOverdueBacklogChart,
+  msgRecentOverdueBacklogDataTableDailySummariesLast30,
+  msgRecordedSchedulingEvidence,
+  msgScheduledReviewsInTheFixedNext14LocalDates,
+  msgScopeActiveNonSuspendedOverdueProblemsEachInspectedDay,
+  msgShowingOface291,
+  msgTheYAxisCountsOverdueProblemsFromZeroTo,
+  msgTheYAxisCountsScheduledReviewsFromZeroTo,
+  msgThroughAsOfInProgress,
+  msgToday,
+  msgToday24345a,
+  msgToday6daff7,
+  msgToday82646c,
+  msgTodayIsMeasuredThroughTheReportSAsOf,
+  msgTotal11a312,
+  msgUnavailableInsufficientSchedulingEvidence,
+  msgUnknown,
+  msgUpcomingChartScope,
+  msgUpcomingReviewLoadChart,
+  msgUpcomingReviewLoadDataTable,
+  msgUpcomingReviewLoadLegend,
+  msgUseLeftAndRightArrowsOrHomeAndEnd,
+  msgWatchStatus,
+} from '@/lib/i18n/messages'
+
+import { displayPresentationLabel } from '@/lib/i18n/presentation-labels'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
+import {
   useId,
   useEffect,
   useLayoutEffect,
@@ -41,13 +128,13 @@ type UpcomingRow = AnalyticsViews['upcomingReviewLoad']['rows'][number]
 export function backlogProvenanceText(row: BacklogRow) {
   switch (row.schedulingProvenance) {
     case 'captured':
-      return 'Recorded scheduling evidence'
+      return uiMessage(msgRecordedSchedulingEvidence)
     case 'legacy-derived':
-      return 'Legacy-derived compatibility'
+      return uiMessage(msgLegacyDerivedCompatibility)
     case 'mixed':
-      return 'Mixed scheduling evidence'
+      return uiMessage(msgMixedSchedulingEvidence)
     default:
-      return 'Unavailable · insufficient scheduling evidence'
+      return uiMessage(msgUnavailableInsufficientSchedulingEvidence)
   }
 }
 
@@ -60,18 +147,25 @@ export function RecentOverdueBacklogView({
 }) {
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-sm text-muted-foreground">
-        {formatCount(view.knownDays)} known days of{' '}
-        {formatCount(view.selectedDays)}; current backlog:{' '}
-        {view.currentBacklog === null
-          ? 'Not measured'
-          : formatCount(view.currentBacklog)}
-        ; known peak:{' '}
-        {view.peak === null ? 'Not measured' : formatCount(view.peak)}.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgKnownDaysOfCurrentBacklogKnownPeak, {
+          count: view.knownDays,
+          count2: formatCount(view.selectedDays),
+          value:
+            view.currentBacklog === null
+              ? uiMessage(msgNotMeasured)
+              : formatCount(view.currentBacklog),
+          value2:
+            view.peak === null
+              ? uiMessage(msgNotMeasured)
+              : formatCount(view.peak),
+        })}
       </p>
-      <p className="m-0 text-sm text-muted-foreground">
-        {formatCount(view.withinWatchDays)} known days below 5 problems;{' '}
-        {formatCount(view.aboveWatchDays)} known days at or above 5.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessageParts(msgKnownDaysBelow5ProblemsKnownDaysAtOr, {
+          count: view.withinWatchDays,
+          count2: view.aboveWatchDays,
+        })}
       </p>
       <ChartTable
         chart={<OverdueBacklogChart view={view} timeFrame={timeFrame} />}
@@ -93,21 +187,21 @@ export function UpcomingReviewLoadView({
   )
   return (
     <div className="grid gap-2">
-      <p className="m-0 text-sm text-muted-foreground">
-        Fixed schedule snapshot for today plus the next 13 local dates.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessage(msgFixedScheduleSnapshotForTodayPlusTheNext13)}
       </p>
       <ul
-        aria-label="Upcoming Review Load legend"
+        aria-label={uiMessage(msgUpcomingReviewLoadLegend)}
         className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground"
       >
-        <li>Due — solid green</li>
-        <li>Overdue — diagonally hatched pink</li>
+        <li>{uiMessage(msgDueSolidGreen)}</li>
+        <li>{uiMessage(msgOverdueDiagonallyHatchedPink)}</li>
       </ul>
       <ChartTable
         chart={
           noReviews ? (
-            <p className="m-0 text-sm text-muted-foreground">
-              No reviews are currently scheduled in the next 14 days.
+            <p className="m-0 text-base text-muted-foreground">
+              {uiMessage(msgNoReviewsAreCurrentlyScheduledInTheNext14)}
             </p>
           ) : (
             <UpcomingLoadChart view={view} timeFrame={timeFrame} />
@@ -154,28 +248,35 @@ export function OverdueBacklogChart({
   const inspection = useWorkloadInspection(view.rows.length)
   if (view.knownDays === 0 && !compact)
     return (
-      <p className="m-0 text-sm text-muted-foreground">
-        Historical overdue backlog could not be reconstructed for this period.
+      <p className="m-0 text-base text-muted-foreground">
+        {uiMessage(msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis)}
       </p>
     )
   return (
     <div className="grid gap-2">
       <p className="sr-only" id={summaryId}>
-        Active non-suspended overdue backlog reconstructed from persisted FSRS
-        review logs and current card state. Daily local rows span the last 30
-        days; unknown days are not measured and break the line. The y-axis is
-        overdue problems from zero to {formatCount(view.scale.domain[1])}. Green
-        is below five problems; amber is at or above five. Today is measured
-        through as of time and is in progress. Each inspected day identifies
-        recorded, legacy compatibility, mixed, or insufficient scheduling
-        evidence.
+        {uiMessage(msgDailyOverdueProblemsOverTheLast30LocalDates)}
       </p>
+      <ul className="sr-only" aria-label={uiMessage(msgBacklogChartScope)}>
+        <li>
+          {uiMessage(msgScopeActiveNonSuspendedOverdueProblemsEachInspectedDay)}
+        </li>
+        <li>
+          {uiMessageParts(msgTheYAxisCountsOverdueProblemsFromZeroTo, {
+            count: formatCount(view.scale.domain[1]),
+          })}
+        </li>
+        <li>{uiMessage(msgGreenIsBelowFiveProblemsAmberIsAtOr)}</li>
+        <li>{uiMessage(msgTodayIsMeasuredThroughTheReportSAsOf)}</li>
+      </ul>
       <ChartContainer
-        accessibleDescription="Daily summaries over the last 30 days. Historical scheduling provenance is available for each day; unknown days break the line."
-        accessibleName="Recent Overdue Backlog chart"
+        accessibleDescription={uiMessage(
+          msgDailySummariesOverTheLast30DaysHistoricalScheduling,
+        )}
+        accessibleName={uiMessage(msgRecentOverdueBacklogChart)}
         aria-describedby={summaryId}
-        aria-label="Recent Overdue Backlog chart"
-        aria-roledescription="interactive daily line"
+        aria-label={uiMessage(msgRecentOverdueBacklogChart)}
+        aria-roledescription={uiMessage(msgInteractiveDailyLine)}
         className={
           compact
             ? 'cp-workload-plot aspect-auto min-h-0'
@@ -184,7 +285,7 @@ export function OverdueBacklogChart({
         style={compact ? { height: compact.height, minHeight: 0 } : undefined}
         config={{
           overdue: {
-            label: 'Overdue problems',
+            label: uiMessage(msgOverdueProblems1ae43b),
             color: 'var(--cp-analytics-attention)',
           },
         }}
@@ -201,14 +302,14 @@ export function OverdueBacklogChart({
           <ReferenceArea
             fill="var(--cp-analytics-healthy)"
             fillOpacity={0.035}
-            label="Below 5"
+            label={uiMessage(msgBelow5)}
             y1={0}
             y2={watchZone}
           />
           <ReferenceArea
             fill="var(--cp-analytics-attention)"
             fillOpacity={0.035}
-            label="At or above 5"
+            label={uiMessage(msgAtOrAbove5)}
             y1={watchZone}
             y2={view.scale.domain[1]}
           />
@@ -251,10 +352,28 @@ export function OverdueBacklogChart({
           <WorkloadInspection
             host={host}
             inspection={inspection}
-            name="Recent Overdue Backlog chart"
+            name={uiMessage(msgRecentOverdueBacklogChart)}
             rows={view.rows}
             describe={(row) =>
-              `${formatDate(row.date)}. ${row.overdueCount === null ? 'Not measured. Watch status unknown' : `${formatCount(row.overdueCount)} overdue problems. ${row.overdueCount < watchZone ? 'Below 5; green' : 'At or above 5; amber'} watch zone`}. ${backlogProvenanceText(row)}${row.inProgress ? '. In progress' : ''}`
+              uiMessage(
+                row.inProgress
+                  ? msgBacklogObservationInProgress
+                  : msgBacklogObservation,
+                {
+                  date: formatDate(row.date),
+                  observation:
+                    row.overdueCount === null
+                      ? uiMessage(msgNotMeasuredWatchStatusUnknown)
+                      : uiMessage(msgOverdueProblemsWatchZone, {
+                          count: row.overdueCount,
+                          value:
+                            row.overdueCount < watchZone
+                              ? uiMessage(msgBelow5Green)
+                              : uiMessage(msgAtOrAbove5Amber),
+                        }),
+                  provenance: backlogProvenanceText(row),
+                },
+              )
             }
             tooltip={(row) => (
               <BacklogTooltip row={row} timeFrame={timeFrame} />
@@ -415,18 +534,27 @@ export function UpcomingLoadChart({
   return (
     <div className="grid gap-2">
       <p className="sr-only" id={summaryId}>
-        Active non-suspended FSRS cards due in the fixed next 14 local dates.
-        The y-axis is scheduled reviews from zero to{' '}
-        {formatCount(view.scale.domain[1])}. Due is solid green and overdue is
-        diagonally hatched pink. Overdue cards appear only in today's segment.
-        This snapshot does not simulate future rescheduling.
+        {uiMessage(msgScheduledReviewsInTheFixedNext14LocalDates)}
       </p>
+      <ul className="sr-only" aria-label={uiMessage(msgUpcomingChartScope)}>
+        <li>
+          {uiMessageParts(msgTheYAxisCountsScheduledReviewsFromZeroTo, {
+            count: formatCount(view.scale.domain[1]),
+          })}
+        </li>
+        <li>
+          {uiMessage(msgDueReviewsAreSolidGreenOverdueReviewsAreDiagonally)}
+        </li>
+        <li>{uiMessage(msgOverdueCardsAppearOnlyInTodaySSegment)}</li>
+      </ul>
       <ChartContainer
-        accessibleDescription="Fixed 14-day active schedule snapshot with due and overdue review counts."
-        accessibleName="Upcoming Review Load chart"
+        accessibleDescription={uiMessage(
+          msgFixed14DayActiveScheduleSnapshotWithDueAnd,
+        )}
+        accessibleName={uiMessage(msgUpcomingReviewLoadChart)}
         aria-describedby={summaryId}
-        aria-label="Upcoming Review Load chart"
-        aria-roledescription="interactive stacked daily columns"
+        aria-label={uiMessage(msgUpcomingReviewLoadChart)}
+        aria-roledescription={uiMessage(msgInteractiveStackedDailyColumns)}
         className={
           compact
             ? 'cp-workload-plot aspect-auto min-h-0'
@@ -434,8 +562,11 @@ export function UpcomingLoadChart({
         }
         style={compact ? { height: compact.height, minHeight: 0 } : undefined}
         config={{
-          due: { label: 'Due', color: 'var(--cp-analytics-healthy)' },
-          overdue: { label: 'Overdue', color: overdueFill },
+          due: {
+            label: uiMessage(msgDue),
+            color: 'var(--cp-analytics-healthy)',
+          },
+          overdue: { label: uiMessage(msgOverdue), color: overdueFill },
         }}
         initialDimension={compact ?? chartDimension}
         ref={setHost}
@@ -483,7 +614,11 @@ export function UpcomingLoadChart({
             minTickGap={24}
             tickFormatter={(position) => {
               const row = view.rows[Number(position)]
-              return row?.today ? 'Today' : row ? formatShortDate(row.date) : ''
+              return row?.today
+                ? uiMessage(msgToday24345a)
+                : row
+                  ? formatShortDate(row.date)
+                  : ''
             }}
             tickLine={false}
             ticks={view.rows.map((_, index) => index)}
@@ -506,10 +641,16 @@ export function UpcomingLoadChart({
           <WorkloadInspection
             host={host}
             inspection={inspection}
-            name="Upcoming Review Load chart"
+            name={uiMessage(msgUpcomingReviewLoadChart)}
             rows={view.rows}
             describe={(row) =>
-              `${row.today ? 'Today, ' : ''}${formatDate(row.date)}. Due ${formatCount(row.dueCount)}. Overdue ${formatCount(row.overdueCount)}. Total ${formatCount(row.dueCount + row.overdueCount)}.`
+              uiMessage(msgDueOverdueTotal, {
+                value: row.today ? uiMessage(msgToday6daff7) : '',
+                date: formatDate(row.date),
+                count: formatCount(row.dueCount),
+                count2: formatCount(row.overdueCount),
+                count3: formatCount(row.dueCount + row.overdueCount),
+              })
             }
             tooltip={(row) => (
               <UpcomingTooltip
@@ -545,11 +686,14 @@ function UpcomingMarks({
   const labels = [
     ...new Set(
       rows.flatMap((row) => [
-        String(row.dueCount),
-        String(row.overdueCount),
-        `Due ${row.dueCount}`,
-        `Overdue ${row.overdueCount}`,
-        `Due ${row.dueCount} · Overdue ${row.overdueCount}`,
+        displayNumber(row.dueCount),
+        displayNumber(row.overdueCount),
+        uiMessage(msgDue88edec, { dueCount: row.dueCount }),
+        uiMessage(msgOverdue0dc9af, { overdueCount: row.overdueCount }),
+        uiMessage(msgDueOverduee3cc13, {
+          dueCount: row.dueCount,
+          overdueCount: row.overdueCount,
+        }),
       ]),
     ),
   ]
@@ -596,19 +740,23 @@ function UpcomingMarks({
       top = yScale(row.overdueCount + row.dueCount) ?? middle
     const dueFits =
       row.dueCount > 0 &&
-      width >= widthOf(String(row.dueCount)) + 4 &&
-      middle - top >= heightOf(String(row.dueCount)) + 4
+      width >= widthOf(displayNumber(row.dueCount)) + 4 &&
+      middle - top >= heightOf(displayNumber(row.dueCount)) + 4
     const overdueFits =
       row.overdueCount > 0 &&
-      width >= widthOf(String(row.overdueCount)) + 4 &&
-      baseline - middle >= heightOf(String(row.overdueCount)) + 4
+      width >= widthOf(displayNumber(row.overdueCount)) + 4 &&
+      baseline - middle >= heightOf(displayNumber(row.overdueCount)) + 4
     const parts: string[] = []
     if (row.dueCount > 0 && !dueFits)
       parts.push(
-        row.overdueCount > 0 ? `Due ${row.dueCount}` : String(row.dueCount),
+        row.overdueCount > 0
+          ? uiMessage(msgDue88edec, { dueCount: row.dueCount })
+          : displayNumber(row.dueCount),
       )
     if (row.overdueCount > 0 && !overdueFits)
-      parts.push(`Overdue ${row.overdueCount}`)
+      parts.push(
+        uiMessage(msgOverdue0dc9af, { overdueCount: row.overdueCount }),
+      )
     if (parts.length) {
       const joined = parts.join(' · ')
       const lines =
@@ -645,7 +793,12 @@ function UpcomingMarks({
     return { row, index, center, baseline, middle, top, dueFits, overdueFits }
   })
   return (
-    <g aria-hidden="true" fontSize={12} fontWeight={600} textAnchor="middle">
+    <g
+      aria-hidden="true"
+      fontSize="0.75rem"
+      fontWeight={600}
+      textAnchor="middle"
+    >
       <g visibility="hidden">
         {labels.map((text) => (
           <text
@@ -713,7 +866,7 @@ function UpcomingMarks({
                 x={center}
                 y={(top + middle) / 2}
               >
-                {row.dueCount}
+                {displayNumber(row.dueCount)}
               </text>
             ) : null}
             {overdueFits ? (
@@ -728,7 +881,7 @@ function UpcomingMarks({
                 x={center}
                 y={(middle + baseline) / 2}
               >
-                {row.overdueCount}
+                {displayNumber(row.overdueCount)}
               </text>
             ) : null}
           </g>
@@ -835,12 +988,11 @@ function WorkloadInspection<Row extends { date: string }>({
       {createPortal(
         <>
           <span className="sr-only" id={instructionsId}>
-            Use Left and Right arrows or Home and End to inspect each date.
-            Enter or Space shows details; Escape hides them.
+            {uiMessage(msgUseLeftAndRightArrowsOrHomeAndEnd)}
           </span>
           <button
             aria-describedby={`${instructionsId}${inspection.visible ? ` ${tooltipId}` : ''}`}
-            aria-label={`Inspect ${name}`}
+            aria-label={uiMessage(msgInspect, { name: name })}
             className="absolute z-10 m-0 cursor-crosshair rounded-sm border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onBlur={() => inspection.select(inspection.index, false)}
             onFocus={() =>
@@ -939,24 +1091,34 @@ function BacklogTooltip({
 }) {
   return (
     <div className="rounded border border-border bg-card px-3 py-2 text-xs shadow-overlay">
-      <p className="m-0 font-medium">Date: {formatDate(row.date)}</p>
-      <p className="m-0">
-        Overdue problems:{' '}
-        {row.overdueCount === null
-          ? 'Not measured'
-          : formatCount(row.overdueCount)}
+      <p className="m-0 font-medium">
+        {uiMessageParts(msgDate8be752, { date: formatDate(row.date) })}
       </p>
       <p className="m-0">
-        Watch status:{' '}
-        {row.overdueCount === null
-          ? 'Unknown'
-          : row.overdueCount < watchZone
-            ? 'Below 5 (<5)'
-            : 'At or above 5 (≥5)'}
+        {uiMessageParts(msgOverdueProblems, {
+          value:
+            row.overdueCount === null
+              ? uiMessage(msgNotMeasured)
+              : formatCount(row.overdueCount),
+        })}
+      </p>
+      <p className="m-0">
+        {uiMessageParts(msgWatchStatus, {
+          value:
+            row.overdueCount === null
+              ? uiMessage(msgUnknown)
+              : row.overdueCount < watchZone
+                ? uiMessage(msgBelowFiveWatchStatus)
+                : uiMessage(msgAtOrAbove55),
+        })}
       </p>
       <p className="m-0 text-muted-foreground">
-        Daily summaries · Last 30 days · {backlogProvenanceText(row)} ·{' '}
-        {row.inProgress ? 'through as of · In progress' : 'at local day end'}
+        {uiMessageParts(msgDailySummariesLast30Days, {
+          backlogProvenanceText: backlogProvenanceText(row),
+          value: row.inProgress
+            ? uiMessage(msgThroughAsOfInProgress)
+            : uiMessage(msgAtLocalDayEnd),
+        })}
       </p>
       <ReportContext timeFrame={timeFrame} />
     </div>
@@ -978,22 +1140,38 @@ function UpcomingTooltip({
   return (
     <div className="rounded border border-border bg-card px-3 py-2 text-xs shadow-overlay">
       <p className="m-0 font-medium">
-        Date:{' '}
-        {row.today ? `Today, ${formatDate(row.date)}` : formatDate(row.date)}
+        {uiMessageParts(msgDate63b1e2, {
+          value: row.today
+            ? uiMessage(msgToday82646c, { date: formatDate(row.date) })
+            : formatDate(row.date),
+        })}
       </p>
-      <p className="m-0">Due: {formatCount(row.dueCount)}</p>
-      <p className="m-0">Overdue: {formatCount(row.overdueCount)}</p>
       <p className="m-0">
-        Total: {formatCount(row.dueCount + row.overdueCount)}
+        {uiMessageParts(msgDuef1b33a, { count: formatCount(row.dueCount) })}
+      </p>
+      <p className="m-0">
+        {uiMessageParts(msgOverduef8c716, {
+          count: formatCount(row.overdueCount),
+        })}
+      </p>
+      <p className="m-0">
+        {uiMessageParts(msgTotal11a312, {
+          count: formatCount(row.dueCount + row.overdueCount),
+        })}
       </p>
       <p className="m-0 text-muted-foreground">
-        Next 14 local dates: {firstDate} through {lastDate}. Fixed schedule
-        snapshot.
+        {uiMessageParts(msgNext14LocalDatesThroughFixedScheduleSnapshot, {
+          firstDate: firstDate,
+          lastDate: lastDate,
+        })}
       </p>
       {reportContext ? (
         <p className="m-0 text-muted-foreground">
-          As of {reportContext.asOf} · {reportContext.timeZone}
-          {reportContext.timeZoneFallback ? ' (fallback)' : ''}
+          {uiMessageParts(msgAsOfab237d, {
+            asOf: reportContext.asOf,
+            timeZone: reportContext.timeZone,
+            value: reportContext.timeZoneFallback ? uiMessage(msgFallback) : '',
+          })}
         </p>
       ) : null}
     </div>
@@ -1008,21 +1186,21 @@ function OverdueBacklogTable({
   const page = usePage(rows, 7)
   return (
     <PaginatedTable
-      caption="Recent Overdue Backlog data table · Daily summaries · Last 30 days"
+      caption={uiMessage(msgRecentOverdueBacklogDataTableDailySummariesLast30)}
       columns={['Date', 'Overdue problems', 'Scheduling provenance']}
       page={page}
       rows={page.visibleRows.map((row) => (
         <tr key={row.date}>
           <th className="px-2 py-2 font-medium" scope="row">
             {formatDate(row.date)}
-            {row.inProgress ? ' · In progress' : ''}
+            {row.inProgress ? uiMessage(msgInProgress431cc1) : ''}
           </th>
-          <td className="px-2 py-2 text-right tabular-nums">
+          <td className="px-2 py-2 text-end tabular-nums">
             {row.overdueCount === null
-              ? 'Not measured'
+              ? uiMessage(msgNotMeasured)
               : formatCount(row.overdueCount)}
           </td>
-          <td className="px-2 py-2 text-right">{backlogProvenanceText(row)}</td>
+          <td className="px-2 py-2 text-end">{backlogProvenanceText(row)}</td>
         </tr>
       ))}
     />
@@ -1037,23 +1215,23 @@ function UpcomingLoadTable({
   const page = usePage(rows, 7)
   return (
     <PaginatedTable
-      caption="Upcoming Review Load data table"
+      caption={uiMessage(msgUpcomingReviewLoadDataTable)}
       columns={['Date', 'Due', 'Overdue', 'Total']}
       page={page}
       rows={page.visibleRows.map((row) => (
         <tr key={row.date}>
           <th className="px-2 py-2 font-medium" scope="row">
             {row.today
-              ? `Today · ${formatDate(row.date)}`
+              ? uiMessage(msgToday, { date: formatDate(row.date) })
               : formatDate(row.date)}
           </th>
-          <td className="px-2 py-2 text-right tabular-nums">
+          <td className="px-2 py-2 text-end tabular-nums">
             {formatCount(row.dueCount)}
           </td>
-          <td className="px-2 py-2 text-right tabular-nums">
+          <td className="px-2 py-2 text-end tabular-nums">
             {formatCount(row.overdueCount)}
           </td>
-          <td className="px-2 py-2 text-right tabular-nums">
+          <td className="px-2 py-2 text-end tabular-nums">
             {formatCount(row.dueCount + row.overdueCount)}
           </td>
         </tr>
@@ -1100,14 +1278,14 @@ function PaginatedTable<T>({
       <div className="overflow-x-auto">
         <table
           aria-label={caption}
-          className="w-full min-w-[28rem] border-collapse text-left text-sm"
+          className="w-full min-w-[28rem] border-collapse text-start text-base"
         >
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-border text-xs uppercase text-muted-foreground">
               {columns.map((column) => (
                 <th className="px-2 pb-2" key={column} scope="col">
-                  {column}
+                  {displayPresentationLabel(column)}
                 </th>
               ))}
             </tr>
@@ -1118,23 +1296,27 @@ function PaginatedTable<T>({
       <div className="flex items-center justify-between gap-2">
         <p
           aria-live="polite"
-          className="m-0 text-xs text-muted-foreground"
+          className="m-0 text-base text-muted-foreground"
           role="status"
         >
-          Showing {page.start}–{page.end} of {page.total}
+          {uiMessageParts(msgShowingOface291, {
+            start: page.start,
+            end: page.end,
+            total: page.total,
+          })}
         </p>
         <div className="flex gap-2">
           <Button
-            aria-label="Previous page"
+            aria-label={uiMessage(msgPreviousPage)}
             disabled={page.page === 0}
             onClick={() => page.setIndex((value) => Math.max(0, value - 1))}
             size="sm"
             variant="outline"
           >
-            Previous
+            {uiMessage(msgPrevious)}
           </Button>
           <Button
-            aria-label="Next page"
+            aria-label={uiMessage(msgNextPage)}
             disabled={page.page >= page.pages - 1}
             onClick={() =>
               page.setIndex((value) => Math.min(page.pages - 1, value + 1))
@@ -1142,7 +1324,7 @@ function PaginatedTable<T>({
             size="sm"
             variant="outline"
           >
-            Next
+            {uiMessage(msgNextbc9819)}
           </Button>
         </div>
       </div>
@@ -1151,7 +1333,7 @@ function PaginatedTable<T>({
 }
 
 function formatDate(date: string) {
-  return new Intl.DateTimeFormat('en-US', {
+  return getDateFormatter({
     day: '2-digit',
     month: '2-digit',
     timeZone: 'UTC',
@@ -1159,7 +1341,7 @@ function formatDate(date: string) {
   }).format(new Date(`${date}T00:00:00.000Z`))
 }
 function formatShortDate(date: string) {
-  return new Intl.DateTimeFormat('en-US', {
+  return getDateFormatter({
     day: '2-digit',
     month: '2-digit',
     timeZone: 'UTC',

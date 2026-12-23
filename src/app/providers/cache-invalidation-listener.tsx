@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
-import { cacheInvalidationEventSchema, onMessage } from '@/extension/messaging'
+import { onMessage } from '@/extension/runtime-client'
+import { cacheInvalidationEventSchema } from '@/extension/message-contracts'
 import {
   invalidateTaggedQueries,
   type CacheInvalidationTag,

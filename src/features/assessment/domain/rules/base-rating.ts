@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgProposeBaseRatingShouldNotBeCalledForFailIntentHard } from '@/lib/i18n/messages'
 import type { ReviewRating } from '@/lib/fsrs'
 
 import type {
@@ -28,7 +30,7 @@ export function proposeBaseRating(
         : { rating: 'good', reasonCode: 'leetcode-good' }
     case 'fail':
       throw new Error(
-        'proposeBaseRating should not be called for fail intent (hard-lock applies)',
+        uiMessage(msgProposeBaseRatingShouldNotBeCalledForFailIntentHard),
       )
   }
 }

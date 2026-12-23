@@ -1,3 +1,29 @@
+import { compareDisplayText, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAllCompanies,
+  msgAllDifficulties,
+  msgAllStatuses,
+  msgAllTracks,
+  msgClearFilters,
+  msgCollapseFilters,
+  msgCompanies,
+  msgDifficulty,
+  msgEasy,
+  msgExpandFilters,
+  msgHard,
+  msgHidePremium,
+  msgHideSuspended,
+  msgLibraryFilters,
+  msgLibraryProblems,
+  msgMedium,
+  msgSearchProblems,
+  msgSearchProblemsacbe48,
+  msgSelected,
+  msgStatus,
+  msgTrack,
+  msgUnknown,
+} from '@/lib/i18n/messages'
 import { Check, ChevronDown, FilterX, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
@@ -32,29 +58,44 @@ export function ProblemLibraryToolbar({
 
   return (
     <section
-      aria-label="Library filters"
+      aria-label={uiMessage(msgLibraryFilters)}
       className="grid gap-3 px-4 py-3 md:px-5"
       data-slot="problem-library-toolbar"
     >
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <label className="min-w-0 flex-1 sm:max-w-[38rem]">
-          <span className="sr-only">Search problems</span>
-          <input
-            autoComplete="off"
-            className="h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-[length:var(--cp-control-font-size)] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            name="problem-library-search"
-            onChange={(event) => patchFilters({ search: event.target.value })}
-            placeholder="Search problems…"
-            type="search"
-            value={filters.search}
-          />
-        </label>
+        <div
+          aria-label={uiMessage(msgLibraryProblems)}
+          className="min-w-0 flex-1 sm:max-w-[38rem]"
+          role="search"
+        >
+          <label>
+            <span className="sr-only">{uiMessage(msgSearchProblems)}</span>
+            <input
+              dir="auto"
+              autoComplete="off"
+              className="h-[var(--cp-control-height-lg)] w-full rounded-[var(--cp-control-radius)] border border-border bg-card px-3 text-[length:var(--cp-control-font-size)] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              name="problem-library-search"
+              onChange={(event) => patchFilters({ search: event.target.value })}
+              placeholder={uiMessage(msgSearchProblemsacbe48)}
+              type="search"
+              value={filters.search}
+            />
+          </label>
+        </div>
         <IconButton
           aria-pressed={isFilterPanelOpen}
           className="rounded-full"
-          label={isFilterPanelOpen ? 'Collapse filters' : 'Expand filters'}
+          label={
+            isFilterPanelOpen
+              ? uiMessage(msgCollapseFilters)
+              : uiMessage(msgExpandFilters)
+          }
           onClick={() => setIsFilterPanelOpen((current) => !current)}
-          tooltip={isFilterPanelOpen ? 'Collapse filters' : 'Expand filters'}
+          tooltip={
+            isFilterPanelOpen
+              ? uiMessage(msgCollapseFilters)
+              : uiMessage(msgExpandFilters)
+          }
           variant="outline"
         >
           <SlidersHorizontal aria-hidden="true" />
@@ -65,8 +106,8 @@ export function ProblemLibraryToolbar({
         <div className="grid gap-3 border-t border-border pt-3">
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[minmax(10rem,0.8fr)_minmax(10rem,0.8fr)_minmax(12rem,1.1fr)]">
             <ProblemLibraryFacetFilter
-              allLabel="All difficulties"
-              label="Difficulty"
+              allLabel={uiMessage(msgAllDifficulties)}
+              label={uiMessage(msgDifficulty)}
               options={difficultyOptions}
               value={filters.difficultyValues}
               onChange={(difficultyValues) =>
@@ -74,15 +115,15 @@ export function ProblemLibraryToolbar({
               }
             />
             <ProblemLibraryFacetFilter
-              allLabel="All statuses"
-              label="Status"
+              allLabel={uiMessage(msgAllStatuses)}
+              label={uiMessage(msgStatus)}
               options={statusOptions}
               value={filters.statusValues}
               onChange={(statusValues) => patchFilters({ statusValues })}
             />
             <ProblemLibraryFacetFilter
-              allLabel="All tracks"
-              label="Track"
+              allLabel={uiMessage(msgAllTracks)}
+              label={uiMessage(msgTrack)}
               options={createTrackOptions(library)}
               value={filters.trackIds}
               onChange={(trackIds) => patchFilters({ trackIds })}
@@ -96,8 +137,8 @@ export function ProblemLibraryToolbar({
               onChange={patchFilters}
             />
             <ProblemLibraryFacetFilter
-              allLabel="All companies"
-              label="Companies"
+              allLabel={uiMessage(msgAllCompanies)}
+              label={uiMessage(msgCompanies)}
               options={library.options.companies.map(
                 (company) => [company.id, company.label] as const,
               )}
@@ -106,13 +147,13 @@ export function ProblemLibraryToolbar({
             />
             <ProblemLibraryToggle
               checked={filters.hidePremium}
-              label="Hide premium"
+              label={uiMessage(msgHidePremium)}
               name="problem-library-hide-premium"
               onChange={(hidePremium) => patchFilters({ hidePremium })}
             />
             <ProblemLibraryToggle
               checked={filters.hideSuspended}
-              label="Hide suspended"
+              label={uiMessage(msgHideSuspended)}
               name="problem-library-hide-suspended"
               onChange={(hideSuspended) => patchFilters({ hideSuspended })}
             />
@@ -126,8 +167,9 @@ export function ProblemLibraryToolbar({
               size="sm"
               variant="outline"
             >
-              <FilterX aria-hidden="true" />
-              Clear Filters
+              {uiMessageParts(msgClearFilters, {
+                filterX: <FilterX aria-hidden="true" />,
+              })}
             </Button>
           </div>
         </div>
@@ -149,15 +191,15 @@ function createTrackOptions(library: ProblemLibraryResponse) {
   }
 
   return [...tracksById.values()]
-    .sort((a, b) => a.label.localeCompare(b.label))
+    .sort((a, b) => compareDisplayText(a.label, b.label))
     .map((track) => [track.id, track.label] as const)
 }
 
 const difficultyOptions = [
-  ['easy', 'Easy'],
-  ['medium', 'Medium'],
-  ['hard', 'Hard'],
-  ['unknown', 'Unknown'],
+  ['easy', uiMessage(msgEasy)],
+  ['medium', uiMessage(msgMedium)],
+  ['hard', uiMessage(msgHard)],
+  ['unknown', uiMessage(msgUnknown)],
 ] as const
 
 const statusOptions = (
@@ -234,11 +276,11 @@ function ProblemLibraryFacetFilter<TValue extends string>({
         {label}
       </span>
       <button
-        aria-controls={listboxId}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-labelledby={`${buttonId}-label ${buttonId}`}
-        className="flex h-[var(--cp-control-height-lg)] w-full min-w-0 items-center justify-between gap-3 rounded-[var(--cp-control-radius)] border border-border bg-card px-3 pt-1 text-left text-[length:var(--cp-control-font-size)] text-foreground transition-[border-color,box-shadow] hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="flex h-[var(--cp-control-height-lg)] w-full min-w-0 items-center justify-between gap-3 rounded-[var(--cp-control-radius)] border border-border bg-card px-3 pt-1 text-start text-[length:var(--cp-control-font-size)] text-foreground transition-[border-color,box-shadow] hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         id={buttonId}
         onClick={() => setIsOpen((current) => !current)}
         type="button"
@@ -269,7 +311,9 @@ function ProblemLibraryFacetFilter<TValue extends string>({
             type="button"
           >
             <FacetFilterCheck selected={value.length === 0} />
-            <span className="min-w-0 truncate">{allLabel}</span>
+            <span className="min-w-0 truncate">
+              <bdi>{allLabel}</bdi>
+            </span>
           </button>
           {options.map(([optionValue, optionLabel]) => {
             const isSelected = value.includes(optionValue)
@@ -284,7 +328,9 @@ function ProblemLibraryFacetFilter<TValue extends string>({
                 type="button"
               >
                 <FacetFilterCheck selected={isSelected} />
-                <span className="min-w-0 truncate">{optionLabel}</span>
+                <span className="min-w-0 truncate">
+                  <bdi>{optionLabel}</bdi>
+                </span>
               </button>
             )
           })}
@@ -310,7 +356,7 @@ function FacetFilterCheck({ selected }: { selected: boolean }) {
 
 function facetOptionClassName(selected: boolean) {
   return cn(
-    'flex min-h-9 w-full min-w-0 items-center gap-2 rounded-[calc(var(--cp-control-radius)-2px)] px-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    'flex min-h-9 w-full min-w-0 items-center gap-2 rounded-[calc(var(--cp-control-radius)-2px)] px-2 text-start transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
     selected && 'bg-muted text-foreground',
   )
 }
@@ -330,7 +376,7 @@ function getFacetFilterSummary({
     return selectedLabels[0]
   }
 
-  return `${selectedLabels.length} selected`
+  return uiMessage(msgSelected, { length: selectedLabels.length })
 }
 
 function ProblemLibraryToggle({

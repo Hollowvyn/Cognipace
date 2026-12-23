@@ -49,6 +49,46 @@ async function fixture() {
 }
 
 describe('accepted Practice commands', () => {
+  it('does not echo free-text history in saved or conflicting command replies', async () => {
+    const { handle, command } = await fixture()
+    const marker = 'private-command-log-marker'
+    const first = await executePracticeReviewCommand(handle.db, {
+      ...command,
+      log: { notes: `${marker}-first`, languages: `${marker}-language` },
+    })
+    const second = await executePracticeReviewCommand(handle.db, {
+      ...command,
+      commandId: 'save-second',
+      generation: first.current.generation!,
+      reviewedAt: '2026-01-01T10:01:00.000Z',
+      log: { notes: `${marker}-second` },
+    })
+    const conflict = await executePracticeReviewCommand(handle.db, {
+      ...command,
+      rating: 'easy',
+    })
+    expect(first.status).toBe('saved')
+    expect(second.status).toBe('saved')
+    expect(conflict.status).toBe('conflict')
+    for (const reply of [first, second, conflict]) {
+      expect(JSON.stringify(reply)).not.toContain(marker)
+      expect(reply.current).not.toHaveProperty('reviewHistory')
+      expect(reply.current).not.toHaveProperty('recentAttempts')
+      expect(reply.current).not.toHaveProperty('currentLog')
+      expect(reply.current.latestAttempt).not.toHaveProperty('log')
+      expect(reply.current.generation?.localGenerationToken).toBe(
+        command.generation.localGenerationToken,
+      )
+    }
+    const explicitDetails = await getPracticeDetails(
+      handle.db,
+      command.problemSlug,
+    )
+    expect(
+      explicitDetails.reviewHistory.map((attempt) => attempt.log.notes),
+    ).toEqual([`${marker}-first`, `${marker}-second`])
+  })
+
   it.each([0.9, 0.75])(
     'previews a new card at %s retention without writes and matches all four fixed-time saves',
     async (retention) => {
@@ -172,7 +212,7 @@ describe('accepted Practice commands', () => {
           updated.acknowledgement.dueAt,
         )
         expect(preview.ratings[rating].eligibleOn).toBe(
-          updated.current.eligibleOn,
+          (await getPracticeDetails(handle.db, command.problemSlug)).eligibleOn,
         )
       }
     },
@@ -246,7 +286,9 @@ describe('accepted Practice commands', () => {
     if (first.status === 'conflict' || replay.status === 'conflict')
       throw new Error('unexpected conflict')
     expect(replay.acknowledgement).toEqual(first.acknowledgement)
-    expect(replay.current.reviewCount).toBe(2)
+    expect(
+      (await getPracticeDetails(handle.db, command.problemSlug)).reviewCount,
+    ).toBe(2)
     expect(serializeDb(handle)).toEqual(before)
   })
   it.each([
@@ -295,7 +337,10 @@ describe('accepted Practice commands', () => {
     if (first.status === 'conflict' || replay.status === 'conflict')
       throw new Error('unexpected conflict')
     expect(replay.acknowledgement).toEqual(first.acknowledgement)
-    expect(replay.current.latestReview?.revision).toBe(2)
+    expect(
+      (await getPracticeDetails(handle.db, command.problemSlug)).latestReview
+        ?.revision,
+    ).toBe(2)
     expect(serializeDb(handle)).toEqual(before)
   })
   it('captures saved retention for a legacy correction and replays it after Settings change', async () => {

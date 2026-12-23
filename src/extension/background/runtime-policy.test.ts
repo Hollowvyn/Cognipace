@@ -14,6 +14,15 @@ import {
 import { getAppShellRuntimeSurface } from './register-handlers'
 
 describe('runtime-policy', () => {
+  it('allows the appearance-only query only from the dashboard', () => {
+    expect(canCallExtensionMethod('settings.getAppearance', 'dashboard')).toBe(
+      true,
+    )
+    for (const surface of ['popup', 'content-script', 'background'] as const)
+      expect(canCallExtensionMethod('settings.getAppearance', surface)).toBe(
+        false,
+      )
+  })
   it('permits only the real content-script sender to request practice previews', () => {
     expect(
       canCallExtensionMethod('practice.previewReview', 'content-script'),

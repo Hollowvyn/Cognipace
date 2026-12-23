@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgConfigurePracticeOverlayReviewAndTiming } from '@/lib/i18n/messages'
 import {
   DashboardPage,
   DashboardPageBody,
@@ -18,7 +20,7 @@ export function SettingsPage() {
         actions={headerActions}
         title={dashboardRouteMeta.settings.staticData.title}
       >
-        Configure practice, overlay, review, and timing.
+        {uiMessage(msgConfigurePracticeOverlayReviewAndTiming)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <SettingsScreen

@@ -1,3 +1,22 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCannotActivateMissingTrack,
+  msgCannotCreateATrackGroupWithoutAnId,
+  msgCannotCreateATrackWithoutASlug,
+  msgCannotRemoveNonEmptyGroupWithoutFirstMovingIts,
+  msgCannotSaveATrackWithAnInvalidDueDate,
+  msgCannotSaveATrackWithoutA,
+  msgCannotUpdateMissingTrack,
+  msgCannotUseABlankProblemSlugInATrack,
+  msgDuplicateTrackGroupId,
+  msgFailedToReadCreatedTrack,
+  msgFailedToReadUpdatedTrack,
+  msgMain,
+  msgProblemCanOnlyAppearOnceInATrack063533,
+  msgTrackAlreadyExists,
+  msgTrackGroupTitle,
+  msgTrackTitle,
+} from '@/lib/i18n/messages'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 
 import {
@@ -128,7 +147,9 @@ export class TracksRepository {
       const track = await readTrackById(transactionDb, trackId)
 
       if (!track) {
-        throw new Error(`Cannot activate missing track "${trackId}".`)
+        throw new Error(
+          uiMessage(msgCannotActivateMissingTrack, { trackId: trackId }),
+        )
       }
 
       const timestamp = now.getTime()
@@ -193,14 +214,14 @@ export class TracksRepository {
       const slug = normalizeLeetCodeSlug(normalizedTrack.title)
 
       if (!slug) {
-        throw new Error('Cannot create a track without a slug.')
+        throw new Error(uiMessage(msgCannotCreateATrackWithoutASlug))
       }
 
       const trackId = createTrackId(slug)
       const existingTrack = await readTrackById(transactionDb, trackId)
 
       if (existingTrack) {
-        throw new Error(`Track "${trackId}" already exists.`)
+        throw new Error(uiMessage(msgTrackAlreadyExists, { trackId: trackId }))
       }
 
       await transactionDb.insert(tracks).values({
@@ -226,7 +247,9 @@ export class TracksRepository {
       const createdTrack = await readTrackById(transactionDb, trackId)
 
       if (!createdTrack) {
-        throw new Error(`Failed to read created track "${trackId}".`)
+        throw new Error(
+          uiMessage(msgFailedToReadCreatedTrack, { trackId: trackId }),
+        )
       }
 
       return createdTrack
@@ -239,7 +262,9 @@ export class TracksRepository {
       const existingTrack = await readTrackById(transactionDb, input.trackId)
 
       if (!existingTrack) {
-        throw new Error(`Cannot update missing track "${input.trackId}".`)
+        throw new Error(
+          uiMessage(msgCannotUpdateMissingTrack, { trackId: input.trackId }),
+        )
       }
 
       const normalizedTrack = normalizeTrackMutationInput(input)
@@ -322,7 +347,9 @@ export class TracksRepository {
       const updatedTrack = await readTrackById(transactionDb, existingTrack.id)
 
       if (!updatedTrack) {
-        throw new Error(`Failed to read updated track "${existingTrack.id}".`)
+        throw new Error(
+          uiMessage(msgFailedToReadUpdatedTrack, { id: existingTrack.id }),
+        )
       }
 
       return updatedTrack
@@ -337,7 +364,9 @@ export class TracksRepository {
     await this.db.transaction(async (transactionDb) => {
       const track = await readTrackById(transactionDb, trackId)
       if (!track) {
-        throw new Error(`Cannot update missing track "${trackId}".`)
+        throw new Error(
+          uiMessage(msgCannotUpdateMissingTrack, { trackId: trackId }),
+        )
       }
       const membership = (
         await readMemberships(transactionDb, [track.id])
@@ -804,9 +833,9 @@ async function assertOmittedGroupMembershipsAreMoved(
   for (const membership of existingMemberships) {
     if (!desiredProblemSlugs.has(membership.problemSlug)) {
       throw new Error(
-        `Cannot remove non-empty group "${omittedGroupTitles.get(
-          membership.groupId,
-        )}" without first moving its memberships.`,
+        uiMessage(msgCannotRemoveNonEmptyGroupWithoutFirstMovingIts, {
+          undefined: omittedGroupTitles.get(membership.groupId),
+        }),
       )
     }
   }
@@ -878,7 +907,7 @@ function normalizeTrackMutationInput(
   input: CreateTrackInput | UpdateTrackInput,
 ): NormalizedTrackMutationInput {
   return {
-    title: normalizeRequiredLabel(input.title, 'track title'),
+    title: normalizeRequiredLabel(input.title, uiMessage(msgTrackTitle)),
     description: normalizeDescription(input.description),
     dueAt: normalizeDueAt(input.dueAt),
     allowExternalProgress: input.allowExternalProgress ?? false,
@@ -895,24 +924,27 @@ function normalizeGroupInputs(options: {
   const sourceGroups =
     options.groups.length > 0 || !options.useDefaultMainGroup
       ? options.groups
-      : [{ title: 'Main', problemSlugs: [] }]
+      : [{ title: uiMessage(msgMain), problemSlugs: [] }]
   const unavailableGroupIds = new Set(options.existingGroupIds)
   const usedProblemSlugs = new Set<string>()
   const usedGroupIds = new Set<string>()
 
   return sourceGroups.map((group, groupIndex) => {
-    const title = normalizeRequiredLabel(group.title, 'track group title')
+    const title = normalizeRequiredLabel(
+      group.title,
+      uiMessage(msgTrackGroupTitle),
+    )
     const explicitGroupId = group.id?.trim()
     const id = explicitGroupId
       ? explicitGroupId
       : createTrackGroupId(options.trackId, title, unavailableGroupIds)
 
     if (!id) {
-      throw new Error('Cannot create a track group without an id.')
+      throw new Error(uiMessage(msgCannotCreateATrackGroupWithoutAnId))
     }
 
     if (usedGroupIds.has(id)) {
-      throw new Error(`Duplicate track group id "${id}".`)
+      throw new Error(uiMessage(msgDuplicateTrackGroupId, { id: id }))
     }
 
     usedGroupIds.add(id)
@@ -941,7 +973,9 @@ function normalizeProblemInputs(
 
     if (usedProblemSlugs.has(problemSlug)) {
       throw new Error(
-        `Problem "${problemSlug}" can only appear once in a track.`,
+        uiMessage(msgProblemCanOnlyAppearOnceInATrack063533, {
+          problemSlug: problemSlug,
+        }),
       )
     }
 
@@ -959,7 +993,7 @@ function normalizeProblemInput(problemInput: string) {
   const parsedInput = parseLeetCodeProblemInput(problemInput)
 
   if (!parsedInput) {
-    throw new Error('Cannot use a blank problem slug in a track group.')
+    throw new Error(uiMessage(msgCannotUseABlankProblemSlugInATrack))
   }
 
   return parsedInput.slug
@@ -1008,7 +1042,9 @@ function normalizeRequiredLabel(label: string, fieldName: string) {
   const normalizedLabel = label.trim().replace(/\s+/g, ' ')
 
   if (!normalizedLabel) {
-    throw new Error(`Cannot save a track without a ${fieldName}.`)
+    throw new Error(
+      uiMessage(msgCannotSaveATrackWithoutA, { fieldName: fieldName }),
+    )
   }
 
   return normalizedLabel
@@ -1029,7 +1065,7 @@ function normalizeDueAt(dueAt: Date | string | null) {
   const timestamp = date.getTime()
 
   if (Number.isNaN(timestamp)) {
-    throw new Error('Cannot save a track with an invalid due date.')
+    throw new Error(uiMessage(msgCannotSaveATrackWithAnInvalidDueDate))
   }
 
   return timestamp

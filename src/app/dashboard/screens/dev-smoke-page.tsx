@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgDashboardRuntimeChecksForExtensionDevelopment } from '@/lib/i18n/messages'
 import {
   DashboardPage,
   DashboardPageBody,
@@ -16,7 +18,7 @@ export function DevSmokePage() {
         actions={headerActions}
         title={dashboardHiddenRouteMeta.devSmoke.staticData.title}
       >
-        Dashboard runtime checks for extension development.
+        {uiMessage(msgDashboardRuntimeChecksForExtensionDevelopment)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <DevSmokeScreen />

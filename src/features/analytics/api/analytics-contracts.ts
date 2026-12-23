@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 import {
   buildAnalyticsHistoryBounds,
@@ -21,8 +22,8 @@ export type AnalyticsRange = z.infer<typeof analyticsRangeSchema>
 
 export const analyticsTimeBucketSchema = z.object({
   key: z.string(),
-  start: z.iso.datetime(),
-  end: z.iso.datetime(),
+  start: utcIsoDatetimeSchema,
+  end: utcIsoDatetimeSchema,
   startKey: z.string(),
   endKey: z.string(),
   isPartial: z.boolean(),
@@ -52,22 +53,22 @@ export const analyticsHistoryBoundsSchema = z
   .object({
     selection: analyticsRangeSchema,
     nominalDays: z.union([z.literal(30), z.literal(90), z.null()]),
-    asOf: z.iso.datetime(),
+    asOf: utcIsoDatetimeSchema,
     timeZone: z.string().min(1),
     timeZoneFallback: z.boolean(),
-    historyStart: z.iso.datetime().nullable(),
-    nominalStart: z.iso.datetime().nullable(),
+    historyStart: utcIsoDatetimeSchema.nullable(),
+    nominalStart: utcIsoDatetimeSchema.nullable(),
     nominalStartKey: dateKeySchema.nullable(),
-    displayStart: z.iso.datetime().nullable(),
+    displayStart: utcIsoDatetimeSchema.nullable(),
     displayStartKey: dateKeySchema.nullable(),
     todayKey: dateKeySchema,
-    periodEnd: z.iso.datetime(),
+    periodEnd: utcIsoDatetimeSchema,
     availableDays: z.number().int().nonnegative(),
     previous: z
       .object({
-        start: z.iso.datetime(),
-        asOf: z.iso.datetime(),
-        periodEnd: z.iso.datetime(),
+        start: utcIsoDatetimeSchema,
+        asOf: utcIsoDatetimeSchema,
+        periodEnd: utcIsoDatetimeSchema,
       })
       .strict()
       .nullable(),
@@ -104,7 +105,7 @@ export const analyticsHistoryBoundsSchema = z
 
 export const analyticsTimeFrameSchema = z
   .object({
-    asOf: z.iso.datetime(),
+    asOf: utcIsoDatetimeSchema,
     timeZone: z.string().min(1),
     timeZoneFallback: z.boolean(),
     requestedDays: z.union([
@@ -113,8 +114,8 @@ export const analyticsTimeFrameSchema = z
       z.literal(90),
       z.null(),
     ]),
-    periodStart: z.iso.datetime(),
-    periodEnd: z.iso.datetime(),
+    periodStart: utcIsoDatetimeSchema,
+    periodEnd: utcIsoDatetimeSchema,
     buckets: z.array(analyticsTimeBucketSchema).max(60),
     history: analyticsHistoryBoundsSchema.optional(),
     grouping: analyticsHistoryGroupingSchema.nullable().optional(),
@@ -282,7 +283,7 @@ export const analyticsSummaryRequestSchema = z.object({
   surface: z.literal('dashboard'),
   range: analyticsRangeSchema,
   timeZone: z.string().min(1),
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
 })
 
 export type AnalyticsSummaryRequest = z.infer<
@@ -658,7 +659,7 @@ export const problemSolvingViewSchema = z
     targets: analyticsTargetsSchema,
     timeTargetsMinutes: timeTargetsMinutesSchema,
     previousPeriod: z
-      .object({ start: z.iso.datetime(), asOf: z.iso.datetime() })
+      .object({ start: utcIsoDatetimeSchema, asOf: utcIsoDatetimeSchema })
       .strict()
       .nullable(),
   })
@@ -800,8 +801,8 @@ const retentionMapRowSchema = z.object({
   targetRetention: percentageSchema,
   targetGap: z.number().min(-1).max(1),
   targetDurationDays: z.number().positive(),
-  lastReviewedAt: z.iso.datetime(),
-  dueAt: z.iso.datetime(),
+  lastReviewedAt: utcIsoDatetimeSchema,
+  dueAt: utcIsoDatetimeSchema,
   difficulty: z.number(),
   lapseCount: countSchema,
   status: retentionMapStatusSchema,
@@ -1036,7 +1037,7 @@ export const analyticsSelectedActivitySchema = z
 export const analyticsSummarySchema = z
   .object({
     range: analyticsRangeSchema,
-    generatedAt: z.iso.datetime(),
+    generatedAt: utcIsoDatetimeSchema,
     timeFrame: analyticsTimeFrameSchema,
     activity: analyticsSelectedActivitySchema,
     reviewDays: countSchema,

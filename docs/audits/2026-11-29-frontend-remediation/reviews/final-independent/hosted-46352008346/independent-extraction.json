@@ -1,0 +1,954 @@
+{
+  "run": 46352008346,
+  "decision": "runtime samples acceptable as measured; full gate held pending exact high-zoom readiness correction and all controls",
+  "matrices": [
+    {
+      "matrix": "packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-1",
+      "resultFile": "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/evidence/hosted-46352008346/packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-1/packaged-extension/results.json",
+      "stats": {
+        "startTime": "2026-11-30T04:15:35.585Z",
+        "duration": 74229.716,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "metadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "commitHash": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46352008346"
+        },
+        "actualWorkers": 1
+      },
+      "failures": [
+        "axe extension-owned overlay modes and keyboard mode handoffs @a11y"
+      ],
+      "performance": [
+        {
+          "surface": "dashboard",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 3000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 243.77369499999986,
+              "interactionMs": 41.20000000001164,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 301.3768569999993,
+              "interactionMs": 38.60000000000582,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 293.49373099999866,
+              "interactionMs": 41.60000000000582,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "popup",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 358.0140629999987,
+              "interactionMs": 4.2000000000116415,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 367.5300729999981,
+              "interactionMs": 4,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 400.0540829999991,
+              "interactionMs": 4.2000000000116415,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "overlay",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 382.34425700000065,
+              "interactionMs": 1.5,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://dc2c9569-0288-4605-b9a2-885fa5c48249"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 392.59533999999985,
+              "interactionMs": 1.6000000000058208,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://70cf70cc-f7b8-444d-ad9a-2f0c1b9e2ffd"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 397.11348799999905,
+              "interactionMs": 1.5,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://3c877e22-4adb-4bf6-b17e-7ba027425fb5"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "matrix": "packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-2",
+      "resultFile": "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/evidence/hosted-46352008346/packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-2/packaged-extension/results.json",
+      "stats": {
+        "startTime": "2026-11-30T04:15:47.369Z",
+        "duration": 71210.23599999999,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "metadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "commitHash": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46352008346"
+        },
+        "actualWorkers": 1
+      },
+      "failures": [
+        "axe extension-owned overlay modes and keyboard mode handoffs @a11y"
+      ],
+      "performance": [
+        {
+          "surface": "dashboard",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 3000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 298.0634879999998,
+              "interactionMs": 37.70000000001164,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 280.36113600000135,
+              "interactionMs": 35.5,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 304.84077199999956,
+              "interactionMs": 35.10000000000582,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "popup",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 333.89154100000087,
+              "interactionMs": 4.2000000000116415,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 329.98218199999974,
+              "interactionMs": 4.100000000005821,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 396.3859880000018,
+              "interactionMs": 4.100000000005821,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "overlay",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 363.29253699999754,
+              "interactionMs": 1.3999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://d8db9eb7-0a3c-428b-af47-9911062291fc"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 377.53807600000073,
+              "interactionMs": 1.1999999999825377,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://71ce4e29-c707-4ffa-8b05-947e4ad4238c"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 376.9825889999993,
+              "interactionMs": 1.2000000000116415,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://b1ec7891-447b-432e-bde8-7aa7a27e4c14"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "matrix": "packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-3",
+      "resultFile": "${COGNIPACE_AUDIT_CHECKOUT}/test-results/frontend-remediation-2026-11-29/evidence/hosted-46352008346/packaged-extension-ab6af2389114f4cfb4eb95b81d59a690c9ee934d-1-3/packaged-extension/results.json",
+      "stats": {
+        "startTime": "2026-11-30T04:15:41.926Z",
+        "duration": 73197.624,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "metadata": {
+        "ci": {
+          "commitHref": "https://github.com/Hollowvyn/Cognipace/commit/ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "commitHash": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+          "prHref": "https://github.com/Hollowvyn/Cognipace/pull/224",
+          "prTitle": "fix(frontend): resolve the Front-End Checklist audit",
+          "prBaseHash": "cd12f10feb692980a503f7b8d5aa3fc5a0a2e2a3",
+          "buildHref": "https://github.com/Hollowvyn/Cognipace/actions/runs/46352008346"
+        },
+        "actualWorkers": 1
+      },
+      "failures": [
+        "axe extension-owned overlay modes and keyboard mode handoffs @a11y"
+      ],
+      "performance": [
+        {
+          "surface": "dashboard",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "dashboard.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/analytics/components/",
+              "^src/features/problems/components/(?:form/|library/problem-(?:bulk-metadata-dialog|confirmation-dialog|library-screen))",
+              "^src/features/tracks/components/track-form\\.",
+              "^src/features/notes/components/(?:problem-details-screen|submission-history|submission-detail|note-preview-renderer)",
+              "^src/features/(?:backup|sync)/(?:data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 850000,
+            "maxCssBytes": 105000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 3000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 328.37158900000213,
+              "interactionMs": 40.80000000000291,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 352.3903070000015,
+              "interactionMs": 41.89999999999418,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 327.9553620000006,
+              "interactionMs": 38.89999999999418,
+              "resources": [
+                "dashboard.html",
+                "assets/dashboard-Dg9XvtaT.css",
+                "chunks/dashboard-BLi6-kWT.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js",
+                "chunks/inline-status-DAHZqlee.js",
+                "favicon.svg"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "popup",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "html": "popup.html",
+            "additionalInitialJavaScript": [],
+            "forbiddenRetainedModules": [
+              "^src/features/(?:analytics|notes)/components/",
+              "^src/features/problems/components/(?:form/|library/)",
+              "^src/features/tracks/components/",
+              "^src/features/(?:backup|sync)/(?:components/|data/|server/|domain/backup-(?:normalization|preflight))",
+              "^(?:node_modules/ts-fsrs/|src/lib/fsrs/(?:adapter|scheduler)/)"
+            ],
+            "maxJavaScriptBytes": 700000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 331.36595600000146,
+              "interactionMs": 4.599999999991269,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 379.05536799999754,
+              "interactionMs": 4.2999999999883585,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 391.06644700000106,
+              "interactionMs": 4.400000000008731,
+              "resources": [
+                "popup.html",
+                "assets/popup-gy6mPl5y.css",
+                "chunks/popup-Dgwwp-dL.js",
+                "chunks/rolldown-runtime-BLXQ4ufn.js",
+                "chunks/_virtual_wxt-plugins-Cr4aMtyq.js",
+                "chunks/app-providers-zstw5Yrh.js"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        },
+        {
+          "surface": "overlay",
+          "host": "linux-x64",
+          "localEmulation": false,
+          "limits": {
+            "manifestContentScripts": true,
+            "additionalInitialCss": ["content-scripts/leetcode.css"],
+            "additionalInitialJavaScript": [
+              "^content-scripts/leetcode-module\\.js$"
+            ],
+            "maxJavaScriptBytes": 820000,
+            "maxCssBytes": 55000,
+            "maxFontBytes": 0,
+            "maxStartupMs": 2000,
+            "maxInteractionMs": 200
+          },
+          "samples": [
+            {
+              "startupMs": 433.39789799999926,
+              "interactionMs": 1.5999999999912689,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://5dbf5660-a90c-4329-85e6-048e30b0282f"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 387.73895600000105,
+              "interactionMs": 1.6999999999970896,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://a69e888a-bf08-40e5-ae6a-346d2e699a0f"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            },
+            {
+              "startupMs": 381.9304680000023,
+              "interactionMs": 1.8999999999941792,
+              "resources": [
+                "content-scripts/leetcode-module.js",
+                "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+                "content-scripts/overlay-modules/problems-C4j-tplh.js",
+                "content-scripts/leetcode.css",
+                "content-scripts/leetcode.css"
+              ],
+              "resourceOrigins": [
+                "chrome-extension://coopijlfobpnepdnnfjaljbelideipec",
+                "chrome-extension://fc729839-4fe5-4ff2-8601-742578a2f7bb"
+              ],
+              "sourceRevision": "ab6af2389114f4cfb4eb95b81d59a690c9ee934d",
+              "packageDigest": "ad4961f7f9316c006b6242ba7b2f9ae21c0e87c8b3a2d5b93f51179b2eee5de2",
+              "packageFiles": 94,
+              "packageMismatches": [],
+              "node": "v24.20.0",
+              "platform": "linux-x64",
+              "browser": "Chrome/159.0.8154.6",
+              "chromiumRevision": "1255",
+              "fixture": "Synthetic LeetCode; disposable SQLite/Chrome profile; no live host"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

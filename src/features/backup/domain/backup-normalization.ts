@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgInvalidBackupProgressReferencesMissingGroup,
+  msgUnsupportedLegacyBackupVersion,
+} from '@/lib/i18n/messages'
 import { emptyNotesArchive } from '@/features/notes/domain/archive-validation'
 import { normalizeLegacyPracticeStorage } from '@/features/practice/domain'
 import { reconcileTopicRows } from '@/features/problems/domain/topic-reconciliation'
@@ -35,7 +40,9 @@ export function normalizeBackupV1ToV2(backup: BackupFileV1): BackupFileV2 {
           const group = groups.get(row.trackGroupId)
           if (!group) {
             throw new Error(
-              `Invalid backup: progress references missing group ${row.trackGroupId}.`,
+              uiMessage(msgInvalidBackupProgressReferencesMissingGroup, {
+                trackGroupId: row.trackGroupId,
+              }),
             )
           }
           return {
@@ -166,7 +173,9 @@ export function normalizeLegacyBackupToV6(input: unknown) {
       v5 = backupFileV5Schema.parse(input)
       break
     default:
-      throw new Error(`Unsupported legacy backup version ${version}.`)
+      throw new Error(
+        uiMessage(msgUnsupportedLegacyBackupVersion, { version: version }),
+      )
   }
   return normalizeBackupV5ToV6(v5)
 }

@@ -1,4 +1,4 @@
-import { usePopupAppShellController } from '@/features/app-shell'
+import { usePopupAppShellController } from '@/features/app-shell/client'
 
 import { PopupShell } from './popup-shell'
 

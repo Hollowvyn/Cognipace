@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDatabaseReaderHasFinished,
+  msgReplacementActivePairChangedDuringHandleVerification,
+  msgReplacementActivePairDoesNotMatchItsContinuation,
+  msgReplacementCurrentHandleDoesNotMatchItsActiveCore,
+  msgReplacementStorageIsUnavailable,
+} from '@/lib/i18n/messages'
 import { createLocalIdbStore } from '@/platform/db/local-idb'
 import type { ReplacementContinuation } from '@/platform/db/snapshot-idb'
 import { serializeDb } from '@/platform/db/snapshot'
@@ -61,7 +69,7 @@ export async function withBackgroundDbLoader<T>(
       const lease = await acquireCurrentAppDb(backgroundOptions)
       if (finished) {
         lease.release()
-        throw new Error('Database reader has finished.')
+        throw new Error(uiMessage(msgDatabaseReaderHasFinished))
       }
       leases.push(lease)
       return lease.handle.db
@@ -79,7 +87,7 @@ export function verifyBackgroundReplacementAdoption(
 ) {
   return withBackgroundDb(async (handle) => {
     if (typeof indexedDB === 'undefined')
-      throw new Error('Replacement storage is unavailable.')
+      throw new Error(uiMessage(msgReplacementStorageIsUnavailable))
     const local = createLocalIdbStore(indexedDB)
     const head = await local.readHead()
     if (
@@ -88,7 +96,7 @@ export function verifyBackgroundReplacementAdoption(
       head.revision < record.committedRevision
     )
       throw new Error(
-        'Replacement active pair does not match its continuation.',
+        uiMessage(msgReplacementActivePairDoesNotMatchItsContinuation),
       )
     const bytes = await local.readCore(head.coreSnapshotId)
     const current = serializeDb(handle)
@@ -98,7 +106,7 @@ export function verifyBackgroundReplacementAdoption(
       !bytes.every((byte, index) => byte === current[index])
     )
       throw new Error(
-        'Replacement current handle does not match its active core snapshot.',
+        uiMessage(msgReplacementCurrentHandleDoesNotMatchItsActiveCore),
       )
     const verified = await local.readHead()
     if (
@@ -111,7 +119,7 @@ export function verifyBackgroundReplacementAdoption(
       verified.replacementId !== head.replacementId
     )
       throw new Error(
-        'Replacement active pair changed during handle verification.',
+        uiMessage(msgReplacementActivePairChangedDuringHandleVerification),
       )
   })
 }

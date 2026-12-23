@@ -1,0 +1,46 @@
+[
+  {
+    "commit": "14adceb64a99e95958ff313443532aa620b372e9",
+    "expectedFiles": ["tests/e2e/accessibility.pw.mjs"],
+    "actualFiles": ["tests/e2e/accessibility.pw.mjs"],
+    "exactScope": true,
+    "files": [
+      {
+        "path": "tests/e2e/accessibility.pw.mjs",
+        "sha256": "af4c8da4a5d9fe78baf5613d135bb4450a30527b4fbde16df302be60143764e8",
+        "matchesInspectedWorkingFile": true
+      }
+    ]
+  },
+  {
+    "commit": "0b289db190f6337183cc03839fd0b41bc3bf806b",
+    "expectedFiles": [
+      "tests/e2e/README.md",
+      "tests/e2e/budgets.json",
+      "tests/e2e/calibration/hosted-46352008346.json"
+    ],
+    "actualFiles": [
+      "tests/e2e/README.md",
+      "tests/e2e/budgets.json",
+      "tests/e2e/calibration/hosted-46352008346.json"
+    ],
+    "exactScope": true,
+    "files": [
+      {
+        "path": "tests/e2e/README.md",
+        "sha256": "5b7097db9e58ed13a70e468fdcdb61d0fe0d0191c674deb136dbf3da19481db7",
+        "matchesInspectedWorkingFile": true
+      },
+      {
+        "path": "tests/e2e/budgets.json",
+        "sha256": "9b1cb7558658352c58e061ee1f6f4b9b9bcb2cdc5316bdba013de47b6fa0753b",
+        "matchesInspectedWorkingFile": true
+      },
+      {
+        "path": "tests/e2e/calibration/hosted-46352008346.json",
+        "sha256": "95ca6e48b796fa1c9b04b684d389b8d84467e766e48c8bd88bc124c77298435f",
+        "matchesInspectedWorkingFile": true
+      }
+    ]
+  }
+]

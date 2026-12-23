@@ -134,6 +134,18 @@ in Data Access, then publish production consent before shipping Drive support.
 
 ## Private Chrome Web Store Handoff
 
+Production builds keep hidden source maps in the local private directory
+`.private-source-maps/<git-sha>/`, outside `dist` and the Store ZIP. The manifest
+there records each map's digest and the matching JavaScript digest. Files are
+owner-readable only. Retain this directory with the release's private debugging
+materials; do not attach it to a public release, issue, PR, or CI artifact.
+Hosted runners discard their workspace, so preserve a matching local build's
+private maps before shipping when no private artifact storage is configured.
+Check a representative generated stack against its original TypeScript source
+and verify the ZIP contains no `.map` files or source-map links. Build processing
+also preserves SQLite's license comments while minifying its OPFS helper and
+places entry stylesheets before module/preload tags.
+
 Use the existing private Store item and a higher version for each update. The
 historical `v1.3.0` release proved the GitHub packaging path and predates the
 required PNG extension icons.

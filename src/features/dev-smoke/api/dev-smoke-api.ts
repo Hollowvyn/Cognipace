@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 
 export const devSmokeQueryKey = ['dev-smoke'] as const
 

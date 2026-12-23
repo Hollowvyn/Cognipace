@@ -1,0 +1,563 @@
+{
+  "base": "0b289db1",
+  "timeoutMs": 5000,
+  "originalTestCount": 24,
+  "comparisonScope": "Exact ignored diagnostic copy under V8; only matcher call substitution; unchanged handlers,fixture,commands,restart and original assertions",
+  "refined": {
+    "marks": {
+      "reset": [
+        {
+          "phase": "fixture boot",
+          "ms": 1753.168833
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 40.12400000000025
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 171.74212499999976
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 117.61433399999987
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.4601660000002994
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 31.705375000000004
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 5.595416999999998
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 270.5330829999998
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.7367500000000291
+        },
+        {
+          "phase": "deep full-byte matcher",
+          "ms": 1265.3166670000005
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 51.24033299999974
+        }
+      ],
+      "problem-reset": [
+        {
+          "phase": "fixture boot",
+          "ms": 114.47183300000052
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 34.71087499999976
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 157.3987500000003
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 150.67308299999968
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.33579199999985576
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 29.213792000000467
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 2.947832999999264
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 203.82741700000042
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.5767079999995985
+        },
+        {
+          "phase": "deep full-byte matcher",
+          "ms": 1229.0216250000003
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 44.692667000000256
+        }
+      ],
+      "problem-delete": [
+        {
+          "phase": "fixture boot",
+          "ms": 100.5547919999999
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 18.280416999999943
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 160.5944159999999
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 150.9550419999996
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.4220000000004802
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 30.986125000000357
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 2.4908749999995052
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 250.47029199999997
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.5562079999999696
+        },
+        {
+          "phase": "deep full-byte matcher",
+          "ms": 1305.2659169999997
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 54.67258299999958
+        }
+      ]
+    },
+    "sizes": {
+      "reset": {
+        "size": 589824,
+        "expectedSize": 589824
+      },
+      "problem-reset": {
+        "size": 589824,
+        "expectedSize": 589824
+      },
+      "problem-delete": {
+        "size": 589824,
+        "expectedSize": 589824
+      }
+    },
+    "cases": [
+      {
+        "name": "registered Retry resumes literal v7 restore after worker death during archive from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered Retry resumes literal v7 restore after worker death during scopes from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered Retry resumes literal v6 restore after worker death during scopes from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-source after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-core after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for old-base after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-pointer after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for malformed after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for preview-identity after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate key nested without a pointer requires recovery and preserves roots",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate key extra-segment without a pointer requires recovery and preserves roots",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate discovery reads only matched metadata through pending and completed states",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "literal legacy unresolved candidate without recipe or pointer requires controlled recovery and preserves every root",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "two individually valid unresolved candidates reach multiple-candidate recovery and preserve every source and core",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "changed durable accepted source cannot repeat SQL, rebase, or release the pending gate",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "changed durable accepted core cannot repeat SQL, rebase, or release the pending gate",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "an aborted admission transaction leaves no source, pointer, or candidate and preserves the old pair",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered generic Retry restores original reset command and scopes after restart",
+        "status": "passed",
+        "ms": 3710.0390830000006
+      },
+      {
+        "name": "registered generic Retry restores original problem-reset command and scopes after restart",
+        "status": "passed",
+        "ms": 1968.4205419999998
+      },
+      {
+        "name": "registered generic Retry restores original problem-delete command and scopes after restart",
+        "status": "passed",
+        "ms": 2075.953790999999
+      },
+      {
+        "name": "registered Gist Retry uses the accepted durable source and frozen metadata patch without a provider call",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "publication abort retains the accepted source and scopes for registered generic Retry after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "metadata-only maintenance retains pending source and retires it after settlement without reading its body",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "compares complete snapshot bytes, view windows, metadata and keys exactly",
+        "status": "skipped",
+        "ms": null
+      }
+    ]
+  },
+  "native": {
+    "marks": {
+      "reset": [
+        {
+          "phase": "fixture boot",
+          "ms": 1901.268709
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 43.99295800000027
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 179.21120799999971
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 123.51687500000025
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.4829589999999371
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 33.8099159999997
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 8.438917000000401
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 278.17241699999977
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.7738330000001952
+        },
+        {
+          "phase": "native full-byte matcher",
+          "ms": 0.27462500000001455
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 53.53575000000001
+        }
+      ],
+      "problem-reset": [
+        {
+          "phase": "fixture boot",
+          "ms": 106.23895800000037
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 28.174207999999908
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 172.3762499999998
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 159.59470899999997
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.3512500000001637
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 31.539208000000144
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 3.0172499999998763
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 212.42475000000013
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.8077079999998205
+        },
+        {
+          "phase": "native full-byte matcher",
+          "ms": 0.11370900000019901
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 48.128416000000016
+        }
+      ],
+      "problem-delete": [
+        {
+          "phase": "fixture boot",
+          "ms": 102.76675000000023
+        },
+        {
+          "phase": "accepted source + transfer preview",
+          "ms": 18.10550000000012
+        },
+        {
+          "phase": "initial durable full restore",
+          "ms": 169.60320899999988
+        },
+        {
+          "phase": "generic command scope cutoff",
+          "ms": 155.27620800000022
+        },
+        {
+          "phase": "read original candidate and bytes",
+          "ms": 0.3623749999997017
+        },
+        {
+          "phase": "restart cold module boot",
+          "ms": 32.77266700000018
+        },
+        {
+          "phase": "pending status after restart",
+          "ms": 5.319665999999415
+        },
+        {
+          "phase": "retry durable original",
+          "ms": 208.0603340000007
+        },
+        {
+          "phase": "read final full core",
+          "ms": 0.4639999999999418
+        },
+        {
+          "phase": "native full-byte matcher",
+          "ms": 0.14233299999978044
+        },
+        {
+          "phase": "final head bytes scopes assertions",
+          "ms": 48.07325000000037
+        }
+      ]
+    },
+    "sizes": {
+      "reset": {
+        "size": 589824,
+        "expectedSize": 589824
+      },
+      "problem-reset": {
+        "size": 589824,
+        "expectedSize": 589824
+      },
+      "problem-delete": {
+        "size": 589824,
+        "expectedSize": 589824
+      }
+    },
+    "cases": [
+      {
+        "name": "registered Retry resumes literal v7 restore after worker death during archive from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered Retry resumes literal v7 restore after worker death during scopes from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered Retry resumes literal v6 restore after worker death during scopes from a new dashboard without repeated SQL",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-source after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-core after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for old-base after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for missing-pointer after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for malformed after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered status and Retry fail closed for preview-identity after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate key nested without a pointer requires recovery and preserves roots",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate key extra-segment without a pointer requires recovery and preserves roots",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "candidate discovery reads only matched metadata through pending and completed states",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "literal legacy unresolved candidate without recipe or pointer requires controlled recovery and preserves every root",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "two individually valid unresolved candidates reach multiple-candidate recovery and preserve every source and core",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "changed durable accepted source cannot repeat SQL, rebase, or release the pending gate",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "changed durable accepted core cannot repeat SQL, rebase, or release the pending gate",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "an aborted admission transaction leaves no source, pointer, or candidate and preserves the old pair",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "registered generic Retry restores original reset command and scopes after restart",
+        "status": "passed",
+        "ms": 2624.920042
+      },
+      {
+        "name": "registered generic Retry restores original problem-reset command and scopes after restart",
+        "status": "passed",
+        "ms": 763.320209
+      },
+      {
+        "name": "registered generic Retry restores original problem-delete command and scopes after restart",
+        "status": "passed",
+        "ms": 741.4809580000006
+      },
+      {
+        "name": "registered Gist Retry uses the accepted durable source and frozen metadata patch without a provider call",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "publication abort retains the accepted source and scopes for registered generic Retry after restart",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "metadata-only maintenance retains pending source and retires it after settlement without reading its body",
+        "status": "skipped",
+        "ms": null
+      },
+      {
+        "name": "compares complete snapshot bytes, view windows, metadata and keys exactly",
+        "status": "skipped",
+        "ms": null
+      }
+    ]
+  },
+  "productionCoverageDifferences": []
+}

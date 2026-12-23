@@ -1,3 +1,12 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgEdit,
+  msgEdit530164,
+  msgInspectEveryTrackedProblemReviewStateAndMetadata,
+  msgMakeTrack,
+  msgNewProblem,
+} from '@/lib/i18n/messages'
 import { Link, Outlet, useNavigate } from '@tanstack/react-router'
 import { MapPlus, Plus } from 'lucide-react'
 
@@ -27,25 +36,27 @@ export function LibraryPage() {
         actions={headerActions}
         title={dashboardRouteMeta.library.staticData.title}
       >
-        Inspect every tracked problem, review state, and metadata.
+        {uiMessage(msgInspectEveryTrackedProblemReviewStateAndMetadata)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <ProblemLibraryScreen
           newProblemAction={
             <Button asChild size="sm">
               <Link to={dashboardPaths.problemNew}>
-                <Plus aria-hidden="true" />
-                New Problem
+                {uiMessageParts(msgNewProblem, {
+                  plus: <Plus aria-hidden="true" />,
+                })}
               </Link>
             </Button>
           }
           renderEditProblemAction={(problem) => (
             <Button asChild size="sm" variant="ghost">
               <Link
+                aria-label={uiMessage(msgEdit, { title: problem.title })}
                 params={{ problemSlug: problem.slug }}
                 to={dashboardPaths.problemEdit}
               >
-                Edit
+                {uiMessage(msgEdit530164)}
               </Link>
             </Button>
           )}
@@ -72,8 +83,9 @@ export function LibraryPage() {
               type="button"
               variant="outline"
             >
-              <MapPlus aria-hidden="true" />
-              Make Track
+              {uiMessageParts(msgMakeTrack, {
+                mapPlus: <MapPlus aria-hidden="true" />,
+              })}
             </Button>
           )}
         />

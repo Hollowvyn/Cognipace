@@ -1,3 +1,14 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalysisRequiresAnActualHTTPSLeetCodeSender,
+  msgAnalysisRequiresAnActualLeetCodeProblemPageSender,
+  msgBackupTransferRequiresAnActualDashboardDocumentIdentity,
+  msgHintProblemMustMatchTheActualSenderPage,
+  msgNotesProblemMustMatchTheActualHTTPSLeetCodeSender,
+  msgSenderSurfaceCannotClaim,
+  msgSurfaceIsNotAllowedToCall,
+  msgUnableToResolveSenderSurfaceFor,
+} from '@/lib/i18n/messages'
 import type { ExtensionSurface } from '@/extension/messaging'
 import { isLeetCodeHost, parseLeetCodeProblemLocation } from '@/lib/leetcode'
 
@@ -7,6 +18,7 @@ const methodSurfaceAccess = {
   'notes.archiveSubmission': ['content-script'],
   'notes.retryAssessmentPublication': ['content-script'],
   'notes.getArchiveUsage': ['dashboard'],
+  'notes.parsePreview': ['dashboard', 'content-script'],
   'notes.openEditor': ['dashboard', 'content-script'],
   'notes.readEditor': ['dashboard', 'content-script'],
   'notes.saveDocument': ['dashboard', 'content-script'],
@@ -21,6 +33,9 @@ const methodSurfaceAccess = {
   'notes.setSavedAiNote': ['dashboard', 'content-script'],
   'analytics.getSummary': ['dashboard'],
   'cache.invalidate': ['background'],
+  'installation.erased': ['background'],
+  'backup.getInstallationErasureState': ['dashboard'],
+  'backup.eraseInstallation': ['dashboard'],
   'runtime.ping': ['background', 'popup', 'dashboard', 'content-script'],
   'app.getShellData': ['popup', 'dashboard', 'content-script'],
   'app.openDashboard': ['content-script'],
@@ -96,6 +111,7 @@ const methodSurfaceAccess = {
   'tracks.deleteTrack': ['dashboard'],
   'tracks.removeProblem': ['dashboard'],
   'tracks.resetTrackProgress': ['dashboard'],
+  'settings.getAppearance': ['dashboard'],
   'settings.getSettings': ['popup', 'dashboard'],
   'settings.updateSettings': ['popup', 'dashboard'],
   'settings.toggleStudyMode': ['popup', 'dashboard'],
@@ -132,7 +148,12 @@ export function assertCanCallExtensionMethod(
   surface: ExtensionSurface,
 ) {
   if (!canCallExtensionMethod(method, surface)) {
-    throw new Error(`Surface "${surface}" is not allowed to call "${method}".`)
+    throw new Error(
+      uiMessage(msgSurfaceIsNotAllowedToCall, {
+        surface: surface,
+        method: method,
+      }),
+    )
   }
 }
 
@@ -185,12 +206,17 @@ export function assertCanSenderCallExtensionMethod(
   const senderSurface = getMessageSenderSurface(sender)
 
   if (!senderSurface) {
-    throw new Error(`Unable to resolve sender surface for "${method}".`)
+    throw new Error(
+      uiMessage(msgUnableToResolveSenderSurfaceFor, { method: method }),
+    )
   }
 
   if (senderSurface !== requestedSurface) {
     throw new Error(
-      `Sender surface "${senderSurface}" cannot claim "${requestedSurface}".`,
+      uiMessage(msgSenderSurfaceCannotClaim, {
+        senderSurface: senderSurface,
+        requestedSurface: requestedSurface,
+      }),
     )
   }
 
@@ -211,7 +237,7 @@ export function assertCanSenderCallExtensionMethod(
       actualUrl.protocol !== 'https:' ||
       !isLeetCodeHost(actualUrl.hostname)
     )
-      throw new Error('Analysis requires an actual HTTPS LeetCode sender.')
+      throw new Error(uiMessage(msgAnalysisRequiresAnActualHTTPSLeetCodeSender))
     if (
       (method === 'genai.generateLeetCodeImplementation' ||
         method === 'genai.analyzeLeetCodeSubmission' ||
@@ -220,7 +246,7 @@ export function assertCanSenderCallExtensionMethod(
       !parseLeetCodeProblemLocation(actualUrl)
     )
       throw new Error(
-        'Analysis requires an actual LeetCode problem page sender.',
+        uiMessage(msgAnalysisRequiresAnActualLeetCodeProblemPageSender),
       )
   }
 }
@@ -237,7 +263,7 @@ export function assertHintProblemSender(
     location.host !== problem.host ||
     location.slug !== problem.slug
   )
-    throw new Error('Hint problem must match the actual sender page.')
+    throw new Error(uiMessage(msgHintProblemMustMatchTheActualSenderPage))
 }
 
 function readMessageSender(sender: unknown) {
@@ -274,7 +300,7 @@ export function assertNotesProblemSender(sender: unknown, problemSlug: string) {
     parseLeetCodeProblemLocation(actual)?.slug !== problemSlug
   )
     throw new Error(
-      'Notes problem must match the actual HTTPS LeetCode sender page.',
+      uiMessage(msgNotesProblemMustMatchTheActualHTTPSLeetCodeSender),
     )
 }
 
@@ -288,7 +314,7 @@ export function backupTransferDocumentOwner(sender: unknown): string {
     getMessageSenderSurface(sender) !== 'dashboard'
   )
     throw new Error(
-      'Backup transfer requires an actual dashboard document identity.',
+      uiMessage(msgBackupTransferRequiresAnActualDashboardDocumentIdentity),
     )
   return sender.documentId
 }

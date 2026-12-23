@@ -1,3 +1,17 @@
+import {
+  displayNumber,
+  displayPercent,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgDueToday,
+  msgNew,
+  msgNone,
+  msgOverdue,
+  msgScheduled,
+  msgSuspended,
+} from '@/lib/i18n/messages'
 import type { Tone } from '@/components/ui/types'
 
 import type { ProblemLibraryStatus } from '../../api/problems-contracts'
@@ -5,15 +19,15 @@ import type { ProblemLibraryStatus } from '../../api/problems-contracts'
 export function formatProblemLibraryStatus(status: ProblemLibraryStatus) {
   switch (status) {
     case 'not-started':
-      return 'New'
+      return uiMessage(msgNew)
     case 'overdue':
-      return 'Overdue'
+      return uiMessage(msgOverdue)
     case 'due':
-      return 'Due today'
+      return uiMessage(msgDueToday)
     case 'scheduled':
-      return 'Scheduled'
+      return uiMessage(msgScheduled)
     case 'suspended':
-      return 'Suspended'
+      return uiMessage(msgSuspended)
   }
 }
 
@@ -34,7 +48,7 @@ export function getProblemLibraryStatusTone(
   }
 }
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = getDateFormatter({
   month: 'short',
   day: 'numeric',
   year: 'numeric',
@@ -49,15 +63,24 @@ export function formatDateCell(value: string | null, emptyLabel = '—') {
 }
 
 export function formatMetric(value: number | null, suffix = '') {
-  return value === null ? 'None' : `${Number(value.toFixed(2))}${suffix}`
+  return value === null
+    ? uiMessage(msgNone)
+    : suffix === 'd'
+      ? displayNumber(value, {
+          style: 'unit',
+          unit: 'day',
+          unitDisplay: 'narrow',
+          maximumFractionDigits: 2,
+        })
+      : `${displayNumber(value, { maximumFractionDigits: 2 })}${suffix}`
 }
 
 export function formatPercentMetric(value: number | null) {
   if (value === null) {
-    return 'None'
+    return uiMessage(msgNone)
   }
 
   const percent = value <= 1 ? value * 100 : value
 
-  return `${Math.round(percent)}%`
+  return displayPercent(percent / 100, { maximumFractionDigits: 0 })
 }

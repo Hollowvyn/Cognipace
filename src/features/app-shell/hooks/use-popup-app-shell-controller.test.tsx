@@ -1,7 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-import { sendMessage, type SerializedTodayQueue } from '@/extension/messaging'
+import {
+  sendMessage,
+  type SerializedTodayQueue,
+} from '@/extension/runtime-client'
 import {
   type AppShellProblemSummary,
   type PopupAppShellData,
@@ -26,8 +29,8 @@ vi.mock('wxt/browser', () => ({
   },
 }))
 
-vi.mock('@/extension/messaging', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/extension/messaging')>()),
+vi.mock('@/extension/runtime-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/extension/runtime-client')>()),
   sendMessage: vi.fn(),
 }))
 
@@ -48,23 +51,15 @@ const validParentheses = {
 const popupData = {
   surface: 'popup',
   generatedAt: '2026-01-01T00:00:00.000Z',
-  status: {
-    label: 'Practice ready',
-    detail: '0 due, 2 new, 0 reinforcement available.',
-  },
+
   metrics: [
     { label: 'Reviews Due', value: '0' },
     { label: 'Streak', value: '0 days' },
   ],
-  practiceProgress: {
-    completedToday: 0,
-    recordedSecondsToday: 0,
-    dailyGoal: 4,
-    currentStreak: 0,
-    goalMetToday: false,
-    todayDateKey: '2026-01-01',
-  },
+
   recommendation: {
+    reason: 'new-problem',
+    isOverdue: false,
     title: 'Two Sum',
     detail: 'Start easy.',
     category: 'new',
@@ -86,18 +81,10 @@ const popupData = {
     detail: 'Next: Two Sum',
     nextProblem: twoSum,
   },
-  queue: {
-    dueCount: 0,
-    newCount: 2,
-    reinforcementCount: 0,
-    items: [],
-  },
+
   settings: {
     appearance: defaultUserSettings.appearance,
-    practice: defaultUserSettings.practice,
-    review: defaultUserSettings.review,
-    assessment: defaultUserSettings.assessment,
-    aiAssessment: defaultUserSettings.aiAssessment,
+    practice: { mode: defaultUserSettings.practice.mode },
   },
   popup: {
     queuePreview: [
@@ -118,6 +105,22 @@ const popupData = {
 } satisfies PopupAppShellData
 
 describe('usePopupAppShellController', () => {
+  it('retries a failed shell read and exposes success only after data returns', async () => {
+    vi.mocked(sendMessage)
+      .mockRejectedValueOnce(new Error('Synthetic offline'))
+      .mockResolvedValue(popupData)
+    const { wrapper } = createQueryTestHarness()
+    const { result } = renderHook(() => usePopupAppShellController(), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.loadState).toBe('error'))
+    act(() => result.current.actions.retryLoad())
+    await waitFor(() => expect(result.current.loadState).toBe('ready'))
+    expect(result.current.data.recommendation.problem?.problemSlug).toBe(
+      'two-sum',
+    )
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -140,7 +143,7 @@ describe('usePopupAppShellController', () => {
 
   it('exposes query failure and keeps study mode changes disabled', async () => {
     vi.mocked(sendMessage).mockRejectedValueOnce(
-      new Error('Background offline'),
+      new Error('synthetic-private-background-path'),
     )
     const { wrapper } = createQueryTestHarness()
 
@@ -151,7 +154,7 @@ describe('usePopupAppShellController', () => {
     await waitFor(() => {
       expect(result.current.status).toMatchObject({
         scope: 'surface',
-        message: 'Background offline',
+        message: 'Failed to load popup data.',
         isError: true,
       })
     })
@@ -302,13 +305,13 @@ describe('usePopupAppShellController', () => {
     expect(result.current.studyMode).toBe('studyPlan')
 
     act(() => {
-      updateDeferred.reject(new Error('Settings write failed'))
+      updateDeferred.reject(new Error('synthetic-private-settings-path'))
     })
 
     await waitFor(() => {
       expect(result.current.status).toMatchObject({
         scope: 'track',
-        message: 'Settings write failed',
+        message: 'Failed to update study mode.',
         isError: true,
       })
     })
@@ -446,31 +449,12 @@ describe('usePopupAppShellController', () => {
 
 const extraQueue = {
   generatedAt: '2026-01-01T00:00:00.000Z',
-  dueCount: 0,
-  dueToday: 0,
-  newCount: 0,
-  newAvailable: 0,
-  queueLoad: 1,
-  reinforcementCount: 1,
-  excludedCount: 0,
-  recommendationReason: 'reinforcement',
   items: [
     {
-      category: 'reinforcement',
-      reason: 'reinforcement',
       problemSlug: 'future-card',
       title: 'Future Card',
       difficulty: 'easy',
       isPremium: false,
-      state: createSerializedNormalizedPracticeState({
-        problemSlug: 'future-card',
-        cardId: 'future-card:default',
-        status: 'review',
-        phase: 'review',
-        isStarted: true,
-        dueAt: '2026-01-10T00:00:00.000Z',
-        eligibleOn: '2026-01-10',
-      }),
     },
   ],
   topRecommendation: null,

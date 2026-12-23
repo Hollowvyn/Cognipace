@@ -1,3 +1,27 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgADueReviewReminderWasAlreadySentToday,
+  msgAnalyticsSummary,
+  msgAnalyticsSummaryIsMissingCurrentChartViews,
+  msgAnalyticsSummaryLoadedWithCurrentChartViews,
+  msgBackgroundDevSmokeServiceIsReachable,
+  msgBackgroundHealth,
+  msgDailyRemindersAreDisabled,
+  msgGenAIConfig,
+  msgLiveGenAI,
+  msgLiveGenAIIsDisabledDuringCapacityMeasurement,
+  msgLiveGenAIWasNotRequested,
+  msgNoDueReviewsAreAvailableForAReminder,
+  msgNotifications,
+  msgProviderIsConfiguredWithModelSecretPresent,
+  msgProviderIsNotConfiguredModelSecretPresentNo,
+  msgQueueLoadedReviewDueNewAvailableLoadRecommendation,
+  msgReadTimingIsUnavailable,
+  msgStorageUsageIsUnavailable,
+  msgTodayQueueeda31a,
+  msgWouldSendAReminderForDueReview,
+} from '@/lib/i18n/messages'
+
 import type {
   DevSmokeCapacityStorage,
   DevSmokeReport,
@@ -44,7 +68,7 @@ export async function readChromeStorageCapacity(
     recoveryFsrsBytes,
   ]
   if (counts.some((count) => !Number.isSafeInteger(count) || count < 0)) {
-    throw new Error('Storage usage is unavailable.')
+    throw new Error(uiMessage(msgStorageUsageIsUnavailable))
   }
   const quotaBytes =
     Number.isSafeInteger(storage.QUOTA_BYTES) &&
@@ -114,9 +138,9 @@ export function createDevSmokeService(deps: DevSmokeDeps) {
       const checks: SmokeCheck[] = [
         createCheck({
           id: 'health',
-          label: 'Background health',
+          label: uiMessage(msgBackgroundHealth),
           status: 'pass',
-          detail: 'Background dev smoke service is reachable.',
+          detail: uiMessage(msgBackgroundDevSmokeServiceIsReachable),
         }),
         await runAnalyticsCheck(deps),
         await runQueueCheck(deps),
@@ -126,11 +150,11 @@ export function createDevSmokeService(deps: DevSmokeDeps) {
           ? await runLiveGenAiCheck(deps)
           : createCheck({
               id: 'genai.live',
-              label: 'Live GenAI',
+              label: uiMessage(msgLiveGenAI),
               status: 'skip',
               detail: input.includeCapacity
-                ? 'Live GenAI is disabled during capacity measurement.'
-                : 'Live GenAI was not requested.',
+                ? uiMessage(msgLiveGenAIIsDisabledDuringCapacityMeasurement)
+                : uiMessage(msgLiveGenAIWasNotRequested),
             }),
       ]
 
@@ -176,7 +200,7 @@ async function measureRead(read: () => Promise<unknown>) {
     await read()
     const elapsed = performance.now() - started
     if (!Number.isFinite(elapsed) || elapsed < 0)
-      throw new Error('Read timing is unavailable.')
+      throw new Error(uiMessage(msgReadTimingIsUnavailable))
     samplesMs.push(elapsed)
   }
   const sorted = [...samplesMs].sort((left, right) => left - right)
@@ -190,27 +214,30 @@ export function computeNotificationDryRun(input: NotificationDryRunInput): {
   if (!input.reminders.daily.enabled) {
     return {
       status: 'skip',
-      detail: 'Daily reminders are disabled.',
+      detail: uiMessage(msgDailyRemindersAreDisabled),
     }
   }
 
   if (input.dueToday === 0) {
     return {
       status: 'skip',
-      detail: 'No due reviews are available for a reminder.',
+      detail: uiMessage(msgNoDueReviewsAreAvailableForAReminder),
     }
   }
 
   if (input.lastNotifiedDate === toPracticeDateKey(input.now)) {
     return {
       status: 'skip',
-      detail: 'A due-review reminder was already sent today.',
+      detail: uiMessage(msgADueReviewReminderWasAlreadySentToday),
     }
   }
 
   return {
     status: 'pass',
-    detail: `Would send a ${input.reminders.daily.time} reminder for ${input.dueToday} due review${input.dueToday === 1 ? '' : 's'}.`,
+    detail: uiMessage(msgWouldSendAReminderForDueReview, {
+      time: input.reminders.daily.time,
+      dueToday: input.dueToday,
+    }),
   }
 }
 
@@ -220,20 +247,24 @@ async function runAnalyticsCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
     if (summary.views === undefined) {
       return createCheck({
         id: 'analytics',
-        label: 'Analytics summary',
+        label: uiMessage(msgAnalyticsSummary),
         status: 'fail',
-        detail: 'Analytics summary is missing current chart views.',
+        detail: uiMessage(msgAnalyticsSummaryIsMissingCurrentChartViews),
       })
     }
 
     return createCheck({
       id: 'analytics',
-      label: 'Analytics summary',
+      label: uiMessage(msgAnalyticsSummary),
       status: 'pass',
-      detail: 'Analytics summary loaded with current chart views.',
+      detail: uiMessage(msgAnalyticsSummaryLoadedWithCurrentChartViews),
     })
   } catch (error) {
-    return createFailureCheck('analytics', 'Analytics summary', error)
+    return createFailureCheck(
+      'analytics',
+      uiMessage(msgAnalyticsSummary),
+      error,
+    )
   }
 }
 
@@ -242,12 +273,17 @@ async function runQueueCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
     const queue = await deps.readQueueSummary()
     return createCheck({
       id: 'queue',
-      label: 'Today queue',
+      label: uiMessage(msgTodayQueueeda31a),
       status: 'pass',
-      detail: `Queue loaded: ${queue.dueToday} review${queue.dueToday === 1 ? '' : 's'} due, ${queue.newAvailable} new available, load ${queue.queueLoad}, recommendation ${queue.recommendationReason ?? 'none'}.`,
+      detail: uiMessage(msgQueueLoadedReviewDueNewAvailableLoadRecommendation, {
+        dueToday: queue.dueToday,
+        newAvailable: queue.newAvailable,
+        queueLoad: queue.queueLoad,
+        value2: queue.recommendationReason ?? 'none',
+      }),
     })
   } catch (error) {
-    return createFailureCheck('queue', 'Today queue', error)
+    return createFailureCheck('queue', uiMessage(msgTodayQueueeda31a), error)
   }
 }
 
@@ -256,12 +292,16 @@ async function runNotificationCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
     const dryRun = await deps.runNotificationDryRun()
     return createCheck({
       id: 'notifications',
-      label: 'Notifications',
+      label: uiMessage(msgNotifications),
       status: dryRun.status,
       detail: dryRun.detail,
     })
   } catch (error) {
-    return createFailureCheck('notifications', 'Notifications', error)
+    return createFailureCheck(
+      'notifications',
+      uiMessage(msgNotifications),
+      error,
+    )
   }
 }
 
@@ -270,14 +310,21 @@ async function runGenAiConfigCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
     const config = await deps.readGenAiConfig()
     return createCheck({
       id: 'genai.config',
-      label: 'GenAI config',
+      label: uiMessage(msgGenAIConfig),
       status: config.enabled && config.hasSecret ? 'pass' : 'warn',
       detail: config.enabled
-        ? `Provider ${config.provider} is configured with model ${config.model}; secret present: ${config.hasSecret ? 'yes' : 'no'}.`
-        : `Provider ${config.provider} is not configured; model ${config.model}; secret present: no.`,
+        ? uiMessage(msgProviderIsConfiguredWithModelSecretPresent, {
+            provider: config.provider,
+            model: config.model,
+            value: config.hasSecret ? 'yes' : 'no',
+          })
+        : uiMessage(msgProviderIsNotConfiguredModelSecretPresentNo, {
+            provider: config.provider,
+            model: config.model,
+          }),
     })
   } catch (error) {
-    return createFailureCheck('genai.config', 'GenAI config', error)
+    return createFailureCheck('genai.config', uiMessage(msgGenAIConfig), error)
   }
 }
 
@@ -286,7 +333,7 @@ async function runLiveGenAiCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
     const result = await deps.runLiveGenAi()
     return createCheck({
       id: 'genai.live',
-      label: 'Live GenAI',
+      label: uiMessage(msgLiveGenAI),
       status: result.status,
       detail: result.detail,
       ...(result.latencyMs !== undefined
@@ -294,7 +341,7 @@ async function runLiveGenAiCheck(deps: DevSmokeDeps): Promise<SmokeCheck> {
         : {}),
     })
   } catch (error) {
-    return createFailureCheck('genai.live', 'Live GenAI', error)
+    return createFailureCheck('genai.live', uiMessage(msgLiveGenAI), error)
   }
 }
 

@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgEnableAIAssessmentAndSaveAProviderModelAnd,
+  msgSubmissionAnalysisTimedOutPleaseRetry,
+  msgSubmissionAnalysisWasCancelledPleaseRetry,
+  msgTheAIConnectionChangedRetryWithTheSavedConnection,
+  msgTheSubmissionCouldNotBeAnalyzedPleaseRetry,
+} from '@/lib/i18n/messages'
 import { loadActiveProviderConfigSnapshot } from '@/features/genai/server/genai-settings-service'
 import { AiDeadlineError, withAiDeadline } from '@/lib/ai'
 import type { Db } from '@/platform/db'
@@ -32,8 +40,7 @@ export async function analyzeLeetCodeSubmissionInBackground(
             status: 'unavailable',
             ...identity,
             reason: 'configuration',
-            message:
-              'Enable AI assessment and save a provider, model, and API key in Settings to analyze this submission.',
+            message: uiMessage(msgEnableAIAssessmentAndSaveAProviderModelAnd),
           }
 
         const result = await analyzeCode(
@@ -50,8 +57,9 @@ export async function analyzeLeetCodeSubmissionInBackground(
             status: 'error',
             ...identity,
             code: 'stale-configuration',
-            message:
-              'The AI connection changed. Retry with the saved connection.',
+            message: uiMessage(
+              msgTheAIConnectionChangedRetryWithTheSavedConnection,
+            ),
           }
         if (result.status === 'error')
           return {
@@ -77,14 +85,14 @@ export async function analyzeLeetCodeSubmissionInBackground(
         code: error.code,
         message:
           error.code === 'timeout'
-            ? 'Submission analysis timed out. Please retry.'
-            : 'Submission analysis was cancelled. Please retry.',
+            ? uiMessage(msgSubmissionAnalysisTimedOutPleaseRetry)
+            : uiMessage(msgSubmissionAnalysisWasCancelledPleaseRetry),
       }
     return {
       status: 'error',
       ...identity,
       code: 'unknown',
-      message: 'The submission could not be analyzed. Please retry.',
+      message: uiMessage(msgTheSubmissionCouldNotBeAnalyzedPleaseRetry),
     }
   }
 }

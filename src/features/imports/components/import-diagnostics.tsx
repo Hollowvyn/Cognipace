@@ -1,3 +1,11 @@
+import { displayEnumLabel } from '@/lib/i18n/enum-labels'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDiagnosticTitle,
+  msgDiagnostic,
+  msgDiagnostics,
+  msgNoDiagnostics,
+} from '@/lib/i18n/messages'
 import { useState } from 'react'
 
 import type { ImportPreviewResponse } from '@/features/imports/api/import-runtime-contracts'
@@ -22,7 +30,7 @@ export function ImportDiagnostics({ diagnostics }: ImportDiagnosticsProps) {
   return (
     <details className="grid min-w-0 gap-2 border-t border-border pt-2">
       <summary className="cursor-pointer text-[length:var(--cp-copy-font-size)] font-semibold">
-        {`Diagnostics (${diagnostics.length})`}
+        {uiMessage(msgDiagnostics, { length: diagnostics.length })}
       </summary>
       {diagnostics.length > 0 ? (
         <>
@@ -32,8 +40,8 @@ export function ImportDiagnostics({ diagnostics }: ImportDiagnosticsProps) {
                 className="grid min-w-0 gap-0.5 border-b border-border/70 pb-2 text-[length:var(--cp-copy-font-size)] last:border-b-0"
                 key={`${diagnostic.path}-${diagnostic.code}-${start + index}`}
               >
-                <span className="font-semibold capitalize">
-                  {diagnostic.severity}
+                <span className="font-semibold">
+                  {displayEnumLabel(diagnostic.severity)}
                 </span>
                 <code className="break-all text-muted-foreground">
                   {diagnostic.path}
@@ -44,7 +52,8 @@ export function ImportDiagnostics({ diagnostics }: ImportDiagnosticsProps) {
           </ul>
           <ImportPagination
             currentPage={page}
-            label="diagnostic"
+            titleLabel={uiMessage(msgDiagnosticTitle)}
+            label={uiMessage(msgDiagnostic)}
             onGoToPage={(nextPage) =>
               setPageState({ diagnostics, page: nextPage })
             }
@@ -53,7 +62,7 @@ export function ImportDiagnostics({ diagnostics }: ImportDiagnosticsProps) {
         </>
       ) : (
         <p className="m-0 text-[length:var(--cp-copy-font-size)] text-muted-foreground">
-          No diagnostics.
+          {uiMessage(msgNoDiagnostics)}
         </p>
       )}
     </details>

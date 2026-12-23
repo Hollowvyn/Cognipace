@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgGoogleDriveBackupIsUnavailableInThisBuild } from '@/lib/i18n/messages'
 import {
   driveBackupPreviewRequestSchema,
   driveBackupPushRequestSchema,
@@ -24,7 +26,7 @@ export function registerDriveBackupHandlers(deps: {
   function service() {
     const active = deps.readService()
     if (!active)
-      throw new Error('Google Drive backup is unavailable in this build.')
+      throw new Error(uiMessage(msgGoogleDriveBackupIsUnavailableInThisBuild))
     return active
   }
 

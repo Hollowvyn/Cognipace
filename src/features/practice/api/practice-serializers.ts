@@ -10,9 +10,11 @@ import type {
 import {
   normalizedPracticeStateSchema,
   practiceDetailsSchema,
+  practiceDisplaySummarySchema,
   practiceReviewResultSchema,
   type SerializedNormalizedPracticeState,
   type SerializedPracticeDetails,
+  type SerializedPracticeDisplaySummary,
   type SerializedReviewResult,
 } from './practice-contracts'
 
@@ -53,6 +55,36 @@ export function serializePracticeDetails(
       ? {
           ...details.latestReview,
           reviewedAt: details.latestReview.reviewedAt.toISOString(),
+        }
+      : null,
+  })
+}
+
+export function serializePracticeDisplaySummary(
+  details: PracticeDetails,
+): SerializedPracticeDisplaySummary {
+  return practiceDisplaySummarySchema.parse({
+    problemSlug: details.problemSlug,
+    phase: details.phase,
+    isStarted: details.isStarted,
+    isDue: details.isDue,
+    isOverdue: details.isOverdue,
+    dueAt: details.dueAt?.toISOString() ?? null,
+    lastReviewedAt: details.lastReviewedAt?.toISOString() ?? null,
+    generation: details.generation,
+    latestAttempt: details.latestAttempt
+      ? {
+          id: details.latestAttempt.id,
+          rating: details.latestAttempt.rating,
+          isCorrect: details.latestAttempt.isCorrect,
+          elapsedSeconds: details.latestAttempt.elapsedSeconds,
+          reviewedAt: details.latestAttempt.reviewedAt.toISOString(),
+        }
+      : null,
+    practice: details.practice
+      ? {
+          lastRating: details.practice.lastRating,
+          bestElapsedSeconds: details.practice.bestElapsedSeconds,
         }
       : null,
   })

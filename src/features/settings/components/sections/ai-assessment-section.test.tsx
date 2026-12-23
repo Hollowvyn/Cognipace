@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import type { AiProviderSecretPresence } from '@/features/genai'
 import {
   clearAiProviderSecretRequestSchema,
@@ -21,7 +21,7 @@ import { useAiConnectionController } from '../../hooks/use-ai-connection-control
 import { useSettingsOperationGate } from '../../hooks/use-settings-operation-gate'
 import { AiAssessmentSection } from './ai-assessment-section'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 
 function renderSection(
   overrides: Partial<UserSettings['aiAssessment']> = {},
@@ -98,6 +98,48 @@ function renderSection(
 beforeEach(() => vi.clearAllMocks())
 
 describe('AiAssessmentSection', () => {
+  it('shows a newly entered key by keyboard and masks it when changing providers or saving', async () => {
+    const user = userEvent.setup()
+    renderSection({ model: 'saved-model' })
+    await screen.findByText('OpenAI · saved-model')
+    const key = screen.getByLabelText('OpenAI API key')
+    await user.type(key, 'synthetic-draft-key')
+    const show = screen.getByRole('button', { name: 'Show entered API key' })
+    show.focus()
+    await user.keyboard(' ')
+    expect(key).toHaveAttribute('type', 'text')
+    expect(show).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('radio', { name: 'Gemini' }))
+    expect(screen.getByLabelText('Gemini API key')).toHaveAttribute(
+      'type',
+      'password',
+    )
+    await user.type(
+      screen.getByLabelText('Gemini API key'),
+      'synthetic-new-key',
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Show entered API key' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Save & make active' }))
+    await waitFor(() =>
+      expect(screen.getByLabelText('Gemini API key')).toHaveValue(''),
+    )
+    expect(screen.getByLabelText('Gemini API key')).toHaveAttribute(
+      'type',
+      'password',
+    )
+  })
+
+  it('links the published privacy policy beside the AI data-sharing controls', async () => {
+    renderSection()
+    const policy = await screen.findByRole('link', { name: 'Privacy policy' })
+    expect(policy).toHaveAttribute(
+      'href',
+      'https://github.com/Hollowvyn/CogniPace/blob/main/PRIVACY.md',
+    )
+    expect(policy).toHaveAttribute('rel', 'noopener noreferrer')
+  })
   it.each([
     ['OpenAI', 'https://platform.openai.com'],
     ['Anthropic', 'https://console.anthropic.com'],

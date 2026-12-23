@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   getNotesAssessmentViaRuntime,
   getNotesSubmissionViaRuntime,
@@ -9,7 +9,7 @@ import {
 import type { NotesResult } from '../api/notes-contracts'
 import { SubmissionDetail } from './submission-detail'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 vi.mock('../api/notes-api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/notes-api')>()),
   getNotesSubmissionViaRuntime: vi.fn(),

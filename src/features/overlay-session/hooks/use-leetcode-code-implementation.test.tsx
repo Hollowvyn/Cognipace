@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   generateLeetCodeImplementationViaRuntime,
   cancelLeetCodeImplementationViaRuntime,
@@ -14,7 +14,7 @@ import {
 import { useLeetCodeCodeImplementation } from './use-leetcode-code-implementation'
 import type { CodeAnalysisState } from './use-leetcode-code-analysis'
 const connection = vi.hoisted(() => ({ revision: 0 }))
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 vi.mock('@/features/genai', () => ({
   useGenAiConfigurationRevision: () => ({
     revision: connection.revision,

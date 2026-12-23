@@ -1,5 +1,9 @@
 const DRAFT_STORAGE_KEY_PREFIX = 'cognipace:track-draft:'
 const MAX_DRAFT_AGE_MS = 60 * 60 * 1000
+const MAX_MEMORY_DRAFTS = 16
+const memoryDrafts = new Map<string, LibrarySelectionTrackDraft>()
+const temporaryDraftIds = new Set<string>()
+const discardedDraftIds = new Set<string>()
 
 export interface LibrarySelectionTrackDraft {
   createdAt: string
@@ -35,10 +39,17 @@ export function createLibrarySelectionTrackDraft(
     createdAt: now.toISOString(),
   }
 
-  getStorage(options.storage).setItem(
-    getDraftStorageKey(draft.id),
-    JSON.stringify(draft),
-  )
+  discardedDraftIds.delete(draft.id)
+  rememberDraft(draft)
+  try {
+    getStorage(options.storage).setItem(
+      getDraftStorageKey(draft.id),
+      JSON.stringify(draft),
+    )
+    temporaryDraftIds.delete(draft.id)
+  } catch {
+    temporaryDraftIds.add(draft.id)
+  }
 
   return draft
 }
@@ -47,42 +58,30 @@ export function readLibrarySelectionTrackDraft(
   id: string | null | undefined,
   options: LibrarySelectionTrackDraftReadOptions = {},
 ): LibrarySelectionTrackDraft | null {
-  if (!id) {
+  if (!id || discardedDraftIds.has(id)) {
     return null
   }
 
-  const storage = getStorage(options.storage)
   const key = getDraftStorageKey(id)
-  const value = storage.getItem(key)
-
-  if (value === null) {
-    return null
-  }
-
   try {
+    const value = getStorage(options.storage).getItem(key)
+    if (value === null) return readMemoryDraft(id, options.now)
     const draft: unknown = JSON.parse(value)
     if (!isLibrarySelectionTrackDraft(draft, id)) {
-      storage.removeItem(key)
+      clearLibrarySelectionTrackDraft(id, options)
       return null
     }
 
-    const createdAtTime = Date.parse(draft.createdAt)
-    const nowTime = (options.now ?? new Date()).getTime()
-
-    if (
-      Number.isNaN(createdAtTime) ||
-      new Date(createdAtTime).toISOString() !== draft.createdAt ||
-      createdAtTime > nowTime ||
-      nowTime - createdAtTime > MAX_DRAFT_AGE_MS
-    ) {
-      storage.removeItem(key)
+    if (!isCurrentDraft(draft, options.now)) {
+      clearLibrarySelectionTrackDraft(id, options)
       return null
     }
 
+    rememberDraft(draft)
+    temporaryDraftIds.delete(id)
     return draft
   } catch {
-    storage.removeItem(key)
-    return null
+    return readMemoryDraft(id, options.now)
   }
 }
 
@@ -94,7 +93,51 @@ export function clearLibrarySelectionTrackDraft(
     return
   }
 
-  getStorage(options.storage).removeItem(getDraftStorageKey(id))
+  memoryDrafts.delete(id)
+  temporaryDraftIds.delete(id)
+  discardedDraftIds.add(id)
+  if (discardedDraftIds.size > MAX_MEMORY_DRAFTS * 2) {
+    discardedDraftIds.delete(discardedDraftIds.values().next().value!)
+  }
+  try {
+    getStorage(options.storage).removeItem(getDraftStorageKey(id))
+  } catch {
+    // A saved track must not be reported as failed because draft cleanup failed.
+  }
+}
+
+export function isLibrarySelectionTrackDraftTemporary(id: string) {
+  return temporaryDraftIds.has(id)
+}
+
+function rememberDraft(draft: LibrarySelectionTrackDraft) {
+  memoryDrafts.set(draft.id, draft)
+  while (memoryDrafts.size > MAX_MEMORY_DRAFTS) {
+    const oldestId = memoryDrafts.keys().next().value!
+    memoryDrafts.delete(oldestId)
+    temporaryDraftIds.delete(oldestId)
+  }
+}
+
+function readMemoryDraft(id: string, now?: Date) {
+  const draft = memoryDrafts.get(id)
+  if (!draft || !isCurrentDraft(draft, now)) {
+    memoryDrafts.delete(id)
+    temporaryDraftIds.delete(id)
+    return null
+  }
+  temporaryDraftIds.add(id)
+  return draft
+}
+
+function isCurrentDraft(draft: LibrarySelectionTrackDraft, now = new Date()) {
+  const createdAt = Date.parse(draft.createdAt)
+  return (
+    !Number.isNaN(createdAt) &&
+    new Date(createdAt).toISOString() === draft.createdAt &&
+    createdAt <= now.getTime() &&
+    now.getTime() - createdAt <= MAX_DRAFT_AGE_MS
+  )
 }
 
 function createDraftId() {

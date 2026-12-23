@@ -1,14 +1,14 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
-import { todayQueueSchema } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
+import { todayQueueSchema } from './queue-contracts'
 import { createQueryTestHarness } from '@/testing/query-test-harness'
 
 import { queueQueryKeys, useTodayQueue } from './queue-api'
 
-vi.mock('@/extension/messaging', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/extension/messaging')>()),
+vi.mock('@/extension/runtime-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/extension/runtime-client')>()),
   sendMessage: vi.fn(),
 }))
 

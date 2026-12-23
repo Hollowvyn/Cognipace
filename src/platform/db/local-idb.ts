@@ -1,5 +1,9 @@
 import { archiveStoreNames } from './local-idb-schema'
 import {
+  assertInstallationWriteAllowed,
+  installationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
+import {
   assertFreshLocalStores,
   readReadyArchive,
 } from './local-root-validation'
@@ -18,6 +22,7 @@ function asError(value: unknown): Error {
 export function createLocalIdbStore(
   factory: IDBFactory,
   databaseName = 'cognipace-local-v1',
+  options: { allowErasure?: boolean } = {},
 ): LocalIdbStore {
   function openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -68,7 +73,19 @@ export function createLocalIdbStore(
         fail: (error: unknown) => void,
       ) => void,
     ): Promise<T> {
+      if (mode === 'readwrite' && !options.allowErasure) {
+        const admission = installationWriteAdmission()
+        if (admission) await admission
+      }
       const database = await openDatabase()
+      if (mode === 'readwrite' && !options.allowErasure) {
+        try {
+          assertInstallationWriteAllowed()
+        } catch (error) {
+          database.close()
+          throw error
+        }
+      }
       return new Promise<T>((resolve, reject) => {
         let transaction: IDBTransaction
         try {

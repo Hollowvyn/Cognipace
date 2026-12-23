@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgOriginalSchedulingContextIsAmbiguousUpdateEstimateIsUnavailable,
+  msgPracticeIsUnavailable,
+  msgPreviewContextChangedRefreshToTryAgain,
+  msgReviewContextChangedRefreshBeforeUsingThisEstimate,
+  msgSchedulingContextIsUnavailable,
+} from '@/lib/i18n/messages'
 import { useQuery } from '@tanstack/react-query'
 
 import {
@@ -42,7 +50,8 @@ export function useOverlayReviewPreview(options: {
     enabled,
     staleTime: Infinity,
     queryFn: async () => {
-      if (!slug || !generation) throw new Error('Practice is unavailable.')
+      if (!slug || !generation)
+        throw new Error(uiMessage(msgPracticeIsUnavailable))
       const request: PracticePreviewRequest = submitted
         ? {
             mode: 'update',
@@ -66,7 +75,7 @@ export function useOverlayReviewPreview(options: {
       const { surface: _surface, ...identity } = request
       void _surface
       if (JSON.stringify(response.identity) !== JSON.stringify(identity)) {
-        throw new Error('Preview context changed. Refresh to try again.')
+        throw new Error(uiMessage(msgPreviewContextChangedRefreshToTryAgain))
       }
       return response
     },
@@ -82,10 +91,12 @@ export function useOverlayReviewPreview(options: {
       status: 'unavailable',
       reason:
         result.status === 'conflict'
-          ? 'Review context changed. Refresh before using this estimate.'
+          ? uiMessage(msgReviewContextChangedRefreshBeforeUsingThisEstimate)
           : result.reason === 'unsupported-legacy'
-            ? 'Original scheduling context is ambiguous; Update estimate is unavailable.'
-            : 'Scheduling context is unavailable.',
+            ? uiMessage(
+                msgOriginalSchedulingContextIsAmbiguousUpdateEstimateIsUnavailable,
+              )
+            : uiMessage(msgSchedulingContextIsUnavailable),
     }
   }
   return { status: 'ready', result }

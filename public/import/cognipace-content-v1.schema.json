@@ -45,9 +45,7 @@
                           { "type": "null" }
                         ]
                       },
-                      "title": {
-                        "anyOf": [{ "type": "string" }, { "type": "null" }]
-                      },
+                      "title": { "type": ["string", "null"] },
                       "difficulty": {
                         "anyOf": [
                           {
@@ -57,9 +55,7 @@
                           { "type": "null" }
                         ]
                       },
-                      "isPremium": {
-                        "anyOf": [{ "type": "boolean" }, { "type": "null" }]
-                      },
+                      "isPremium": { "type": ["boolean", "null"] },
                       "topics": {
                         "anyOf": [
                           {
@@ -110,9 +106,7 @@
                         "type": "string",
                         "pattern": "^https:\\/\\/(?:www\\.)?leetcode\\.com(?::443)?\\/problems\\/(?=[a-z0-9-]{1,200}(?:[/?#]|$))[a-z0-9]+(?:-[a-z0-9]+)*(?:[/?#].*)?$"
                       },
-                      "title": {
-                        "anyOf": [{ "type": "string" }, { "type": "null" }]
-                      },
+                      "title": { "type": ["string", "null"] },
                       "difficulty": {
                         "anyOf": [
                           {
@@ -122,9 +116,7 @@
                           { "type": "null" }
                         ]
                       },
-                      "isPremium": {
-                        "anyOf": [{ "type": "boolean" }, { "type": "null" }]
-                      },
+                      "isPremium": { "type": ["boolean", "null"] },
                       "topics": {
                         "anyOf": [
                           {
@@ -178,10 +170,8 @@
                 "maxLength": 200,
                 "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
               },
-              "title": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-              "description": {
-                "anyOf": [{ "type": "string" }, { "type": "null" }]
-              },
+              "title": { "type": ["string", "null"] },
+              "description": { "type": ["string", "null"] },
               "groups": {
                 "minItems": 1,
                 "type": "array",
@@ -194,9 +184,7 @@
                       "maxLength": 200,
                       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                     },
-                    "title": {
-                      "anyOf": [{ "type": "string" }, { "type": "null" }]
-                    },
+                    "title": { "type": ["string", "null"] },
                     "problems": {
                       "anyOf": [
                         {

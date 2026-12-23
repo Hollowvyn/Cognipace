@@ -1,3 +1,26 @@
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import {
+  msgPracticeGoalProgress,
+  msgCompletedToday,
+  msgDailyGoalIsDisabled,
+  msgGoalQualifiedDays,
+  msgHM,
+  msgNoReviewPressureIsWaitingTryExtraPracticeFor,
+  msgOpenLibrarybcb71c,
+  msgOpenProblem9b0e46,
+  msgProblemsReadyForReview,
+  msgQueueClear,
+  msgRecordedTimeOnTodaySSubmissions,
+  msgReview,
+  msgReviewNow,
+  msgReviewsDue,
+  msgStreak,
+  msgTimeToday,
+  msgUniqueProblemsPracticed,
+  msgCompactMinutes,
+  msgCompactHours,
+  msgLessThanCompactMinutes,
+} from '@/lib/i18n/messages'
 import type {
   AppShellQueueItem,
   DashboardAppShellData,
@@ -57,30 +80,26 @@ function createPrimaryView(
   if (!problem) {
     return {
       kind: 'queue-clear',
-      kicker: 'Review Now',
-      title: 'Queue Clear',
-      detail:
-        'No review pressure is waiting. Try Extra Practice for a future review card.',
-      actionLabel: 'Open Library',
+      kicker: uiMessage(msgReviewNow),
+      title: uiMessage(msgQueueClear),
+      detail: uiMessage(msgNoReviewPressureIsWaitingTryExtraPracticeFor),
+      actionLabel: uiMessage(msgOpenLibrarybcb71c),
     }
   }
 
-  const queueItem = data.queue.items.find(
-    (item) => item.problem.problemSlug === problem.problemSlug,
-  )
-  const queueItemStatus = queueItem
-    ? getQueueItemStatusPresentation(queueItem.reason)
+  const queueItemStatus = data.recommendation.reason
+    ? getQueueItemStatusPresentation(data.recommendation.reason)
     : null
 
   return {
     kind: 'problem',
-    kicker: 'Review Now',
+    kicker: uiMessage(msgReviewNow),
     title: problem.title,
     detail: data.recommendation.detail,
-    actionLabel: 'Open Problem',
-    categoryLabel: queueItemStatus?.label ?? 'Review',
+    actionLabel: uiMessage(msgOpenProblem9b0e46),
+    categoryLabel: queueItemStatus?.label ?? uiMessage(msgReview),
     dueAt: data.recommendation.dueAt,
-    isOverdue: queueItem?.state.isOverdue ?? false,
+    isOverdue: data.recommendation.isOverdue,
     problem,
   }
 }
@@ -92,44 +111,50 @@ function createMetricViews(
 
   return [
     {
-      label: 'Reviews Due',
-      value: String(data.queue.dueCount),
-      caption: 'Problems ready for review.',
+      label: uiMessage(msgReviewsDue),
+      value: displayNumber(data.queue.dueCount),
+      caption: uiMessage(msgProblemsReadyForReview),
     },
     {
-      label: 'Completed Today',
+      label: uiMessage(msgCompletedToday),
       value:
         progress.dailyGoal > 0
-          ? `${progress.completedToday}/${progress.dailyGoal}`
-          : String(progress.completedToday),
+          ? uiMessage(msgPracticeGoalProgress, {
+              completed: progress.completedToday,
+              goal: progress.dailyGoal,
+            })
+          : displayNumber(progress.completedToday),
       caption:
         progress.dailyGoal > 0
-          ? 'Unique problems practiced.'
-          : 'Daily goal is disabled.',
+          ? uiMessage(msgUniqueProblemsPracticed)
+          : uiMessage(msgDailyGoalIsDisabled),
     },
     {
-      label: 'Streak',
-      value: String(progress.currentStreak),
-      caption: 'Goal-qualified days.',
+      label: uiMessage(msgStreak),
+      value: displayNumber(progress.currentStreak),
+      caption: uiMessage(msgGoalQualifiedDays),
     },
     {
-      label: 'Time Today',
+      label: uiMessage(msgTimeToday),
       value: formatRecordedTime(progress.recordedSecondsToday),
-      caption: "Recorded time on today's submissions.",
+      caption: uiMessage(msgRecordedTimeOnTodaySSubmissions),
     },
   ]
 }
 
 function formatRecordedTime(seconds: number) {
-  if (seconds === 0) return '0m'
+  if (seconds === 0) return uiMessage(msgCompactMinutes, { minutes: 0 })
 
   const totalMinutes = Math.floor(seconds / 60)
-  if (totalMinutes === 0) return '<1m'
+  if (totalMinutes === 0)
+    return uiMessage(msgLessThanCompactMinutes, { minutes: 1 })
 
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
 
-  if (hours === 0) return `${minutes}m`
+  if (hours === 0) return uiMessage(msgCompactMinutes, { minutes })
 
-  return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`
+  return minutes === 0
+    ? uiMessage(msgCompactHours, { hours })
+    : uiMessage(msgHM, { hours: hours, minutes: minutes })
 }

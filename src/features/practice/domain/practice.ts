@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgInvalidPracticeStatus } from '@/lib/i18n/messages'
 import {
   getRetrievability,
   type FsrsCardKind,
@@ -28,7 +30,7 @@ export type ReviewMode = (typeof reviewModes)[number]
 
 export function parsePracticeStatus(value: string): PracticeStatus {
   if (!practiceStatuses.includes(value as PracticeStatus)) {
-    throw new Error(`Invalid practice status "${value}".`)
+    throw new Error(uiMessage(msgInvalidPracticeStatus, { value: value }))
   }
 
   return value as PracticeStatus

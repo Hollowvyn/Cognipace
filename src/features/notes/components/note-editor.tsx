@@ -1,3 +1,23 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCodeBlock,
+  msgApproach,
+  msgComplexity,
+  msgCopyMyDraft,
+  msgDisplayMode,
+  msgHeading,
+  msgInlineCode,
+  msgLink,
+  msgList,
+  msgMarkdownFormatting,
+  msgMistakes,
+  msgNotePrompts,
+  msgPreview,
+  msgRetry,
+  msgStartFresh,
+  msgWrite,
+  msgYourNoteIsEmpty,
+} from '@/lib/i18n/messages'
 import { Component, useId, useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
@@ -21,13 +41,17 @@ export interface NoteEditorProps {
 }
 
 const formats = [
-  { label: 'Heading', action: 'heading' },
-  { label: 'List', action: 'list' },
-  { label: 'Link', action: 'link' },
-  { label: 'Inline code', action: 'inline-code' },
-  { label: 'Code block', action: 'code-block' },
+  { label: uiMessage(msgHeading), action: 'heading' },
+  { label: uiMessage(msgList), action: 'list' },
+  { label: uiMessage(msgLink), action: 'link' },
+  { label: uiMessage(msgInlineCode), action: 'inline-code' },
+  { label: uiMessage(msgCodeBlock), action: 'code-block' },
 ] as const
-const prompts = ['Approach', 'Mistakes', 'Complexity'] as const
+const prompts = [
+  uiMessage(msgApproach),
+  uiMessage(msgMistakes),
+  uiMessage(msgComplexity),
+] as const
 
 class PreviewBoundary extends Component<
   { markdown: string },
@@ -42,7 +66,10 @@ class PreviewBoundary extends Component<
   override render() {
     const { markdown } = this.props
     return this.state.failed ? (
-      <pre className="min-w-0 text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
+      <pre
+        dir="auto"
+        className="min-w-0 text-base whitespace-pre-wrap [overflow-wrap:anywhere]"
+      >
         {markdown}
       </pre>
     ) : (
@@ -107,12 +134,12 @@ export function NoteEditor({
           <label
             id={labelId}
             htmlFor={editorId}
-            className="text-sm font-semibold"
+            className="text-base font-semibold"
           >
             {label}
           </label>
         ) : (
-          <p id={labelId} className="text-sm font-semibold">
+          <p id={labelId} className="text-base font-semibold">
             {label}
           </p>
         )}
@@ -128,7 +155,7 @@ export function NoteEditor({
       {editable ? (
         <>
           <div
-            aria-label={label + ' display mode'}
+            aria-label={uiMessage(msgDisplayMode, { label })}
             className="flex min-w-0 flex-wrap gap-1"
             role="group"
           >
@@ -141,7 +168,7 @@ export function NoteEditor({
                 variant={view.mode === mode ? 'secondary' : 'outline'}
                 onClick={() => commands.setMode(mode)}
               >
-                {mode === 'write' ? 'Write' : 'Preview'}
+                {mode === 'write' ? uiMessage(msgWrite) : uiMessage(msgPreview)}
               </Button>
             ))}
           </div>
@@ -149,7 +176,7 @@ export function NoteEditor({
             {writing ? (
               <>
                 <div
-                  aria-label="Markdown formatting"
+                  aria-label={uiMessage(msgMarkdownFormatting)}
                   className="flex min-w-0 flex-wrap gap-1"
                   role="group"
                 >
@@ -165,10 +192,11 @@ export function NoteEditor({
                   ))}
                 </div>
                 <textarea
+                  dir="auto"
                   id={editorId}
                   ref={textareaRef}
                   aria-describedby={statusId}
-                  className="min-h-28 w-full min-w-0 resize-y rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2 text-sm leading-relaxed text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-28 w-full min-w-0 resize-y rounded-[var(--cp-control-radius)] border border-border bg-background px-3 py-2 text-base leading-relaxed text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={view.draft}
                   onChange={(event) =>
                     commands.change(event.currentTarget.value)
@@ -177,7 +205,7 @@ export function NoteEditor({
                 />
                 {showPrompts ? (
                   <div
-                    aria-label="Note prompts"
+                    aria-label={uiMessage(msgNotePrompts)}
                     className="flex min-w-0 flex-wrap gap-1"
                     role="group"
                   >
@@ -197,8 +225,8 @@ export function NoteEditor({
             ) : view.draft ? (
               <PreviewBoundary markdown={view.draft} />
             ) : (
-              <p className="text-xs text-muted-foreground">
-                Your note is empty.
+              <p className="text-base text-muted-foreground">
+                {uiMessage(msgYourNoteIsEmpty)}
               </p>
             )}
           </div>
@@ -213,7 +241,7 @@ export function NoteEditor({
             <PreviewBoundary markdown={view.document.markdown} />
           ) : null}
           <Button size="sm" variant="outline" onClick={commands.startFresh}>
-            Start fresh
+            {uiMessage(msgStartFresh)}
           </Button>
         </div>
       ) : null}
@@ -237,7 +265,7 @@ export function NoteEditor({
           ) : null}
           <div className="flex min-w-0 flex-wrap gap-1">
             <Button size="sm" variant="outline" onClick={commands.retry}>
-              Retry
+              {uiMessage(msgRetry)}
             </Button>
             {view.draft ? (
               <Button
@@ -245,7 +273,7 @@ export function NoteEditor({
                 variant="outline"
                 onClick={() => void commands.copyDraft()}
               >
-                Copy my draft
+                {uiMessage(msgCopyMyDraft)}
               </Button>
             ) : null}
           </div>

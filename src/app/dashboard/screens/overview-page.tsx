@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgOpenLibrary,
+  msgOpenTracks,
+  msgWhatShouldIPracticeNow,
+} from '@/lib/i18n/messages'
 import { Link } from '@tanstack/react-router'
 import { BookOpen, Map } from 'lucide-react'
 
@@ -23,14 +30,15 @@ export function OverviewPage() {
         actions={headerActions}
         title={dashboardRouteMeta.overview.staticData.title}
       >
-        What should I practice now?
+        {uiMessage(msgWhatShouldIPracticeNow)}
       </DashboardPageHeader>
       <DashboardPageBody>
         <OverviewScreen
           libraryAction={
             <Link to={dashboardPaths.library}>
-              <BookOpen aria-hidden="true" />
-              Open Library
+              {uiMessageParts(msgOpenLibrary, {
+                bookOpen: <BookOpen aria-hidden="true" />,
+              })}
             </Link>
           }
           renderViewProblemAction={(problem) => (
@@ -41,8 +49,9 @@ export function OverviewPage() {
           )}
           tracksAction={
             <Link to={dashboardPaths.tracks}>
-              <Map aria-hidden="true" />
-              Open Tracks
+              {uiMessageParts(msgOpenTracks, {
+                map: <Map aria-hidden="true" />,
+              })}
             </Link>
           }
         />

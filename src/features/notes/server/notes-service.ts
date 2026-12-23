@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgProblemDoesNotExist } from '@/lib/i18n/messages'
 import { problemSlugSchema } from '@/features/problems/api/problems-contracts'
 import {
   saveNoteCommandSchema,
@@ -25,7 +27,7 @@ export function createNotesService(
   async function requireProblem(problemSlug: string) {
     problemSlugSchema.parse(problemSlug)
     if (!(await problemExists(problemSlug)))
-      throw new Error('Problem does not exist.')
+      throw new Error(uiMessage(msgProblemDoesNotExist))
   }
   return {
     listPendingInvalidations: () => repository.listPendingInvalidations(),

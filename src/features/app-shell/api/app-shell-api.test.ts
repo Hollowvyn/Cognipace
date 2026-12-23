@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 
 import {
   appShellQueryKeys,
@@ -11,7 +11,7 @@ import {
 } from './app-shell-api'
 import type { AppShellData } from './app-shell-contracts'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 

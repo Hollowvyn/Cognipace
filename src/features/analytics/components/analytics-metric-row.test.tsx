@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createSerializedAnalyticsSummary } from '@/testing/analytics-fixtures'
 import type { SerializedAnalyticsSummary } from '../api/analytics-contracts'
@@ -35,7 +35,49 @@ function metric(name: string) {
   return within(screen.getByLabelText(`${name} metric`))
 }
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('AnalyticsMetricRow', () => {
+  it.each(['de-DE', 'ar-EG'])(
+    'formats large headline counts using the %s browser preference',
+    (locale) => {
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue([locale])
+      renderMetrics({
+        activity: {
+          ...activity,
+          assessmentDays: 12345,
+          distinctSuccessfulProblems: 67890,
+        },
+      })
+      const number = new Intl.NumberFormat(locale)
+      expect(
+        metric('Review Days').getByText(number.format(12345)),
+      ).toBeVisible()
+      expect(
+        metric('Questions solved').getByText(number.format(67890)),
+      ).toBeVisible()
+    },
+  )
+
+  it.each([
+    ['de-DE', 35, '35s'],
+    ['de-DE', 2820, '47m'],
+    ['ar-EG', 35, '٣٥s'],
+    ['ar-EG', 2820, '٤٧m'],
+  ] as const)(
+    'formats a compact duration using %s for %i recorded seconds',
+    (locale, seconds, expected) => {
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue([locale])
+      renderMetrics({
+        activity: { ...activity, successfulRecordedSeconds: seconds },
+      })
+      expect(metric('Recorded solve time').getByText(expected)).toHaveAttribute(
+        'title',
+        `${new Intl.NumberFormat(locale).format(seconds)} recorded seconds`,
+      )
+    },
+  )
+
   it('uses only selected persisted activity for four ordered headlines', () => {
     renderMetrics({ lowSample: true })
     expect(

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createHttpClient, type HttpClient } from '@/platform/http'
+import { pendingGistContent } from './gist-contracts'
 
 import {
   createGitHubGistClient,
@@ -12,6 +13,7 @@ const pinnedRawUrl = `https://gist.githubusercontent.com/octocat/gist_123/raw/${
 function rawFixture(rawUrl: string, rawSize: number) {
   return {
     id: 'gist_123',
+    public: false,
     htmlUrl: null,
     updatedAt: '2026-05-26T12:00:00Z',
     remoteVersion: null,
@@ -23,6 +25,29 @@ function rawFixture(rawUrl: string, rawSize: number) {
 }
 
 describe('GitHub Gist client', () => {
+  it.each([true, undefined])(
+    'never PATCHes a public or unknown destination (%s)',
+    async (visibility) => {
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+        jsonResponse({
+          id: 'gist_123',
+          public: visibility,
+          updated_at: '2026-05-26T12:00:00Z',
+          files: {},
+        }),
+      )
+      const client = createGitHubGistClient({
+        token: 'synthetic-token',
+        httpClient: createFetchHttpClient(fetchMock),
+      })
+      await expect(
+        client.updateSyncGist('gist_123', 'synthetic-study-data'),
+      ).rejects.toThrow(/private/i)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(getFetchCall(fetchMock, 0)[1].method).toBe('GET')
+      expect(getFetchCall(fetchMock, 0)[1].body).toBeUndefined()
+    },
+  )
   it('validates a token through the authenticated user endpoint', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       jsonResponse({
@@ -50,15 +75,16 @@ describe('GitHub Gist client', () => {
     expect(headerValue(init.headers, 'X-GitHub-Api-Version')).toBe('2026-03-10')
   })
 
-  it('creates a private CogniPace sync gist with sync file content', async () => {
+  it('creates a private CogniPace sync gist without study data', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       jsonResponse({
         id: 'gist_123',
+        public: false,
         html_url: 'https://gist.github.com/octocat/gist_123',
         updated_at: '2026-05-26T12:00:00Z',
         files: {
           'cognipace-sync.json': {
-            content: '{"version":1}',
+            content: pendingGistContent,
             raw_url:
               'https://gist.githubusercontent.com/octocat/gist_123/raw/cognipace-sync.json',
           },
@@ -70,12 +96,13 @@ describe('GitHub Gist client', () => {
       httpClient: createFetchHttpClient(fetchMock),
     })
 
-    await expect(client.createSyncGist('{"version":1}')).resolves.toEqual({
+    await expect(client.createSyncGist()).resolves.toEqual({
       id: 'gist_123',
+      public: false,
       htmlUrl: 'https://gist.github.com/octocat/gist_123',
       updatedAt: '2026-05-26T12:00:00Z',
       remoteVersion: null,
-      content: '{"version":1}',
+      content: pendingGistContent,
       contentTruncated: false,
       rawUrl:
         'https://gist.githubusercontent.com/octocat/gist_123/raw/cognipace-sync.json',
@@ -98,7 +125,7 @@ describe('GitHub Gist client', () => {
       public: false,
       files: {
         'cognipace-sync.json': {
-          content: '{"version":1}',
+          content: pendingGistContent,
         },
       },
     })
@@ -130,6 +157,7 @@ describe('GitHub Gist client', () => {
 
     await expect(client.getGist('gist/123')).resolves.toEqual({
       id: 'gist/123',
+      public: null,
       htmlUrl: 'https://gist.github.com/octocat/gist_123',
       updatedAt: '2026-05-26T12:00:00Z',
       remoteVersion: 'remote_2',
@@ -145,16 +173,19 @@ describe('GitHub Gist client', () => {
   })
 
   it('patches the encoded gist path with sync file content', async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      jsonResponse({
-        id: 'gist/123',
-        updated_at: '2026-05-26T12:00:00Z',
-        files: {
-          'cognipace-sync.json': {
-            content: '{"version":3}',
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse({
+          id: 'gist/123',
+          public: false,
+          updated_at: '2026-05-26T12:00:00Z',
+          files: {
+            'cognipace-sync.json': {
+              content: '{"version":3}',
+            },
           },
-        },
-      }),
+        }),
+      ),
     )
     const client = createGitHubGistClient({
       token: 'ghp_secret',
@@ -170,7 +201,7 @@ describe('GitHub Gist client', () => {
       rawUrl: null,
     })
 
-    const [url, init] = getFetchCall(fetchMock, 0)
+    const [url, init] = getFetchCall(fetchMock, 1)
     expect(url).toBe('https://api.github.com/gists/gist%2F123')
     expect(init.method).toBe('PATCH')
     expect(parseJsonBody(init)).toEqual({

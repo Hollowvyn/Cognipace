@@ -1,0 +1,13 @@
+@import 'tailwindcss' source(none);
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+@import '../styles/surfaces.css';
+@import '../styles/print.css';
+
+@source './overlay';
+@source './providers';
+@source '../components/ui';
+@source '../features/overlay-session/components/overlay-shell.tsx';
+@source '../features/overlay-session/components/modes/collapsed';
+@source '../features/overlay-session/components/modes/docked';
+@source '../features/overlay-session/components/modes/expanded/deferred-expanded-overlay.tsx';

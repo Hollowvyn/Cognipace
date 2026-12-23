@@ -2,19 +2,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   staleNotesReadMessage,
   type NotesRequest,
   type NotesResult,
 } from '../api/notes-contracts'
 import { makeNotesArchive, makeNotesFeedback } from '../testing/notes-fixtures'
+import { parseNoteMarkdown } from '../server/note-markdown-parser'
 import {
   ProblemDetailsScreen,
   type ProblemDetailsSelection,
 } from './problem-details-screen'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 
 const empty = {
   formatVersion: 1 as const,
@@ -232,6 +233,8 @@ describe('problem details Notes and History views', () => {
     }
     const bridge = vi.mocked(sendMessage).mockReset()
     bridge.mockImplementation((method, request) => {
+      if (method === 'notes.parsePreview' && request && 'markdown' in request)
+        return Promise.resolve(parseNoteMarkdown(request.markdown))
       if (method === 'notes.openEditor') return lease
       if (method === 'notes.readEditor')
         return Promise.resolve({

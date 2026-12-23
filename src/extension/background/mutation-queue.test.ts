@@ -178,16 +178,21 @@ it('postpones idle maintenance behind queued foreground work', async () => {
   const { runIdleMaintenanceBatch, runInMutationQueue } =
     await import('./mutation-queue')
   let release!: () => void
+  let markStarted!: () => void
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve
+  })
   const foreground = runInMutationQueue(
     () =>
       new Promise<void>((resolve) => {
         release = resolve
+        markStarted()
       }),
   )
   const maintenance = vi.fn(() => Promise.resolve(true))
   expect(await runIdleMaintenanceBatch(maintenance)).toBeNull()
   expect(maintenance).not.toHaveBeenCalled()
-  await Promise.resolve()
+  await started
   release()
   await foreground
 })

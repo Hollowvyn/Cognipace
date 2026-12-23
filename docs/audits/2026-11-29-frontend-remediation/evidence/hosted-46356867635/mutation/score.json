@@ -1,0 +1,49 @@
+{
+  "scope": "Versioned six-mutant behavior boundary sample; not a repository-wide score.",
+  "minimumScore": 100,
+  "score": 100,
+  "results": [
+    {
+      "id": "dashboard-five-item-cap",
+      "surface": "dashboard",
+      "killed": true,
+      "assertion": "returns exactly five Overview items from six eligible queue candidates",
+      "applied": true
+    },
+    {
+      "id": "overlay-tab-selection",
+      "surface": "overlay",
+      "killed": true,
+      "assertion": "preserves tab selection through modes and context refresh",
+      "applied": true
+    },
+    {
+      "id": "overlay-rating-lock",
+      "surface": "overlay",
+      "killed": true,
+      "assertion": "retains the exact accepted command through persistence pending and error while blocking draft edits and restart",
+      "applied": true
+    },
+    {
+      "id": "overlay-context-enabled",
+      "surface": "overlay",
+      "killed": true,
+      "assertion": "loads only after a known slug and refetches through the production app-shell key",
+      "applied": true
+    },
+    {
+      "id": "popup-recommendation-selection",
+      "surface": "popup",
+      "killed": true,
+      "assertion": "rotates recommendations across queue preview candidates",
+      "applied": true
+    },
+    {
+      "id": "popup-extra-practice-limit",
+      "surface": "popup",
+      "killed": true,
+      "assertion": "orders explicitly requested extra practice by lowest current retrievability",
+      "applied": true
+    }
+  ]
+}

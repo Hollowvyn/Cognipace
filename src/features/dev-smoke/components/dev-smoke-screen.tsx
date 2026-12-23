@@ -1,3 +1,40 @@
+import { displayNumber, displayList, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgActiveFingerprint,
+  msgActiveSnapshot,
+  msgAnalytics,
+  msgBytes,
+  msgDashboardSmokeReport,
+  msgFSRSRecovery,
+  msgFail,
+  msgFailedToRunDashboardSmokeChecks,
+  msgGenerated,
+  msgHeadroom,
+  msgLiveProviderSmokeMayCallTheConfiguredProviderSecret,
+  msgLoadingDashboardSmokeReport,
+  msgMeasureStorageAndReadTimings,
+  msgMs,
+  msgP50MsP95Ms,
+  msgPass,
+  msgQueue,
+  msgQuota,
+  msgReadTimings,
+  msgReadTimingsAreUnavailableInThisBrowserSession,
+  msgRetry49ce3f,
+  msgRunLiveGenAIProviderSmoke,
+  msgSamplesMs,
+  msgSequentialBackgroundServiceReadsOneWarmupAndFiveTimed,
+  msgSkip,
+  msgSmokeChecks,
+  msgStorageCapacity,
+  msgStorageUsageIsUnavailableInThisBrowserSession,
+  msgTopicsRecovery,
+  msgTotalLocalStorage,
+  msgTracksRecovery,
+  msgUnavailable,
+  msgWarn,
+} from '@/lib/i18n/messages'
 import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 
@@ -17,7 +54,7 @@ export function DevSmokeScreen() {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--cp-surface-gap)]">
       <Surface className="grid gap-3">
-        <label className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+        <label className="flex min-w-0 items-center gap-2 text-base font-semibold text-foreground">
           <input
             checked={runLiveGenAi}
             className="size-4 accent-primary"
@@ -27,15 +64,14 @@ export function DevSmokeScreen() {
             }}
             type="checkbox"
           />
-          <span>Run live GenAI provider smoke</span>
+          <span>{uiMessage(msgRunLiveGenAIProviderSmoke)}</span>
         </label>
         {runLiveGenAi ? (
           <InlineStatus tone="warning">
-            Live provider smoke may call the configured provider. Secret values
-            are never shown here.
+            {uiMessage(msgLiveProviderSmokeMayCallTheConfiguredProviderSecret)}
           </InlineStatus>
         ) : null}
-        <label className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+        <label className="flex min-w-0 items-center gap-2 text-base font-semibold text-foreground">
           <input
             checked={includeCapacity}
             className="size-4 accent-primary"
@@ -45,7 +81,7 @@ export function DevSmokeScreen() {
             }}
             type="checkbox"
           />
-          <span>Measure storage and read timings</span>
+          <span>{uiMessage(msgMeasureStorageAndReadTimings)}</span>
         </label>
       </Surface>
 
@@ -65,7 +101,7 @@ export function DevSmokeScreen() {
 function LoadingState() {
   return (
     <Surface>
-      <InlineStatus>Loading dashboard smoke report...</InlineStatus>
+      <InlineStatus>{uiMessage(msgLoadingDashboardSmokeReport)}</InlineStatus>
     </Surface>
   )
 }
@@ -74,12 +110,13 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <Surface className="grid gap-3">
       <InlineStatus role="alert" tone="danger">
-        Failed to run dashboard smoke checks.
+        {uiMessage(msgFailedToRunDashboardSmokeChecks)}
       </InlineStatus>
       <div>
         <Button onClick={onRetry} size="sm" variant="outline">
-          <RefreshCw aria-hidden="true" />
-          Retry
+          {uiMessageParts(msgRetry49ce3f, {
+            refreshCw: <RefreshCw aria-hidden="true" />,
+          })}
         </Button>
       </div>
     </Surface>
@@ -89,16 +126,16 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 function Report({ report }: { report: DevSmokeReport }) {
   return (
     <Surface
-      aria-label="Dashboard smoke report"
+      aria-label={uiMessage(msgDashboardSmokeReport)}
       className="grid gap-4"
       role="region"
     >
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
         <h2 className="m-0 text-[length:var(--cp-title-font-size)] font-bold leading-tight text-foreground">
-          Smoke Checks
+          {uiMessage(msgSmokeChecks)}
         </h2>
-        <p className="m-0 text-xs text-muted-foreground">
-          Generated {report.generatedAt}
+        <p className="m-0 text-base text-muted-foreground">
+          {uiMessageParts(msgGenerated, { generatedAt: report.generatedAt })}
         </p>
       </div>
 
@@ -123,12 +160,12 @@ function Report({ report }: { report: DevSmokeReport }) {
                   {status.label}
                 </span>
               </div>
-              <p className="m-0 text-sm leading-snug text-muted-foreground">
+              <p className="m-0 text-base leading-snug text-muted-foreground">
                 {sanitizeSmokeDetail(check.detail)}
               </p>
               {typeof check.latencyMs === 'number' ? (
-                <p className="m-0 text-xs font-semibold tabular-nums text-muted-foreground">
-                  {check.latencyMs} ms
+                <p className="m-0 text-base font-semibold tabular-nums text-muted-foreground">
+                  {uiMessageParts(msgMs, { latencyMs: check.latencyMs })}
                 </p>
               ) : null}
             </li>
@@ -150,38 +187,55 @@ function ReadTimingsReport({
 }) {
   if (timings.status === 'unavailable') {
     return (
-      <section aria-label="Read timings">
-        <h3 className="font-semibold">Read timings</h3>
+      <section aria-label={uiMessage(msgReadTimings)}>
+        <h3 className="font-semibold">{uiMessage(msgReadTimings)}</h3>
         <InlineStatus tone="warning">
-          Read timings are unavailable in this browser session.
+          {uiMessage(msgReadTimingsAreUnavailableInThisBrowserSession)}
         </InlineStatus>
       </section>
     )
   }
 
   return (
-    <section aria-label="Read timings" className="grid gap-2 text-sm">
-      <h3 className="m-0 font-semibold">Read timings</h3>
+    <section
+      aria-label={uiMessage(msgReadTimings)}
+      className="grid gap-2 text-base"
+    >
+      <h3 className="m-0 font-semibold">{uiMessage(msgReadTimings)}</h3>
       <p className="m-0 text-muted-foreground">
-        Sequential background service reads; one warmup and five timed calls per
-        operation. These exclude runtime messaging and are separate from the
-        health checks above.
+        {uiMessage(msgSequentialBackgroundServiceReadsOneWarmupAndFiveTimed)}
       </p>
       {(
         [
-          ['Analytics', timings.analytics],
-          ['Queue', timings.queue],
+          [uiMessage(msgAnalytics), timings.analytics],
+          [uiMessage(msgQueue), timings.queue],
         ] as const
       ).map(([label, operation]) => (
         <div className="grid gap-1" key={label}>
           <p className="m-0 font-semibold">
-            {label}: p50 {operation.p50Ms.toFixed(2)} ms, p95{' '}
-            {operation.p95Ms.toFixed(2)} ms
+            {uiMessageParts(msgP50MsP95Ms, {
+              label: label,
+              toFixed: displayNumber(operation.p50Ms, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+              toFixed2: displayNumber(operation.p95Ms, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }),
+            })}
           </p>
           <p className="m-0 tabular-nums text-muted-foreground">
-            Samples:{' '}
-            {operation.samplesMs.map((sample) => sample.toFixed(2)).join(', ')}{' '}
-            ms
+            {uiMessageParts(msgSamplesMs, {
+              join: displayList(
+                operation.samplesMs.map((sample) =>
+                  displayNumber(sample, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
+                ),
+              ),
+            })}
           </p>
         </div>
       ))}
@@ -196,10 +250,10 @@ function CapacityReport({
 }) {
   if (capacity.status === 'unavailable') {
     return (
-      <section aria-label="Storage capacity">
-        <h3 className="font-semibold">Storage capacity</h3>
+      <section aria-label={uiMessage(msgStorageCapacity)}>
+        <h3 className="font-semibold">{uiMessage(msgStorageCapacity)}</h3>
         <InlineStatus tone="warning">
-          Storage usage is unavailable in this browser session.
+          {uiMessage(msgStorageUsageIsUnavailableInThisBrowserSession)}
         </InlineStatus>
       </section>
     )
@@ -207,27 +261,27 @@ function CapacityReport({
 
   const { storage } = capacity
   const rows = [
-    ['Total local storage', storage.totalBytes],
-    ['Quota', storage.quotaBytes],
-    ['Headroom', storage.headroomBytes],
-    ['Active snapshot', storage.activeSnapshotBytes],
-    ['Active fingerprint', storage.activeFingerprintBytes],
-    ['Topics recovery', storage.recoveryTopicsBytes],
-    ['Tracks recovery', storage.recoveryTracksBytes],
-    ['FSRS recovery', storage.recoveryFsrsBytes],
+    [uiMessage(msgTotalLocalStorage), storage.totalBytes],
+    [uiMessage(msgQuota), storage.quotaBytes],
+    [uiMessage(msgHeadroom), storage.headroomBytes],
+    [uiMessage(msgActiveSnapshot), storage.activeSnapshotBytes],
+    [uiMessage(msgActiveFingerprint), storage.activeFingerprintBytes],
+    [uiMessage(msgTopicsRecovery), storage.recoveryTopicsBytes],
+    [uiMessage(msgTracksRecovery), storage.recoveryTracksBytes],
+    [uiMessage(msgFSRSRecovery), storage.recoveryFsrsBytes],
   ] as const
 
   return (
-    <section aria-label="Storage capacity" className="grid gap-2">
-      <h3 className="m-0 font-semibold">Storage capacity</h3>
-      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-sm">
+    <section aria-label={uiMessage(msgStorageCapacity)} className="grid gap-2">
+      <h3 className="m-0 font-semibold">{uiMessage(msgStorageCapacity)}</h3>
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-base">
         {rows.map(([label, bytes]) => (
           <div className="contents" key={label}>
             <dt>{label}</dt>
             <dd className="m-0 tabular-nums">
               {bytes === null
-                ? 'Unavailable'
-                : `${bytes.toLocaleString()} bytes`}
+                ? uiMessage(msgUnavailable)
+                : uiMessage(msgBytes, { toLocaleString: bytes })}
             </dd>
           </div>
         ))}
@@ -237,10 +291,10 @@ function CapacityReport({
 }
 
 const statusPresentation = {
-  pass: { label: 'Pass', tone: 'success' },
-  warn: { label: 'Warn', tone: 'warning' },
-  fail: { label: 'Fail', tone: 'danger' },
-  skip: { label: 'Skip', tone: 'neutral' },
+  pass: { label: uiMessage(msgPass), tone: 'success' },
+  warn: { label: uiMessage(msgWarn), tone: 'warning' },
+  fail: { label: uiMessage(msgFail), tone: 'danger' },
+  skip: { label: uiMessage(msgSkip), tone: 'neutral' },
 } as const satisfies Record<
   DevSmokeReport['checks'][number]['status'],
   { label: string; tone: Tone }

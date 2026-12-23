@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgProblemInputExceeds24000Characters } from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { problemSlugSchema } from '@/features/problems/api/problems-contracts'
@@ -32,7 +34,7 @@ export const hintProblemSchema = z
     if (JSON.stringify(problem).length > 24000) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Problem input exceeds 24000 characters.',
+        message: uiMessage(msgProblemInputExceeds24000Characters),
       })
     }
   })

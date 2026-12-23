@@ -114,8 +114,12 @@ export function AnalyticsChartPanel({
       >
         <header className="cp-analytics-card-header">
           <div className="cp-analytics-card-heading">
-            <h2 id={titleId}>{title}</h2>
-            <p id={descriptionId}>{description}</p>
+            <h2 id={titleId}>
+              <bdi>{title}</bdi>
+            </h2>
+            <p id={descriptionId}>
+              <bdi>{description}</bdi>
+            </p>
           </div>
           {headerAction}
         </header>
@@ -159,7 +163,7 @@ export function AnalyticsChartPanel({
           className="m-0 text-[length:var(--cp-section-title-font-size)] font-bold leading-tight text-foreground"
           id={titleId}
         >
-          {title}
+          <bdi>{title}</bdi>
         </h2>
         {question ? (
           <p
@@ -173,7 +177,7 @@ export function AnalyticsChartPanel({
           className="m-0 max-w-3xl text-[length:var(--cp-copy-font-size)] leading-relaxed text-muted-foreground"
           id={descriptionId}
         >
-          {description}
+          <bdi>{description}</bdi>
         </p>
       </header>
 
@@ -193,7 +197,7 @@ export function AnalyticsChartPanel({
         </footer>
       ) : null}
       {warning ? (
-        <p className="m-0 text-[length:var(--cp-badge-font-size)] leading-snug text-muted-foreground">
+        <p className="m-0 text-[length:var(--cp-copy-font-size)] leading-snug text-muted-foreground">
           {warning}
         </p>
       ) : null}

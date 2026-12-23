@@ -1,0 +1,132 @@
+{
+  "source": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+  "rawTestsSha256": "26d42a1751fee6adea04bab6278fa4d8a7bf7cb8f315fc17cc8fad71e8f5053e",
+  "rawSummarySha256": "05a60a5e968ff18568df6c5e16fb3043dc915c58a2cbfbcb73f71ade1648164d",
+  "actualTestCounts": {
+    "success": true,
+    "numTotalTests": 5434,
+    "numPassedTests": 5413,
+    "numFailedTests": 0,
+    "numPendingTests": 21
+  },
+  "productionSourceFiles": 626,
+  "inventoryMatchesActualCompleteGitSource": true,
+  "coveragePathRebaseOnly": true,
+  "originalRemoteRoot": "/home/runner/work/Cognipace/Cognipace",
+  "allFourMetricFloorFailures": [],
+  "globalCoverage": {
+    "lines": {
+      "total": 26585,
+      "covered": 24706,
+      "skipped": 0,
+      "pct": 92.93
+    },
+    "statements": {
+      "total": 27938,
+      "covered": 25738,
+      "skipped": 0,
+      "pct": 92.12
+    },
+    "functions": {
+      "total": 6582,
+      "covered": 6092,
+      "skipped": 0,
+      "pct": 92.55
+    },
+    "branches": {
+      "total": 19704,
+      "covered": 17065,
+      "skipped": 0,
+      "pct": 86.6
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "policySource": {
+    "verify-coverage.mjs": {
+      "sha256": "6d8cdfbfcc33b7e4d749bd2d4bf58d57854e660dd9e4013cf683acfcc60d1fcd",
+      "unchangedSinceAcceptedA19": true
+    },
+    "coverage-policy.mjs": {
+      "sha256": "024d84c33e7af0593c6030dbe2a17a8b7ba1e66c48e9b4cdf34d27064ea51b9c",
+      "unchangedSinceAcceptedA19": true
+    },
+    "coverage-baseline.json": {
+      "sha256": "89c04d71ce7e82b7bb4ebfc56a81b7748262bad44e876f0c605b84b87136fac9",
+      "unchangedSinceAcceptedA19": true
+    }
+  },
+  "baselineUnchanged": true,
+  "actualCliControls": [
+    {
+      "name": "coverage-final-positive",
+      "expectedPass": true,
+      "exitCode": 0,
+      "requiredMarker": "all four metrics retained across 626 production files",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-per-file-drop",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "COVERAGE_GATE:",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-missing-file",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "production files missing from collection",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-failed-run",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "only a successful complete unit run",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-added-uncovered",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "COVERAGE_GATE:",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-ci-record-denied",
+      "expectedPass": false,
+      "exitCode": 1,
+      "requiredMarker": "CI must never rewrite the reviewed baseline.",
+      "markerObserved": true,
+      "controlPassed": true
+    },
+    {
+      "name": "coverage-final-restored-positive",
+      "expectedPass": true,
+      "exitCode": 0,
+      "requiredMarker": "all four metrics retained across 626 production files",
+      "markerObserved": true,
+      "controlPassed": true
+    }
+  ],
+  "currentFilesWithoutRecordedSpecificBaseline": [
+    "src/app/overlay/install-overlay-context-disposal.ts",
+    "src/app/overlay/overlay-startup-recovery.ts",
+    "src/features/notes/client.ts",
+    "src/features/notes/drafts.ts",
+    "src/features/problems/badges.ts",
+    "src/features/sync/header.ts"
+  ],
+  "note": "Actual final hosted counts/metrics remain unchanged; only absolute coverage-summary path keys are rebased for an isolated CLI replay. Raw reports and all source/floors preserved."
+}

@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgChromeStorageLocalIsNotAvailable,
+  msgSecretValueIsRequired,
+  msgTrustedSecretStorageCouldNotBeInitializedPleaseRetry,
+  msgTrustedSecretStorageIsUnavailablePleaseRetry,
+} from '@/lib/i18n/messages'
 import {
   secretStatusSchema,
   storedSecretSchema,
@@ -5,6 +12,10 @@ import {
   type SecretStatus,
 } from './secret-contracts'
 import { createSecretFingerprint } from './secret-redaction'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 
 const secretKeyPrefix = 'cognipace_secret_v1:'
 const secretRevisions = new Map<SecretProviderId, number>()
@@ -21,7 +32,7 @@ export async function restrictSecretStorageAccess() {
       .then(async () => {
         if (typeof localStorage.setAccessLevel !== 'function') {
           throw new Error(
-            'Trusted secret storage is unavailable. Please retry.',
+            uiMessage(msgTrustedSecretStorageIsUnavailablePleaseRetry),
           )
         }
         await localStorage.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
@@ -29,7 +40,7 @@ export async function restrictSecretStorageAccess() {
       .catch(() => {
         storageReadiness.delete(localStorage)
         throw new Error(
-          'Trusted secret storage could not be initialized. Please retry.',
+          uiMessage(msgTrustedSecretStorageCouldNotBeInitializedPleaseRetry),
         )
       })
     storageReadiness.set(localStorage, ready)
@@ -47,7 +58,7 @@ export async function saveSecret(
   const normalizedValue = value.trim()
 
   if (!normalizedValue) {
-    throw new Error('Secret value is required.')
+    throw new Error(uiMessage(msgSecretValueIsRequired))
   }
 
   const storedSecret = storedSecretSchema.parse({
@@ -57,6 +68,8 @@ export async function saveSecret(
     fingerprint: await createSecretFingerprint(normalizedValue),
   })
 
+  await waitForInstallationWriteAdmission()
+  assertInstallationWriteAllowed()
   await readChromeLocalStorage().set({
     [createSecretStorageKey(provider)]: storedSecret,
   })
@@ -119,7 +132,7 @@ function readChromeLocalStorage(): ChromeStorageLocal {
     typeof chrome.storage === 'undefined' ||
     typeof chrome.storage.local === 'undefined'
   ) {
-    throw new Error('chrome.storage.local is not available.')
+    throw new Error(uiMessage(msgChromeStorageLocalIsNotAvailable))
   }
 
   return chrome.storage.local

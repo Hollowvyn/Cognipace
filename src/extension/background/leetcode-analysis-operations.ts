@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAnalysisIDReusedWithDifferentContent,
+  msgAnalysisRequiresAValidSenderTabAndFrame,
+} from '@/lib/i18n/messages'
 import type { AiProviderId } from '@/lib/ai/types'
 
 type ActiveOperation = {
@@ -38,7 +43,7 @@ export function analysisOwner(sender: unknown): string {
   const tabId = tab?.id
   const frameId = isRecord(sender) ? sender.frameId : undefined
   if (!isOwnerId(tabId) || !isOwnerId(frameId))
-    throw new Error('Analysis requires a valid sender tab and frame.')
+    throw new Error(uiMessage(msgAnalysisRequiresAValidSenderTabAndFrame))
   const documentId = isRecord(sender) ? sender.documentId : undefined
   return typeof documentId === 'string' && documentId.length > 0
     ? `${tabId}:${frameId}:${documentId}`
@@ -83,7 +88,7 @@ function runOwnedOperation<T>(
   if (active?.requestId === requestId) {
     if (active.requestDigest !== requestDigest) {
       return Promise.reject(
-        new Error('Analysis ID reused with different content.'),
+        new Error(uiMessage(msgAnalysisIDReusedWithDifferentContent)),
       )
     }
     return active.promise as Promise<T>

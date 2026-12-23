@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 export const devSmokeRequestSchema = z.object({
@@ -24,7 +25,7 @@ export const devSmokeCheckSchema = z.object({
 })
 
 export const devSmokeReportSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   checks: z.array(devSmokeCheckSchema),
   readTimings: z
     .discriminatedUnion('status', [

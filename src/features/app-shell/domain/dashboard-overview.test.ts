@@ -66,6 +66,8 @@ describe('createDashboardOverviewView', () => {
     const view = createDashboardOverviewView(
       createDashboardAppShellData({
         recommendation: {
+          reason: null,
+          isOverdue: false,
           title: 'Queue is clear',
           detail: 'No due reviews or extra practice are queued right now.',
           category: null,
@@ -74,9 +76,6 @@ describe('createDashboardOverviewView', () => {
         },
         queue: {
           dueCount: 0,
-          newCount: 0,
-          reinforcementCount: 0,
-          items: [],
         },
         overview: {
           practiceProgress: {
@@ -84,12 +83,7 @@ describe('createDashboardOverviewView', () => {
             recordedSecondsToday: 0,
             dailyGoal: 4,
             currentStreak: 3,
-            goalMetToday: true,
-            todayDateKey: '2026-05-25',
           },
-          queuePreview: [],
-        },
-        dashboard: {
           queuePreview: [],
         },
       }),
@@ -123,8 +117,6 @@ describe('createDashboardOverviewView', () => {
             recordedSecondsToday: 0,
             dailyGoal: 4,
             currentStreak: 0,
-            goalMetToday: false,
-            todayDateKey: '2026-05-25',
           },
           queuePreview,
         },
@@ -138,7 +130,7 @@ describe('createDashboardOverviewView', () => {
       'Problem 4',
       'Problem 5',
     ])
-    expect(view.queuePreview.map((item) => item.state.problemSlug)).toEqual([
+    expect(view.queuePreview.map((item) => item.problem.problemSlug)).toEqual([
       'problem-1',
       'problem-2',
       'problem-3',

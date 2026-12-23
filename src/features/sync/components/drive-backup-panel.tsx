@@ -1,9 +1,76 @@
+import {
+  displayNumber,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgMebibytes,
+  msgKibibytes,
+  msgADriveBackupCouldNotBeVerified,
+  msgBackUpNow,
+  msgBackUpThisDevice,
+  msgBackUpThisDeviceToDrive,
+  msgBytes,
+  msgChooseWhetherToBackUpThisDeviceOrPreview,
+  msgChromeIsUsingADifferentGoogleAccountReconnectWith,
+  msgCogniPaceCouldNotFinishSavingLocally,
+  msgConfirmABackupFromThisDeviceToContinueThe,
+  msgConfirmBackup,
+  msgConfirmDriveRestore,
+  msgConnectGoogleDrive,
+  msgCouldNotBackUpToGoogleDrive,
+  msgCouldNotConnectToGoogleDrive,
+  msgCouldNotDisconnectGoogleDrive,
+  msgCouldNotFinishRestoringTheSelectedDriveBackup,
+  msgCouldNotLoadDriveBackupStatus,
+  msgCouldNotLoadDriveVersions,
+  msgCouldNotRetryTheDriveBackup,
+  msgCouldNotVerifyTheSelectedDriveVersion,
+  msgDisconnectGoogleDrive,
+  msgDriveBackupCleanupIsPending,
+  msgDriveBackupIsPending,
+  msgDriveBackupRestored,
+  msgDriveHasConflictingBackups,
+  msgDriveHasConflictingBackupsChooseWhichDataToKeep,
+  msgDrivePreviewVersionChanged,
+  msgDriveVersion,
+  msgDriveVersionFrom,
+  msgGoogleDriveAccessWasNotGranted,
+  msgGoogleDriveBackup,
+  msgGoogleDriveIsOutOfSpaceFreeSpaceAnd,
+  msgGoogleDriveIsUnavailableTryAgain,
+  msgLastVerifiedRevision,
+  msgLoadingDriveBackupStatus,
+  msgLocalDataRestoredDriveTakeoverStillNeedsRetry,
+  msgLookingForDriveVersions,
+  msgNoDriveVersionsFound,
+  msgNotes,
+  msgPreviewDriveRestore,
+  msgPrivacyPolicy,
+  msgProblems8e6b86,
+  msgReconnectGoogleDrive,
+  msgReconnectGoogleDriveToResumeBackups,
+  msgRestoreDriveBackup,
+  msgRetryDriveBackup,
+  msgRetryDriveVersions,
+  msgRetryStatus,
+  msgSavedAINotes,
+  msgSubmissions,
+  msgText3a0478,
+  msgTheDriveBackupFolderIsUnavailable,
+  msgTheDriveRestoreStillNeedsAttention,
+  msgThisWillReplaceTheCurrentLocalStudyDataWith,
+  msgUseThisDeviceSCurrentStudyDataAsThe,
+} from '@/lib/i18n/messages'
+
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { InlineStatus } from '@/components/ui/inline-status'
 import { Surface } from '@/components/ui/surface'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
+import { privacyPolicyUrl } from '@/lib/privacy-policy'
 import type { BackupConfirmationDialog } from '@/features/backup'
 import {
   isDriveBackupConfigured,
@@ -23,24 +90,28 @@ import {
 const dashboard = { surface: 'dashboard' } as const
 const statusKey = [...queryKeys.sync.all, 'drive-backup', 'status'] as const
 const versionsKey = [...queryKeys.sync.all, 'drive-backup', 'versions'] as const
-const dateFormat = new Intl.DateTimeFormat(undefined, {
+const dateFormat = getDateFormatter({
   dateStyle: 'medium',
   timeStyle: 'medium',
 })
 const failureText: Record<DriveBackupFailureCode, string> = {
-  'reconnect-required': 'Reconnect Google Drive to resume backups.',
-  'account-mismatch':
-    'Chrome is using a different Google account. Reconnect with the account used for these backups.',
-  'folder-unavailable': 'The Drive backup folder is unavailable.',
-  'quota-exceeded': 'Google Drive is out of space. Free space and retry.',
-  'corrupt-backup': 'A Drive backup could not be verified.',
-  'head-conflict': 'Drive has conflicting backups. Choose which data to keep.',
-  transport: 'Google Drive is unavailable. Try again.',
-  'local-storage': 'CogniPace could not finish saving locally.',
-  'restore-takeover-pending': 'The Drive restore still needs attention.',
+  'reconnect-required': uiMessage(msgReconnectGoogleDriveToResumeBackups),
+  'account-mismatch': uiMessage(
+    msgChromeIsUsingADifferentGoogleAccountReconnectWith,
+  ),
+  'folder-unavailable': uiMessage(msgTheDriveBackupFolderIsUnavailable),
+  'quota-exceeded': uiMessage(msgGoogleDriveIsOutOfSpaceFreeSpaceAnd),
+  'corrupt-backup': uiMessage(msgADriveBackupCouldNotBeVerified),
+  'head-conflict': uiMessage(
+    msgDriveHasConflictingBackupsChooseWhichDataToKeep,
+  ),
+  transport: uiMessage(msgGoogleDriveIsUnavailableTryAgain),
+  'local-storage': uiMessage(msgCogniPaceCouldNotFinishSavingLocally),
+  'restore-takeover-pending': uiMessage(msgTheDriveRestoreStillNeedsAttention),
 }
-const takeoverPendingText =
-  'Local data restored. Drive takeover still needs retry.'
+const takeoverPendingText = uiMessage(
+  msgLocalDataRestoredDriveTakeoverStillNeedsRetry,
+)
 
 type Props = {
   ConfirmationDialog: typeof BackupConfirmationDialog
@@ -130,11 +201,11 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
     // Start Chrome permission and consent from the button's user gesture.
     void run(async () => {
       if (!(await requestDriveConnection())) {
-        setError('Google Drive access was not granted.')
+        setError(uiMessage(msgGoogleDriveAccessWasNotGranted))
         return
       }
       publishStatus(await sendMessage('driveBackup.connect', dashboard))
-    }, 'Could not connect to Google Drive.')
+    }, uiMessage(msgCouldNotConnectToGoogleDrive))
   }
 
   function push(takeover: boolean) {
@@ -143,7 +214,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
         await sendMessage('driveBackup.pushNow', { ...dashboard, takeover }),
       )
       closeConfirmation()
-    }, 'Could not back up to Google Drive.')
+    }, uiMessage(msgCouldNotBackUpToGoogleDrive))
   }
 
   function previewRestore() {
@@ -156,9 +227,9 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
         }),
       )
       if (value.version.versionId !== selected.versionId)
-        throw new Error('Drive preview version changed.')
+        throw new Error(uiMessage(msgDrivePreviewVersionChanged))
       setConfirmation({ kind: 'restore', value })
-    }, 'Could not verify the selected Drive version.')
+    }, uiMessage(msgCouldNotVerifyTheSelectedDriveVersion))
   }
 
   function restore(value: DriveBackupRestorePreview) {
@@ -173,39 +244,48 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
         )
         publishStatus(result.status)
         closeConfirmation()
-        if (result.outcome === 'durable') setNotice('Drive backup restored.')
+        if (result.outcome === 'durable')
+          setNotice(uiMessage(msgDriveBackupRestored))
       } finally {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.backup.pendingReplacement(),
         })
       }
-    }, 'Could not finish restoring the selected Drive backup.')
+    }, uiMessage(msgCouldNotFinishRestoringTheSelectedDriveBackup))
   }
 
   function retry() {
     void run(async () => {
       publishStatus(await sendMessage('driveBackup.retry', dashboard))
-    }, 'Could not retry the Drive backup.')
+    }, uiMessage(msgCouldNotRetryTheDriveBackup))
   }
 
   function disconnect() {
     void run(async () => {
       publishStatus(await sendMessage('driveBackup.disconnect', dashboard))
-    }, 'Could not disconnect Google Drive.')
+    }, uiMessage(msgCouldNotDisconnectGoogleDrive))
   }
 
   return (
     <Surface aria-labelledby={titleId} className="grid gap-3">
-      <h2 id={titleId} className="text-base font-semibold">
-        Google Drive backup
-      </h2>
+      <h3 id={titleId} className="text-base font-semibold">
+        {uiMessage(msgGoogleDriveBackup)}
+      </h3>
+      <a
+        className="w-fit text-[length:var(--cp-copy-font-size)] text-primary underline underline-offset-4"
+        href={privacyPolicyUrl}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {uiMessage(msgPrivacyPolicy)}
+      </a>
       {statusQuery.isPending ? (
-        <InlineStatus>Loading Drive backup status…</InlineStatus>
+        <InlineStatus>{uiMessage(msgLoadingDriveBackupStatus)}</InlineStatus>
       ) : null}
       {statusQuery.isError ? (
         <div className="grid gap-2">
           <InlineStatus role="alert" tone="danger">
-            Could not load Drive backup status.
+            {uiMessage(msgCouldNotLoadDriveBackupStatus)}
           </InlineStatus>
           <div>
             <Button
@@ -213,7 +293,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
               variant="outline"
               onClick={() => void statusQuery.refetch()}
             >
-              Retry status
+              {uiMessage(msgRetryStatus)}
             </Button>
           </div>
         </div>
@@ -221,17 +301,22 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
       {status ? (
         <>
           {status.lastVerified ? (
-            <p className="m-0 text-sm">
-              Last verified{' '}
-              {dateFormat.format(new Date(status.lastVerified.verifiedAt))},
-              revision {status.lastVerified.revision}
+            <p className="m-0 text-base">
+              {uiMessageParts(msgLastVerifiedRevision, {
+                undefined: dateFormat.format(
+                  new Date(status.lastVerified.verifiedAt),
+                ),
+                displayNumber: displayNumber(status.lastVerified.revision),
+              })}
             </p>
           ) : null}
           {status.pending ? (
-            <InlineStatus>Drive backup is pending.</InlineStatus>
+            <InlineStatus>{uiMessage(msgDriveBackupIsPending)}</InlineStatus>
           ) : null}
           {status.cleanupPending ? (
-            <InlineStatus>Drive backup cleanup is pending.</InlineStatus>
+            <InlineStatus>
+              {uiMessage(msgDriveBackupCleanupIsPending)}
+            </InlineStatus>
           ) : null}
           {takeoverPending ? (
             <InlineStatus>{takeoverPendingText}</InlineStatus>
@@ -242,7 +327,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
           ) ? (
             <InlineStatus role="alert" tone="danger">
               {takeoverPending && status.failure === 'head-conflict'
-                ? 'Drive has conflicting backups.'
+                ? uiMessage(msgDriveHasConflictingBackups)
                 : failureText[status.failure]}
             </InlineStatus>
           ) : null}
@@ -253,16 +338,18 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
             </InlineStatus>
           ) : null}
           {choosesDirection ? (
-            <p className="m-0 text-sm">
+            <p className="m-0 text-base">
               {takeoverPending
-                ? 'Confirm a backup from this device to continue the Drive takeover.'
-                : 'Choose whether to back up this device or preview a Drive version to restore.'}
+                ? uiMessage(msgConfirmABackupFromThisDeviceToContinueThe)
+                : uiMessage(msgChooseWhetherToBackUpThisDeviceOrPreview)}
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {!connected || needsConsent ? (
               <Button size="sm" disabled={busy} onClick={connect}>
-                {connected ? 'Reconnect Google Drive' : 'Connect Google Drive'}
+                {connected
+                  ? uiMessage(msgReconnectGoogleDrive)
+                  : uiMessage(msgConnectGoogleDrive)}
               </Button>
             ) : null}
             {canPush ? (
@@ -276,7 +363,9 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
                   } else push(false)
                 }}
               >
-                {choosesDirection ? 'Back up this device' : 'Back up now'}
+                {choosesDirection
+                  ? uiMessage(msgBackUpThisDevice)
+                  : uiMessage(msgBackUpNow)}
               </Button>
             ) : null}
             {connected &&
@@ -292,7 +381,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
                 disabled={busy}
                 onClick={retry}
               >
-                Retry Drive backup
+                {uiMessage(msgRetryDriveBackup)}
               </Button>
             ) : null}
             {connected ? (
@@ -302,7 +391,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
                 disabled={busy}
                 onClick={disconnect}
               >
-                Disconnect Google Drive
+                {uiMessage(msgDisconnectGoogleDrive)}
               </Button>
             ) : null}
           </div>
@@ -310,7 +399,7 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
             versionsQuery.isError ? (
               <div className="grid gap-2">
                 <InlineStatus role="alert" tone="danger">
-                  Could not load Drive versions.
+                  {uiMessage(msgCouldNotLoadDriveVersions)}
                 </InlineStatus>
                 <div>
                   <Button
@@ -319,26 +408,34 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
                     disabled={busy}
                     onClick={() => void versionsQuery.refetch()}
                   >
-                    Retry Drive versions
+                    {uiMessage(msgRetryDriveVersions)}
                   </Button>
                 </div>
               </div>
             ) : selected ? (
               <div className="grid gap-2">
-                <label className="text-sm font-medium" htmlFor={versionId}>
-                  Drive version
+                <label className="text-base font-medium" htmlFor={versionId}>
+                  {uiMessage(msgDriveVersion)}
                 </label>
                 <select
-                  className="min-w-0 rounded-md border bg-background px-2 py-1 text-sm"
+                  className="min-w-0 rounded-md border bg-background px-2 py-1 text-base"
                   id={versionId}
                   disabled={busy}
                   value={selected.versionId}
                   onChange={(event) => setSelectedId(event.currentTarget.value)}
                 >
                   {versions.map((version) => (
-                    <option key={version.versionId} value={version.versionId}>
-                      {dateFormat.format(new Date(version.createdAt))} ·{' '}
-                      {byteLabel(version.size)}
+                    <option
+                      dir="auto"
+                      key={version.versionId}
+                      value={version.versionId}
+                    >
+                      {uiMessageParts(msgText3a0478, {
+                        undefined: dateFormat.format(
+                          new Date(version.createdAt),
+                        ),
+                        bdi: byteLabel(version.size),
+                      })}
                     </option>
                   ))}
                 </select>
@@ -349,15 +446,15 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
                     disabled={busy}
                     onClick={previewRestore}
                   >
-                    Preview Drive restore
+                    {uiMessage(msgPreviewDriveRestore)}
                   </Button>
                 </div>
               </div>
             ) : (
               <InlineStatus>
                 {versionsQuery.isPending
-                  ? 'Looking for Drive versions…'
-                  : 'No Drive versions found.'}
+                  ? uiMessage(msgLookingForDriveVersions)
+                  : uiMessage(msgNoDriveVersionsFound)}
               </InlineStatus>
             )
           ) : null}
@@ -365,9 +462,9 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
       ) : null}
       {confirmation?.kind === 'takeover' ? (
         <ConfirmationDialog
-          title="Back up this device to Drive?"
-          description="Use this device’s current study data as the newest Drive backup. Earlier Drive versions remain available under the backup retention policy."
-          confirmLabel="Confirm backup"
+          title={uiMessage(msgBackUpThisDeviceToDrive)}
+          description={uiMessage(msgUseThisDeviceSCurrentStudyDataAsThe)}
+          confirmLabel={uiMessage(msgConfirmBackup)}
           error={error}
           isPending={busy}
           onCancel={closeConfirmation}
@@ -376,9 +473,11 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
       ) : null}
       {confirmation?.kind === 'restore' ? (
         <ConfirmationDialog
-          title="Restore Drive backup?"
-          description="This will replace the current local study data with the selected Drive backup and keep a local recovery copy. CogniPace will try to make the restored data the newest Drive backup. Earlier versions remain available under the backup retention policy."
-          confirmLabel="Confirm Drive restore"
+          title={uiMessage(msgRestoreDriveBackup)}
+          description={uiMessage(
+            msgThisWillReplaceTheCurrentLocalStudyDataWith,
+          )}
+          confirmLabel={uiMessage(msgConfirmDriveRestore)}
           error={error}
           isPending={busy}
           onCancel={closeConfirmation}
@@ -391,35 +490,48 @@ function ConfiguredDriveBackupPanel({ ConfirmationDialog }: Props) {
 }
 
 function byteLabel(size: number) {
-  if (size >= 1024 * 1024) return (size / (1024 * 1024)).toFixed(1) + ' MiB'
-  if (size >= 1024) return (size / 1024).toFixed(1) + ' KiB'
-  return String(size) + ' bytes'
+  if (size >= 1024 * 1024)
+    return uiMessage(msgMebibytes, {
+      amount: displayNumber(size / (1024 * 1024), {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    })
+  if (size >= 1024)
+    return uiMessage(msgKibibytes, {
+      amount: displayNumber(size / 1024, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    })
+  return uiMessage(msgBytes, { toLocaleString: size })
 }
 
 function RestoreCounts({ value }: { value: DriveBackupRestorePreview }) {
   const counts = value.preview.counts
   return (
-    <div className="grid gap-2 text-sm">
+    <div className="grid gap-2 text-base">
       <p className="m-0">
-        Drive version from{' '}
-        {dateFormat.format(new Date(value.version.createdAt))}
+        {uiMessageParts(msgDriveVersionFrom, {
+          undefined: dateFormat.format(new Date(value.version.createdAt)),
+        })}
       </p>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
         <div>
-          <dt>Problems</dt>
-          <dd>{counts.problems}</dd>
+          <dt>{uiMessage(msgProblems8e6b86)}</dt>
+          <dd>{displayNumber(counts.problems)}</dd>
         </div>
         <div>
-          <dt>Notes</dt>
-          <dd>{counts.notes}</dd>
+          <dt>{uiMessage(msgNotes)}</dt>
+          <dd>{displayNumber(counts.notes)}</dd>
         </div>
         <div>
-          <dt>Submissions</dt>
-          <dd>{counts.submissions}</dd>
+          <dt>{uiMessage(msgSubmissions)}</dt>
+          <dd>{displayNumber(counts.submissions)}</dd>
         </div>
         <div>
-          <dt>Saved AI notes</dt>
-          <dd>{counts.savedAiInclusions}</dd>
+          <dt>{uiMessage(msgSavedAINotes)}</dt>
+          <dd>{displayNumber(counts.savedAiInclusions)}</dd>
         </div>
       </dl>
     </div>

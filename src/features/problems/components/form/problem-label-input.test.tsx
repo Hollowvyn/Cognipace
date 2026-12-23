@@ -15,6 +15,52 @@ const topicOptions = [
 ] satisfies ProblemLabelOption[]
 
 describe('ProblemLabelInput', () => {
+  it('exposes a combobox with only mounted relationships and closes on Tab or focus exit', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <ProblemLabelInput
+          itemName="topic"
+          label="Topics"
+          labels={[]}
+          onChange={() => undefined}
+          options={topicOptions}
+        />
+        <button type="button">Following control</button>
+      </>,
+    )
+    const input = screen.getByRole('combobox', { name: 'Topics' })
+    expect(input).not.toHaveAttribute('aria-controls')
+    await user.click(input)
+    expect(document.getElementById(input.getAttribute('aria-controls')!)).toBe(
+      screen.getByRole('listbox'),
+    )
+    await user.keyboard('{ArrowDown}')
+    expect(
+      document.getElementById(input.getAttribute('aria-activedescendant')!),
+    ).toHaveAttribute('role', 'option')
+    await user.tab()
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(input).not.toHaveAttribute('aria-controls')
+    await user.click(input)
+    await user.click(screen.getByRole('button', { name: 'Following control' }))
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
+  it('keeps option selection on the input instead of adding option tab stops', async () => {
+    const user = userEvent.setup()
+    renderLabelInput()
+    const input = screen.getByLabelText('Topics')
+    await user.click(input)
+    expect(screen.getByRole('option', { name: /Array/ })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
+    await user.click(screen.getByRole('option', { name: /Array/ }))
+    expect(input).toHaveFocus()
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+
   it('selects a matching option with Enter before creating a custom label', async () => {
     const user = userEvent.setup()
     renderLabelInput()

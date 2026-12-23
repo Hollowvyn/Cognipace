@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgATrackMustHaveAtLeastOneGroup,
+  msgMain,
+  msgProblemWasNotFoundForTrack,
+  msgTrackWasNotFound,
+} from '@/lib/i18n/messages'
 import type { Db } from '@/platform/db'
 
 import type { Problem } from '@/features/problems'
@@ -105,7 +112,7 @@ export async function getTrackForEdit(
       track: null,
       groups: [
         {
-          title: 'Main',
+          title: uiMessage(msgMain),
           position: 1,
           problemSlugs: [],
         },
@@ -122,7 +129,9 @@ export async function getTrackForEdit(
   ])
 
   if (!track) {
-    throw new Error(`Track "${request.trackId}" was not found.`)
+    throw new Error(
+      uiMessage(msgTrackWasNotFound, { trackId: request.trackId }),
+    )
   }
 
   const problemSlugsByGroup = groupMembershipProblemSlugs(memberships)
@@ -383,7 +392,10 @@ async function readTrackProblemRows(
 
     if (!problemRow) {
       throw new Error(
-        `Problem "${membership.problemSlug}" was not found for track "${membership.trackId}".`,
+        uiMessage(msgProblemWasNotFoundForTrack, {
+          problemSlug: membership.problemSlug,
+          trackId: membership.trackId,
+        }),
       )
     }
 
@@ -421,7 +433,7 @@ function readCatalogProgress(
 
 function assertTrackHasGroups(groups: readonly unknown[]) {
   if (groups.length === 0) {
-    throw new Error('A track must have at least one group.')
+    throw new Error(uiMessage(msgATrackMustHaveAtLeastOneGroup))
   }
 }
 
@@ -432,7 +444,7 @@ async function assertTrackExists(
   const track = await repository.getTrackById(trackId)
 
   if (!track) {
-    throw new Error(`Track "${trackId}" was not found.`)
+    throw new Error(uiMessage(msgTrackWasNotFound, { trackId: trackId }))
   }
 }
 

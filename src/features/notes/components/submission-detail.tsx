@@ -1,3 +1,48 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAIAssessment,
+  msgAIAssessments,
+  msgAssessmentsCouldNotBeLoaded,
+  msgCodeOutput,
+  msgCompileError,
+  msgCopyCode,
+  msgCopyReflectionDraft,
+  msgCouldNotCopyTheSubmittedCode,
+  msgDiagnostics3af227,
+  msgErrorMessage,
+  msgExpectedOutput,
+  msgFailingTestCase,
+  msgIncludesSuggestedImplementation,
+  msgLastTestCase,
+  msgLoadingAssessment,
+  msgLoadingAssessments,
+  msgLoadingCurrentReflection,
+  msgLoadingSubmission,
+  msgNoAssessmentsHaveBeenArchivedForThisSubmission,
+  msgOmittedFromCapture,
+  msgOnlyAPartialSubmissionWasObservedItsCodeIs,
+  msgPartialCodeCaptured,
+  msgRefreshArchive,
+  msgRetryAssessments,
+  msgRetryReport,
+  msgRetrySubmission,
+  msgRuntimeError,
+  msgSelectASubmissionToSeeItsDetails,
+  msgSelectedSubmission,
+  msgSomeDataWasOmittedFromCapture,
+  msgStandardOutput,
+  msgSubmissionReflection,
+  msgSubmittedCode,
+  msgSubmittedCodeCopied,
+  msgTheAssessmentCouldNotBeLoaded,
+  msgTheSubmissionCouldNotBeLoaded,
+  msgTheSubmittedCodeExceededTheArchiveLimit,
+  msgTheSubmittedCodeIsUnavailable,
+  msgThisAssessmentIsUnavailable,
+  msgThisSubmissionIsUnavailable,
+  msgYourUnfinishedReflection,
+} from '@/lib/i18n/messages'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -25,14 +70,14 @@ import { NoteCopyStatus } from './note-save-status'
 
 const surface = 'dashboard' as const
 const diagnosticLabels = {
-  errorMessage: 'Error message',
-  compileError: 'Compile error',
-  runtimeError: 'Runtime error',
-  failingTestcase: 'Failing test case',
-  lastTestcase: 'Last test case',
-  codeOutput: 'Code output',
-  expectedOutput: 'Expected output',
-  stdOutput: 'Standard output',
+  errorMessage: uiMessage(msgErrorMessage),
+  compileError: uiMessage(msgCompileError),
+  runtimeError: uiMessage(msgRuntimeError),
+  failingTestcase: uiMessage(msgFailingTestCase),
+  lastTestcase: uiMessage(msgLastTestCase),
+  codeOutput: uiMessage(msgCodeOutput),
+  expectedOutput: uiMessage(msgExpectedOutput),
+  stdOutput: uiMessage(msgStandardOutput),
 } satisfies Record<keyof SubmissionRecord['diagnostics'], string>
 const diagnosticKeys = Object.keys(
   diagnosticLabels,
@@ -88,19 +133,20 @@ export function SubmissionDetail({
   if (!enabled) return null
   if (!submissionId || !scope)
     return (
-      <p className="text-sm text-muted-foreground">
-        Select a submission to see its details.
+      <p className="text-base text-muted-foreground">
+        {uiMessage(msgSelectASubmissionToSeeItsDetails)}
       </p>
     )
-  if (selected.isPending) return <p role="status">Loading submission…</p>
+  if (selected.isPending)
+    return <p role="status">{uiMessage(msgLoadingSubmission)}</p>
   if (selected.isError)
     return (
       <div className="grid min-w-0 content-start gap-3">
         <ReadError
           error={selected.error}
           onRefreshScope={onRefreshScope}
-          message="The submission could not be loaded."
-          label="Retry submission"
+          message={uiMessage(msgTheSubmissionCouldNotBeLoaded)}
+          label={uiMessage(msgRetrySubmission)}
           retry={() => void selected.refetch()}
         />
         {matchesNotesReadScope(reflection.view.scope, scope) &&
@@ -109,10 +155,12 @@ export function SubmissionDetail({
           reflection.view.saveStatus === 'saving' ||
           reflection.view.saveStatus === 'conflict') ? (
           <section
-            aria-label="Your unfinished reflection"
-            className="grid min-w-0 gap-2 rounded-md border border-border p-3 text-sm"
+            aria-label={uiMessage(msgYourUnfinishedReflection)}
+            className="grid min-w-0 gap-2 rounded-md border border-border p-3 text-base"
           >
-            <h2 className="font-semibold">Your unfinished reflection</h2>
+            <h2 className="font-semibold">
+              {uiMessage(msgYourUnfinishedReflection)}
+            </h2>
             <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-2">
               {reflection.view.draft}
             </pre>
@@ -122,7 +170,7 @@ export function SubmissionDetail({
                 size="sm"
                 onClick={() => void reflection.commands.copyDraft()}
               >
-                Copy reflection draft
+                {uiMessage(msgCopyReflectionDraft)}
               </Button>
             </div>
             <NoteCopyStatus status={reflection.view.copyStatus} />
@@ -132,21 +180,21 @@ export function SubmissionDetail({
     )
   if (!selected.data || !submission)
     return (
-      <p className="text-sm text-muted-foreground">
-        This submission is unavailable.
+      <p className="text-base text-muted-foreground">
+        {uiMessage(msgThisSubmissionIsUnavailable)}
       </p>
     )
 
   return (
     <section
-      aria-label="Selected submission"
+      aria-label={uiMessage(msgSelectedSubmission)}
       className="grid min-w-0 content-start gap-4 break-words rounded-lg border border-border p-3 sm:p-4"
     >
       <header className="grid gap-1">
         <h2 className="font-semibold">
           {submission.statusText || formatSubmissionStatus(submission.status)}
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           <time dateTime={submission.submittedAt}>
             {formatSubmissionDate(submission.submittedAt)}
           </time>
@@ -161,10 +209,10 @@ export function SubmissionDetail({
       <SubmissionDiagnostics submission={submission} />
       {reflection.view.scope &&
       !matchesNotesReadScope(reflection.view.scope, scope) ? (
-        <p role="status">Loading current reflection…</p>
+        <p role="status">{uiMessage(msgLoadingCurrentReflection)}</p>
       ) : (
         <NoteEditor
-          label="Submission reflection"
+          label={uiMessage(msgSubmissionReflection)}
           view={reflection.view}
           commands={reflection.commands}
         />
@@ -202,7 +250,9 @@ function SubmittedCode({
   return (
     <section className="grid min-w-0 gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Submitted code</h3>
+        <h3 className="text-base font-semibold">
+          {uiMessage(msgSubmittedCode)}
+        </h3>
         {code !== null ? (
           <Button
             type="button"
@@ -210,35 +260,35 @@ function SubmittedCode({
             size="sm"
             onClick={() => void copyCode(code)}
           >
-            Copy code
+            {uiMessage(msgCopyCode)}
           </Button>
         ) : null}
       </div>
       {code === null ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           {submission.codeUnavailableReason === 'oversized'
-            ? 'The submitted code exceeded the archive limit.'
+            ? uiMessage(msgTheSubmittedCodeExceededTheArchiveLimit)
             : partial
-              ? 'Only a partial submission was observed. Its code is unavailable.'
-              : 'The submitted code is unavailable.'}
+              ? uiMessage(msgOnlyAPartialSubmissionWasObservedItsCodeIs)
+              : uiMessage(msgTheSubmittedCodeIsUnavailable)}
         </p>
       ) : (
         <>
           {partial ? (
-            <p className="text-sm text-muted-foreground">
-              Partial code captured.
+            <p className="text-base text-muted-foreground">
+              {uiMessage(msgPartialCodeCaptured)}
             </p>
           ) : null}
-          <pre className="min-w-0 overflow-x-auto rounded-md border border-border bg-muted p-3 text-xs">
+          <pre className="min-w-0 overflow-x-auto rounded-md border border-border bg-muted p-3 text-base">
             <code>{code}</code>
           </pre>
         </>
       )}
       {copy !== 'idle' ? (
-        <p role="status" className="text-sm">
+        <p role="status" className="text-base">
           {copy === 'copied'
-            ? 'Submitted code copied.'
-            : 'Could not copy the submitted code.'}
+            ? uiMessage(msgSubmittedCodeCopied)
+            : uiMessage(msgCouldNotCopyTheSubmittedCode)}
         </p>
       ) : null}
     </section>
@@ -259,21 +309,25 @@ function SubmissionDiagnostics({
 
   return (
     <section className="grid min-w-0 gap-2">
-      <h3 className="text-sm font-semibold">Diagnostics</h3>
-      <dl className="grid min-w-0 gap-2 text-sm">
+      <h3 className="text-base font-semibold">
+        {uiMessage(msgDiagnostics3af227)}
+      </h3>
+      <dl className="grid min-w-0 gap-2 text-base">
         {captured.map((key) => (
           <div key={key} className="grid min-w-0 gap-1">
-            <dt className="font-medium">{diagnosticLabels[key]}</dt>
+            <dt className="font-medium">
+              <bdi>{diagnosticLabels[key]}</bdi>
+            </dt>
             {submission.diagnostics[key] !== null ? (
-              <dd className="whitespace-pre-wrap break-words rounded-md bg-muted p-2 font-mono text-xs">
+              <dd className="whitespace-pre-wrap break-words rounded-md bg-muted p-2 font-mono text-base">
                 {submission.diagnostics[key]}
               </dd>
             ) : null}
             {submission.omittedDiagnostics.includes(key) ? (
               <dd className="text-muted-foreground">
                 {submission.diagnostics[key] !== null
-                  ? 'Some data was omitted from capture.'
-                  : 'Omitted from capture.'}
+                  ? uiMessage(msgSomeDataWasOmittedFromCapture)
+                  : uiMessage(msgOmittedFromCapture)}
               </dd>
             ) : null}
           </div>
@@ -305,20 +359,22 @@ function SubmissionAssessments({
   const items = isStaleNotesRead(query.error) ? undefined : query.data?.items
   return (
     <section className="grid min-w-0 gap-2">
-      <h3 className="text-sm font-semibold">AI assessments</h3>
-      {query.isPending ? <p role="status">Loading assessments…</p> : null}
+      <h3 className="text-base font-semibold">{uiMessage(msgAIAssessments)}</h3>
+      {query.isPending ? (
+        <p role="status">{uiMessage(msgLoadingAssessments)}</p>
+      ) : null}
       {query.isError ? (
         <ReadError
           error={query.error}
           onRefreshScope={onRefreshScope}
-          message="Assessments could not be loaded."
-          label="Retry assessments"
+          message={uiMessage(msgAssessmentsCouldNotBeLoaded)}
+          label={uiMessage(msgRetryAssessments)}
           retry={() => void query.refetch()}
         />
       ) : null}
       {items?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No assessments have been archived for this submission.
+        <p className="text-base text-muted-foreground">
+          {uiMessage(msgNoAssessmentsHaveBeenArchivedForThisSubmission)}
         </p>
       ) : null}
       {items?.map((assessment) => (
@@ -349,17 +405,22 @@ function AssessmentDisclosure({
       className="min-w-0 rounded-md border border-border"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="cursor-pointer rounded-md p-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        AI assessment ·{' '}
-        <time dateTime={assessment.generatedAt}>
-          {formatSubmissionDate(assessment.generatedAt)}
-        </time>
-        <span className="block break-words text-xs text-muted-foreground">
-          {providerMetadata.resolvedModel ?? providerMetadata.model}
-          {assessment.implementationAvailable
-            ? ' · Includes suggested implementation'
-            : ''}
-        </span>
+      <summary className="cursor-pointer rounded-md p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {uiMessageParts(msgAIAssessment, {
+          time: (
+            <time dateTime={assessment.generatedAt}>
+              {formatSubmissionDate(assessment.generatedAt)}
+            </time>
+          ),
+          span: (
+            <span className="block break-words text-xs text-muted-foreground">
+              {providerMetadata.resolvedModel ?? providerMetadata.model}
+              {assessment.implementationAvailable
+                ? uiMessage(msgIncludesSuggestedImplementation)
+                : ''}
+            </span>
+          ),
+        })}
       </summary>
       {open ? (
         <div className="min-w-0 border-t border-border p-3">
@@ -397,21 +458,22 @@ function AssessmentBody({
         expectedScope: scope,
       }),
   })
-  if (query.isPending) return <p role="status">Loading assessment…</p>
+  if (query.isPending)
+    return <p role="status">{uiMessage(msgLoadingAssessment)}</p>
   if (query.isError)
     return (
       <ReadError
         error={query.error}
         onRefreshScope={onRefreshScope}
-        message="The assessment could not be loaded."
-        label="Retry report"
+        message={uiMessage(msgTheAssessmentCouldNotBeLoaded)}
+        label={uiMessage(msgRetryReport)}
         retry={() => void query.refetch()}
       />
     )
   if (!query.data || query.data.assessment.submissionId !== submissionId)
     return (
-      <p className="text-sm text-muted-foreground">
-        This assessment is unavailable.
+      <p className="text-base text-muted-foreground">
+        {uiMessage(msgThisAssessmentIsUnavailable)}
       </p>
     )
   return (
@@ -437,7 +499,7 @@ function ReadError({
 }) {
   const stale = isStaleNotesRead(error)
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">
+    <div role="alert" className="flex flex-wrap items-center gap-2 text-base">
       <span>{stale ? staleNotesReadMessage : message}</span>
       <Button
         type="button"
@@ -445,7 +507,7 @@ function ReadError({
         size="sm"
         onClick={stale && onRefreshScope ? onRefreshScope : retry}
       >
-        {stale ? 'Refresh archive' : label}
+        <bdi>{stale ? uiMessage(msgRefreshArchive) : label}</bdi>
       </Button>
     </div>
   )

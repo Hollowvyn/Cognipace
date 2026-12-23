@@ -1,3 +1,4 @@
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { createUtf8Sha256 } from '@/lib/utf8-sha256'
@@ -14,7 +15,7 @@ const id = z.string().min(1).max(256).regex(/\S/)
 const propertyId = z.string().regex(/^[A-Za-z0-9._-]{1,80}$/)
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/)
 const revision = z.number().int().nonnegative()
-const timestamp = z.iso.datetime()
+const timestamp = utcIsoDatetimeSchema
 const byteSize = z.number().int().positive().max(maxDriveBackupBytes)
 const fileVersion = z.string().regex(/^(?:0|[1-9][0-9]{0,18})$/)
 const destination = { accountId: id, folderId: id }

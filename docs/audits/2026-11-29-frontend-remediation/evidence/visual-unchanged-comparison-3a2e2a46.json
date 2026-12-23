@@ -1,0 +1,15 @@
+{
+  "reviewedGenerationSource": "a74b01250e1475a0a8cdc41f56a7978f6567cb8c",
+  "comparisonSource": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "baselineCount": 52,
+  "changedExpectedBaselines": [],
+  "comparisonReport": "test-results/packaged-linux/run-1796010573846/packaged-extension/results.json",
+  "visualCaseCount": 4,
+  "visualCasesPassed": 4,
+  "snapshotCount": 52,
+  "thresholdsUnchanged": {
+    "maxDiffPixels": 0,
+    "threshold": 0.2
+  },
+  "humanSmoke": "pending"
+}

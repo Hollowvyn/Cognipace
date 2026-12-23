@@ -1,3 +1,15 @@
+import {
+  compareDisplayText,
+  displayNumber,
+  displayPercent,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgEstimatedRecallBelowFSRSTarget,
+  msgLowDurability,
+  msgOverdueD,
+} from '@/lib/i18n/messages'
+
 import { derivePracticeScheduleTiming } from '@/features/practice'
 
 import {
@@ -220,7 +232,10 @@ function compareRetentionRows(
     retentionPriority(left) - retentionPriority(right) ||
     Math.min(0, left.targetGap) - Math.min(0, right.targetGap) ||
     left.targetDurationDays - right.targetDurationDays ||
-    normalizedTitle(left.title).localeCompare(normalizedTitle(right.title))
+    compareDisplayText(
+      normalizedTitle(left.title),
+      normalizedTitle(right.title),
+    )
   )
 }
 
@@ -257,19 +272,23 @@ function buildMemorySignalCandidate(
   if (belowRecall) {
     reasons.push({
       kind: 'below-recall',
-      label: `Estimated recall ${formatPercent(input.retrievability)} · below FSRS target`,
+      label: uiMessage(msgEstimatedRecallBelowFSRSTarget, {
+        percent: formatPercent(input.retrievability),
+      }),
     })
   }
   if (overdue) {
     reasons.push({
       kind: 'overdue',
-      label: `Overdue · ${overdueDays}d`,
+      label: uiMessage(msgOverdueD, { overdueDays: overdueDays }),
     })
   }
   if (lowDurability) {
     reasons.push({
       kind: 'low-durability',
-      label: `Low durability · ${formatDays(input.targetDurationDays!)}`,
+      label: uiMessage(msgLowDurability, {
+        days: formatDays(input.targetDurationDays!),
+      }),
     })
   }
 
@@ -311,19 +330,28 @@ function compareMemorySignals(
   if (left.lane === 0) {
     return (
       right.targetShortfall - left.targetShortfall ||
-      normalizedTitle(left.title).localeCompare(normalizedTitle(right.title))
+      compareDisplayText(
+        normalizedTitle(left.title),
+        normalizedTitle(right.title),
+      )
     )
   }
   if (left.lane === 1) {
     return (
       right.overdueDays - left.overdueDays ||
-      normalizedTitle(left.title).localeCompare(normalizedTitle(right.title))
+      compareDisplayText(
+        normalizedTitle(left.title),
+        normalizedTitle(right.title),
+      )
     )
   }
   return (
     (left.targetDurationDays ?? Infinity) -
       (right.targetDurationDays ?? Infinity) ||
-    normalizedTitle(left.title).localeCompare(normalizedTitle(right.title))
+    compareDisplayText(
+      normalizedTitle(left.title),
+      normalizedTitle(right.title),
+    )
   )
 }
 
@@ -366,9 +394,14 @@ function normalizedTitle(title: string): string {
 }
 
 function formatPercent(value: number): string {
-  return `${Math.round(value * 100)}%`
+  return displayPercent(value, { maximumFractionDigits: 0 })
 }
 
 function formatDays(value: number): string {
-  return `${Number(value.toFixed(1))}d`
+  return displayNumber(value, {
+    style: 'unit',
+    unit: 'day',
+    unitDisplay: 'narrow',
+    maximumFractionDigits: 1,
+  })
 }

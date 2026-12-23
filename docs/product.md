@@ -38,6 +38,12 @@ target and the next track target.
 - Explicit scope: future ideas are not approved work until a human explicitly
   asks for them.
 
+Each surface receives the study data it displays. Popup and Overview use bounded
+queue previews and their own display settings. Overlay receives a current
+practice summary and latest attempt. Historical attempts and free-text practice
+logs remain available in the detail/history views that display them. Requesting
+Extra Practice returns the single candidate shown by that action.
+
 ## Current Status
 
 Implemented or meaningfully wired:
@@ -252,6 +258,10 @@ Current behavior:
   example, file selection, preview, diagnostics, and explicit apply. Imported
   tracks are not automatically activated.
 - Settings manages persisted user preferences through a dirty-state form workflow.
+  A setting's Details action opens a named, scrollable nonmodal help dialog and
+  moves focus into it. Reading focus or pointer hover keeps the help available.
+  Close or Escape returns focus to the Details action; moving focus to another
+  setting dismisses it without moving focus back.
 - Data Management in Settings exports full local backups, validates and restores
   full backups, imports versioned content files, configures optional Google Drive
   backup and legacy GitHub Gist recovery, and performs explicit full local clear
@@ -276,6 +286,13 @@ Current behavior:
   atomically. Retry saving and worker restart resume accepted publication or
   bookkeeping without reapplying the operation. One prior local pair is retained
   for recovery; resets change active data and do not promise secure erasure.
+- Settings also offers a separate confirmed Erase installation data action. It
+  removes previous local study data, all recovery generations, credentials,
+  connection metadata and extension-owned drafts, then reloads with the default
+  catalog. Accepted erasure blocks ordinary writes and can be retried after a
+  worker restart. A random completion epoch and fresh technical scopes remain;
+  remote services and downloaded backups are unaffected. This is logical local
+  deletion rather than a promise to overwrite physical browser or OS backups.
 - The dashboard header shows compact pull and push shortcuts after GitHub Gist
   sync is configured.
 - Analytics shows four selected-period activity totals and ten local evidence
@@ -1002,6 +1019,16 @@ GitHub token and connect or create a private Gist. Connected users stay
 connected when auto-sync is paused; the Manage connection dialog supports stored
 token validation, token replacement, token deletion, and Gist connection
 changes.
+
+Creating a Gist sends only a fixed initialization marker, without study data.
+Connecting an existing Gist verifies its identity and private visibility without
+uploading. Public or unknown destinations are blocked. Before this installation's
+first upload to a destination, Settings or the dashboard shortcut shows the
+verified Gist ID and explains that the full archive includes problems, reviews,
+settings, notes, submission code and saved AI assessments. The user explicitly
+confirms the transfer. Every upload checks the current identity and visibility
+again; force-push confirmation cannot bypass these checks. A Gist whose visibility
+changes is not described as permanently verified in the connection summary.
 
 When entering or replacing a token, the dialog links to GitHub's fine-grained
 token form with a local-date CogniPace name, no expiration, and only Gists

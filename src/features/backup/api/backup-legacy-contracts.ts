@@ -1,10 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompletedAtAndCompletedRatingMustBothBeNullOrSet,
+  msgNoncanonicalGenerationKey,
+  msgSettingsValueMustContainCurrentUserSettingsJSON,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { userSettingsSchema } from '@/features/settings/domain'
 
 // These are the shipped v1–v5 contracts. They never depend on the current
 // Backup or Practice shape; Settings JSON intentionally remains version tolerant.
-const isoDatetimeSchema = z.iso.datetime()
+const isoDatetimeSchema = utcIsoDatetimeSchema
 
 // Durable identities are opaque. Validate blankness without rewriting bytes.
 const durableIdSchema = z.string().refine((value) => value.trim().length > 0)
@@ -198,7 +205,7 @@ export const backupTrackProgressRowSchema = z
     if (hasCompletedAt !== hasCompletedRating) {
       context.addIssue({
         code: 'custom',
-        message: 'completedAt and completedRating must both be null or set',
+        message: uiMessage(msgCompletedAtAndCompletedRatingMustBothBeNullOrSet),
         path: ['completedAt'],
       })
     }
@@ -228,7 +235,7 @@ export const backupSettingsKvRowSchema = z
     } catch {
       context.addIssue({
         code: 'custom',
-        message: 'settings value must contain current UserSettings JSON',
+        message: uiMessage(msgSettingsValueMustContainCurrentUserSettingsJSON),
         path: ['value'],
       })
     }
@@ -393,7 +400,7 @@ export const backupV6PracticeCommandReceiptRecordSchema = z.strictObject({
         .tuple([opaqueId, opaqueId.nullable()])
         .parse(JSON.parse(key))
       if (JSON.stringify(pair) !== key)
-        throw new Error('Noncanonical generation key')
+        throw new Error(uiMessage(msgNoncanonicalGenerationKey))
       return true
     } catch {
       return false

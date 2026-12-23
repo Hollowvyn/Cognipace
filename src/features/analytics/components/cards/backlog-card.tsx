@@ -1,3 +1,55 @@
+import { msgBelowFiveWatchStatus } from '@/lib/i18n/messages'
+import { message as uiMessage, displayNumber, displayList } from '@/lib/i18n'
+import {
+  msgAtOrAbove55,
+  msgAtOrAbove5Days,
+  msgBacklogDetailSection,
+  msgBacklogDetails,
+  msgBacklogExactValues,
+  msgBacklogMethodPages,
+  msgBacklogOverview,
+  msgBacklogRows,
+  msgBelow5Days,
+  msgCurrentBacklog,
+  msgCurrentOverdueKnownDays,
+  msgDailyOverdueLast30Days,
+  msgDailySummariesOverTheIndependentLast30LocalDays,
+  msgDate,
+  msgDaysf6bb0f,
+  msgDetails,
+  msgGreenLt5Amber5UnknownBreaks,
+  msgGreenMeansFewerThan5OverdueProblemsAmberMeans,
+  msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis,
+  msgKnownDays,
+  msgKnownPeak,
+  msgKnownPeakKnownAndUnknownDaysDescribeThisIndependent,
+  msgLast30LocalDatesThrough,
+  msgMethod,
+  msgNotMeasured,
+  msgOverdueBacklog,
+  msgOverview,
+  msgReconstructedAtLocalDayEnd,
+  msgReconstructedThroughAsOfInProgress,
+  msgReportAsOf,
+  msgSelectedDays,
+  msgSelectedPeriod,
+  msgSummary,
+  msgSummaryField,
+  msgTheCurrentValueIsTheSuppliedLastDayCount,
+  msgThrough,
+  msgTimezone,
+  msgTimezoneFallback,
+  msgTo,
+  msgUnavailable,
+  msgUnknown,
+  msgUnknownDays,
+  msgUnknownDaysAreNotMeasuredAndBreakStraightConnections,
+  msgYDomain,
+  msgYTicks,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { AnalyticsViews } from '../../api/analytics-contracts'
@@ -38,87 +90,101 @@ export function BacklogCard({ view }: BacklogCardProps) {
   if (pagination.key !== key) setPagination({ key, page: 0 })
   const page = pagination.key === key ? pagination.page : 0
   const setPage = (page: number) => setPagination({ key, page })
-  const context = `${historicalReportContext(view.timeFrame)} · Last 30 local dates: ${view.rows[0]?.date ?? 'Unavailable'} through ${view.rows.at(-1)?.date ?? 'Unavailable'}`
+  const context = uiMessage(msgLast30LocalDatesThrough, {
+    historicalReportContext: historicalReportContext(view.timeFrame),
+    value: view.rows[0]?.date ?? uiMessage(msgUnavailable),
+    value2: view.rows.at(-1)?.date ?? uiMessage(msgUnavailable),
+  })
   const methodPages = [
     <div key="reconstruction" className="cp-workload-copy">
+      <p>{uiMessage(msgDailySummariesOverTheIndependentLast30LocalDays)}</p>
       <p>
-        Daily summaries over the independent last 30 local days, reconstructed
-        from persisted FSRS review logs and current active, non-suspended card
-        state.
-      </p>
-      <p>
-        Unknown days are not measured and break straight connections. Known zero
-        remains measured. Today is reconstructed through the as-of instant and
-        is in progress.
+        {uiMessage(msgUnknownDaysAreNotMeasuredAndBreakStraightConnections)}
       </p>
     </div>,
     <div key="threshold" className="cp-workload-copy">
-      <p>
-        Green means fewer than 5 overdue problems. Amber means 5 or more. A
-        crossing is split at exactly 5 without adding a measured observation.
-      </p>
-      <p>
-        The current value is the supplied last-day count. An unknown last day
-        remains unavailable; no previous observation is carried forward.
-      </p>
+      <p>{uiMessage(msgGreenMeansFewerThan5OverdueProblemsAmberMeans)}</p>
+      <p>{uiMessage(msgTheCurrentValueIsTheSuppliedLastDayCount)}</p>
     </div>,
     <div key="context" className="cp-workload-copy">
       <p>{context}</p>
-      <p>
-        Known peak, known and unknown days describe this independent daily
-        frame. Historical page selection does not change it.
-      </p>
+      <p>{uiMessage(msgKnownPeakKnownAndUnknownDaysDescribeThisIndependent)}</p>
     </div>,
   ]
   const rows: ExactRow[] =
     section === 'summary'
       ? [
-          ['Current backlog', view.currentBacklog ?? 'Not measured'],
-          ['Known peak', view.peak ?? 'Not measured'],
-          ['Known days', view.knownDays],
-          ['Unknown days', view.selectedDays - view.knownDays],
-          ['Below 5 days', view.withinWatchDays],
-          ['At or above 5 days', view.aboveWatchDays],
-          ['Selected days', view.selectedDays],
-          ['Report as of', view.timeFrame.asOf],
-          ['Timezone', view.timeFrame.timeZone],
-          ['Timezone fallback', String(view.timeFrame.timeZoneFallback)],
           [
-            'Selected period',
-            `${view.rows[0]?.date ?? 'Unavailable'} through ${view.rows.at(-1)?.date ?? 'Unavailable'}`,
+            uiMessage(msgCurrentBacklog),
+            view.currentBacklog ?? uiMessage(msgNotMeasured),
           ],
-          ['Y domain', view.scale.domain.join(' to ')],
-          ['Y ticks', view.scale.ticks.join(', ')],
+          [uiMessage(msgKnownPeak), view.peak ?? uiMessage(msgNotMeasured)],
+          [uiMessage(msgKnownDays), view.knownDays],
+          [uiMessage(msgUnknownDays), view.selectedDays - view.knownDays],
+          [uiMessage(msgBelow5Days), view.withinWatchDays],
+          [uiMessage(msgAtOrAbove5Days), view.aboveWatchDays],
+          [uiMessage(msgSelectedDays), view.selectedDays],
+          [uiMessage(msgReportAsOf), view.timeFrame.asOf],
+          [uiMessage(msgTimezone), view.timeFrame.timeZone],
+          [
+            uiMessage(msgTimezoneFallback),
+            String(view.timeFrame.timeZoneFallback),
+          ],
+          [
+            uiMessage(msgSelectedPeriod),
+            uiMessage(msgThrough, {
+              value: view.rows[0]?.date ?? uiMessage(msgUnavailable),
+              value2: view.rows.at(-1)?.date ?? uiMessage(msgUnavailable),
+            }),
+          ],
+          [
+            uiMessage(msgYDomain),
+            uiMessage(msgTo, {
+              minimum: view.scale.domain[0],
+              maximum: view.scale.domain[1],
+            }),
+          ],
+          [
+            uiMessage(msgYTicks),
+            displayList(view.scale.ticks.map((value) => displayNumber(value))),
+          ],
         ].map(([label, value]) => ({
           id: String(label),
-          label: String(label),
+          label:
+            typeof label === 'number' ? displayNumber(label) : String(label),
           values: { Value: value! },
         }))
       : view.rows.map((row) => ({
           id: row.date,
           label: row.date,
           values: {
-            'Overdue problems': row.overdueCount ?? 'Not measured',
+            'Overdue problems': row.overdueCount ?? uiMessage(msgNotMeasured),
             'In progress': String(row.inProgress),
             'Watch status':
               row.overdueCount === null
-                ? 'Unknown'
+                ? uiMessage(msgUnknown)
                 : row.overdueCount < 5
-                  ? 'Below 5 (<5)'
-                  : 'At or above 5 (≥5)',
+                  ? uiMessage(msgBelowFiveWatchStatus)
+                  : uiMessage(msgAtOrAbove55),
             'Observation context': row.inProgress
-              ? 'Reconstructed through as of; In progress'
-              : 'Reconstructed at local day end',
+              ? uiMessage(msgReconstructedThroughAsOfInProgress)
+              : uiMessage(msgReconstructedAtLocalDayEnd),
             'Scheduling provenance': backlogProvenanceText(row),
             'Report as of': view.timeFrame.asOf,
             Timezone: view.timeFrame.timeZone,
             'Timezone fallback': String(view.timeFrame.timeZoneFallback),
-            'Selected period': `${view.rows[0]?.date ?? 'Unavailable'} through ${view.rows.at(-1)?.date ?? 'Unavailable'}`,
+            'Selected period': uiMessage(msgThrough, {
+              value: view.rows[0]?.date ?? uiMessage(msgUnavailable),
+              value2: view.rows.at(-1)?.date ?? uiMessage(msgUnavailable),
+            }),
             'Period start': view.timeFrame.periodStart,
             'Period end (exclusive)': view.timeFrame.periodEnd,
           },
         }))
-  const label = `Backlog ${section === 'days' ? 'Days' : 'Summary'} exact values`
+  const label = uiMessage(msgBacklogExactValues, {
+    value:
+      section === 'days' ? uiMessage(msgDaysf6bb0f) : uiMessage(msgSummary),
+  })
   const fields = Object.keys(rows[0]?.values ?? {}).map((key) => ({
     key,
     label: key,
@@ -129,8 +195,8 @@ export function BacklogCard({ view }: BacklogCardProps) {
       compact
       className="cp-backlog-card"
       id="analytics-backlog"
-      title="Overdue backlog"
-      description="Daily overdue · last 30 days"
+      title={uiMessage(msgOverdueBacklog)}
+      description={uiMessage(msgDailyOverdueLast30Days)}
       mode={mode}
       headerAction={
         <Button
@@ -138,30 +204,39 @@ export function BacklogCard({ view }: BacklogCardProps) {
           size="sm"
           variant="ghost"
           aria-label={
-            mode === 'overview' ? 'Backlog Details' : 'Backlog Overview'
+            mode === 'overview'
+              ? uiMessage(msgBacklogDetails)
+              : uiMessage(msgBacklogOverview)
           }
           onClick={() => setMode(mode === 'overview' ? 'details' : 'overview')}
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-workload-hero">
           <strong data-testid="backlog-current">
-            {view.currentBacklog === null ? 'Unavailable' : view.currentBacklog}
+            {view.currentBacklog === null
+              ? uiMessage(msgUnavailable)
+              : displayNumber(view.currentBacklog)}
           </strong>
           <span>
-            Current overdue · {view.knownDays}/{view.selectedDays} known days
+            {uiMessageParts(msgCurrentOverdueKnownDays, {
+              knownDays: view.knownDays,
+              selectedDays: view.selectedDays,
+            })}
           </span>
         </div>
       }
       footer={
         mode === 'overview' ? (
-          <span>Green &lt;5 · Amber ≥5 · Unknown breaks</span>
+          <span>{uiMessage(msgGreenLt5Amber5UnknownBreaks)}</span>
         ) : (
           <AnalyticsCardPager
             label={
-              section === 'method' ? 'Backlog method pages' : 'Backlog rows'
+              section === 'method'
+                ? uiMessage(msgBacklogMethodPages)
+                : uiMessage(msgBacklogRows)
             }
             page={page}
             pageSize={1}
@@ -177,8 +252,9 @@ export function BacklogCard({ view }: BacklogCardProps) {
             <>
               {view.knownDays === 0 ? (
                 <p ref={messageRef}>
-                  Historical overdue backlog could not be reconstructed for this
-                  period.
+                  {uiMessage(
+                    msgHistoricalOverdueBacklogCouldNotBeReconstructedForThis,
+                  )}
                 </p>
               ) : null}
               <OverdueBacklogChart
@@ -202,16 +278,16 @@ export function BacklogCard({ view }: BacklogCardProps) {
             <>
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Backlog detail section"
+                aria-label={uiMessage(msgBacklogDetailSection)}
                 value={section}
                 onChange={(event) => {
                   setSection(event.target.value as Section)
                   setPage(0)
                 }}
               >
-                <option value="days">Days</option>
-                <option value="summary">Summary</option>
-                <option value="method">Method</option>
+                <option value="days">{uiMessage(msgDaysf6bb0f)}</option>
+                <option value="summary">{uiMessage(msgSummary)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
               {section === 'method' ? (
                 methodPages[Math.min(page, methodPages.length - 1)]
@@ -223,7 +299,9 @@ export function BacklogCard({ view }: BacklogCardProps) {
                   rowKey={(row) => row.id}
                   rowLabel={(row) => row.label}
                   rowLabelHeading={
-                    section === 'days' ? 'Date' : 'Summary field'
+                    section === 'days'
+                      ? uiMessage(msgDate)
+                      : uiMessage(msgSummaryField)
                   }
                   fields={fields}
                   width={geometry.width}

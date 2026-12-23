@@ -1,13 +1,24 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAtLeastOneBulkUpdateFieldIsRequired,
+  msgDueCountCannotExceedTotalCount,
+  msgFilteredCountCannotExceedTotalCount,
+  msgSuspendedCountCannotExceedTotalCount,
+} from '@/lib/i18n/messages'
+import { utcIsoDatetimeSchema } from '@/lib/utc-iso-datetime'
 import { z } from 'zod'
 
 import { backupReplacementResultSchema } from '@/features/backup/api/backup-contracts'
 
 import { normalizedPracticeStateSchema } from '@/features/practice/api/practice-contracts'
-import { problemDifficulties } from '../domain'
-
-export const problemDifficultySchema = z.enum(problemDifficulties)
-
-export const problemSlugSchema = z.string().trim().min(1)
+import {
+  problemDifficultySchema,
+  problemSlugSchema,
+} from './problem-identity-contracts'
+export {
+  problemDifficultySchema,
+  problemSlugSchema,
+} from './problem-identity-contracts'
 
 export const problemRuntimeSurfaceSchema = z.literal('dashboard')
 
@@ -21,8 +32,8 @@ export const serializedProblemSchema = z.object({
   title: z.string(),
   difficulty: problemDifficultySchema,
   isPremium: z.boolean(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
+  createdAt: utcIsoDatetimeSchema,
+  updatedAt: utcIsoDatetimeSchema,
 })
 
 export type SerializedProblem = z.infer<typeof serializedProblemSchema>
@@ -77,9 +88,9 @@ export const problemLibraryRowSchema = z.object({
   problem: serializedProblemSchema,
   status: problemLibraryStatusSchema,
   state: normalizedPracticeStateSchema,
-  nextReviewAt: z.iso.datetime().nullable(),
-  lastReviewedAt: z.iso.datetime().nullable(),
-  lastSolvedAt: z.iso.datetime().nullable(),
+  nextReviewAt: utcIsoDatetimeSchema.nullable(),
+  lastReviewedAt: utcIsoDatetimeSchema.nullable(),
+  lastSolvedAt: utcIsoDatetimeSchema.nullable(),
   topics: z.array(problemTopicSchema),
   effectiveTopicIds: z.array(z.string()),
   companies: z.array(problemCompanySchema),
@@ -99,7 +110,7 @@ export const problemLibrarySummarySchema = z
     if (summary.filteredCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'filteredCount cannot exceed totalCount',
+        message: uiMessage(msgFilteredCountCannotExceedTotalCount),
         path: ['filteredCount'],
       })
     }
@@ -107,7 +118,7 @@ export const problemLibrarySummarySchema = z
     if (summary.dueCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'dueCount cannot exceed totalCount',
+        message: uiMessage(msgDueCountCannotExceedTotalCount),
         path: ['dueCount'],
       })
     }
@@ -115,7 +126,7 @@ export const problemLibrarySummarySchema = z
     if (summary.suspendedCount > summary.totalCount) {
       context.addIssue({
         code: 'custom',
-        message: 'suspendedCount cannot exceed totalCount',
+        message: uiMessage(msgSuspendedCountCannotExceedTotalCount),
         path: ['suspendedCount'],
       })
     }
@@ -131,7 +142,7 @@ export const problemLibraryOptionsSchema = z.object({
 export type ProblemLibraryOptions = z.infer<typeof problemLibraryOptionsSchema>
 
 export const problemLibraryResponseSchema = z.object({
-  generatedAt: z.iso.datetime(),
+  generatedAt: utcIsoDatetimeSchema,
   summary: problemLibrarySummarySchema,
   options: problemLibraryOptionsSchema,
   rows: z.array(problemLibraryRowSchema),
@@ -155,7 +166,7 @@ export type ProblemForEditResponse = z.infer<
 
 export const problemsGetLibraryRequestSchema = z.object({
   surface: problemRuntimeSurfaceSchema,
-  at: z.iso.datetime().optional(),
+  at: utcIsoDatetimeSchema.optional(),
 })
 
 export type ProblemsGetLibraryRequest = z.infer<
@@ -235,7 +246,7 @@ const problemsBulkUpdateSetSchema = z
     companyLabels: z.array(z.string().trim().min(1)).optional(),
   })
   .refine((set) => Object.keys(set).length > 0, {
-    message: 'At least one bulk update field is required.',
+    message: uiMessage(msgAtLeastOneBulkUpdateFieldIsRequired),
   })
 
 export const problemsBulkUpdateProblemsRequestSchema = z.object({

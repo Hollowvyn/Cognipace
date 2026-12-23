@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { type PreparedCodeAnalysisContext } from '@/features/leetcode-capture'
 import { makeCompleteCapture } from '@/features/leetcode-capture/testing/code-analysis-capture-fixtures'
 import {
@@ -31,7 +31,7 @@ import {
   type UseLeetCodeCodeAnalysisOptions,
 } from './use-leetcode-code-analysis'
 
-vi.mock('@/extension/messaging', () => ({ sendMessage: vi.fn() }))
+vi.mock('@/extension/runtime-client', () => ({ sendMessage: vi.fn() }))
 const remote = vi.hoisted(() => ({
   readProblemMetadata: vi.fn(),
   readProblemContent: vi.fn(),

@@ -1,3 +1,17 @@
+import {
+  displayNumber,
+  getDateFormatter,
+  message as uiMessage,
+} from '@/lib/i18n'
+import {
+  msgCompatibilityEstimateUsingCurrentSavedTarget,
+  msgLegacyCompatibilityProfile,
+  msgNeedsAttention,
+  msgOnTargetNow,
+  msgPp752ba6,
+  msgRecordedCardProfile,
+  msgWatch,
+} from '@/lib/i18n/messages'
 import type { AnalyticsViews } from '../api/analytics-contracts'
 import { sparseHistoricalYTicks } from './charts/historical-chart-model'
 
@@ -6,11 +20,11 @@ export type RetentionRow = AnalyticsViews['retentionMap']['rows'][number]
 export function retentionModelProvenance(row: RetentionRow): string {
   switch (row.modelProvenance) {
     case 'captured':
-      return 'Recorded card profile'
+      return uiMessage(msgRecordedCardProfile)
     case 'legacy-derived':
-      return 'Legacy compatibility profile'
+      return uiMessage(msgLegacyCompatibilityProfile)
     default:
-      return 'Compatibility estimate using current saved target'
+      return uiMessage(msgCompatibilityEstimateUsingCurrentSavedTarget)
   }
 }
 export interface RetentionViewport {
@@ -242,10 +256,10 @@ export function recallTicks(domain: [number, number]): number[] {
 
 export function statusLabel(status: RetentionRow['status']) {
   return status === 'on-target'
-    ? 'On target now'
+    ? uiMessage(msgOnTargetNow)
     : status === 'watch'
-      ? 'Watch'
-      : 'Needs attention'
+      ? uiMessage(msgWatch)
+      : uiMessage(msgNeedsAttention)
 }
 export function statusColor(status: RetentionRow['status']) {
   return status === 'on-target'
@@ -255,13 +269,23 @@ export function statusColor(status: RetentionRow['status']) {
       : 'var(--cp-analytics-risk)'
 }
 export function formatDuration(value: number) {
-  return `${value > 0 && value < 0.1 ? new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 }).format(value) : Number(value.toFixed(1))}d`
+  return displayNumber(value, {
+    style: 'unit',
+    unit: 'day',
+    unitDisplay: 'narrow',
+    ...(value > 0 && value < 0.1
+      ? { maximumSignificantDigits: 2 }
+      : { maximumFractionDigits: 1 }),
+  })
 }
 export function formatGap(value: number) {
-  return `${value >= 0 ? '+' : '−'}${Math.round(Math.abs(value) * 100)} pp`
+  return uiMessage(msgPp752ba6, {
+    value: value >= 0 ? '+' : '−',
+    round: Math.round(Math.abs(value) * 100),
+  })
 }
 export function formatDate(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat('en-US', {
+  return getDateFormatter({
     day: '2-digit',
     month: '2-digit',
     timeZone,

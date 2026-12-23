@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgOversizedSnapshotsContainNoCode } from '@/lib/i18n/messages'
 import { z } from 'zod'
 import {
   leetcodeCodeSnapshotSchema,
@@ -34,7 +36,7 @@ const captureSnapshotSchema = leetcodeCodeSnapshotSchema
     (snapshot) =>
       snapshot.codeUnavailableReason === undefined ||
       (snapshot.code === null && snapshot.completeness === 'missing'),
-    'Oversized snapshots contain no code.',
+    uiMessage(msgOversizedSnapshotsContainNoCode),
   )
 
 export type SubmissionCaptureSnapshot = LeetCodeSubmittedCodeSnapshot & {

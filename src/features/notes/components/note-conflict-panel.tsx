@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import {
+  msgAnotherEditorSavedANewerVersionReviewItBefore,
+  msgCopyMyDraft,
+  msgEmptyNote,
+  msgLoadSavedVersion,
+  msgLoadingTheSavedVersionDiscardsYourDraft,
+  msgReplaceSavedVersion,
+  msgReviewSavedVersion,
+  msgSavedVersion,
+  msgYourDraft,
+} from '@/lib/i18n/messages'
 import { useId, useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -17,7 +30,7 @@ export interface NoteConflictPanelProps {
 }
 
 const documentClassName =
-  'min-w-0 rounded-md border border-border bg-background p-2 text-xs whitespace-pre-wrap [overflow-wrap:anywhere] select-text'
+  'min-w-0 rounded-md border border-border bg-background p-2 text-base whitespace-pre-wrap [overflow-wrap:anywhere] select-text'
 
 export function NoteConflictPanel({
   draft,
@@ -42,17 +55,22 @@ export function NoteConflictPanel({
 
   return (
     <div className="grid min-w-0 gap-2 rounded-md border border-border bg-muted p-2 text-muted-foreground">
-      <p className="text-xs break-words">
-        Another editor saved a newer version. Review it before replacing it.{' '}
-        <span id={loadDescription}>
-          Loading the saved version discards your draft.
-        </span>
+      <p className="text-base break-words">
+        {uiMessageParts(msgAnotherEditorSavedANewerVersionReviewItBefore, {
+          span: (
+            <span id={loadDescription}>
+              {uiMessage(msgLoadingTheSavedVersionDiscardsYourDraft)}
+            </span>
+          ),
+        })}
       </p>
       <section aria-labelledby={draftHeading} className="grid min-w-0 gap-1">
         <h4 id={draftHeading} className="text-xs font-semibold text-foreground">
-          Your draft
+          {uiMessage(msgYourDraft)}
         </h4>
-        <pre className={documentClassName}>{draft || 'Empty note'}</pre>
+        <pre dir="auto" className={documentClassName}>
+          {draft || uiMessage(msgEmptyNote)}
+        </pre>
       </section>
       {conflict.reviewed ? (
         <section aria-labelledby={savedHeading} className="grid min-w-0 gap-1">
@@ -62,16 +80,16 @@ export function NoteConflictPanel({
             tabIndex={-1}
             className="text-xs font-semibold text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Saved version
+            {uiMessage(msgSavedVersion)}
           </h4>
-          <pre className={documentClassName}>
-            {conflict.document.markdown || 'Empty note'}
+          <pre dir="auto" className={documentClassName}>
+            {conflict.document.markdown || uiMessage(msgEmptyNote)}
           </pre>
         </section>
       ) : null}
       <div className="flex min-w-0 flex-wrap gap-1">
         <Button size="sm" variant="outline" onClick={() => void onCopyDraft()}>
-          Copy my draft
+          {uiMessage(msgCopyMyDraft)}
         </Button>
         {!conflict.reviewed ? (
           <Button
@@ -82,7 +100,7 @@ export function NoteConflictPanel({
               onReviewSaved()
             }}
           >
-            Review saved version
+            {uiMessage(msgReviewSavedVersion)}
           </Button>
         ) : null}
         <Button
@@ -91,7 +109,7 @@ export function NoteConflictPanel({
           aria-describedby={loadDescription}
           onClick={onLoadSaved}
         >
-          Load saved version
+          {uiMessage(msgLoadSavedVersion)}
         </Button>
         <Button
           size="sm"
@@ -99,7 +117,7 @@ export function NoteConflictPanel({
           disabled={!conflict.reviewed}
           onClick={onReplaceSaved}
         >
-          Replace saved version
+          {uiMessage(msgReplaceSavedVersion)}
         </Button>
       </div>
       <NoteCopyStatus status={copyStatus} />

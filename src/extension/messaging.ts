@@ -1,4 +1,10 @@
 import type * as Transfer from '@/features/backup/api/backup-transfer-contracts'
+import type {
+  SettingsAppearance,
+  SettingsAppearanceRequest,
+} from '@/features/settings/api/appearance-contracts'
+import type { EraseInstallationRequest } from '@/features/backup/api/installation-erasure-contracts'
+export { installationErasedEventSchema } from '@/features/backup/api/installation-erasure-contracts'
 import type { BackupRestorePreview } from '@/features/backup/api/backup-contracts'
 import type {
   NotesRequest,
@@ -13,7 +19,6 @@ import type {
   GenerateLeetCodeImplementationRequest,
   GenerateLeetCodeImplementationResponse,
 } from '@/features/leetcode-review-assistant/api/code-implementation-contracts'
-import { defineExtensionMessaging } from '@webext-core/messaging'
 import { z } from 'zod'
 
 import type {
@@ -116,7 +121,6 @@ import type {
   CancelLeetCodeAnalysisResponse,
 } from '@/features/leetcode-review-assistant/api/code-analysis-contracts'
 import {
-  normalizedPracticeStateSchema,
   type PracticeDetailsRequest,
   type PracticePreviewRequest,
   type PracticePreviewResponse,
@@ -128,8 +132,6 @@ import {
   type SerializedPracticeDetails,
 } from '@/features/practice/api/practice-contracts'
 import {
-  problemDifficultySchema,
-  problemSlugSchema,
   type ProblemBulkUpdateResponse,
   type ProblemDeleteResponse,
   type ProblemForEditResponse,
@@ -245,71 +247,27 @@ export type {
   TrackWorkspaceResponse,
 } from '@/features/tracks/api/tracks-contracts'
 import { dashboardRouteSchema } from '@/platform/chrome/extension-pages'
-import { cacheInvalidationTags } from '@/platform/query/cache-invalidation'
 
-export const extensionSurfaceSchema = z.enum([
-  'background',
-  'popup',
-  'dashboard',
-  'content-script',
-])
+import {
+  extensionSurfaceSchema,
+  type ExtensionSurface,
+  type CacheInvalidationEvent,
+} from './message-contracts'
+export * from './message-contracts'
 
-export type ExtensionSurface = z.infer<typeof extensionSurfaceSchema>
-
-export const uiSurfaceSchema = z.enum(['popup', 'dashboard', 'content-script'])
-
-export type UiSurface = z.infer<typeof uiSurfaceSchema>
-
-export const cacheInvalidationReasonSchema = z.enum([
-  'notes-updated',
-  'submissions-updated',
-  'practice-updated',
-  'problem-catalog-updated',
-  'settings-updated',
-  'genai-updated',
-  'sync-updated',
-  'tracks-updated',
-])
-
-export const cacheInvalidationEventSchema = z.object({
-  emittedAt: z.iso.datetime(),
-  problemSlug: problemSlugSchema.optional(),
-  reason: cacheInvalidationReasonSchema,
-  source: uiSurfaceSchema,
-  tags: z.array(z.enum(cacheInvalidationTags)).min(1),
-})
-
-export type CacheInvalidationEvent = z.infer<
-  typeof cacheInvalidationEventSchema
->
-
-export const queueItemSchema = z.object({
-  category: z.enum(['due', 'new', 'reinforcement']),
-  problemSlug: problemSlugSchema,
-  title: z.string(),
-  difficulty: problemDifficultySchema,
-  isPremium: z.boolean(),
-  state: normalizedPracticeStateSchema,
-  reason: z.enum(['overdue', 'due-today', 'reinforcement', 'new-problem']),
-})
-
-export const todayQueueSchema = z.object({
-  generatedAt: z.iso.datetime(),
-  dueCount: z.number().int().min(0),
-  dueToday: z.number().int().min(0),
-  newCount: z.number().int().min(0),
-  newAvailable: z.number().int().min(0),
-  queueLoad: z.number().int().min(0),
-  reinforcementCount: z.number().int().min(0),
-  excludedCount: z.number().int().min(0),
-  recommendationReason: z
-    .enum(['overdue', 'due-today', 'reinforcement', 'new-problem'])
-    .nullable(),
-  items: z.array(queueItemSchema),
-  topRecommendation: queueItemSchema.nullable(),
-})
-
-export type SerializedTodayQueue = z.infer<typeof todayQueueSchema>
+import type {
+  QueueRequest,
+  SerializedTodayQueue,
+} from '@/features/queue/api/queue-contracts'
+export {
+  queueItemSchema,
+  todayQueueSchema,
+  queueRequestSchema,
+} from '@/features/queue/api/queue-contracts'
+export type {
+  QueueRequest,
+  SerializedTodayQueue,
+} from '@/features/queue/api/queue-contracts'
 
 export const pingRequestSchema = z.object({
   surface: extensionSurfaceSchema,
@@ -322,14 +280,6 @@ export type PingResponse = {
   surface: ExtensionSurface
   receivedAt: string
 }
-
-export const queueRequestSchema = z.object({
-  surface: z.enum(['popup', 'dashboard']),
-  at: z.iso.datetime().optional(),
-  intent: z.enum(['automatic', 'extra-practice']).default('automatic'),
-})
-
-export type QueueRequest = z.input<typeof queueRequestSchema>
 
 export const openDashboardRequestSchema = z.object({
   surface: z.literal('content-script'),
@@ -367,6 +317,13 @@ export type LeetCodeSubmissionResultRemoteRuntimeResponse =
   }
 
 export interface ProtocolMap {
+  'installation.erased'(request: { epoch: string }): null
+  'backup.getInstallationErasureState'(request: BackupRequest): {
+    pending: boolean
+  }
+  'backup.eraseInstallation'(request: EraseInstallationRequest): {
+    status: 'erased'
+  }
   'notes.getSubmissionCaptureScope'(
     request: NotesRequest<'notes.getSubmissionCaptureScope'>,
   ): NotesResult<'notes.getSubmissionCaptureScope'>
@@ -382,6 +339,9 @@ export interface ProtocolMap {
   'notes.getArchiveUsage'(
     request: NotesRequest<'notes.getArchiveUsage'>,
   ): NotesResult<'notes.getArchiveUsage'>
+  'notes.parsePreview'(
+    request: NotesRequest<'notes.parsePreview'>,
+  ): NotesResult<'notes.parsePreview'>
   'notes.openEditor'(
     request: NotesRequest<'notes.openEditor'>,
   ): NotesResult<'notes.openEditor'>
@@ -577,6 +537,9 @@ export interface ProtocolMap {
   'tracks.deleteTrack'(request: TracksDeleteTrackRequest): TrackDeleteResponse
   'tracks.removeProblem'(request: TracksRemoveProblemRequest): null
   'tracks.resetTrackProgress'(request: TracksResetTrackProgressRequest): null
+  'settings.getAppearance'(
+    request: SettingsAppearanceRequest,
+  ): SettingsAppearance
   'settings.getSettings'(request: SettingsRequest): UserSettings
   'settings.updateSettings'(request: SettingsUpdateRequest): UserSettings
   'settings.toggleStudyMode'(request: SettingsToggleStudyModeRequest): null
@@ -598,6 +561,7 @@ export const protocolMethodNames = [
   'notes.archiveSubmission',
   'notes.retryAssessmentPublication',
   'notes.getArchiveUsage',
+  'notes.parsePreview',
   'notes.openEditor',
   'notes.readEditor',
   'notes.saveDocument',
@@ -612,6 +576,9 @@ export const protocolMethodNames = [
   'notes.setSavedAiNote',
   'analytics.getSummary',
   'cache.invalidate',
+  'installation.erased',
+  'backup.getInstallationErasureState',
+  'backup.eraseInstallation',
   'runtime.ping',
   'app.getShellData',
   'app.openDashboard',
@@ -687,6 +654,7 @@ export const protocolMethodNames = [
   'tracks.deleteTrack',
   'tracks.removeProblem',
   'tracks.resetTrackProgress',
+  'settings.getAppearance',
   'settings.getSettings',
   'settings.updateSettings',
   'settings.toggleStudyMode',
@@ -704,9 +672,21 @@ type MissingProtocolMethod = Exclude<
 const protocolMethodCoverageCheck: Record<MissingProtocolMethod, never> = {}
 void protocolMethodCoverageCheck
 
-const extensionMessenger = defineExtensionMessaging<ProtocolMap>()
+import { onMessage as rawOnMessage } from './runtime-client'
+import { guardBackgroundRpc } from './background/runtime-errors'
 
-export const onMessage = extensionMessenger.onMessage.bind(extensionMessenger)
-
-export const sendMessage =
-  extensionMessenger.sendMessage.bind(extensionMessenger)
+// Only trusted worker imports reach this wrapper. UI event listeners retain
+// the small raw transport exported by runtime-client.
+export const onMessage: typeof rawOnMessage = (method, listener) =>
+  rawOnMessage(method, (message) => {
+    try {
+      const result = listener(message)
+      if (result === undefined) return
+      return guardBackgroundRpc(method, () => result)
+    } catch (error) {
+      return guardBackgroundRpc(method, () => {
+        throw error
+      })
+    }
+  })
+export { sendMessage } from './runtime-client'

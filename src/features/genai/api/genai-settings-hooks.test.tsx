@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -12,7 +12,7 @@ import {
 } from '../domain/genai-secrets-types'
 import type { TestAiConnectionResponse } from './genai-settings-contracts'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { invalidateTaggedQueries } from '@/platform/query/cache-invalidation'
 
 import {

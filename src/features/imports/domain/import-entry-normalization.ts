@@ -1,3 +1,24 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgALabelMustContainAUnicodeLetterOrNumber,
+  msgAProblemSlugOrURLIsRequired,
+  msgATrackRequiresAtLeastOneAcceptedGroup,
+  msgAValidGroupSlugIsRequired,
+  msgAValidTrackSlugIsRequired,
+  msgExpectedABooleanOrNull,
+  msgExpectedANonEmptyLabel,
+  msgExpectedANonEmptyNormalizedLabelIdentity,
+  msgExpectedAProblemSlugOrLeetCodeProblemURL,
+  msgExpectedAStringOrNull,
+  msgExpectedAValidLeetCodeProblemURL,
+  msgExpectedAValidProblemSlug,
+  msgExpectedAnArrayOfGroups,
+  msgExpectedAnArrayOrNull,
+  msgExpectedAnObjectForThisContentEntry,
+  msgExpectedEasyMediumHardUnknownOrNull,
+  msgTheSuppliedSlugAndURLIdentifyDifferentProblems,
+  msgThisFieldIsNotPartOfTheCognipaceContent,
+} from '@/lib/i18n/messages'
 import { normalizeTopicLookupKey } from '@/features/problems/domain/topic-taxonomy'
 
 import {
@@ -64,7 +85,7 @@ function warnUnknownFields(
         diagnostics,
         'unknown-field',
         fieldPath(path, key),
-        'This field is not part of the cognipace-content format.',
+        uiMessage(msgThisFieldIsNotPartOfTheCognipaceContent),
       )
     }
   }
@@ -75,7 +96,7 @@ function invalidEntry(path: string, diagnostics: ImportDiagnostic[]) {
     diagnostics,
     'invalid-entry',
     path,
-    'Expected an object for this content entry.',
+    uiMessage(msgExpectedAnObjectForThisContentEntry),
   )
 }
 
@@ -86,7 +107,12 @@ function readOptionalText(
 ): string | null {
   if (value === undefined || value === null) return null
   if (typeof value !== 'string') {
-    warn(diagnostics, 'invalid-field', path, 'Expected a string or null.')
+    warn(
+      diagnostics,
+      'invalid-field',
+      path,
+      uiMessage(msgExpectedAStringOrNull),
+    )
     return null
   }
 
@@ -116,7 +142,7 @@ function readDifficulty(
     diagnostics,
     'invalid-difficulty',
     path,
-    'Expected easy, medium, hard, unknown, or null.',
+    uiMessage(msgExpectedEasyMediumHardUnknownOrNull),
   )
   return null
 }
@@ -128,7 +154,7 @@ function readPremium(
 ): boolean | null {
   if (value === undefined || value === null) return null
   if (typeof value === 'boolean') return value
-  warn(diagnostics, 'invalid-field', path, 'Expected a boolean or null.')
+  warn(diagnostics, 'invalid-field', path, uiMessage(msgExpectedABooleanOrNull))
   return null
 }
 
@@ -140,7 +166,12 @@ export function normalizeLabelEntries(
 ): LabelDraft[] {
   if (value === undefined || value === null) return []
   if (!Array.isArray(value)) {
-    warn(diagnostics, 'invalid-field', path, 'Expected an array or null.')
+    warn(
+      diagnostics,
+      'invalid-field',
+      path,
+      uiMessage(msgExpectedAnArrayOrNull),
+    )
     return []
   }
 
@@ -151,7 +182,12 @@ export function normalizeLabelEntries(
     if (item === null) return
     const itemPath = arrayPath(path, index)
     if (typeof item !== 'string') {
-      warn(diagnostics, 'invalid-label', itemPath, 'Expected a string or null.')
+      warn(
+        diagnostics,
+        'invalid-label',
+        itemPath,
+        uiMessage(msgExpectedAStringOrNull),
+      )
       return
     }
 
@@ -161,7 +197,7 @@ export function normalizeLabelEntries(
         diagnostics,
         'invalid-label',
         itemPath,
-        'Expected a non-empty label.',
+        uiMessage(msgExpectedANonEmptyLabel),
       )
       return
     }
@@ -174,7 +210,7 @@ export function normalizeLabelEntries(
         diagnostics,
         'invalid-label',
         itemPath,
-        'A label must contain a Unicode letter or number.',
+        uiMessage(msgALabelMustContainAUnicodeLetterOrNumber),
       )
       return
     }
@@ -183,7 +219,7 @@ export function normalizeLabelEntries(
         diagnostics,
         'invalid-label',
         itemPath,
-        'Expected a non-empty normalized label identity.',
+        uiMessage(msgExpectedANonEmptyNormalizedLabelIdentity),
       )
       return
     }
@@ -211,7 +247,7 @@ function problemIdentity(
       diagnostics,
       'invalid-identity',
       fieldPath(path, 'slug'),
-      'Expected a valid problem slug.',
+      uiMessage(msgExpectedAValidProblemSlug),
     )
     return null
   }
@@ -220,7 +256,7 @@ function problemIdentity(
       diagnostics,
       'invalid-identity',
       fieldPath(path, 'url'),
-      'Expected a valid LeetCode problem URL.',
+      uiMessage(msgExpectedAValidLeetCodeProblemURL),
     )
     return null
   }
@@ -229,7 +265,7 @@ function problemIdentity(
       diagnostics,
       'identity-conflict',
       path,
-      'The supplied slug and URL identify different problems.',
+      uiMessage(msgTheSuppliedSlugAndURLIdentifyDifferentProblems),
     )
     return null
   }
@@ -240,7 +276,7 @@ function problemIdentity(
       diagnostics,
       'invalid-identity',
       path,
-      'A problem slug or URL is required.',
+      uiMessage(msgAProblemSlugOrURLIsRequired),
     )
   }
   return identity
@@ -258,7 +294,7 @@ export function normalizeProblemEntry(
         diagnostics,
         'invalid-identity',
         path,
-        'Expected a problem slug or LeetCode problem URL.',
+        uiMessage(msgExpectedAProblemSlugOrLeetCodeProblemURL),
       )
       return null
     }
@@ -327,7 +363,7 @@ export function normalizeGroupEntry(
       diagnostics,
       'invalid-identity',
       fieldPath(path, 'slug'),
-      'A valid group slug is required.',
+      uiMessage(msgAValidGroupSlugIsRequired),
     )
     return null
   }
@@ -340,7 +376,7 @@ export function normalizeGroupEntry(
         diagnostics,
         'invalid-field',
         problemsPath,
-        'Expected an array or null.',
+        uiMessage(msgExpectedAnArrayOrNull),
       )
       return null
     }
@@ -352,7 +388,7 @@ export function normalizeGroupEntry(
           diagnostics,
           'invalid-reference',
           referencePath,
-          'Expected a problem slug or LeetCode problem URL.',
+          uiMessage(msgExpectedAProblemSlugOrLeetCodeProblemURL),
         )
         return []
       }
@@ -363,7 +399,7 @@ export function normalizeGroupEntry(
           diagnostics,
           'invalid-reference',
           referencePath,
-          'Expected a problem slug or LeetCode problem URL.',
+          uiMessage(msgExpectedAProblemSlugOrLeetCodeProblemURL),
         )
         return []
       }
@@ -399,7 +435,7 @@ export function normalizeTrackEntry(
       diagnostics,
       'invalid-identity',
       fieldPath(path, 'slug'),
-      'A valid track slug is required.',
+      uiMessage(msgAValidTrackSlugIsRequired),
     )
     return null
   }
@@ -410,7 +446,7 @@ export function normalizeTrackEntry(
       diagnostics,
       'invalid-field',
       groupsPath,
-      'Expected an array of groups.',
+      uiMessage(msgExpectedAnArrayOfGroups),
     )
     return null
   }
@@ -428,7 +464,7 @@ export function normalizeTrackEntry(
       diagnostics,
       'no-valid-groups',
       groupsPath,
-      'A track requires at least one accepted group.',
+      uiMessage(msgATrackRequiresAtLeastOneAcceptedGroup),
     )
     return null
   }

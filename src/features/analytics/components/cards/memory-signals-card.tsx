@@ -1,3 +1,40 @@
+import {
+  msgMemorySignalsScopePages,
+  msgMemorySignalsMethodPages,
+} from '@/lib/i18n/messages'
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAsOf,
+  msgBelowRecallMeansEstimatedRecallBelowTheFSRSScheduling,
+  msgCurrentActiveNonSuspendedReviewedProblemsWithFSRSData,
+  msgDetails,
+  msgEachProblemShowsAllOfItsCurrentFlagsIn,
+  msgFallback,
+  msgLowDurabilityMeansTheModeledTotalLatestReviewTo,
+  msgMemorySignals,
+  msgMemorySignalsDetailSection,
+  msgMemorySignalsDetails,
+  msgMemorySignalsExactProblems,
+  msgMemorySignalsOverview,
+  msgMemorySignalsProblems,
+  msgMethod,
+  msgNoCurrentMemorySignals,
+  msgOverview,
+  msgProblems8e6b86,
+  msgProblemsThatNeedAttention,
+  msgQualifying,
+  msgQualifyingFirstBySeverity,
+  msgQualifyingReturnedBySeverity,
+  msgQualifyingReturnedBySeverityTheListShowsUpTo,
+  msgScope,
+  msgSeverityOrderPrioritizesBelowRecallByLargestShortfallThen,
+  msgText7577ff,
+  msgText8ff03b,
+  msgTimezone354aba,
+} from '@/lib/i18n/messages'
+
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { createLeetCodeProblemUrl } from '@/lib/leetcode'
@@ -77,50 +114,52 @@ export function MemorySignalsCard({
   const scopePages = [
     <div key="counts" className="cp-signals-copy">
       <p>
-        {view.totalQualifying} qualifying; {view.rows.length} returned by
-        severity. The list shows up to 25 problems.
+        {uiMessageParts(msgQualifyingReturnedBySeverityTheListShowsUpTo, {
+          totalQualifying: view.totalQualifying,
+          length: view.rows.length,
+        })}
       </p>
       <p>
-        Current active, non-suspended, reviewed problems with FSRS data. Current
-        model estimates are independent of selected historical range.
+        {uiMessage(msgCurrentActiveNonSuspendedReviewedProblemsWithFSRSData)}
       </p>
     </div>,
     <div key="context" className="cp-signals-copy">
-      <p>As of {reportContext.asOf}</p>
+      <p>{uiMessageParts(msgAsOf, { asOf: reportContext.asOf })}</p>
       <p>
-        Timezone: {reportContext.timeZone}
-        {reportContext.timeZoneFallback ? ' (fallback)' : ''}.
+        {uiMessageParts(msgTimezone354aba, {
+          timeZone: reportContext.timeZone,
+          value: reportContext.timeZoneFallback ? uiMessage(msgFallback) : '',
+        })}
       </p>
     </div>,
   ]
   const methodPages = [
     <div key="reasons" className="cp-signals-copy">
       <p>
-        Below recall means estimated recall below the FSRS scheduling target,
-        independent of your personal Recall goal. Overdue means due before the
-        report's local date.
+        {uiMessage(msgBelowRecallMeansEstimatedRecallBelowTheFSRSScheduling)}
       </p>
-      <p>
-        Low durability means the modeled total latest-review-to-target interval
-        is below 7 days. It is not time remaining or time until due.
-      </p>
+      <p>{uiMessage(msgLowDurabilityMeansTheModeledTotalLatestReviewTo)}</p>
     </div>,
     <div key="rank" className="cp-signals-copy">
       <p>
-        Severity order prioritizes below recall by largest shortfall, then
-        overdue by most local days, then low durability by shortest total
-        interval. Normalized title breaks ties.
+        {uiMessage(
+          msgSeverityOrderPrioritizesBelowRecallByLargestShortfallThen,
+        )}
       </p>
-      <p>
-        Each problem shows all of its current flags in their original order.
-      </p>
+      <p>{uiMessage(msgEachProblemShowsAllOfItsCurrentFlagsIn)}</p>
     </div>,
   ]
   scopePages.reverse()
   const countCopy =
     view.totalQualifying > view.rows.length
-      ? `${view.totalQualifying} qualifying; first ${view.rows.length} by severity`
-      : `${view.totalQualifying} qualifying; ${view.rows.length} returned by severity`
+      ? uiMessage(msgQualifyingFirstBySeverity, {
+          totalQualifying: view.totalQualifying,
+          length: view.rows.length,
+        })
+      : uiMessage(msgQualifyingReturnedBySeverity, {
+          totalQualifying: view.totalQualifying,
+          length: view.rows.length,
+        })
   const isProblems = mode === 'overview' || section === 'problems'
   const copies = section === 'scope' ? scopePages : methodPages
   return (
@@ -128,8 +167,8 @@ export function MemorySignalsCard({
       compact
       className="cp-memory-signals-card"
       id="analytics-memory-signals"
-      title="Memory signals"
-      description="Problems that need attention"
+      title={uiMessage(msgMemorySignals)}
+      description={uiMessage(msgProblemsThatNeedAttention)}
       mode={mode}
       headerAction={
         <Button
@@ -138,24 +177,28 @@ export function MemorySignalsCard({
           variant="ghost"
           aria-label={
             mode === 'overview'
-              ? 'Memory Signals Details'
-              : 'Memory Signals Overview'
+              ? uiMessage(msgMemorySignalsDetails)
+              : uiMessage(msgMemorySignalsOverview)
           }
           onClick={() => setMode(mode === 'overview' ? 'details' : 'overview')}
         >
-          {mode === 'overview' ? 'Details' : 'Overview'}
+          {mode === 'overview' ? uiMessage(msgDetails) : uiMessage(msgOverview)}
         </Button>
       }
       hero={
         <div className="cp-signals-hero">
-          <strong>{view.totalQualifying} qualifying</strong>
+          <strong>
+            {uiMessageParts(msgQualifying, {
+              totalQualifying: view.totalQualifying,
+            })}
+          </strong>
           <span>{countCopy}</span>
         </div>
       }
       footer={(geometry) =>
         isProblems ? (
           <AnalyticsCardPager
-            label="Memory Signals problems"
+            label={uiMessage(msgMemorySignalsProblems)}
             page={page}
             pageSize={pageSize(geometry, view.rows, mode === 'details')}
             rowCount={view.rows.length}
@@ -163,7 +206,11 @@ export function MemorySignalsCard({
           />
         ) : (
           <AnalyticsCardPager
-            label={`Memory Signals ${section} pages`}
+            label={
+              section === 'scope'
+                ? uiMessage(msgMemorySignalsScopePages)
+                : uiMessage(msgMemorySignalsMethodPages)
+            }
             page={copyPage}
             pageSize={1}
             rowCount={copies.length}
@@ -180,16 +227,16 @@ export function MemorySignalsCard({
             {mode === 'details' ? (
               <select
                 className="cp-analytics-adapter-select"
-                aria-label="Memory Signals detail section"
+                aria-label={uiMessage(msgMemorySignalsDetailSection)}
                 value={section}
                 onChange={(event) => {
                   setSection(event.target.value as Section)
                   setCopyPage(0)
                 }}
               >
-                <option value="problems">Problems</option>
-                <option value="scope">Scope</option>
-                <option value="method">Method</option>
+                <option value="problems">{uiMessage(msgProblems8e6b86)}</option>
+                <option value="scope">{uiMessage(msgScope)}</option>
+                <option value="method">{uiMessage(msgMethod)}</option>
               </select>
             ) : null}
             {isProblems ? (
@@ -198,21 +245,23 @@ export function MemorySignalsCard({
                   className="cp-signals-problems"
                   aria-label={
                     mode === 'overview'
-                      ? 'Memory Signals problems'
-                      : 'Memory Signals exact problems'
+                      ? uiMessage(msgMemorySignalsProblems)
+                      : uiMessage(msgMemorySignalsExactProblems)
                   }
                   start={view.rows[start]?.rank ?? 1}
                 >
                   {view.rows.slice(start, start + size).map((row) => (
                     <li key={row.slug} value={row.rank}>
                       <div className="cp-signals-title">
-                        <span>#{row.rank}</span>
+                        <span>
+                          {uiMessageParts(msgText8ff03b, { rank: row.rank })}
+                        </span>
                         <a
                           href={createLeetCodeProblemUrl(row.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          {row.title}
+                          <bdi>{row.title}</bdi>
                         </a>
                       </div>
                       <ul className="cp-signals-reasons">
@@ -223,7 +272,9 @@ export function MemorySignalsCard({
                           >
                             {mode === 'details' ? (
                               <span className="cp-signal-kind">
-                                {reason.kind}:{' '}
+                                {uiMessageParts(msgText7577ff, {
+                                  kind: reason.kind,
+                                })}
                               </span>
                             ) : null}
                             {reason.label}
@@ -234,7 +285,7 @@ export function MemorySignalsCard({
                   ))}
                 </ol>
               ) : (
-                <p>No current memory signals.</p>
+                <p>{uiMessage(msgNoCurrentMemorySignals)}</p>
               )
             ) : (
               copies[Math.min(copyPage, copies.length - 1)]

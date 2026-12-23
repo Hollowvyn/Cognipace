@@ -1,3 +1,30 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgAIAssessmentcde125,
+  msgActiveProvider956638,
+  msgAnthropic,
+  msgConnected,
+  msgConnectedTo,
+  msgConnectionTestFailed,
+  msgConnectionTestFailed52c31c,
+  msgConnectionTestFailedPleaseTryAgain,
+  msgCouldNotLoadSavedKeys,
+  msgCouldNotRemoveTheKeyPleaseTryAgain,
+  msgCouldNotSaveAIAssessmentPleaseTryAgain,
+  msgCouldNotSaveTheConnectionYourChangesAreReady,
+  msgGemini,
+  msgKeyRemoved,
+  msgKeySavedProviderAndModelCouldNotBeSaved,
+  msgLoadingSavedKey,
+  msgNoSavedKey,
+  msgOpenAI,
+  msgOpenRouter,
+  msgSaveAKeyForTheSavedProviderFirst,
+  msgSaveAModelFirst,
+  msgSavedKeyNotTested,
+  msgTestingConnection,
+  msgWaitUntilSavedKeysCanBeLoaded,
+} from '@/lib/i18n/messages'
 import { useEffect, useReducer, useRef, useState } from 'react'
 
 import {
@@ -14,10 +41,10 @@ import { defaultUserSettings, type UserSettings } from '../domain'
 import type { SettingsOperationGate } from './use-settings-operation-gate'
 
 export const aiProviderLabels: Record<GenAiProviderId, string> = {
-  openai: 'OpenAI',
-  anthropic: 'Anthropic',
-  gemini: 'Gemini',
-  openrouter: 'OpenRouter',
+  openai: uiMessage(msgOpenAI),
+  anthropic: uiMessage(msgAnthropic),
+  gemini: uiMessage(msgGemini),
+  openrouter: uiMessage(msgOpenRouter),
 }
 
 export const aiProviderModelDefaults: Record<GenAiProviderId, string> = {
@@ -129,18 +156,18 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
     saved.model.trim(),
   )
   const connectionStatus = presenceQuery.isPending
-    ? 'Loading saved key…'
+    ? uiMessage(msgLoadingSavedKey)
     : presenceQuery.isError
-      ? 'Could not load saved keys.'
+      ? uiMessage(msgCouldNotLoadSavedKeys)
       : test?.status === 'connected'
-        ? 'Connected'
+        ? uiMessage(msgConnected)
         : test?.status === 'testing'
-          ? 'Testing connection…'
+          ? uiMessage(msgTestingConnection)
           : test?.status === 'error'
-            ? 'Connection test failed'
+            ? uiMessage(msgConnectionTestFailed)
             : hasKey
-              ? 'Saved key · not tested'
-              : 'No saved key'
+              ? uiMessage(msgSavedKeyNotTested)
+              : uiMessage(msgNoSavedKey)
 
   function clearTest() {
     epoch.current += 1
@@ -210,15 +237,18 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
       dispatchDraft({ type: 'changed', patch: { model: captured.model } })
       setFeedback({
         tone: 'success',
-        message: `Active provider: ${aiProviderLabels[captured.provider]} · ${captured.model}.`,
+        message: uiMessage(msgActiveProvider956638, {
+          value: aiProviderLabels[captured.provider],
+          model: captured.model,
+        }),
       })
     } catch {
       if (!mounted.current) return
       setFeedback({
         tone: 'danger',
         message: keySaved
-          ? 'Key saved; provider and model could not be saved. Try Save & make active again.'
-          : 'Could not save the connection. Your changes are ready to retry.',
+          ? uiMessage(msgKeySavedProviderAndModelCouldNotBeSaved)
+          : uiMessage(msgCouldNotSaveTheConnectionYourChangesAreReady),
       })
     } finally {
       if (mounted.current) setStep(null)
@@ -252,13 +282,18 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
         setTest({ status: 'connected', revision: testRevision })
         setFeedback({
           tone: 'success',
-          message: `Connected to ${aiProviderLabels[captured.provider]} · ${captured.model}.`,
+          message: uiMessage(msgConnectedTo, {
+            value: aiProviderLabels[captured.provider],
+            model: captured.model,
+          }),
         })
       } else {
         setTest({ status: 'error', revision: testRevision })
         setFeedback({
           tone: 'danger',
-          message: `Connection test failed. ${result.message}`,
+          message: uiMessage(msgConnectionTestFailed52c31c, {
+            message: result.message,
+          }),
         })
       }
     } catch {
@@ -271,7 +306,7 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
       setTest({ status: 'error', revision: testRevision })
       setFeedback({
         tone: 'danger',
-        message: 'Connection test failed. Please try again.',
+        message: uiMessage(msgConnectionTestFailedPleaseTryAgain),
       })
     } finally {
       if (mounted.current) setStep(null)
@@ -291,13 +326,15 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
       dispatchDraft({ type: 'changed', patch: { key: '' } })
       setFeedback({
         tone: 'neutral',
-        message: `${aiProviderLabels[draft.provider]} key removed.`,
+        message: uiMessage(msgKeyRemoved, {
+          value: aiProviderLabels[draft.provider],
+        }),
       })
     } catch {
       if (mounted.current)
         setFeedback({
           tone: 'danger',
-          message: 'Could not remove the key. Please try again.',
+          message: uiMessage(msgCouldNotRemoveTheKeyPleaseTryAgain),
         })
     } finally {
       if (mounted.current) setStep(null)
@@ -319,13 +356,15 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
       if (mounted.current)
         setFeedback({
           tone: 'neutral',
-          message: `AI assessment ${enabled ? 'enabled' : 'disabled'}.`,
+          message: uiMessage(msgAIAssessmentcde125, {
+            value: enabled ? 'enabled' : 'disabled',
+          }),
         })
     } catch {
       if (mounted.current)
         setFeedback({
           tone: 'danger',
-          message: 'Could not save AI assessment. Please try again.',
+          message: uiMessage(msgCouldNotSaveAIAssessmentPleaseTryAgain),
         })
     } finally {
       if (mounted.current) setStep(null)
@@ -356,10 +395,10 @@ export function useAiConnectionController(gate: SettingsOperationGate) {
     step,
     presenceError: presenceQuery.isError,
     assessmentDisabledReason: !presenceReady
-      ? 'Wait until saved keys can be loaded.'
+      ? uiMessage(msgWaitUntilSavedKeysCanBeLoaded)
       : !saved || !presenceQuery.data?.[saved.provider]
-        ? 'Save a key for the saved provider first.'
-        : 'Save a model first.',
+        ? uiMessage(msgSaveAKeyForTheSavedProviderFirst)
+        : uiMessage(msgSaveAModelFirst),
     actions: {
       submit,
       testConnection: testSavedConnection,

@@ -1,3 +1,7 @@
+import { displayPresentationLabel } from '@/lib/i18n/presentation-labels'
+import { displayNumber, message as uiMessage } from '@/lib/i18n'
+import { messageParts as uiMessageParts } from '@/lib/i18n/react'
+import { msgNextbc9819, msgPageOf, msgPrevious } from '@/lib/i18n/messages'
 import { useState } from 'react'
 
 /** Exact feature-owned historical values with the existing seven-row paging. */
@@ -22,17 +26,17 @@ export function HistoricalTable<Row extends { id: string }>({
   return (
     <div className="grid min-w-0 gap-3">
       <div className="min-w-0 overflow-x-auto pb-2">
-        <table className="w-full text-sm">
+        <table className="w-full text-base">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
               {headers.map((header) => (
                 <th
-                  className="px-2 py-2 text-left font-semibold"
+                  className="px-2 py-2 text-start font-semibold"
                   key={header}
                   scope="col"
                 >
-                  {header}
+                  {displayPresentationLabel(header)}
                 </th>
               ))}
             </tr>
@@ -43,18 +47,18 @@ export function HistoricalTable<Row extends { id: string }>({
                 {cells(row).map((cell, index) =>
                   index === 0 ? (
                     <th
-                      className="px-2 py-2 text-left font-medium"
+                      className="px-2 py-2 text-start font-medium"
                       key={`${row.id}-${headers[index]}`}
                       scope="row"
                     >
-                      {cell}
+                      {typeof cell === 'number' ? displayNumber(cell) : cell}
                     </th>
                   ) : (
                     <td
-                      className="px-2 py-2 text-right tabular-nums"
+                      className="px-2 py-2 text-end tabular-nums"
                       key={`${row.id}-${headers[index]}`}
                     >
-                      {cell}
+                      {typeof cell === 'number' ? displayNumber(cell) : cell}
                     </td>
                   ),
                 )}
@@ -66,20 +70,20 @@ export function HistoricalTable<Row extends { id: string }>({
       {rows.length > pageSize ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <span className="text-xs text-muted-foreground" aria-live="polite">
-            Page {page + 1} of {pages}
+            {uiMessageParts(msgPageOf, { value: page + 1, pages: pages })}
           </span>
           <button
-            className="rounded border px-2 py-1 text-sm disabled:opacity-50"
+            className="rounded border px-2 py-1 text-base disabled:opacity-50"
             disabled={page === 0}
             onClick={() =>
               setPagination({ key: resetKey, page: Math.max(0, page - 1) })
             }
             type="button"
           >
-            Previous
+            {uiMessage(msgPrevious)}
           </button>
           <button
-            className="rounded border px-2 py-1 text-sm disabled:opacity-50"
+            className="rounded border px-2 py-1 text-base disabled:opacity-50"
             disabled={page >= pages - 1}
             onClick={() =>
               setPagination({
@@ -89,7 +93,7 @@ export function HistoricalTable<Row extends { id: string }>({
             }
             type="button"
           >
-            Next
+            {uiMessage(msgNextbc9819)}
           </button>
         </div>
       ) : null}

@@ -1,0 +1,23 @@
+{
+  "priorProgramSources": 2373,
+  "currentProgramSources": 2371,
+  "priorVisitedNodes": 192454,
+  "currentVisitedNodes": 191793,
+  "onlyPriorSources": [
+    "src/app/numeric-display-proof.tsx",
+    "src/testing/independent-i23-consumers.test.tsx"
+  ],
+  "virtualControlNodes": 679,
+  "reviewOnlyTestingSourceExcludedByUnchangedPredicate": true,
+  "allCurrentProgramPathsPresentInPrior": true,
+  "conclusion": "Prior2373 sources include one virtual21-counterexample module and one reviewer-only testing source absent from the current root. Prior192454 visited nodes =191775 production +679 virtual-control nodes. Current191793 production nodes add18 from later committed Retention changes; all197 eligible production paths are identical. No production source was dropped.",
+  "previousProductionNodes": 191775,
+  "laterProductionNodeIncrease": 18,
+  "laterNodeChanges": {
+    "src/features/analytics/components/retention-map-chart.tsx": 16,
+    "src/features/analytics/components/cards/retention-card.tsx": 2
+  },
+  "eligibleProductionFiles": 197,
+  "eligibleProductionPathSetsIdentical": true,
+  "detail": "prior-production-comparison.json"
+}

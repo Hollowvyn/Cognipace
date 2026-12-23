@@ -1,4 +1,4 @@
-import { access, readFile } from 'node:fs/promises'
+import { access, readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -11,6 +11,101 @@ const DRIVE_HOST = `https://${DRIVE_HOSTNAME}/*`
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const GOOGLE_PUBLIC_CLIENT_ID =
   /^[a-z0-9][a-z0-9_-]{0,199}\.apps\.googleusercontent\.com$/i
+
+// Intentionally independent of the producer's constants: changing a build
+// resource pattern must not automatically widen this store disclosure boundary.
+async function validateOverlayModules(manifest, buildRoot, errors) {
+  const scripts = Array.isArray(manifest.content_scripts)
+    ? manifest.content_scripts
+    : []
+  if (
+    !scripts.some(
+      (entry) =>
+        entry?.world !== 'MAIN' &&
+        Array.isArray(entry?.js) &&
+        entry.js.includes('content-scripts/leetcode.js'),
+    )
+  )
+    return
+  const allowed = new Set([
+    'content-scripts/leetcode.css',
+    'content-scripts/leetcode-module.js',
+    'content-scripts/overlay-modules/*.js',
+  ])
+  const hosts = new Set([
+    'https://leetcode.com/*',
+    'https://www.leetcode.com/*',
+  ])
+  const disclosed = new Set()
+  const resources = Array.isArray(manifest.web_accessible_resources)
+    ? manifest.web_accessible_resources
+    : []
+  for (const entry of resources) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      errors.push('overlay module resource declaration must be an object')
+      continue
+    }
+    const paths = Array.isArray(entry.resources) ? entry.resources : []
+    const matches = Array.isArray(entry.matches) ? entry.matches : []
+    if (!paths.length || paths.some((value) => !allowed.has(value)))
+      errors.push(
+        'overlay module resources exceed the approved JavaScript/CSS paths',
+      )
+    if (
+      matches.length !== hosts.size ||
+      matches.some((value) => !hosts.has(value))
+    )
+      errors.push(
+        'overlay module resources must use only the existing LeetCode hosts',
+      )
+    for (const resource of paths) {
+      if (!allowed.has(resource)) continue
+      const dynamic = resource === 'content-scripts/leetcode.css'
+      if (entry.use_dynamic_url !== dynamic)
+        errors.push(
+          `overlay module resource has the wrong dynamic URL policy: ${resource}`,
+        )
+    }
+    if (
+      Object.keys(entry).some(
+        (key) => !['resources', 'matches', 'use_dynamic_url'].includes(key),
+      )
+    )
+      errors.push(
+        'overlay module resource declaration has an unapproved disclosure field',
+      )
+    for (const value of paths) disclosed.add(value)
+  }
+  for (const resource of allowed)
+    if (!disclosed.has(resource))
+      errors.push(`overlay module resource is undeclared: ${resource}`)
+  for (const filename of [
+    'content-scripts/leetcode.js',
+    'content-scripts/leetcode-module.js',
+  ]) {
+    try {
+      await access(path.join(buildRoot, filename))
+    } catch {
+      errors.push(`overlay module file is missing: ${filename}`)
+    }
+  }
+  try {
+    const chunks = await readdir(
+      path.join(buildRoot, 'content-scripts/overlay-modules'),
+      { withFileTypes: true },
+    )
+    if (!chunks.some((chunk) => chunk.isFile() && chunk.name.endsWith('.js')))
+      errors.push(
+        'overlay module graph has no emitted shared/deferred JavaScript',
+      )
+    if (chunks.some((chunk) => !chunk.isFile() || !chunk.name.endsWith('.js')))
+      errors.push(
+        'overlay module namespace contains a map, private artifact or unsupported file',
+      )
+  } catch {
+    errors.push('overlay module chunk directory is missing')
+  }
+}
 
 async function readJson(filePath) {
   try {
@@ -223,6 +318,8 @@ export async function validateStoreBuild({
       }
     }
   }
+
+  if (manifest) await validateOverlayModules(manifest, buildRoot, errors)
 
   for (const iconFile of [...iconFiles].sort()) {
     try {

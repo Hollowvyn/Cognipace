@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCompleteMatchingProblemContextIsUnavailableOrExceedsHint,
+  msgOpenALeetCodeProblemBeforeRequestingHints,
+} from '@/lib/i18n/messages'
 import {
   hintProblemSchema,
   type HintProblem,
@@ -66,7 +71,7 @@ export async function prepareLeetCodeHintContext(
   if (!location) {
     return {
       status: 'unavailable',
-      message: 'Open a LeetCode problem before requesting hints.',
+      message: uiMessage(msgOpenALeetCodeProblemBeforeRequestingHints),
     }
   }
 
@@ -87,8 +92,9 @@ export async function prepareLeetCodeHintContext(
       if (!problem) {
         return {
           status: 'unavailable',
-          message:
-            'Complete matching problem context is unavailable or exceeds hint limits. Retry after the problem loads.',
+          message: uiMessage(
+            msgCompleteMatchingProblemContextIsUnavailableOrExceedsHint,
+          ),
         }
       }
       return {

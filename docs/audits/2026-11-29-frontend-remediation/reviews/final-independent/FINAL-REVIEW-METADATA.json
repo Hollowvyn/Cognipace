@@ -1,0 +1,56 @@
+{
+  "reviewer": "/root/final_independent",
+  "implementationAuthorship": "none",
+  "reviewedHead": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "productSource": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+  "run": 46356867635,
+  "acceptedFixes": 98,
+  "acceptedFindings": 217,
+  "causeLinks": 220,
+  "originalUnverifiedSeparate": 15,
+  "heldFixes": [],
+  "publicationCopies": "Originals frozen here. Publication may normalize personal path display/format only, with original and published hashes and explicit notice. Final publication tip receives separate review.",
+  "files": [
+    {
+      "path": "FINAL-REVIEW.md",
+      "bytes": 8592,
+      "sha256": "c7625d4c2342ac57dc38cb9ac6f0916c8c092ebf1a33d6f98a15ec612a98dd98"
+    },
+    {
+      "path": "FINAL-FIX-INDEX.csv",
+      "bytes": 89341,
+      "sha256": "ae4c1715ff61894205ad9de753fff638d41d0023a66d3bf543703004d5c9e66b"
+    },
+    {
+      "path": "FINAL-RECONCILIATION.json",
+      "bytes": 9114,
+      "sha256": "0db13d46edc3c7e31ac434042dcb6dc1c4676ce805092a6acd3dd98345fccfe6"
+    },
+    {
+      "path": "hosted-46356867635/NATIVE-REVIEW.md",
+      "bytes": 4094,
+      "sha256": "a571e5362ab03e24bd3d46575cf915796020716aacb58a7d9cc8847430d5782c"
+    },
+    {
+      "path": "hosted-46356867635/independent-native-review.json",
+      "bytes": 87516,
+      "sha256": "06d4885658a3bc96081d588da3e89485ef7763e46e1876196b4262554f144ff0"
+    },
+    {
+      "path": "hosted-46356867635/COVERAGE-REVIEW.md",
+      "bytes": 3605,
+      "sha256": "2fac981e016a4a4564444f63d8c6b0cbddc3bde0fadcde33d8fce573ce213e7e"
+    },
+    {
+      "path": "hosted-46356867635/coverage-independent-review.json",
+      "bytes": 7074,
+      "sha256": "667a8b7033615694afeeb5ff6916122bc5347fcb2f15f73a0612659ff0407e86"
+    },
+    {
+      "path": "hosted-46356867635/coverage-independent-cli-review.json",
+      "bytes": 3923,
+      "sha256": "50c2142a75443a2eec6656fe651069a896b19c550b4e1d8c8b42d97634b2c8ac"
+    }
+  ]
+}

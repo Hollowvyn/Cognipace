@@ -168,9 +168,12 @@ export async function readPendingCompositePreparation(
   try {
     return await readPendingPreparation(local)
   } catch (cause) {
-    throw new Error(
-      'Recovery required: prepared replacement admission cannot be verified.',
-      { cause },
+    throw Object.assign(
+      new Error(
+        'Recovery required: prepared replacement admission cannot be verified.',
+        { cause },
+      ),
+      { code: 'CP_RECOVERY_REQUIRED' },
     )
   }
 }

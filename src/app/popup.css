@@ -1,0 +1,9 @@
+@import 'tailwindcss' source(none);
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+@import '../styles/surfaces.css';
+
+@source './popup';
+@source './providers';
+@source '../components/ui';
+@source '../features/problems/components/problem-difficulty-badge.tsx';

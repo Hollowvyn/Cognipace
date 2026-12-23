@@ -1,10 +1,7 @@
+import { todayQueueSchema } from './queue-contracts'
 import { useQuery } from '@tanstack/react-query'
 
-import {
-  sendMessage,
-  todayQueueSchema,
-  type QueueRequest,
-} from '@/extension/messaging'
+import { sendMessage, type QueueRequest } from '@/extension/runtime-client'
 import { queryKeys } from '@/platform/query/query-keys'
 
 export const queueQueryKeys = queryKeys.queue

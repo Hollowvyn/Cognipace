@@ -1,15 +1,29 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCouldNotCopySelectTheDraftToCopyIt,
+  msgDraftCopied,
+  msgEditingConflict,
+  msgLoadingNote,
+  msgNoteUnavailable,
+  msgNotesAreUnavailableForThisProblem,
+  msgReadOnly,
+  msgSaved,
+  msgSaving,
+  msgThisNoteChangedAfterAResetOrRestore,
+  msgUnsaved,
+} from '@/lib/i18n/messages'
 import { cn } from '@/utils/cn'
 import type { NoteEditorView } from '../hooks/use-problem-notes-controller'
 
 const saveLabels = {
-  loading: 'Loading note…',
-  'load-error': 'Note unavailable',
-  unavailable: 'Notes are unavailable for this problem.',
-  saved: 'Saved',
-  unsaved: 'Unsaved',
-  saving: 'Saving…',
-  conflict: 'Editing conflict',
-  reset: 'This note changed after a reset or restore.',
+  loading: uiMessage(msgLoadingNote),
+  'load-error': uiMessage(msgNoteUnavailable),
+  unavailable: uiMessage(msgNotesAreUnavailableForThisProblem),
+  saved: uiMessage(msgSaved),
+  unsaved: uiMessage(msgUnsaved),
+  saving: uiMessage(msgSaving),
+  conflict: uiMessage(msgEditingConflict),
+  reset: uiMessage(msgThisNoteChangedAfterAResetOrRestore),
 } satisfies Record<NoteEditorView['saveStatus'], string>
 
 export function NoteSaveStatus({
@@ -34,11 +48,13 @@ export function NoteSaveStatus({
       id={id}
       role="status"
     >
-      {status === 'load-error' && hasSavedDocument
-        ? 'Read only'
-        : status === 'saved' && !hasSavedDocument
-          ? ''
-          : saveLabels[status]}
+      <bdi>
+        {status === 'load-error' && hasSavedDocument
+          ? uiMessage(msgReadOnly)
+          : status === 'saved' && !hasSavedDocument
+            ? ''
+            : saveLabels[status]}
+      </bdi>
     </p>
   )
 }
@@ -51,10 +67,10 @@ export function NoteCopyStatus({
   if (status === 'idle') return null
 
   return (
-    <p className="text-xs break-words text-muted-foreground" role="status">
+    <p className="text-base break-words text-muted-foreground" role="status">
       {status === 'copied'
-        ? 'Draft copied.'
-        : 'Could not copy. Select the draft to copy it manually.'}
+        ? uiMessage(msgDraftCopied)
+        : uiMessage(msgCouldNotCopySelectTheDraftToCopyIt)}
     </p>
   )
 }

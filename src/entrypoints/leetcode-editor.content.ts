@@ -1,3 +1,5 @@
+import '@/platform/validation/configure-zod'
+
 import { defineContentScript } from 'wxt/utils/define-content-script'
 
 import { installLeetCodeEditorSnapshotBridge } from '@/lib/leetcode/editor/editor-snapshot-bridge'

@@ -1,3 +1,16 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgCogniPaceCollapsedControls,
+  msgDockOverlay,
+  msgElapsedSolveTime,
+  msgOpenReview,
+  msgPauseTimer,
+  msgResetTimer,
+  msgRestartAttempt,
+  msgSaveAgain,
+  msgStartTimer,
+  msgSubmitReview,
+} from '@/lib/i18n/messages'
 import {
   Check,
   ChevronsUp,
@@ -81,18 +94,21 @@ export function CollapsedOverlay({
       theme={themeMode}
     >
       <aside
-        aria-label="CogniPace collapsed controls"
+        aria-label={uiMessage(msgCogniPaceCollapsedControls)}
         className="cursor-pointer"
         onClick={onExpand}
       >
-        <div className="flex h-full items-center gap-2 px-2">
-          <OverlayControlButton label="Open Review" onClick={onExpand}>
+        <div className="flex min-h-14 flex-wrap items-center justify-center gap-2 px-2 py-2">
+          <OverlayControlButton
+            label={uiMessage(msgOpenReview)}
+            onClick={onExpand}
+          >
             <ChevronsUp className="size-4" />
           </OverlayControlButton>
 
           <OverlayControlButton
             stopClickPropagation
-            label="Dock Overlay"
+            label={uiMessage(msgDockOverlay)}
             onClick={onDock}
           >
             <PanelRightClose className="size-4" />
@@ -101,9 +117,11 @@ export function CollapsedOverlay({
           <OverlayDivider />
 
           <time
-            aria-label="Elapsed solve time"
+            aria-label={uiMessage(msgElapsedSolveTime)}
+            aria-live="off"
+            role="timer"
             className={cn(
-              'w-[5.25rem] shrink-0 text-center font-mono text-[1.05rem] font-semibold leading-none tabular-nums',
+              'min-w-[5.25em] shrink-0 text-center font-mono text-[1.05rem] font-semibold leading-none tabular-nums',
               timerTone,
             )}
             dateTime={`PT${Math.max(0, Math.floor(elapsedSeconds))}S`}
@@ -115,7 +133,9 @@ export function CollapsedOverlay({
 
           <OverlayControlButton
             disabled={!canUseProblem || isSubmitted}
-            label={isRunning ? 'Pause Timer' : 'Start Timer'}
+            label={
+              isRunning ? uiMessage(msgPauseTimer) : uiMessage(msgStartTimer)
+            }
             onClick={isRunning ? onPauseTimer : onStartTimer}
             stopClickPropagation
             tone="primary"
@@ -129,7 +149,11 @@ export function CollapsedOverlay({
 
           <OverlayControlButton
             disabled={!canReset || isMutating}
-            label={isSubmitted ? 'Restart Attempt' : 'Reset Timer'}
+            label={
+              isSubmitted
+                ? uiMessage(msgRestartAttempt)
+                : uiMessage(msgResetTimer)
+            }
             onClick={isSubmitted ? onRestartLocalSession : onResetTimer}
             stopClickPropagation
           >
@@ -140,7 +164,7 @@ export function CollapsedOverlay({
 
           <OverlayControlButton
             disabled={!canSubmit}
-            label="Submit Review"
+            label={uiMessage(msgSubmitReview)}
             onClick={onPrepareSubmit}
             stopClickPropagation
             tone="success"
@@ -150,7 +174,7 @@ export function CollapsedOverlay({
 
           <OverlayControlButton
             disabled={!canSubmit}
-            label="Save Again"
+            label={uiMessage(msgSaveAgain)}
             onClick={onFail}
             stopClickPropagation
             tone="danger"

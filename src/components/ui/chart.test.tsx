@@ -35,6 +35,28 @@ const chartConfig = {
 } satisfies ChartConfig
 
 describe('Chart primitive', () => {
+  it.each([
+    { role: undefined, expected: 'group' },
+    { role: 'region', expected: 'region' },
+  ] as const)(
+    'gives a named container semantic ownership and preserves $expected controls',
+    ({ role, expected }) => {
+      render(
+        <ChartContainer
+          aria-label="Review inspection"
+          config={chartConfig}
+          role={role}
+        >
+          <button type="button">Inspect exact values</button>
+        </ChartContainer>,
+      )
+      const wrapper = screen.getByRole(expected, { name: 'Review inspection' })
+      expect(wrapper).toContainElement(
+        screen.getByRole('button', { name: 'Inspect exact values' }),
+      )
+    },
+  )
+
   it('provides stable identity, configured labels, and an accessible description', () => {
     const chart = (
       <>

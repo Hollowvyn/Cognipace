@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgArchiveGenerationIsAlreadyOwnedByAnotherCandidate,
+  msgArchiveGenerationIsRequired,
+  msgArchivePayloadIdentityDoesNotMatchItsReference,
+  msgArchivePayloadIdentityOrKindDoesNotMatchIts,
+  msgArchiveStagingRequiresANewGeneration,
+  msgImmutableArchivePayloadChangedDuringStagingRetryImporting,
+  msgImmutableArchivePayloadIdentityCollision,
+  msgInvalidArchiveMetadataKey,
+  msgInvalidArchiveStagingProgress,
+  msgInvalidImportedArchiveProgress,
+  msgInvalidProblemScopeKey,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { digestStableJsonSha256 } from '@/lib/json-sha256'
 import { readReadyArchive } from '@/platform/db/local-root-validation'
@@ -102,7 +116,8 @@ function parseRawPayload(raw: unknown): NotesPayload {
 
 export function createArchiveGenerationRepository(local: LocalIdbStore) {
   async function start(nextGeneration: string, identity: string) {
-    if (!nextGeneration) throw new Error('Archive generation is required.')
+    if (!nextGeneration)
+      throw new Error(uiMessage(msgArchiveGenerationIsRequired))
     return local.transact<Progress, 'records'>(
       ['records'],
       'readwrite',
@@ -121,7 +136,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                 : submissionAliasProgressSchema.parse(request.result)
             if (progress.identity !== identity)
               throw new Error(
-                'Archive generation is already owned by another candidate.',
+                uiMessage(msgArchiveGenerationIsAlreadyOwnedByAnotherCandidate),
               )
             s.records.put(progress, ['archive-generation', nextGeneration])
             done(progress)
@@ -167,7 +182,9 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
         const payload = parseRawPayload(raw)
         await assertArchivePayloadIntegrity(payload)
         if (!samePayloadBody(payload, expected))
-          throw new Error('Immutable archive payload identity collision.')
+          throw new Error(
+            uiMessage(msgImmutableArchivePayloadIdentityCollision),
+          )
         existingPayloads.set(expected.id, {
           byteLength: payload.byteLength,
           sha256: payload.sha256,
@@ -203,7 +220,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
               return
             }
             if (!Array.isArray(cursor.key) || typeof cursor.key[1] !== 'string')
-              throw new Error('Invalid problem scope key.')
+              throw new Error(uiMessage(msgInvalidProblemScopeKey))
             result.push({
               problemSlug: cursor.key[1],
               ...notesScopeSchema.parse(cursor.value),
@@ -307,7 +324,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
           const payload = parseRawPayload(bodies.get(id))
           if (payload.id !== id || payload.kind !== kind)
             throw new Error(
-              'Archive payload identity or kind does not match its reference.',
+              uiMessage(msgArchivePayloadIdentityOrKindDoesNotMatchIts),
             )
           await assertArchivePayloadIntegrity(payload)
         }
@@ -315,7 +332,9 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
     },
     readArchiveGeneration(generation: string): Promise<NotesArchive> {
       if (!generation)
-        return Promise.reject(new Error('Archive generation is required.'))
+        return Promise.reject(
+          new Error(uiMessage(msgArchiveGenerationIsRequired)),
+        )
       return local.transact(
         ['records', ...archiveMetadataStores, 'payloads'],
         'readonly',
@@ -347,7 +366,9 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                     const payload = parseRawPayload(body.result)
                     if (payload.id !== id)
                       throw new Error(
-                        'Archive payload identity does not match its reference.',
+                        uiMessage(
+                          msgArchivePayloadIdentityDoesNotMatchItsReference,
+                        ),
                       )
                     archive.payloads.push(payload)
                     if (--pending === 0) done(archive)
@@ -369,7 +390,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
     }) {
       const { sourceGeneration, nextGeneration } = input
       if (sourceGeneration === nextGeneration)
-        throw new Error('Archive staging requires a new generation.')
+        throw new Error(uiMessage(msgArchiveStagingRequiresANewGeneration))
       const excluded = new Set(input.excludedProblemSlugs)
       const identity = JSON.stringify({
         sourceGeneration,
@@ -378,7 +399,8 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
       let progress = await start(nextGeneration, identity)
       while (progress.status !== 'ready') {
         const storeName = metadataStores[progress.storeIndex]
-        if (!storeName) throw new Error('Invalid archive staging progress.')
+        if (!storeName)
+          throw new Error(uiMessage(msgInvalidArchiveStagingProgress))
         progress = await local.transact<Progress, 'records' | typeof storeName>(
           ['records', storeName],
           'readwrite',
@@ -413,7 +435,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                 }
                 const key = cursor.key
                 if (!Array.isArray(key))
-                  throw new Error('Invalid archive metadata key.')
+                  throw new Error(uiMessage(msgInvalidArchiveMetadataKey))
                 const row = rowSchema.parse(cursor.value)
                 // Scope rows are keyed by slug and intentionally have no slug field.
                 const slug =
@@ -507,7 +529,7 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
         const rows = groups[index]
         const name = names[index]
         if (!rows || !name)
-          throw new Error('Invalid imported archive progress.')
+          throw new Error(uiMessage(msgInvalidImportedArchiveProgress))
         const offset =
           typeof progress.lastKey === 'number' ? progress.lastKey : 0
         const limit = name === 'payloads' ? payloadReadBatchSize : batchSize
@@ -534,7 +556,9 @@ export function createArchiveGenerationRepository(local: LocalIdbStore) {
                         !samePayloadBody(retained, payload)
                       )
                         throw new Error(
-                          'Immutable archive payload changed during staging. Retry importing.',
+                          uiMessage(
+                            msgImmutableArchivePayloadChangedDuringStagingRetryImporting,
+                          ),
                         )
                     }
                   } catch (error) {

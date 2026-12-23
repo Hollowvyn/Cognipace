@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import { defaultUserSettings } from '@/features/settings/domain'
 import type {
   ReadinessFailure,
@@ -21,7 +21,7 @@ import { buildAnalyticsHistoryTimeFrame } from '../domain/analytics-history-fram
 import { analyticsQueryKeys } from '../api/analytics-api'
 import { AnalyticsScreen } from './analytics-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -152,8 +152,10 @@ describe('AnalyticsScreen', () => {
       screen.queryByRole('region', { name: 'Problem Solving' }),
     ).not.toBeInTheDocument()
     for (const name of titles) {
-      const card = within(screen.getByRole('region', { name }))
-      await user.click(card.getByRole('button', { name: /Details$/ }))
+      const card = within(await findLoadedRegion({ name }))
+      await user.click(
+        card.getByRole('button', { name: /(?:Details|Breakdown)$/ }),
+      )
       await user.click(card.getByRole('button', { name: /Overview$/ }))
     }
   })
@@ -208,7 +210,7 @@ describe('AnalyticsScreen', () => {
       const card = within(region)
       if (panel === 'Performance') {
         await user.click(
-          card.getByRole('button', { name: 'Performance Details' }),
+          card.getByRole('button', { name: 'Performance Breakdown' }),
         )
         await user.selectOptions(
           card.getByLabelText('Performance detail section'),
@@ -278,6 +280,11 @@ describe('AnalyticsScreen', () => {
   it('renders loading state while analytics data is pending', () => {
     vi.mocked(sendMessage).mockReturnValueOnce(new Promise(() => {}))
     renderAnalyticsScreen()
+    const breakdown = screen.getByRole('button', {
+      name: 'Performance Breakdown',
+    })
+    expect(breakdown).toBeDisabled()
+    expect(breakdown).toHaveTextContent('Breakdown')
     expect(
       screen.getByRole('status', { name: 'Analytics report status' }),
     ).toHaveTextContent('Loading analytics...')
@@ -343,7 +350,9 @@ describe('AnalyticsScreen', () => {
     const snapshot = readyAnalyticsSummary()
     vi.mocked(sendMessage)
       .mockResolvedValueOnce(snapshot)
-      .mockRejectedValueOnce(new Error('Storage unavailable'))
+      .mockRejectedValueOnce(
+        new Error('synthetic-private-goals-storage-detail'),
+      )
       .mockReturnValueOnce(refresh.promise)
       .mockReturnValueOnce(retry.promise)
     const harness = renderAnalyticsScreen()
@@ -353,7 +362,7 @@ describe('AnalyticsScreen', () => {
     const field = card.getByLabelText('Target Recall (%)')
     await user.clear(field)
     await user.type(field, '80{Enter}')
-    await card.findByText('Storage unavailable')
+    await card.findByText('Could not save targets. Please try again.')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(field.getAttribute('aria-describedby')).toContain(
       card.getByRole('alert').id,
@@ -382,7 +391,9 @@ describe('AnalyticsScreen', () => {
     ).toBe(snapshot.generatedAt)
     await user.click(card.getByRole('button', { name: 'Recall Details' }))
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
-    expect(card.getByRole('alert')).toHaveTextContent('Storage unavailable')
+    expect(card.getByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     await screen.findByText('Updating analytics...')
     expect(card.getByLabelText('Target Recall (%)')).toHaveValue(80)
@@ -493,10 +504,12 @@ describe('AnalyticsScreen', () => {
     const region = await findLoadedRegion({ name: 'Performance' })
     const card = within(region)
     expect(
-      card.getByRole('button', { name: 'Performance Details' }),
+      card.getByRole('button', { name: 'Performance Breakdown' }),
     ).toHaveTextContent('Breakdown')
     expect(card.getByText('No new ratings')).toBeVisible()
-    await user.click(card.getByRole('button', { name: 'Performance Details' }))
+    await user.click(
+      card.getByRole('button', { name: 'Performance Breakdown' }),
+    )
     await user.selectOptions(
       card.getByLabelText('Performance detail section'),
       'pooled',
@@ -589,7 +602,7 @@ describe('AnalyticsScreen', () => {
     renderAnalyticsScreen()
     const topics = within(await findLoadedRegion({ name: 'Topic performance' }))
     expect(topics.getByText('Graphs')).toBeVisible()
-    expect(topics.getByText('1 qualifying topics')).toBeVisible()
+    expect(topics.getByText('1 qualifying topic')).toBeVisible()
     const performance = await openEvidence(user, 'topics')
     expect(
       performance.getByText(
@@ -728,7 +741,7 @@ describe('AnalyticsScreen', () => {
       'Next Performance rows',
     )
     expect(evidence.join(' ')).toContain(
-      'Exact recorded successful seconds 5400',
+      'Exact recorded successful seconds 5,400',
     )
     for (const [key, value] of Object.entries(
       baseAnalyticsSummary().activity,
@@ -875,7 +888,7 @@ async function openEvidence(
   scope = 'requested',
 ) {
   const card = within(await findLoadedRegion({ name: 'Performance' }))
-  await user.click(card.getByRole('button', { name: 'Performance Details' }))
+  await user.click(card.getByRole('button', { name: 'Performance Breakdown' }))
   await user.selectOptions(
     card.getByLabelText('Performance detail section'),
     'evidence',
@@ -933,6 +946,16 @@ function createDeferred<T>() {
 
 async function findLoadedRegion(options: { name: string }) {
   await screen.findByText('Report ready.')
+  await waitFor(
+    () => {
+      expect(
+        within(screen.getByRole('region', options)).getByRole('button', {
+          name: /(?:Details|Breakdown)$/,
+        }),
+      ).toBeEnabled()
+    },
+    { timeout: 5_000 },
+  )
   return screen.getByRole('region', options)
 }
 

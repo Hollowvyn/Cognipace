@@ -365,7 +365,9 @@ describe('RecallCard', () => {
   it('preserves drafts, retry errors, duplicate guard and focus in empty Goals', async () => {
     const save = vi
       .fn()
-      .mockRejectedValueOnce(new Error('Try again'))
+      .mockRejectedValueOnce(
+        new Error('synthetic-private-goals-failure-detail'),
+      )
       .mockResolvedValueOnce(undefined)
     render(
       <RecallCard
@@ -390,7 +392,9 @@ describe('RecallCard', () => {
     expect(input).toHaveValue(85)
     fireEvent.submit(screen.getByRole('form', { name: 'Target Recall editor' }))
     fireEvent.submit(screen.getByRole('form', { name: 'Target Recall editor' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Try again')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save targets. Please try again.',
+    )
     expect(save).toHaveBeenCalledTimes(1)
     await userEvent.type(input, '{Enter}')
     expect(save).toHaveBeenCalledTimes(2)

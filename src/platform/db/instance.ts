@@ -1,6 +1,10 @@
 import type { LocalHead, LocalIdbStore } from './local-store-types'
 import type { CompositeCandidate } from './composite-publication'
 import { createLocalIdbStore } from './local-idb'
+import {
+  assertInstallationWriteAllowed,
+  waitForInstallationWriteAdmission,
+} from '@/platform/storage/installation-erasure-state'
 import { createDb, createSqliteWasmLocator, type DbHandle } from './client'
 import { migrationEntries, migrationSql } from './migration-sql'
 import { openSnapshot, type PublishContext } from './open-snapshot'
@@ -565,7 +569,11 @@ function createSnapshotStorage(): SnapshotStorage {
 
   return {
     get: (keys) => chrome.storage.local.get(keys),
-    set: (values) => chrome.storage.local.set(values),
+    set: async (values) => {
+      await waitForInstallationWriteAdmission()
+      assertInstallationWriteAllowed()
+      await chrome.storage.local.set(values)
+    },
     remove: (keys) => chrome.storage.local.remove(keys),
   }
 }

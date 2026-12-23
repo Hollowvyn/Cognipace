@@ -1,3 +1,5 @@
+import { message as uiMessage } from '@/lib/i18n'
+import { msgInvalidArchivePayload } from '@/lib/i18n/messages'
 import { z } from 'zod'
 import { notesPayloadSchema, type NotesPayload } from './notes-records'
 
@@ -15,7 +17,7 @@ export async function verifyArchivePayload<Kind extends NotesPayload['kind']>(
   expectedId: string,
   expectedKind: Kind,
 ): Promise<Extract<NotesPayload, { kind: Kind }>> {
-  const problem = () => new Error('Invalid archive payload.')
+  const problem = () => new Error(uiMessage(msgInvalidArchivePayload))
   const parsed = payloadEnvelopeSchema.safeParse(value)
   if (
     !parsed.success ||

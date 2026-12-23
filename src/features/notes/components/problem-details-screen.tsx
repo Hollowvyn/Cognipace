@@ -1,3 +1,10 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgNotes,
+  msgOpenOnLeetCode,
+  msgProblemDetailViews,
+  msgSubmissionHistory,
+} from '@/lib/i18n/messages'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { useProblemNotesController } from '../hooks/use-problem-notes-controller'
@@ -57,22 +64,25 @@ export function ProblemDetailsScreen({
     <article className="grid min-w-0 gap-5 break-words">
       <header className="flex min-w-0 flex-wrap items-baseline justify-between gap-3">
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight">
-          {title}
+          <bdi>{title}</bdi>
         </h1>
         <Button variant="outline" size="sm" asChild>
           <a href={leetcodeUrl} target="_blank" rel="noreferrer">
-            Open on LeetCode
+            {uiMessage(msgOpenOnLeetCode)}
           </a>
         </Button>
       </header>
-      <nav aria-label="Problem detail views" className="flex flex-wrap gap-2">
+      <nav
+        aria-label={uiMessage(msgProblemDetailViews)}
+        className="flex flex-wrap gap-2"
+      >
         <Button
           variant={view === 'notes' ? 'primary' : 'outline'}
           size="sm"
           aria-current={view === 'notes' ? 'page' : undefined}
           onClick={() => onNavigate({ view: 'notes' })}
         >
-          Notes
+          {uiMessage(msgNotes)}
         </Button>
         <Button
           variant={view === 'history' ? 'primary' : 'outline'}
@@ -80,7 +90,7 @@ export function ProblemDetailsScreen({
           aria-current={view === 'history' ? 'page' : undefined}
           onClick={() => onNavigate({ view: 'history' })}
         >
-          Submission history
+          {uiMessage(msgSubmissionHistory)}
         </Button>
       </nav>
       {view === 'notes' ? (

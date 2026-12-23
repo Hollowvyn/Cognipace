@@ -1,0 +1,241 @@
+{
+  "report": "test-results/frontend-remediation-2026-11-29/reviews/final-independent/replay/test-results/packaged-linux/run-1796011228829/packaged-extension/results.json",
+  "tests": [
+    {
+      "title": "axe dashboard routes, editors, Library dialogs and keyboard containment @a11y",
+      "status": "passed",
+      "duration": 19072
+    },
+    {
+      "title": "axe extension-owned overlay modes and keyboard mode handoffs @a11y",
+      "status": "passed",
+      "duration": 16480
+    },
+    {
+      "title": "axe actual native popup recommendation, active-track, freestyle and extra-practice @a11y",
+      "status": "passed",
+      "duration": 12206
+    },
+    {
+      "title": "actual isolated module graph defers expanded UI and CSS until keyboard expansion @modules",
+      "status": "passed",
+      "duration": 10765
+    },
+    {
+      "title": "a genuinely pending deferred module shows immediate guidance and respects moved host focus @modules",
+      "status": "passed",
+      "duration": 11462
+    },
+    {
+      "title": "the exact static module resources remain denied to an unrelated synthetic origin @modules",
+      "status": "passed",
+      "duration": 8374
+    },
+    {
+      "title": "controlled initial module fetch failure recovers only through explicit page reload @modules",
+      "status": "passed",
+      "duration": 9383
+    },
+    {
+      "title": "controlled initial module evaluation failure recovers only through explicit page reload @modules",
+      "status": "passed",
+      "duration": 9902
+    },
+    {
+      "title": "controlled initial module startup failure recovers only through explicit page reload @modules",
+      "status": "passed",
+      "duration": 9703
+    },
+    {
+      "title": "packaged overlay rating, dashboard persistence and controlled recovery @journey",
+      "status": "passed",
+      "duration": 11846
+    },
+    {
+      "title": "actual toolbar preserves enlarged text and keyboard mode focus @journey",
+      "status": "passed",
+      "duration": 8488
+    },
+    {
+      "title": "actual toolbar default text retains a usable native viewport @journey",
+      "status": "passed",
+      "duration": 7265
+    },
+    {
+      "title": "actual toolbar recovery, keyboard study mode and destination journey @journey",
+      "status": "passed",
+      "duration": 10615
+    },
+    {
+      "title": "the exact configured reminder icon decodes with visible pixels @asset",
+      "status": "passed",
+      "duration": 10589
+    }
+  ],
+  "passed": 14,
+  "axeScans": 22,
+  "axeUnexpectedViolations": 0,
+  "axeIncompleteStatesByRule": {
+    "color-contrast": ["axe-settings"]
+  },
+  "recordedRevisions": ["3a2e2a4690c3dc2efa81c186147550a75c3925cc"],
+  "recordedBrowsers": ["Chrome/159.0.8154.6"],
+  "selected": {
+    "native-extra-practice-settled": {
+      "sameTrigger": true,
+      "triggerEnabled": true,
+      "actionEnabled": true,
+      "unfinishedAnimations": 0,
+      "opacity": "1",
+      "color": "oklch(0.210127 0.014203 272.608)",
+      "background": "oklch(0.957005 0.006256 255.475)",
+      "animations": []
+    },
+    "actual-module-network": {
+      "fixture": "Synthetic LeetCode; no live host",
+      "initialRequests": [
+        {
+          "origin": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+          "path": "content-scripts/leetcode-module.js"
+        },
+        {
+          "origin": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+          "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js"
+        },
+        {
+          "origin": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+          "path": "content-scripts/overlay-modules/problems-C4j-tplh.js"
+        },
+        {
+          "origin": "chrome-extension://b54a4df9-1b13-4061-bce8-c357a4bd886b",
+          "path": "content-scripts/leetcode.css"
+        },
+        {
+          "origin": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+          "path": "content-scripts/leetcode.css"
+        }
+      ],
+      "deferredRequests": [
+        {
+          "origin": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+          "path": "content-scripts/overlay-modules/expanded-overlay-entry-CS_4PYnd.js"
+        }
+      ],
+      "observedOrigins": [
+        "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb",
+        "chrome-extension://b54a4df9-1b13-4061-bce8-c357a4bd886b"
+      ],
+      "expandedStyleBytes": 15158,
+      "initialGraph": {
+        "javascriptBytes": 761060,
+        "cssBytes": 49603,
+        "fontBytes": 0,
+        "resources": [
+          {
+            "path": "content-scripts/leetcode-editor.js",
+            "kind": "javascript",
+            "bytes": 89961,
+            "sha256": "5d07d0f370480182cf1eb88572aef0ee83fc49562a9c0ac34110b209de65b239"
+          },
+          {
+            "path": "content-scripts/leetcode-module.js",
+            "kind": "javascript",
+            "bytes": 266625,
+            "sha256": "7deda3bb48a293307a857739b985b41f2b7ab9628fe0cdc2773b8137802b37c8"
+          },
+          {
+            "path": "content-scripts/leetcode.css",
+            "kind": "css",
+            "bytes": 49603,
+            "sha256": "0efe921bbcf95fd4d240739f30a779444420146e0677972b3941fff2d33ffed1"
+          },
+          {
+            "path": "content-scripts/leetcode.js",
+            "kind": "javascript",
+            "bytes": 2540,
+            "sha256": "d681ce445fd8e31e98d372a2c7a85bc1ea80ec80e47751f19b91b1450fd458e0"
+          },
+          {
+            "path": "content-scripts/overlay-modules/problems-C4j-tplh.js",
+            "kind": "javascript",
+            "bytes": 401344,
+            "sha256": "3e1440cf921d2ba299c9aa80c541a7b29075f674338045200c28a0f24c912005"
+          },
+          {
+            "path": "content-scripts/overlay-modules/rolldown-runtime-Dl_DZoUm.js",
+            "kind": "javascript",
+            "bytes": 590,
+            "sha256": "7a1c0346b11423c38dcbc809c9d58e8fe4ec9729b5485a68ba43b83bcbff0a89"
+          }
+        ]
+      }
+    },
+    "deferred-pending-focus": {
+      "loadingVisibleMs": 37.39999999990687,
+      "preservedMovedHostFocus": true
+    },
+    "native-popup-font200-measurements": {
+      "font": "32px",
+      "width": 735,
+      "scrollWidth": 735,
+      "titleHeight": 180,
+      "titleScrollHeight": 180,
+      "lineClamp": "none",
+      "continueBounds": {
+        "left": 90,
+        "right": 317.25,
+        "top": 227.5,
+        "bottom": 315.5,
+        "width": 735,
+        "height": 510,
+        "focused": true
+      },
+      "metrics": [
+        {
+          "left": 57,
+          "labelTop": 169,
+          "valueTop": 230,
+          "valueBottom": 279.5
+        },
+        {
+          "left": 393,
+          "labelTop": 169,
+          "valueTop": 230,
+          "valueBottom": 279.5
+        }
+      ]
+    },
+    "popup-document320-geometry": {
+      "width": 320,
+      "scrollWidth": 320,
+      "font": "32px",
+      "metrics": [
+        {
+          "left": 57,
+          "labelTop": -795.21875,
+          "valueTop": -734.21875,
+          "valueBottom": -684.71875
+        },
+        {
+          "left": 57,
+          "labelTop": -618.71875,
+          "valueTop": -557.71875,
+          "valueBottom": -508.21875
+        }
+      ]
+    },
+    "native-popup-default-geometry": {
+      "width": 375,
+      "height": 510,
+      "scrollWidth": 375,
+      "font": "16px"
+    },
+    "reminder-configured-icon": {
+      "configured": "/icon-128.png",
+      "url": "chrome-extension://pbnodlflcocdkdjgadpgbnijadbimkgb/icon-128.png",
+      "width": 128,
+      "height": 128,
+      "visiblePixels": 7676
+    }
+  }
+}

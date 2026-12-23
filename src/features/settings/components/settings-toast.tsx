@@ -1,3 +1,8 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDismissSettingsFeedback,
+  msgSettingsFeedback,
+} from '@/lib/i18n/messages'
 import {
   FEEDBACK_TOAST_AUTO_HIDE_MS,
   FeedbackToast,
@@ -14,8 +19,8 @@ interface SettingsToastProps {
 export function SettingsToast({ status }: SettingsToastProps) {
   return (
     <FeedbackToast
-      dismissLabel="Dismiss settings feedback"
-      label="Settings feedback"
+      dismissLabel={uiMessage(msgDismissSettingsFeedback)}
+      label={uiMessage(msgSettingsFeedback)}
       status={status}
     />
   )

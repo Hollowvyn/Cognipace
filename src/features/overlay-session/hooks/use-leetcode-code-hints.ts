@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgConfigureAnAIConnectionInSettingsToRequestHints,
+  msgCouldNotGenerateHintsTryAgain,
+  msgCouldNotLoadTheAIConnectionRetry,
+  msgCouldNotReadTheCompleteEditorCodeAndLanguage,
+  msgHintRequestTimedOutTryAgain,
+  msgHintResponseIdentityMismatch,
+  msgInconsistentHintResponse,
+  msgLoadingTheAIConnectionRetryAfterItLoads,
+  msgWaitForTheCurrentLeetCodeProblemToLoadThen,
+} from '@/lib/i18n/messages'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { HintConnectionStatus } from '@/features/genai'
@@ -237,7 +249,7 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
         initialCapture.location?.slug !== current.activeSlug
       ) {
         unavailable(
-          'Wait for the current LeetCode problem to load, then Retry.',
+          uiMessage(msgWaitForTheCurrentLeetCodeProblemToLoadThen),
           false,
         )
         return
@@ -245,10 +257,10 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
       if (!connection?.available && !refreshConnection) {
         unavailable(
           connection
-            ? 'Configure an AI connection in Settings to request hints.'
+            ? uiMessage(msgConfigureAnAIConnectionInSettingsToRequestHints)
             : current.connectionError
-              ? 'Could not load the AI connection. Retry.'
-              : 'Loading the AI connection. Retry after it loads.',
+              ? uiMessage(msgCouldNotLoadTheAIConnectionRetry)
+              : uiMessage(msgLoadingTheAIConnectionRetryAfterItLoads),
           Boolean(connection),
           !connection,
         )
@@ -327,8 +339,9 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
                 history,
                 status: 'unavailable',
                 isOpen: true,
-                message:
-                  'Configure an AI connection in Settings to request hints.',
+                message: uiMessage(
+                  msgConfigureAnAIConnectionInSettingsToRequestHints,
+                ),
                 canRetry: false,
                 showSettings: true,
               })
@@ -360,8 +373,9 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
               history,
               status: 'unavailable',
               isOpen: true,
-              message:
-                'Could not read the complete editor code and language. Retry.',
+              message: uiMessage(
+                msgCouldNotReadTheCompleteEditorCodeAndLanguage,
+              ),
               canRetry: true,
               showSettings: false,
             })
@@ -422,11 +436,11 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
           const response = await generateLeetCodeHintsViaRuntime(request)
           if (signal.aborted || !isCurrent()) return
           if (response.requestId !== operation.requestId)
-            throw new Error('Hint response identity mismatch.')
+            throw new Error(uiMessage(msgHintResponseIdentityMismatch))
           if (response.status === 'ready') {
             const hint = codeHintSchema.parse(response.hint)
             if (!isCodeHintConsistent(request, hint))
-              throw new Error('Inconsistent hint response.')
+              throw new Error(uiMessage(msgInconsistentHintResponse))
             publish({
               status: 'ready',
               isOpen: true,
@@ -454,8 +468,8 @@ export function useLeetCodeCodeHints(options: UseLeetCodeCodeHintsOptions) {
             code,
             message:
               code === 'timeout'
-                ? 'Hint request timed out. Try again.'
-                : 'Could not generate hints. Try again.',
+                ? uiMessage(msgHintRequestTimedOutTryAgain)
+                : uiMessage(msgCouldNotGenerateHintsTryAgain),
             canRetry: true,
             showSettings: false,
           })

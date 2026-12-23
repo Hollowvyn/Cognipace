@@ -1,0 +1,15 @@
+# Independent Notes review
+
+Reviewer: /root/high_ui. Implementer: /root/audit_plan_review; implementation9f12521a, supplemental heading mappingadb6199. Packaged reviewed revision: b0061c186d269791ea573928bba319d491c7c0e6, from the immutable popup-cold-b0061c18 package/SOURCE_SHA. The reviewer authored separate I message/direction changes, not the parser, bounded renderer, link safety or heading mapping reviewed here.
+
+**Approved at the reviewed package**: synchronous-note-preview (scheduler-yield/dashboard,overlay), note-link-names (all three baseline finding links across dashboard/overlay), http-links-in-notes (https-downgrade/overlay). No objection remains for these six original rule/surface pairs. Original criteria, coverage assessments and source evidence were read. Human smoke and the final module-build affected-path replay remain separate gates.
+
+The original20,791-character220-item Markdown draft was repeated exactly from work/javascript-browser.mjs. Chrome158.0.8127.88 renderer CPU was throttled4x. A real CDP key event ran during the pending state on both surfaces; the UI then reached ready with item220 present. No >=50ms main-thread task occurred during either preview. Baseline reported157ms dashboard and116ms overlay tasks. This verifies parsing moved off the UI thread and incremental rendering yields to input, rather than inferring completion from a general test pass.
+
+Actual preview browser cases covered empty, whitespace-only and image-alt-empty HTTPS labels; all three became anchors visibly named by their destinations. A normal secure labeled link remained. The plain HTTP destination became non-navigable text with an insecure-HTTP warning before navigation. Switching back to Write retained the exact authored Markdown. Dashboard headings began atH2 and overlay headings atH4 below the owning UI.
+
+Source review confirms trusted background parsing, strict bounded token/attribute wire schema, allowlisted DOM creation with no innerHTML, URL validation at parser and renderer boundaries, HTTP suppression, cancellation/connected checks between128-token/8KiB chunks, and no stale-preview overwrite after cancellation. Limits are explicit; oversized or deeply nested input retains the draft and shows controlled recovery.
+
+Independent focused run:32/32 tests in6 files, covering preview lifecycle/renderer/parser/API/contracts. Logs: ../rank7-high-ui/notes-tests.{json,log}. Packaged browser command uses Node24.20.0, pinned local playwright-core, a new disposable Chrome profile and intercepted synthetic LeetCode HTML/metadata, blocking all other HTTP destinations. No provider, account or live-host behavior was exercised. Evidence: notes-browser.{mjs,json,log}, dashboard-links.png, overlay-links.png.
+
+Repeat the same Notes browser command after the final WXT module split, since that phase changes loading and UI context lifecycle. This approval does not close the15 original baseline unverified rows or the project’s required human installed-extension smoke gate.

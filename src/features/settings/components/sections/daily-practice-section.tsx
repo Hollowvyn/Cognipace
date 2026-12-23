@@ -1,3 +1,15 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDailyGoal,
+  msgExcludesPremiumOnlyProblemsFromGeneratedPractice,
+  msgFreePractice,
+  msgHowManyProblemsCogniPaceQueuesEachDay,
+  msgPracticeDefaults,
+  msgSkipPremiumProblems,
+  msgStudyMode,
+  msgStudyPlan,
+  msgStudyPlanFollowsTheActiveTrackFreePracticeUses,
+} from '@/lib/i18n/messages'
 import type { StudyMode, UserSettings } from '../../domain'
 import type {
   SettingsDraftActions,
@@ -17,8 +29,8 @@ import {
 import { SettingsSection } from '../settings-section'
 
 const studyModeOptions: ReadonlyArray<{ label: string; value: StudyMode }> = [
-  { label: 'Study plan', value: 'studyPlan' },
-  { label: 'Free practice', value: 'freePractice' },
+  { label: uiMessage(msgStudyPlan), value: 'studyPlan' },
+  { label: uiMessage(msgFreePractice), value: 'freePractice' },
 ]
 
 interface DailyPracticeSectionProps {
@@ -37,23 +49,28 @@ export function DailyPracticeSection({
   fieldErrors,
   numberInputs,
 }: DailyPracticeSectionProps) {
-  const studyModeHint =
-    'Study plan follows the active track; free practice uses queue priority.'
-  const dailyGoalHint = 'How many problems CogniPace queues each day.'
-  const skipPremiumHint =
-    'Excludes premium-only problems from generated practice.'
+  const studyModeHint = uiMessage(
+    msgStudyPlanFollowsTheActiveTrackFreePracticeUses,
+  )
+  const dailyGoalHint = uiMessage(msgHowManyProblemsCogniPaceQueuesEachDay)
+  const skipPremiumHint = uiMessage(
+    msgExcludesPremiumOnlyProblemsFromGeneratedPractice,
+  )
 
   return (
-    <SettingsSection id="daily-practice-settings" title="Practice Defaults">
+    <SettingsSection
+      id="daily-practice-settings"
+      title={uiMessage(msgPracticeDefaults)}
+    >
       <SettingsRow
         controlClassName="w-full md:max-w-sm"
         hint={studyModeHint}
         id="study-mode"
-        label="Study mode"
+        label={uiMessage(msgStudyMode)}
       >
         <SegmentedControl
           ariaLabelledBy={readSettingsRowLabelId('study-mode')}
-          label="Study mode"
+          label={uiMessage(msgStudyMode)}
           name="study-mode"
           onChange={actions.setStudyMode}
           options={studyModeOptions}
@@ -64,7 +81,7 @@ export function DailyPracticeSection({
         controlClassName="w-fit max-w-full"
         hint={dailyGoalHint}
         id="daily-goal-row"
-        label="Daily goal"
+        label={uiMessage(msgDailyGoal)}
         labelFor="daily-goal"
       >
         <NumberControl
@@ -83,7 +100,7 @@ export function DailyPracticeSection({
         controlClassName="w-full md:max-w-28"
         hint={skipPremiumHint}
         id="skip-premium-row"
-        label="Skip premium problems"
+        label={uiMessage(msgSkipPremiumProblems)}
         labelFor="skip-premium"
       >
         <SwitchControl

@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgSaveAnAPIKeyForThisProviderBeforeTesting,
+  msgTheConnectionTestTimedOutPleaseRetry,
+  msgTheConnectionTestWasCancelledPleaseRetry,
+  msgTheSavedAIConnectionChangedSaveOrReloadIt,
+  msgTheSavedConnectionCouldNotBeTestedPleaseRetry,
+} from '@/lib/i18n/messages'
 import { z } from 'zod'
 
 import { getSettings } from '@/features/settings/server/settings-service'
@@ -28,8 +36,7 @@ export async function testAiConnection(
     status: 'error',
     ...identity(),
     code: 'stale-configuration',
-    message:
-      'The saved AI connection changed. Save or reload it before testing again.',
+    message: uiMessage(msgTheSavedAIConnectionChangedSaveOrReloadIt),
   })
   try {
     return await withAiDeadline(
@@ -50,8 +57,7 @@ export async function testAiConnection(
             status: 'error',
             ...identity(),
             code: 'not-configured',
-            message:
-              'Save an API key for this provider before testing the connection.',
+            message: uiMessage(msgSaveAnAPIKeyForThisProviderBeforeTesting),
           }
         const result = await generateJson({
           provider: request.provider,
@@ -96,14 +102,14 @@ export async function testAiConnection(
         code: error.code,
         message:
           error.code === 'timeout'
-            ? 'The connection test timed out. Please retry.'
-            : 'The connection test was cancelled. Please retry.',
+            ? uiMessage(msgTheConnectionTestTimedOutPleaseRetry)
+            : uiMessage(msgTheConnectionTestWasCancelledPleaseRetry),
       }
     return {
       status: 'error',
       ...identity(),
       code: 'unknown',
-      message: 'The saved connection could not be tested. Please retry.',
+      message: uiMessage(msgTheSavedConnectionCouldNotBeTestedPleaseRetry),
     }
   }
 }

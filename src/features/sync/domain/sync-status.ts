@@ -23,6 +23,7 @@ export type SyncActionOutcome =
   | 'error'
 
 export type SyncActionReason =
+  | 'initial-upload-required'
   | 'not-configured'
   | 'local-dirty'
   | 'archive-review-required'

@@ -1,0 +1,43 @@
+{
+  "calibrationFile": "tests/e2e/calibration/hosted-46352008346.json",
+  "fileSha256": "95ca6e48b796fa1c9b04b684d389b8d84467e766e48c8bd88bc124c77298435f",
+  "sourceResultsSHA256sMatch": true,
+  "exactRawSamples": 27,
+  "packageFiles": 94,
+  "entryChanges": {
+    "dashboard": {
+      "maxInteractionMs": {
+        "before": 200,
+        "after": 100
+      },
+      "maxStartupMs": {
+        "before": 3000,
+        "after": 1000
+      }
+    },
+    "popup": {
+      "maxInteractionMs": {
+        "before": 200,
+        "after": 100
+      },
+      "maxStartupMs": {
+        "before": 2000,
+        "after": 1000
+      }
+    },
+    "overlay": {
+      "maxInteractionMs": {
+        "before": 200,
+        "after": 100
+      },
+      "maxStartupMs": {
+        "before": 2000,
+        "after": 1000
+      }
+    }
+  },
+  "errors": [],
+  "spec": "accepted",
+  "quality": "record/source accepted; runtime closure pending next complete three-VM and six-control run",
+  "reviewedCommit": "0b289db190f6337183cc03839fd0b41bc3bf806b"
+}

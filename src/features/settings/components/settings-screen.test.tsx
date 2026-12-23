@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TOOLTIP_EXIT_ANIMATION_MS } from '@/components/ui/tooltip'
-import { sendMessage } from '@/extension/messaging'
+import { sendMessage } from '@/extension/runtime-client'
 import {
   setAiProviderSecretRequestSchema,
   testAiConnectionRequestSchema,
@@ -18,7 +18,7 @@ import {
 import { settingsUpdateRequestSchema } from '../api/settings-contracts'
 import { SettingsScreen } from './settings-screen'
 
-vi.mock('@/extension/messaging', () => ({
+vi.mock('@/extension/runtime-client', () => ({
   sendMessage: vi.fn(),
 }))
 
@@ -43,13 +43,15 @@ describe('SettingsScreen', () => {
   })
 
   it('shows a load error with retry affordance', async () => {
-    vi.mocked(sendMessage).mockRejectedValue(new Error('Background offline'))
+    vi.mocked(sendMessage).mockRejectedValue(
+      new Error('synthetic-private-background-detail'),
+    )
     const { wrapper } = createQueryTestHarness()
 
     render(<SettingsScreen />, { wrapper })
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Background offline',
+      'Failed to load settings.',
     )
     expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled()
   })
@@ -199,6 +201,9 @@ describe('SettingsScreen', () => {
       act(() => {
         vi.advanceTimersByTime(6000)
       })
+
+      expect(screen.getByText(dailyGoalHint)).toBeVisible()
+      fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' })
 
       act(() => {
         vi.advanceTimersByTime(TOOLTIP_EXIT_ANIMATION_MS)
@@ -387,7 +392,7 @@ describe('SettingsScreen', () => {
     await screen.findByRole('heading', { name: 'Practice Defaults' })
     await user.clear(screen.getByLabelText('Daily goal'))
 
-    expect(screen.getByText('Required')).toBeVisible()
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Required')
     expect(screen.getByRole('button', { name: 'Save Settings' })).toBeDisabled()
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Fix highlighted settings',

@@ -1,3 +1,15 @@
+import { displayNumber, displayPercent, message as uiMessage } from '@/lib/i18n'
+import {
+  msgEasy,
+  msgGoodEasy,
+  msgHard,
+  msgHardGoodEasy,
+  msgMedium,
+  msgPp3e37b8,
+  msgSparseComparison,
+  msgUnavailableComparison,
+  msgUnknown,
+} from '@/lib/i18n/messages'
 import type { AnalyticsViews } from '../api/analytics-contracts'
 import { targetMetrics } from './analytics-target-metrics'
 
@@ -13,21 +25,21 @@ export type TimingPopulation = 'all' | 'successful'
 export const difficulties = [
   {
     key: 'easy',
-    label: 'Easy',
+    label: uiMessage(msgEasy),
     shape: 'circle',
     symbol: '●',
     color: 'var(--cp-analytics-first-success)',
   },
   {
     key: 'medium',
-    label: 'Medium',
+    label: uiMessage(msgMedium),
     shape: 'diamond',
     symbol: '◆',
     color: 'var(--cp-analytics-first-good-easy)',
   },
   {
     key: 'hard',
-    label: 'Hard',
+    label: uiMessage(msgHard),
     shape: 'triangle',
     symbol: '▲',
     color: 'var(--cp-analytics-attention)',
@@ -37,14 +49,16 @@ export const mixDifficulties = [
   ...difficulties,
   {
     key: 'unknown',
-    label: 'Unknown',
+    label: uiMessage(msgUnknown),
     symbol: '■',
     color: 'var(--cp-analytics-first-shared-target)',
   },
 ] as const
 
 export function outcomeLabel(measure: OutcomeMeasure) {
-  return measure === 'successRate' ? 'Hard + Good + Easy' : 'Good + Easy'
+  return measure === 'successRate'
+    ? uiMessage(msgHardGoodEasy)
+    : uiMessage(msgGoodEasy)
 }
 export function outcomeNumerator(
   stats: DifficultyStats,
@@ -81,12 +95,28 @@ export function timeValue(
       : (seconds / (targets[difficulty] * 60)) * 100
 }
 export function outcomeText(value: number | null) {
-  return value === null ? '—' : `${(value * 100).toFixed(1)}%`
+  return value === null
+    ? '—'
+    : displayPercent(value, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      })
 }
 export function timeText(value: number | null, units: TimeUnits) {
   return value === null
     ? '—'
-    : `${value.toFixed(1)}${units === 'minutes' ? ' min' : '%'}`
+    : units === 'minutes'
+      ? displayNumber(value, {
+          style: 'unit',
+          unit: 'minute',
+          unitDisplay: 'short',
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })
+      : displayPercent(value / 100, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })
 }
 export function comparisonText(
   current: DifficultyStats,
@@ -94,12 +124,19 @@ export function comparisonText(
   measure: OutcomeMeasure,
 ) {
   if (current.validRatings < 10 || previous.validRatings < 10)
-    return 'Sparse comparison'
+    return uiMessage(msgSparseComparison)
   const now = current[measure]
   const before = previous[measure]
-  if (now === null || before === null) return 'Unavailable comparison'
+  if (now === null || before === null)
+    return uiMessage(msgUnavailableComparison)
   const delta = (now - before) * 100
-  return `${delta > 0 ? '+' : ''}${delta.toFixed(1)} pp`
+  return uiMessage(msgPp3e37b8, {
+    value: delta > 0 ? '+' : '',
+    toFixed: displayNumber(delta, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+  })
 }
 export function mixShares(row: ProblemRow, measure: 'assessments' | 'time') {
   const values = mixDifficulties.map(({ key }) =>

@@ -1,3 +1,11 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgDelete,
+  msgProblemActionFailed,
+  msgResetProblem,
+  msgResume,
+  msgSuspend,
+} from '@/lib/i18n/messages'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -54,7 +62,7 @@ export function ProblemRowPracticeActions({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Problem action failed.',
+          : uiMessage(msgProblemActionFailed),
       )
     }
   }
@@ -83,7 +91,7 @@ export function ProblemRowPracticeActions({
         size="sm"
         variant="ghost"
       >
-        {isSuspended ? 'Resume' : 'Suspend'}
+        {isSuspended ? uiMessage(msgResume) : uiMessage(msgSuspend)}
       </Button>
       <Button
         disabled={isDisabled}
@@ -93,7 +101,7 @@ export function ProblemRowPracticeActions({
         size="sm"
         variant="ghost"
       >
-        Reset problem
+        {uiMessage(msgResetProblem)}
       </Button>
     </>
   )
@@ -129,7 +137,7 @@ export function ProblemRowDeleteAction({
         size="sm"
         variant="ghost"
       >
-        Delete
+        {uiMessage(msgDelete)}
       </Button>
     </>
   )

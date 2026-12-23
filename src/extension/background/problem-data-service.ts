@@ -1,3 +1,17 @@
+import { message as uiMessage } from '@/lib/i18n'
+import {
+  msgActiveCoreSnapshotIsUnavailable,
+  msgErasureRequiresAFreshInstallationReset,
+  msgLocalDataIsUnavailableRefreshAndTryAgain,
+  msgProblemDataChangedRefreshBeforeResettingOrDeleting,
+  msgProblemDataCommandIdentityConflictRefreshAndTryAgain,
+  msgProblemDataCommandWasAlreadyCommittedRefreshToSee,
+  msgPublishedReplacementIsUnavailable,
+  msgRecoveryRequiredPreparedDatasetScopeDoesNotMatchThis,
+  msgRecoveryRequiredPreparedInitialProblemScopesAreIncomplete,
+  msgRecoveryRequiredPreparedProblemScopesAreIncomplete,
+  msgRecoveryRequiredPreparedReplacementCoreFailedValidation,
+} from '@/lib/i18n/messages'
 import {
   assertDatabaseIntegrity,
   validateSnapshotSchema,
@@ -52,6 +66,7 @@ export type ProblemDataReplacementInput = z.infer<typeof inputSchema>
 export async function prepareProblemDataReplacement(
   local: LocalIdbStore,
   raw: ProblemDataReplacementInput,
+  options: { eraseDeletedContent?: boolean } = {},
 ): Promise<PreparedReplacement> {
   const input = inputSchema.parse(raw)
   const completed = await local.readRecord(
@@ -61,10 +76,10 @@ export async function prepareProblemDataReplacement(
     const command = replacementCommandRecordSchema.parse(completed)
     if (command.requestFingerprint !== problemDataRequestFingerprint(input))
       throw new Error(
-        'Problem data command identity conflict. Refresh and try again.',
+        uiMessage(msgProblemDataCommandIdentityConflictRefreshAndTryAgain),
       )
     throw new Error(
-      'Problem data command was already committed. Refresh to see current data.',
+      uiMessage(msgProblemDataCommandWasAlreadyCommittedRefreshToSee),
     )
   }
   await getBackgroundDb()
@@ -75,13 +90,13 @@ export async function prepareProblemDataReplacement(
   try {
     const head = await local.readHead()
     if (!head)
-      throw new Error('Local data is unavailable. Refresh and try again.')
+      throw new Error(uiMessage(msgLocalDataIsUnavailableRefreshAndTryAgain))
     const fingerprint = problemDataRequestFingerprint(input)
     const publication = createCompositePublication(local, head.fingerprint)
     const stored = await publication.loadPrepared(input.commandId, fingerprint)
     const slugs = [...new Set(input.problemSlugs)].sort()
     const bytes = stored?.bytes ?? (await local.readCore(head.coreSnapshotId))
-    if (!bytes) throw new Error('Active core snapshot is unavailable.')
+    if (!bytes) throw new Error(uiMessage(msgActiveCoreSnapshotIsUnavailable))
     try {
       handle = await createDetachedCoreCandidate(
         new Uint8Array(bytes),
@@ -93,7 +108,9 @@ export async function prepareProblemDataReplacement(
                 const existing = new Set(await listProblemSlugs(db))
                 if (slugs.some((slug) => !existing.has(slug)))
                   throw new Error(
-                    'Problem data changed. Refresh before resetting or deleting.',
+                    uiMessage(
+                      msgProblemDataChangedRefreshBeforeResettingOrDeleting,
+                    ),
                   )
                 if (input.kind === 'problem-delete')
                   await bulkDeleteProblems(db, {
@@ -119,10 +136,17 @@ export async function prepareProblemDataReplacement(
     } catch (error) {
       if (stored)
         throw new Error(
-          'Recovery required: prepared replacement core failed validation.',
+          uiMessage(msgRecoveryRequiredPreparedReplacementCoreFailedValidation),
           { cause: error },
         )
       throw error
+    }
+    if (options.eraseDeletedContent) {
+      if (input.kind !== 'reset')
+        throw new Error(uiMessage(msgErasureRequiresAFreshInstallationReset))
+      // DELETE alone leaves old text in SQLite free pages. Rebuild the detached
+      // fresh database before any erasure candidate is serialized or published.
+      handle.rawDb.exec('VACUUM')
     }
     const candidateProblemSlugs = await listProblemSlugs(handle.db)
     const archive = createArchiveGenerationRepository(local)
@@ -163,7 +187,7 @@ export async function prepareProblemDataReplacement(
       (descriptor.datasetToken === head.datasetToken)
     )
       throw new Error(
-        'Recovery required: prepared dataset scope does not match this operation.',
+        uiMessage(msgRecoveryRequiredPreparedDatasetScopeDoesNotMatchThis),
       )
     const scopes = descriptor.targetProblemScopes
     if (
@@ -172,7 +196,7 @@ export async function prepareProblemDataReplacement(
         JSON.stringify(slugs)
     )
       throw new Error(
-        'Recovery required: prepared problem scopes are incomplete.',
+        uiMessage(msgRecoveryRequiredPreparedProblemScopesAreIncomplete),
       )
     const initializedScopes = descriptor.initializedProblemScopes
     if (
@@ -182,7 +206,7 @@ export async function prepareProblemDataReplacement(
       ) !== JSON.stringify(missingScopeSlugs)
     )
       throw new Error(
-        'Recovery required: prepared initial problem scopes are incomplete.',
+        uiMessage(msgRecoveryRequiredPreparedInitialProblemScopesAreIncomplete),
       )
     const resumeRecipe = {
       owner: 'problem-data',
@@ -237,7 +261,8 @@ export async function prepareProblemDataReplacement(
       adopt: async () => {
         // A lost acknowledgement may have been reconciled by the coordinator.
         published ??= (await local.readHead()) ?? undefined
-        if (!published) throw new Error('Published replacement is unavailable.')
+        if (!published)
+          throw new Error(uiMessage(msgPublishedReplacementIsUnavailable))
         await adoptPublishedCoreCandidate(candidate, published, local)
       },
     }

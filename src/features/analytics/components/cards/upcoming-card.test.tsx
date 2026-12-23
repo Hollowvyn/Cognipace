@@ -17,6 +17,37 @@ function card(context = summary.timeFrame) {
   return <UpcomingCard view={view} reportContext={context} />
 }
 describe('UpcomingCard', () => {
+  it('exposes the actual report clock and timezone fallback in its navigable method pages', async () => {
+    const user = userEvent.setup()
+    render(
+      <UpcomingCard
+        view={view}
+        reportContext={{
+          ...summary.timeFrame,
+          timeZone: 'UTC',
+          timeZoneFallback: true,
+        }}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Upcoming Details' }))
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Upcoming detail section' }),
+      'method',
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Next Upcoming method pages' }),
+    )
+    expect(screen.getByText(/does not simulate future reviews/)).toBeVisible()
+    await user.click(
+      screen.getByRole('button', { name: 'Next Upcoming method pages' }),
+    )
+    expect(
+      screen.getByText(summary.timeFrame.asOf, { exact: false }),
+    ).toBeVisible()
+    expect(screen.getByText('UTC', { exact: false })).toBeVisible()
+    expect(screen.getByText('fallback', { exact: false })).toBeVisible()
+  })
+
   it('keeps all fourteen actual slots and exposes forward context rather than global history', () => {
     const { container } = render(card())
     expect(container.querySelectorAll('[data-workload-bar]')).toHaveLength(14)

@@ -113,7 +113,7 @@ describe('current-state analytics views', () => {
     })
     expect(control.tagName).toBe('BUTTON')
     fireEvent.focus(control)
-    expect(await screen.findByRole('status')).toHaveTextContent(
+    expect(await screen.findByRole('status', { name: '' })).toHaveTextContent(
       'Graph Traversal',
     )
     fireEvent.keyDown(control, { key: 'Enter' })
@@ -262,7 +262,9 @@ describe('current-state analytics views', () => {
     ).toHaveLength(1)
     await user.click(screen.getByRole('button', { name: 'Zoom in' }))
     fireEvent.keyDown(control, { key: 'End' })
-    expect(await screen.findByRole('status')).toHaveTextContent('Problem 30')
+    expect(await screen.findByRole('status', { name: '' })).toHaveTextContent(
+      'Problem 30',
+    )
     fireEvent.keyDown(control, { key: 'Enter' })
     expect(await screen.findByRole('dialog')).toHaveTextContent('Problem 30')
     await user.click(screen.getByRole('button', { name: 'Reset view' }))
@@ -350,7 +352,9 @@ describe('current-state analytics views', () => {
   it('pins the hovered preview identity with Enter', () => {
     const { control, x, y } = plotFixture(true)
     fireEvent.pointerMove(control, { clientX: x, clientY: y })
-    expect(screen.getByRole('status')).toHaveTextContent('Overlap 2')
+    expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
+      'Overlap 2',
+    )
     fireEvent.keyDown(control, { key: 'Enter' })
     expect(
       screen.getByRole('dialog', { name: 'Overlap 2 memory details' }),

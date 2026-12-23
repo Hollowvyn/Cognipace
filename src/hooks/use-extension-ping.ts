@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { sendMessage, type ExtensionSurface } from '@/extension/messaging'
+import { sendMessage, type ExtensionSurface } from '@/extension/runtime-client'
 
 export function useExtensionPing(surface: ExtensionSurface) {
   return useQuery({

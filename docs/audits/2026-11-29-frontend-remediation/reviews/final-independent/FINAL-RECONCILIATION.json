@@ -1,0 +1,149 @@
+{
+  "reviewer": "/root/final_independent",
+  "implementationAuthorship": "none",
+  "reviewedHead": "3df84d484879735a00eb8e05ef00454c917381ef",
+  "immutableProductSource": "3a2e2a4690c3dc2efa81c186147550a75c3925cc",
+  "testedMerge": "329f06583acb3a0fa034aaade1c28d684864a328",
+  "workflowRun": 46356867635,
+  "fixIDs": 98,
+  "acceptedFixIDs": 98,
+  "distinctOriginalFindings": 217,
+  "acceptedDistinctOriginalFindings": 217,
+  "fixToFindingLinks": 220,
+  "originalRules": 386,
+  "originalRuleSurfaceRows": 1158,
+  "fixSeverityCounts": {
+    "high": 6,
+    "medium": 46,
+    "low": 46
+  },
+  "findingSeverityCounts": {
+    "medium": 94,
+    "low": 111,
+    "high": 12
+  },
+  "separateOriginalUnverified": [
+    {
+      "rule": "accessible-notifications",
+      "surface": "dashboard",
+      "assessment": "Danger feedback persists and uses role=alert. Non-error toast messages automatically hide after 3.5 seconds. Verify spoken completion and reading time for a long backup/import notification, including when keyboard focus enters its dismiss button."
+    },
+    {
+      "rule": "broken-external-links",
+      "surface": "dashboard",
+      "assessment": "Settings provider links and the public policy reached destinations, and 17 distinct local route targets opened. The two anonymous LeetCode problem checks returned a challenge (403). Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "broken-external-links",
+      "surface": "overlay",
+      "assessment": "YouTube search returned 200. Anonymous LeetCode problem checks returned a challenge (403), and user-authored note links can vary. Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "broken-external-links",
+      "surface": "popup",
+      "assessment": "All six sampled commands opened their intended local route or external URL in Chrome; the problem pages were locally fulfilled. Anonymous requests to the public problem pages returned a challenge (403). Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "css-containment",
+      "surface": "overlay",
+      "assessment": "The fixed overlay has a timer that can update each second, and some of its contents deliberately overflow. Compare layout and paint invalidations with and without containment on the timer card on a populated host, while testing tooltips and dock movement."
+    },
+    {
+      "rule": "interaction-to-next-paint",
+      "surface": "dashboard",
+      "assessment": "Library filter typing and track preview were \u226496 ms at 6\u00d7 CPU with 300 imported problems; another navigation took 120 ms at 4\u00d7. Measure interactions across larger Analytics history, restore and detail/edit workloads before asserting the 200 ms session target."
+    },
+    {
+      "rule": "interaction-to-next-paint",
+      "surface": "overlay",
+      "assessment": "Trusted clicks for expand, Solve/AI/Notes and dock/restore took 24\u2013128 ms at 4\u00d7 CPU. A trace of native save/update plus real submission handling and populated Notes at 6\u00d7 CPU is still needed to assess the full-session 200 ms target."
+    },
+    {
+      "rule": "link-checker",
+      "surface": "dashboard",
+      "assessment": "Settings provider links and the public policy reached destinations, and 17 distinct local route targets opened. The two anonymous LeetCode problem checks returned a challenge (403). Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "link-checker",
+      "surface": "overlay",
+      "assessment": "YouTube search returned 200. Anonymous LeetCode problem checks returned a challenge (403), and user-authored note links can vary. Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "link-checker",
+      "surface": "popup",
+      "assessment": "All six sampled commands opened their intended local route or external URL in Chrome; the problem pages were locally fulfilled. Anonymous requests to the public problem pages returned a challenge (403). Verify the actual destinations from a normal authorized LeetCode browser session and check the shipped problem catalog there; a challenge does not establish that a target is missing."
+    },
+    {
+      "rule": "list-virtualization",
+      "surface": "overlay",
+      "assessment": "Recent submissions are capped at three, but Saved AI Notes maps every returned summary to a disclosure. Profile a valid, densely populated single-problem archive to establish mounted row count and scrolling cost before calling virtualization necessary."
+    },
+    {
+      "rule": "memory-leaks",
+      "surface": "dashboard",
+      "assessment": "In 65 Overview \u2194 Library cycles using the same two history entries, post-collection counts stayed at 756 nodes and 262 listeners. JS heap rose from 16.94 to 18.48 MB. To distinguish warming caches from retention, compare object retaining paths in heap snapshots after longer repetition and query-cache expiration."
+    },
+    {
+      "rule": "screen-reader-testing",
+      "surface": "dashboard",
+      "assessment": "Axe, accessibility-tree and keyboard testing were completed. Resolve actual spoken output using two assistive-technology/browser combinations for the installed dashboard, e.g. NVDA/Chrome on Windows and VoiceOver/Chrome on macOS, including names, state changes and focus."
+    },
+    {
+      "rule": "screen-reader-testing",
+      "surface": "overlay",
+      "assessment": "Axe, accessibility-tree and keyboard testing were completed. Resolve actual spoken output using two assistive-technology/browser combinations for the installed overlay, e.g. NVDA/Chrome on Windows and VoiceOver/Chrome on macOS, including names, state changes and focus."
+    },
+    {
+      "rule": "screen-reader-testing",
+      "surface": "popup",
+      "assessment": "Axe, accessibility-tree and keyboard testing were completed. Resolve actual spoken output using two assistive-technology/browser combinations for the installed popup, e.g. NVDA/Chrome on Windows and VoiceOver/Chrome on macOS, including names, state changes and focus."
+    }
+  ],
+  "heldFixIDs": [],
+  "pairMismatches": [],
+  "crossListedCauses": {
+    "data-minimisation/dashboard": [
+      "excess-shell-data",
+      "gist-visibility-before-write"
+    ],
+    "focus-not-obscured/dashboard": [
+      "dashboard-dialog-reflow",
+      "library-dialog-focus",
+      "problem-editor-combobox"
+    ]
+  },
+  "recordedCurrentAndHistoricalReviewSHAs": 132,
+  "nonAncestorSHAs": [],
+  "focusedCommitCount": 135,
+  "nonConventionalTitles": [],
+  "criterionEvidenceMissing": [],
+  "aggregateReviewerAuthorOverlapsWithVerifiedPartitions": [
+    {
+      "rank": "21",
+      "fix_id": "track-group-tabs",
+      "aggregateActorOverlap": ["/root/audit_plan_review", "/root/high_ui"],
+      "independentlyInspectedPartition": "High owns Tracks/Import tabs and relationships, independently checked by Q. Q/Root own Analytics HTML supplement, independently checked by High. Both causes required for cross-listed findings."
+    },
+    {
+      "rank": "80",
+      "fix_id": "static-inline-styles",
+      "aggregateActorOverlap": ["/root/audit_plan_review"],
+      "independentlyInspectedPartition": "Q owns Analytics static key styling, independently checked by High. Root owns popup static-style half, independently checked by Q. Both halves required."
+    }
+  ],
+  "ledgerSha256": "c75f529756c30e0b20bc2f4d31d3bdbd8bac3133e294201fb19d163b83d7d761",
+  "provenanceSha256": "dd8fe8aa86e9e47e13ae665ec82b5744b320de760527196111abde281636c8ab",
+  "baselinePortableMembersUnchanged": 787,
+  "baselinePortableZipSha256": "6132379826a10b16c0dcb233cac5ac298afcc584b771af9fdb5307d6b4135955",
+  "baselineOriginalTotalFiles": 1808,
+  "productionChangesAfterImmutableProduct": [],
+  "humanSmoke": "pending; PR must remain draft",
+  "remainingLimitations": [
+    "15 original unverified assessments remain separate from findings",
+    "Anonymous LeetCode 403; no authenticated live-host claim",
+    "Three Settings floating-label contrast incomplete nodes require human review",
+    "Native option-menu and assistive-technology checks remain on human checklist",
+    "Representative synthetic performance probes and six selected source mutations do not describe every interaction or repository-wide mutation coverage",
+    "Numeric inventory case partition explicitly increases theoretical aggregate allowance from 5 to 985 seconds"
+  ]
+}

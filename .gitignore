@@ -27,3 +27,6 @@ test-results
 *.njsproj
 *.sln
 *.sw?
+
+# Local debugging artifacts contain source; never ship or publish them.
+.private-source-maps/
