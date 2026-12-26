@@ -29,14 +29,10 @@ Agent-authored changes must follow
 full agent lifecycle, skill rules, validation matrix, skipped-validation policy,
 PR and issue expectations, release-impact notes, and smoke expectations.
 
-`cognipace-agent-workflow` is the shared router before domain or implementation
-skills and defaults to
-collaborative work with human design approval. Explicitly invoke
-`cognipace-autonomous-workflow` or request autonomous mode for agent-reviewed
-design, planning, and delegated execution. The selection survives router
-re-entry and delegation; later explicit switches apply. Governance defines the
-routine checkpoint override and preserves scope, permissions, validation, and
-human smoke gates in both modes.
+Collaborative mode is the default. Request autonomous mode explicitly to
+delegate routine design decisions. Both modes preserve permissions, validation,
+review and human smoke requirements. Neither requires a separate spec or a
+per-task review chain for routine work.
 
 For agent work, handoffs and PR summaries must include exact validation commands
 run, commands skipped with reasons, remaining validation risk, risk areas,
@@ -319,7 +315,7 @@ Use `docs/architecture.md` for the full recipes.
 
 ## Skill-Driven Agent Workflow
 
-Agents should work from explicit skills and specs, not vibes.
+Use the relevant project guidance and verify the result against observable behavior.
 
 ### Frontend UX tools
 
@@ -352,10 +348,10 @@ Use these skills as lenses:
 - `drizzle-orm`: schema, repository, transaction, query safety
 - `vitest`: test scope, mocks, async behavior, Testing Library usage
 
-For non-trivial work, start with `cognipace-agent-workflow` and follow the
-selected mode in `docs/agent-governance.md`. That shared lifecycle owns design,
-phase-sized planning, delegated ownership, independent review, validation, and
-handoff; do not infer autonomous selection from this list of available skills.
+For non-trivial work, start with `cognipace-agent-workflow`. Use focused tests
+first and follow the validation matrix in `docs/agent-governance.md`. A clear
+fix can proceed directly. For larger work, outline dependencies and review
+high-risk decisions. A full Superpowers workflow requires an explicit request.
 
 Agent safety rules:
 

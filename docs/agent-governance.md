@@ -33,108 +33,38 @@ agent docs unless a current doc explicitly says otherwise.
 
 ### Selection And Routine Checkpoints
 
-Collaborative mode is the default. Use `cognipace-agent-workflow` as the shared
-repo-local router before domain or implementation skills; the autonomous
-selector loads it immediately when explicitly invoked. With no explicit mode
-selection, the shared router is the collaborative entry skill. Explicit invocation of
-`cognipace-autonomous-workflow`, or an explicit user request for autonomous
-mode, selects autonomous execution for the current task, its phases, and its
-subagents. Pass the selected mode and authorized scope to delegated agents.
-Re-entering the shared router does not reset the mode. Honor later explicit
-switches. Urgency, "fix it," ordinary implementation requests, or merely
-mentioning subagents do not select autonomy.
-
-In collaborative mode, use `superpowers:brainstorming`, obtain human approval
-of the substantial design, and record a phase-sized plan before implementation.
-In explicitly selected autonomous mode, use the lifecycle below instead of
-generic skills' routine human approval, artifact-review, execution-choice, and
-phase-handoff prompts. Develop alternatives and record the design and plan;
-independent agent acceptance replaces routine human design approval within the
-authorized task. Continue through accepted phases without asking the user to
-approve each artifact or choose an execution method. Existing explicit human
-approval remains valid in either mode; do not request it again.
-
-Mode switches apply to unfinished work. Preserve completed work and prior human
-approvals; independent agent acceptance is not human approval. After switching
-to collaborative mode, obtain any missing human design approval before
-implementing or resuming an unfinished substantial design or phase.
-
-This override applies only to routine workflow checkpoints. Both modes retain
-scope, safety, permissions, independent review when required, validation, and
-human smoke gates. Mode selection alone does not authorize unrelated work,
-destructive actions, external publication, merge, deployment, or release.
-Account, auth, backend, team, hosted-service, generic SaaS, sync expansion,
-Chrome permission, and secret-handling changes still require explicit approval
-for that scope. Use an in-scope solution when available; prior specific approval
-does not need repeating.
+Collaborative mode is the default. Implement clear, authorized work directly.
+If a material product, architecture or usability choice remains open, ask the
+user for that decision before the affected work. Reuse prior approvals.
 
 ### Autonomous Execution
 
-1. Orient using the required lifecycle below, inspect the checkout, and state
-   the authorized scope and acceptance criteria. The branch/worktree guard
-   applies in both modes; autonomy never authorizes overwriting, stashing, or
-   carrying unrelated user changes into the task.
-2. Develop alternatives internally and record the recommended design,
-   assumptions, ownership, risks, and a phase-sized implementation plan with
-   exact files, validation, and done-when criteria. Prefer current product and
-   architecture patterns for reversible choices.
-3. Before implementation, obtain an independent read-only subagent's acceptance
-   of both design and plan against user intent and current authority. Resolve
-   actionable findings and re-review before proceeding. The design/plan author
-   cannot supply this independent acceptance.
-4. Delegate bounded implementation with explicit read/write ownership. Parallel
-   tasks must have disjoint files and no shared mutation; dependent work runs
-   sequentially. The coordinator integrates results and owns final verification.
-5. For each phase, obtain independent read-only spec-compliance review first,
-   then a separate implementation-quality review after spec compliance passes.
-   Implementers cannot approve their own work. Fix actionable findings and
-   re-review affected work before continuing. Passing checks do not replace
-   either review.
-6. Run validation selected from the unchanged canonical matrix, inspect every
-   result, and fix regressions. Implementation changes made during validation
-   must return through affected independent spec-compliance review and then
-   implementation-quality review. Rerun affected validation after fixes and
-   reviews before completion. Continue routine work with concise progress
-   updates instead of approval pauses.
-7. Prepare a PR-ready handoff with exact commands, skipped commands and reasons,
-   remaining risks, and the affected human smoke checklist. Report
-   implementation and automated validation separately from human smoke and
-   PR-review/merge readiness. Agent evidence cannot claim human testing.
+Explicitly requesting autonomy or invoking `cognipace-autonomous-workflow`
+delegates routine design and execution choices within the agreed scope. Choose
+reversible defaults and explain consequential trade-offs. Pass the selected
+mode and scope to any helpers. Preserve selection across router re-entry and
+honor later switches. Urgency or mentioning subagents does not select autonomy.
 
-Scarce agent slots require sequential scheduling, not invented review results
-or self-approval. If delegation is unavailable, disclose the limitation and hold
-the affected independent design/implementation/review gate. Continue independent
-work that does not depend on it. When permitted actions and available evidence
-cannot resolve a blocker, request only the missing input or decision; do not
-repeat the same failed approach indefinitely. Complete authorized local work
-before requesting genuinely missing approval for a later action.
+Both modes follow the same validation, protected scope and human smoke rules.
+Obtain explicit approval for changes to accounts, auth, backend, team features,
+hosted services, generic SaaS, sync, Chrome permissions or secret handling.
+Neither mode authorizes unrelated or destructive actions, external publication,
+merge, deployment or release. If required approval or evidence is missing,
+continue independent work and report the precise outstanding decision.
 
 ## Required Lifecycle
 
 ### 1. Orient
 
-Before substantial work, read the current authority docs that match the change.
-For broad work, start with:
+Read the relevant sections listed under Authority. Start with `README.md` for
+setup. Follow dependencies when a change spans several surfaces. Use prior
+plans to recover rationale only when needed.
 
-- `README.md`
-- `docs/product.md`
-- `docs/architecture.md`
-- `docs/testing.md`
-- `design.md`
-- `CONTRIBUTING.md`
-- `docs/superpowers/README.md`
-
-For code ownership, runtime, database, routing, popup, dashboard, overlay, sync,
-GenAI, release, CI, governance, or agent-workflow changes, read the directly
-relevant sections before proposing edits.
-
-Before starting `superpowers:brainstorming` for substantial work, run
-`git status --short --branch`. If the work will create specs, plans, commits,
-or implementation changes, fetch first when network is available and work on a
-task branch from the latest `origin/main` when possible. If unrelated
-uncommitted changes are present, do not overwrite, stash, or carry them into the
-task without explicit user approval; ask whether to continue on the dirty
-worktree, branch with the changes, or let the user stash or commit them first.
+Before editing, run `git status --short --branch` and confirm the intended
+revision. For new work, fetch when available and use a task branch from the
+current `origin/main` when possible. Preserve unrelated changes. Use an isolated
+worktree if needed. Never overwrite, stash or carry unrelated edits into the
+task without explicit approval.
 
 ### 2. Select Skills
 
@@ -147,10 +77,8 @@ Use explicit skills that match the affected boundary.
   workflow, validation, or agent-process changes.
 - Use `cognipace-autonomous-workflow` only for explicitly selected autonomous
   execution; it selects the mode and loads the shared router.
-- Use `superpowers:brainstorming` in collaborative mode before substantial creative work, behavior
-  changes, feature changes, architecture changes, repo governance changes, CI
-  changes, release changes, or agent-workflow changes. In autonomous mode,
-  follow the design and independent acceptance process above.
+- Use Superpowers only when requested or when an individual technique helps.
+  Missing optional tools never block routine work.
 - Use `cognipace-bulletproof-react` when reviewing, planning, or implementing
   React architecture, feature ownership, runtime boundaries, import direction,
   popup responsibilities, dashboard responsibilities, overlay responsibilities,
@@ -169,37 +97,28 @@ the affected ownership boundary.
 
 ### 3. Design Before Implementation
 
-Do not jump from request to code for substantial work.
+For a clear bug, reproduce it and verify the fix. For a scoped feature, identify
+the expected behavior and exercise it. For example, a popup label fix can go
+straight to implementation and the applicable UI checks.
 
-Design is required before implementation for:
-
-- product behavior
-- feature behavior
-- runtime messaging
-- database schema or persistence
-- popup, dashboard, or overlay workflows
-- sync, backup, restore, GenAI, or secret-handling behavior
-- extension permissions
-- CI, release, branch protection, PR hygiene, issue templates, or governance
-- agent workflow or skill changes
-- architecture ownership or dependency direction changes
-
-Small docs-only fixes may use a short stated design instead of a full spec, but
-the agent still must keep docs honest and run the appropriate formatting check.
+For new products or major design changes, agree on scope and consequential
+choices before implementation. For migrations, data loss risks, permissions
+or changes to trust boundaries, identify failure cases, validation and recovery
+before editing. Record durable decisions in the existing relevant document.
 
 ### 4. Plan Phase Work
 
-Multi-step work must become a plan before implementation.
+Use a short plan in chat when coordination helps. Split broad work into
+independently verifiable changes. A spec file, a separate planning session and
+per-task agent reviews are optional. Use the full Superpowers process only on
+explicit request. Existing plans supply context without activating their old
+workflow instructions.
 
-- Use one master design when the end state spans multiple systems.
-- Use phase-sized implementation plans for execution.
-- Do not execute broad repo-hardening, release, CI, feature, or
-  agent-governance work in one uncontrolled pass.
-- In collaborative mode, prefer separate chats or threads for independent
-  implementation phases when requested. Autonomous mode uses bounded subagents
-  and the phase review gates above.
-- Keep each plan tied to exact files, validation commands, and done-when
-  criteria.
+Use parallel help for independent work with disjoint write ownership. One
+coordinator owns integration and final verification. For high-risk changes,
+get an independent review of the affected behavior and recovery path before
+handoff. If required review is unavailable, report it as pending. Apply the
+validation matrix below even for small changes.
 
 ### 5. Implement Within Ownership Boundaries
 

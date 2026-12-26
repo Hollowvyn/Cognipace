@@ -4,42 +4,22 @@ This is the Codex-facing root guide for CogniPace. Follow
 `docs/agent-governance.md` for the full lifecycle, skill rules, validation
 matrix, PR/issue rules, release expectations, and skipped-validation policy.
 
-## Required Reading
+## Working on a change
 
-Before substantial work, read:
+Read the relevant sections of the authority docs below. Use
+`cognipace-agent-workflow` first for non-trivial work. For a scoped fix or
+approved feature, inspect the code, implement, review the diff and verify it.
+Use a short plan in chat if useful. A full Superpowers workflow is opt-in.
 
-- `README.md`
-- `docs/product.md`
-- `docs/architecture.md`
-- `docs/testing.md`
-- `design.md`
-- `CONTRIBUTING.md`
-- `docs/agent-governance.md`
-- `docs/superpowers/README.md` for historical planning context
-
-For focused work, read the directly relevant sections of the authority docs
-before proposing edits.
+Collaborative mode is the default. Ask about unresolved product or design
+decisions. Explicit autonomous mode delegates routine choices within scope.
+See `docs/agent-governance.md#workflow-modes` for the boundaries of both modes.
 
 ## Hard Gates
 
-- Use `cognipace-agent-workflow` as the shared repo-local router before domain
-  or implementation skills for non-trivial CogniPace work. The autonomous
-  selector loads it immediately when explicitly invoked.
-- Collaborative mode is the default. Explicitly invoke
-  `cognipace-autonomous-workflow` or request autonomous mode to select it for the
-  current task and delegated phases. Shared-router re-entry preserves selection;
-  honor later explicit switches. Urgency or a subagent mention does not select it.
-- In collaborative mode, use `superpowers:brainstorming` and human design
-  approval before substantial work. In autonomous mode, follow governance's
-  recorded design/plan and independent agent acceptance lifecycle.
-- Only in explicitly selected autonomous mode, governance replaces generic
-  skills' routine human approval, artifact-review, execution-choice, and phase
-  handoff prompts. Protected scope, permissions, validation, and human smoke
-  gates remain. Existing explicit approval does not need repeating.
+- Keep existing scope, safety, review and release requirements.
 - Use `cognipace-bulletproof-react` for ownership, runtime, React architecture,
   feature placement, popup, dashboard, or overlay boundary decisions.
-- Do not implement before the design and phase-sized plan have the acceptance
-  required by the selected mode in `docs/agent-governance.md`.
 - Do not hide skipped validation or failed validation.
 - List exact validation commands run and exact commands skipped with reasons.
 - For behavior-changing code, do not mark manual smoke testing or visual proof
